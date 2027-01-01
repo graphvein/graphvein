@@ -131,3 +131,137 @@ settings file.
   Graphvein.
 - Desktop versions of the agents, and a session that calls a tool, need an
   account and were not tried here.
+
+## Revision 1 (2026-12-31): VS Code, VS Code Insiders, Cline and Kilo Code
+
+**Status of this revision:** Accepted (delegated review, 2027-01-01)
+
+### Context
+
+The facts come from the products' documentation and source, read at these
+commits: microsoft/vscode `23887b79a` (1.152.0) and its tags 1.99 to 1.143,
+microsoft/vscode-docs `98fd20ed4`, cline/cline `9989d1432` (extension 4.1.30) and
+its branch `legacy-extension` `776137024`, Kilo-Org/kilocode `509ebea14` (7.11.3).
+
+| Product | File | Entry | Switched off |
+|---|---|---|---|
+| VS Code and Insiders, from 1.142 | `$COPILOT_HOME` or `~/.copilot`, `mcp-config.json`; JSON without comments | `mcpServers.NAME`: `type`, `command`, `args`, `env`, `cwd`, `tools` | in the editor, or by name in `disabledMcpServers` of `settings.json` beside it |
+| the same, 1.102 to 1.141 | `User/mcp.json` of the profile; JSON with comments | `servers.NAME`: `type`, `command`, `args`, `env`, `envFile`, `cwd` | in the editor |
+| Cline, from 4.1.21 | `~/.cline/data/settings/cline_mcp_settings.json` (`CLINE_MCP_SETTINGS_PATH`, `CLINE_DATA_DIR`, `CLINE_DIR`); JSON | `mcpServers.NAME`: `command`, `args`, `env`, `cwd`, or the same under `transport` | `disabled: true` |
+| Cline, before 4.1 | `settings/cline_mcp_settings.json` in the extension's storage folder of each editor | the same, without `transport` | `disabled: true` |
+| Kilo Code, from 7.0.28 | `$XDG_CONFIG_HOME` or `~/.config`, `kilo/kilo.jsonc` or the first of four other names that exists; JSON with comments | `mcp.NAME`: `type: "local"`, `command` as a list, `environment`, `cwd` | `enabled: false` |
+| Kilo Code, before 7.0 | `settings/mcp_settings.json` in the storage folder; 7.x still reads the one of VS Code | `mcpServers.NAME` | `disabled: true` |
+
+VS Code 1.140 offers `~/.copilot/mcp-config.json` as the place for servers of
+all workspaces and calls the profile's file deprecated. From 1.143 its chats run
+by default in the Copilot harness, which reads that file itself. GitHub Copilot
+CLI and both editors read the same file.
+
+The versions at which a file changed, each from the last source without the
+change and the first with it:
+
+| Change | Before | After |
+|---|---|---|
+| VS Code's own list holds `~/.copilot/mcp-config.json` by default | 1.141.2, `src/vs/workbench/contrib/chat/browser/chat.shared.contribution.ts:1896`: `allDiscoverySources.map(k => [k, false])` | 1.142.0, the same file, line 1967: `{ ...defaultDiscoverySourceEnablement }`, with `src/vs/workbench/contrib/mcp/common/mcpConfiguration.ts:50`: `[ExternalDiscoverySource.Copilot]: true` |
+| VS Code reads `mcp.json` of the profile | 1.101.0, `src/vs/platform/userDataProfile/common/userDataProfile.ts`: no `mcpResource` | 1.102.0, the same file: `mcpResource` |
+| VS Code reads `.mcp.json` of the folder | 1.117.0: no `workspaceDotMcpDiscovery.ts` | 1.118.0: `src/vs/workbench/contrib/mcp/common/discovery/workspaceDotMcpDiscovery.ts` |
+| Cline reads one file only | 4.1.20: `claude-dev-4.1.20.vsix` holds `legacy/` and `next/`; only `next/dist/extension.js` holds `CLINE_MCP_SETTINGS_PATH` | 4.1.21: `cline-4.1.21.vsix` holds one `dist/extension.js`, with that text; from `.github/workflows/ext-vscode-publish.yml:3-7` |
+| Kilo Code reads `kilo.jsonc` in `~/.config/kilo` | 7.0.27, `packages/opencode/src/config/config.ts`: only `config.json`, `opencode.json` and `opencode.jsonc` | 7.0.28, the same file: `Global.Path.config, "kilo.jsonc"` |
+
+An Insiders build of 1.142.0 can be older than the change, so it gets the
+profile's file, which every one of these versions reads.
+
+VS Code and VS Code Insiders are one source. The settings folder is made of
+`nameShort`, the extensions folder of `dataFolderName`, the command of
+`applicationName` (`userDataPath.ts`, `environmentService.ts`,
+`bootstrap-node.ts`): `%APPDATA%`, `~/Library/Application Support` or
+`$XDG_CONFIG_HOME`, then `Code` or `Code - Insiders`. The code that reads and
+writes MCP servers asks for no edition.
+
+### Options considered
+
+1. **The profile's `mcp.json` for every version.** Its servers still reach the
+   Copilot harness, passed on by the editor. But the documentation advises
+   against it for new servers, it holds for one profile only, and VS Code moves
+   its entries to the other file when the user accepts a migration.
+2. **`~/.copilot/mcp-config.json` where the installed version reads it, and the
+   profile's file before.** Two places, and the version must be known.
+3. **`code --add-mcp`.** It writes to the profile's file, starts the editor's
+   program, cannot remove an entry, and does not show the exact change.
+
+### Decision
+
+- Option 2. The text says that the change applies to VS Code, VS Code Insiders
+  and GitHub Copilot CLI.
+- One code path serves both editors; a table holds the names that differ. Tests
+  run each case for both, on Windows, macOS and Linux.
+- The version comes from files: the editor's `package.json`, found through its
+  command or its usual folder, and the name of the extension's folder. No program
+  is started. Without a version, the change is shown and not made. `nameShort` in
+  `product.json` must be the editor's, since other editors have a command `code`.
+- "Done" and "connected" mean that the installed product will use the entry.
+  Where a version, a relative path in a variable, `chat.mcp.access` or a byte
+  order mark leaves that open, Graphvein says what is open and writes nothing.
+- `disabledMcpServers` counts as switched off. `chat.mcp.discovery.enabled` is
+  named with its file and never changed: chats in the Copilot harness use the
+  server all the same.
+- For an extension, the editor's `extensions.json` says which version runs. Its
+  folders count only without that list, and a storage folder alone only when the
+  extensions folder cannot be read.
+- On a remote computer, an older editor's file is `data/User/mcp.json` of the
+  server's folder.
+- A removal leaves an entry in a file that the installed version does not read,
+  and names it: other programs read it.
+- An entry in `mcp-config.json` that names its folder by `cwd` is not certain:
+  VS Code's own list starts it in the home folder.
+- An old extension that keeps a file in each editor gets one change per editor,
+  each shown and asked for by itself.
+- Cline 4.1.0 to 4.1.20 held two extensions and chose one of them on each
+  computer. For them the change is shown only.
+- `.vscode/mcp.json`, `.mcp.json` and, without it, `.github/mcp.json` of the folder, and Kilo Code's files in the
+  repository, are read and never changed. In `.vscode/mcp.json`,
+  `${workspaceFolder}` is the folder.
+- A path with text that the agent would replace (`$NAME` and `${NAME}` for VS
+  Code, `${env:NAME}` for Cline, `{env:NAME}` and `{file:NAME}` for Kilo Code and
+  OpenCode) gets no entry and no lines to add, which would not work either.
+- On Windows, the `graphvein` of a global pnpm install is a `.cmd` file. For these
+  four agents the command asks for an install with npm, as it does from `npx`.
+- Before the new file takes the old one's place, the old one is read once more:
+  these agents write to their files while they run. A write also deletes
+  `FILE.graphvein-PID` files older than a day whose process is gone: a stopped
+  run can leave one, with the whole settings in it.
+- An editor is found by its program. Settings and extensions that an uninstalled
+  one left behind say nothing (tried on Windows, 2027-01-01).
+- The list names the editors it finds. VS Code stands there without being found
+  only when VS Code Insiders is not found either.
+- In WSL the command of the editor on Windows does not count, because it reads
+  the settings on Windows.
+
+### Tried
+
+On Linux with the program built here: VS Code 1.151.0 (code-server 4.151.0)
+lists the entry of both files, and starts the server of the first after the
+question of trust. VS Code 1.141.0 (code-server 4.141.0) lists and starts the
+entry of the profile's file, and does not list one in `mcp-config.json`. The extension Kilo Code 7.9.1 shows it as connected, and the
+extension Cline 4.1.30 starts it. GitHub Copilot CLI 1.0.128, Kilo CLI 7.9.1 and
+the package `@cline/core` 0.2.3 list it.
+
+On Windows 11 (2027-01-01): VS Code Insiders starts the entry of the shared file and
+finds 18 tools, the extension Cline 4.1.30 lists the same 18, and Kilo Code 7.11.3 shows
+it as connected. `--remove` left Cline's file as it was, and an empty `mcp` in Kilo
+Code's. npm replaced the program while VS Code Insiders ran it: it ended without an error and
+warned that it could not delete the old one.
+
+### Known gaps
+
+- The normal VS Code of Microsoft and macOS were not tried.
+- Whether the user switched the server off inside VS Code, or trusts a folder, is
+  not visible in a file. For an entry in the folder the text says that VS Code
+  needs the trust.
+- Whether the five older agents can start the `.cmd` file of a pnpm install on
+  Windows was not tried; they get it as before.
+- Two runs at the same moment can both say "Done" while one entry is missing.
+- An editor in another place than its installers use, without its command on the
+  `PATH`, has no known version. `--user-data-dir` and `--extensions-dir` are not
+  seen either.
+- Cline Nightly and VSCodium are not looked for.

@@ -60,11 +60,17 @@ func Checked(source []byte, payloads ...[]byte) ([][]byte, error) {
 	out := make([][]byte, len(payloads))
 	for i, data := range payloads {
 		out[i] = mask(data, text, literals)
-		back, err := Restore(out[i], source)
-		if err != nil {
+		rest := data
+		if err := restore(out[i], source, func(part []byte) error {
+			if !bytes.HasPrefix(rest, part) {
+				return errors.New("the masked facts do not read back")
+			}
+			rest = rest[len(part):]
+			return nil
+		}); err != nil {
 			return nil, err
 		}
-		if !bytes.Equal(back, data) {
+		if len(rest) > 0 {
 			return nil, errors.New("the masked facts do not read back")
 		}
 	}
@@ -119,6 +125,9 @@ func replaceCut(data []byte, source string, literals []secretclass.Literal) []by
 		if n < cutPrefix {
 			continue
 		}
+		if last == 0 {
+			out.Grow(len(data) + len(data)/8)
+		}
 		out.Write(data[last:i])
 		out.WriteString(marker(l.Start, n))
 		last = i + n
@@ -167,15 +176,15 @@ func replace(data []byte, source string, literals []secretclass.Literal, strong 
 	}
 	replacer := strings.NewReplacer(list...)
 	var out bytes.Buffer
-	out.Grow(len(data))
+	out.Grow(len(data) + len(data)/8)
 	// The markers of an earlier pass are left alone.
 	for len(data) > 0 {
 		i := bytes.Index(data, []byte(markerOpen))
 		if i < 0 {
-			out.WriteString(replacer.Replace(string(data)))
+			replacer.WriteString(&out, string(data)) // a Buffer gives no error
 			break
 		}
-		out.WriteString(replacer.Replace(string(data[:i])))
+		replacer.WriteString(&out, string(data[:i]))
 		end := i + bytes.Index(data[i:], []byte(markerClose)) + len(markerClose)
 		out.Write(data[i:end])
 		data = data[end:]
@@ -199,25 +208,39 @@ func Restore(data, source []byte) ([]byte, error) {
 	}
 	var out bytes.Buffer
 	out.Grow(len(data) + len(data)/8)
+	if err := restore(data, source, func(part []byte) error {
+		_, err := out.Write(part)
+		return err
+	}); err != nil {
+		return nil, err
+	}
+	return out.Bytes(), nil
+}
+
+// restore gives the parts of what Restore returns, one after the other.
+func restore(data, source []byte, give func([]byte) error) error {
 	for {
 		i := bytes.Index(data, []byte(markerOpen))
 		if i < 0 {
-			out.Write(data)
-			return out.Bytes(), nil
+			return give(data)
 		}
-		out.Write(data[:i])
+		if err := give(data[:i]); err != nil {
+			return err
+		}
 		data = data[i+len(markerOpen):]
 		end := bytes.Index(data, []byte(markerClose))
 		if end < 0 {
-			return nil, ErrRestore
+			return ErrRestore
 		}
 		from, length, ok := strings.Cut(string(data[:end]), ":")
 		start, err1 := strconv.Atoi(from)
 		n, err2 := strconv.Atoi(length)
 		if !ok || err1 != nil || err2 != nil || start < 0 || n < 0 || start > len(source) || n > len(source)-start {
-			return nil, fmt.Errorf("%w (position %s)", ErrRestore, data[:end])
+			return fmt.Errorf("%w (position %s)", ErrRestore, data[:end])
 		}
-		out.WriteString(quoted(string(source[start : start+n])))
+		if err := give([]byte(quoted(string(source[start : start+n])))); err != nil {
+			return err
+		}
 		data = data[end+len(markerClose):]
 	}
 }

@@ -2,15 +2,22 @@
   "diagnostics": [
     {
       "code": "unresolved_calls",
+      "file": "backend.ts",
+      "message": "3 calls could not be resolved without a type checker (external=1, unknown=2)",
+      "severity": "info",
+      "type": "diagnostic"
+    },
+    {
+      "code": "unresolved_calls",
       "file": "opaque/app.ts",
-      "message": "4 calls could not be resolved without a type checker (external=0, unknown=4)",
+      "message": "6 calls could not be resolved without a type checker (external=2, unknown=4)",
       "severity": "info",
       "type": "diagnostic"
     },
     {
       "code": "unresolved_calls",
       "file": "unknown-prefix/app.ts",
-      "message": "4 calls could not be resolved without a type checker (external=0, unknown=4)",
+      "message": "6 calls could not be resolved without a type checker (external=2, unknown=4)",
       "severity": "info",
       "type": "diagnostic"
     }
@@ -608,10 +615,43 @@
     },
     {
       "attributes": {
+        "handed_over": [
+          {
+            "column": 41,
+            "line": 4,
+            "to": "app.get"
+          },
+          {
+            "column": 41,
+            "line": 5,
+            "to": "app.get"
+          }
+        ],
         "precision": "precise",
-        "unresolved_calls_external": 0,
-        "unresolved_calls_unknown": 0,
-        "unresolved_unknown_call_sites": []
+        "unresolved_calls_external": 1,
+        "unresolved_calls_unknown": 2,
+        "unresolved_unknown_call_sites": [
+          {
+            "caller": null,
+            "name": "get",
+            "span": {
+              "end_column": 49,
+              "end_line": 4,
+              "start_column": 0,
+              "start_line": 4
+            }
+          },
+          {
+            "caller": null,
+            "name": "get",
+            "span": {
+              "end_column": 49,
+              "end_line": 5,
+              "start_column": 0,
+              "start_line": 5
+            }
+          }
+        ]
       },
       "content_hash": "sha256:53433acb6d9656f5dd22a16e8e12f30e0907d54e7bec97814ba7b4d46bf5998c",
       "file": "backend.ts",
@@ -630,8 +670,15 @@
     },
     {
       "attributes": {
+        "handed_over": [
+          {
+            "column": 36,
+            "line": 3,
+            "to": "withInterceptors"
+          }
+        ],
         "precision": "precise",
-        "unresolved_calls_external": 0,
+        "unresolved_calls_external": 2,
         "unresolved_calls_unknown": 4,
         "unresolved_unknown_call_sites": [
           {
@@ -715,8 +762,15 @@
     },
     {
       "attributes": {
+        "handed_over": [
+          {
+            "column": 36,
+            "line": 3,
+            "to": "withInterceptors"
+          }
+        ],
         "precision": "precise",
-        "unresolved_calls_external": 0,
+        "unresolved_calls_external": 2,
         "unresolved_calls_unknown": 4,
         "unresolved_unknown_call_sites": [
           {

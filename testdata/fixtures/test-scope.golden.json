@@ -7,6 +7,25 @@
         {
           "file": "check.spec.ts",
           "span": {
+            "end_column": 23,
+            "end_line": 2,
+            "start_column": 2,
+            "start_line": 2
+          }
+        }
+      ],
+      "kind": "calls_route",
+      "provenance": "inferred",
+      "source": "client_call:check.spec.ts#testSend.GET%20%27%2Ft011g%2Fmixed%27",
+      "target": "route:t011g_backend.py#GET%20%2Ft011g%2Fmixed",
+      "type": "edge"
+    },
+    {
+      "confidence": 0.9,
+      "evidence": [
+        {
+          "file": "check.spec.ts",
+          "span": {
             "end_column": 22,
             "end_line": 3,
             "start_column": 2,
@@ -17,7 +36,7 @@
       "kind": "calls_route",
       "provenance": "inferred",
       "source": "client_call:check.spec.ts#testSend.GET%20%27%2Ft011g%2Fonly%27",
-      "target": "route:tests/test_apps.py#GET%20%2Ft011g%2Fonly",
+      "target": "route:t011g_backend.py#ANY%20%2Ft011g%2Fonly",
       "type": "edge"
     },
     {
@@ -36,7 +55,7 @@
       "kind": "calls_route",
       "provenance": "inferred",
       "source": "client_call:check.spec.ts#throughWrapper.GET%20%27%2Ft011g%2Fonly%27",
-      "target": "route:tests/test_apps.py#GET%20%2Ft011g%2Fonly",
+      "target": "route:t011g_backend.py#ANY%20%2Ft011g%2Fonly",
       "type": "edge"
     },
     {
@@ -106,21 +125,20 @@
         "method": "GET",
         "paths": [
           {
-            "candidate_count": 2,
+            "candidate_count": 0,
             "candidates": [
-              "route:t011g_backend.py#GET%20%2Ft011g%2Fmixed",
-              "route:tests/test_apps.py#GET%20%2Ft011g%2Fmixed"
+              "route:t011g_backend.py#GET%20%2Ft011g%2Fmixed"
             ],
             "conditional": false,
-            "match": null,
+            "match": "exact",
             "origin": null,
             "resolution": "literal",
-            "status": "ambiguous",
+            "status": "linked",
             "template": "/t011g/mixed"
           }
         ],
         "scope": "test",
-        "status": "ambiguous",
+        "status": "linked",
         "url_expression": "'/t011g/mixed'",
         "wrapper": null
       },
@@ -148,7 +166,7 @@
           {
             "candidate_count": 0,
             "candidates": [
-              "route:tests/test_apps.py#GET%20%2Ft011g%2Fonly"
+              "route:t011g_backend.py#ANY%20%2Ft011g%2Fonly"
             ],
             "conditional": false,
             "match": "exact",
@@ -187,7 +205,7 @@
           {
             "candidate_count": 0,
             "candidates": [
-              "route:tests/test_apps.py#GET%20%2Ft011g%2Fonly"
+              "route:t011g_backend.py#ANY%20%2Ft011g%2Fonly"
             ],
             "conditional": false,
             "match": "exact",

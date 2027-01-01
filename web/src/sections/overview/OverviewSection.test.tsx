@@ -13,8 +13,12 @@ import type { Cause, UnreadFetcher } from "@/api/unread";
 import type { RequestResult } from "@/hooks/useApiRequest";
 import { LabelProvider } from "@/hooks/useLabels";
 import type { StatusView } from "@/hooks/useStatus";
-import { DEFAULT_SHOW, buildMap } from "@/sections/architecture/model";
-import { ENTRY_CALLERS, InterfacesCard, OverviewSection, callsNote, callsTitle, cardLines, componentChips, entryLine, hiddenRootLines, linksIntoLibraries } from "@/sections/overview/OverviewSection";
+import { DEFAULT_SHOW } from "@/sections/architecture/model";
+import { ENTRY_CALLERS, InterfacesCard, OverviewSection, callsNote, callsTitle, entryLine, hiddenRootLines } from "@/sections/overview/OverviewSection";
+import { buildParts } from "@/sections/architecture/layers/parts";
+import { planLayers } from "@/sections/architecture/layers/rules";
+import { linkWord } from "@/sections/architecture/layers/words";
+import { componentChips, mainLinks } from "@/sections/overview/PartsCard";
 import { endpointsGolden, fakeClient } from "@/test/apiFixtures";
 import { archGolden, bandAnswer, fakeArchClient } from "@/test/architectureFixtures";
 import { goldenStatus } from "@/test/fixtures";
@@ -77,45 +81,47 @@ describe("OverviewSection", () => {
     expect(screen.getByTestId("overview-page").textContent).not.toMatch(/\d files ·.*indexed/);
   });
 
-  it("lists the components on the default map, the libraries in its band and the hidden ones", async () => {
-    page();
-    const parts = await screen.findByTestId("overview-parts");
-    await within(parts).findAllByTestId("overview-component");
-    // Nine components are drawn as cards (seven libraries in the band, three hidden).
-    expect(within(parts).getAllByTestId("overview-component")).toHaveLength(9);
-    expect(parts.textContent).toContain("9 components on the map · 7 workspace libraries in the band · 3 links");
-    expect(within(parts).getByTestId("overview-libraries").textContent).toContain("in the band below the cards");
-    expect(within(parts).getByTestId("overview-libraries").textContent).toContain("7 packages");
-    expect(within(parts).getByTestId("overview-libraries").textContent).toContain("2 edges in");
-    // Libraries are on by default (T067): the note never says the map draws no line.
-    const note = within(parts).getByTestId("overview-libraries-note").textContent;
-    expect(note).toContain("2 in-process edges end in the workspace libraries (2 from web). The map draws them as lines into the libraries band below the cards. Libraries band");
-    expect(note).not.toContain("no line");
-    expect(note).not.toContain("folded");
-    expect(within(parts).getByRole("link", { name: "Libraries band" }).getAttribute("href")).toBe("#/architecture");
-    expect(parts.innerHTML).not.toContain("show=libraries");
-    expect(within(parts).getByTestId("overview-hidden").textContent).toBe("Hidden on the map: tests 1 component · docs 1 component · configured 1 component");
+  it("names the extractor that made the index, not the present one", async () => {
+    const fresh = goldenStatus("fresh");
+    page({ status: { kind: "ok", status: { ...fresh, extractor: { ...fresh.extractor, indexed: "extractors-1" } } } });
+    await screen.findByTestId("overview-title");
+    expect(screen.getByTestId("overview-run").textContent).toMatch(/^indexed .* · extractors-1$/);
   });
 
-  it("lists only the lines between two cards, and a map whose lines all end in the band points to the band", async () => {
-    const r = bandAnswer("pdfcraft");
-    const band = buildMap(r, DEFAULT_SHOW, null).edges.filter((e) => e.band !== undefined);
-    expect(band.length).toBeGreaterThan(0);
-    expect(cardLines(r).every((e) => e.band === undefined)).toBe(true);
-    // Every line of this answer ends in the band: no card-to-card line.
-    const noCardLines = { ...r, links: r.links.filter((l) => band.some((e) => e.links.includes(l))) };
-    expect(cardLines(noCardLines)).toEqual([]);
-    render(
-      <LabelProvider fetcher={() => Promise.resolve({ api_version: 0, labels: null, error: null })}>
-        <OverviewSection status={OK} summary={ok(summaryGolden("fixture"))} client={fakeClient()} architectureClient={{ ...fakeArchClient("components"), overview: () => Promise.resolve(noCardLines) }} unreadFetcher={unread(CAUSES)} />
-      </LabelProvider>,
-    );
-    const note = await screen.findByTestId("overview-libraries-note");
-    expect(note.textContent).not.toContain("no line");
-    expect(screen.queryByTestId("overview-links")).toBeNull();
-    const start = screen.getByTestId("overview-start");
-    expect(within(start).getByRole("link", { name: "How the components use the libraries" }).getAttribute("href")).toBe("#/architecture");
-    expect(start.textContent).toContain("the map's libraries band");
+  it("lists a few parts as rows with the map's role", async () => {
+    page();
+    const parts = await screen.findByTestId("overview-parts");
+    const rows = await within(parts).findAllByTestId("overview-component");
+    expect(rows[0]?.textContent).toMatch(/^appDesktop app.*files?$/);
+  });
+
+  it("lists more parts by the map's layers, with the packages as one number", async () => {
+    const few = archGolden("components");
+    const server = few.components.find((c) => c.role.id === "server");
+    const kit = few.components.find((c) => c.role.id === "package");
+    if (server === undefined || kit === undefined) throw new Error("fixture");
+    const like = (c: typeof server, n: number, name: string) => Array.from({ length: n }, (_, i) => ({ ...c, id: `${name}${String(i)}`, name: `${name}${String(i)}`, directory: `${name}${String(i)}` }));
+    const r = { ...few, components: [...few.components, ...like(server, 5, "svc"), ...like(kit, 6, "kit")] };
+    render(<OverviewSection status={OK} summary={ok(summaryGolden("fixture"))} client={fakeClient()} architectureClient={{ ...fakeArchClient("components"), overview: () => Promise.resolve(r) }} unreadFetcher={unread(CAUSES)} />);
+    const parts = await screen.findByTestId("overview-parts");
+    const layers = await within(parts).findByTestId("overview-layers");
+    const plan = planLayers(buildParts({ ...r, folders: null }, DEFAULT_SHOW), true).layers.map((l) => l.title);
+    const titles = [...layers.querySelectorAll("dt")].map((e) => e.textContent.replace(/ \d+$/, ""));
+    // The map's order and words, without the layers that are only counted.
+    expect(titles).toEqual(plan.filter((t) => titles.includes(t)));
+    expect(titles).toContain("Backend");
+    expect(within(parts).getByTestId("overview-counted").textContent).toMatch(/Packages \d+/);
+    expect(parts.textContent).not.toMatch(/band|in-process|edge|librar/i);
+    expect(within(parts).getAllByRole("link").map((a) => a.textContent)).toEqual(["Open the map"]);
+    expect(screen.getByTestId("overview-start").textContent).toContain("How the parts connect");
+  });
+
+  it("names the largest link of each kind with the map's words", () => {
+    const m = buildParts({ ...bandAnswer("pdfcraft"), folders: null }, DEFAULT_SHOW);
+    const links = mainLinks(m);
+    expect(links.length).toBeGreaterThan(0);
+    expect(links.length).toBeLessThanOrEqual(5);
+    for (const l of links.filter((x) => linkWord(x) === "Calls").slice(0, 1)) expect(l.count).toBe(Math.max(...m.links.filter((x) => x.kind === "code").map((x) => x.count)));
   });
 
   it("leads to Security with the first entry of its list, and has no line without its facts", async () => {
@@ -137,7 +143,7 @@ describe("OverviewSection", () => {
   it("gives each transport its numbers and the empty ones one 'none found' line", async () => {
     page();
     const card = await screen.findByTestId("overview-transport-http");
-    expect(card.textContent).toContain("9HTTP routes · express");
+    expect(card.textContent).toContain("9HTTP routes · Express");
     expect(card.textContent).toContain("18client calls");
     expect(card.textContent).toContain("9linked to a route (50 %)");
     expect(card.textContent).toContain("5routes with no linked caller in production");
@@ -160,7 +166,7 @@ describe("OverviewSection", () => {
     page({ client: { ...fakeClient(), endpoints: () => Promise.resolve(emptyEndpoints()) } });
     const none = await screen.findByTestId("overview-no-interfaces");
     // The API page's sentence (T065), without its Include tests hint.
-    expect(none.textContent).toBe("No HTTP routes or client calls, Tauri IPC commands or invoke sites or server actions or action uses found in the indexed production files.");
+    expect(none.textContent).toBe("No HTTP routes or client calls, Tauri commands or Electron channels or server actions or action uses found in the indexed production files.");
     expect(screen.getByTestId("overview-interfaces").textContent).not.toContain("in this repository");
   });
 
@@ -212,7 +218,7 @@ describe("OverviewSection", () => {
     expect(row.getAttribute("href")).toBe("#/unread?cause=route_paths");
     expect(within(card).getByRole("heading").textContent).toBe("What Graphvein couldn't read");
     expect(within(card).getByText("444 files are in formats Graphvein doesn't read")).toBeTruthy();
-    expect(asked).toEqual([{ scope: "production", limit: 1 }]);
+    expect(asked).toEqual([{ scope: "production", limit: 1, asOfRun: true }]);
   });
 
   it("names at most five causes, those of 'Also not read' last, and links to the others", async () => {
@@ -240,12 +246,6 @@ describe("OverviewSection", () => {
 });
 
 describe("overview helpers", () => {
-  it("linksIntoLibraries counts the links into folded libraries per source", () => {
-    const r = archGolden("components");
-    const into = linksIntoLibraries(r);
-    expect(into.reduce((a, b) => a + b.count, 0)).toBe(r.libraries.links_in);
-  });
-
   it("hiddenRootLines names the calls of a root whose component the map hides", () => {
     const t = endpointsGolden("api-endpoints-production").transports[0];
     if (t === undefined) throw new Error("no transport");
@@ -288,20 +288,19 @@ describe("overview helpers", () => {
       </LabelProvider>,
     );
     const interfaces = await screen.findByTestId("overview-interfaces");
-    const lines = await within(interfaces).findByTestId("not-read-frameworks");
-    expect(lines.textContent).toContain("Hono found in 2 manifests, not read");
+    const lines = await within(interfaces).findByTestId("not-read-overview");
+    expect(lines.textContent).toMatch(/^Found, not read: Hono, .+ and \d+ more$/);
     expect(lines.textContent).not.toContain("Mongoose");
-    expect(within(lines).getByText("Hono found in 2 manifests, not read").getAttribute("title")).toContain("api/package.json, web/package.json");
-    const data = within(screen.getByTestId("overview-data")).getByTestId("not-read-frameworks");
+    const data = within(screen.getByTestId("overview-data")).getByTestId("not-read-overview-data");
     expect(data.textContent).toBe(
-      "Doctrine ORM found in 1 manifest, not readHibernate found in 1 manifest, not readMongoose found in 1 manifest, not readMyBatis found in 1 manifest, not readPeewee found in 1 manifest, not readSpring Data JPA found in 1 manifest, not read",
+      "Found, not read: Doctrine ORM (declared in 1 manifest), Hibernate (declared in 1 manifest), Mongoose (declared in 1 manifest), MyBatis (declared in 1 manifest), Peewee (declared in 1 manifest), Spring Data JPA (declared in 1 manifest). Their tables and queries are not shown.",
     );
   });
 
   it("shows no framework line for a repository that declares none (T084)", async () => {
     page();
     await screen.findByTestId("overview-transport-http");
-    expect(screen.queryByTestId("not-read-frameworks")).toBeNull();
+    expect(screen.queryByTestId("not-read-overview")).toBeNull();
   });
 });
 
@@ -333,9 +332,9 @@ describe("Interfaces card: CLI commands and MCP tools (EF-40, EF-41, EF-42)", ()
     const r = withEntries();
     // The root command is the program, not one of its commands (T104
     // review RG, D5).
-    expect(r.entry_transports.map(entryLine)).toEqual(["program entry-tool with 2 commands (cobra)", "2 MCP tools (fastmcp, mcp_python)"]);
+    expect(r.entry_transports.map(entryLine)).toEqual(["program entry-tool with 2 commands (Cobra)", "2 MCP tools (FastMCP, MCP Python SDK)"]);
     render(<InterfacesCard request={ok(r)} arch={null} />);
-    expect(screen.getByTestId("overview-entry-cli").textContent).toBe("program entry-tool with 2 commands (cobra)");
+    expect(screen.getByTestId("overview-entry-cli").textContent).toBe("program entry-tool with 2 commands (Cobra)");
     expect(screen.getByTestId("overview-entry-points").textContent).toContain(ENTRY_CALLERS);
     expect(screen.getByTestId("overview-entry-points").textContent).not.toMatch(/never|linked/i);
   });
@@ -344,13 +343,13 @@ describe("Interfaces card: CLI commands and MCP tools (EF-40, EF-41, EF-42)", ()
     const r = parseEndpoints(structuredClone(cliTiers));
     const cli = r.entry_transports[0];
     if (cli === undefined) throw new Error("no CLI summary");
-    expect(entryLine(cli)).toBe("program entry-tool with 2 commands (cobra), 1 with inferred details + 2 inferred (assumptions shown)");
+    expect(entryLine(cli)).toBe("program entry-tool with 2 commands (Cobra), 1 with inferred details + 2 inferred (assumptions shown)");
     // Several programs are counted; rows without a proven root count as
     // commands.
     const two = { ...cli, fact_count: cli.fact_count + 1, endpoints: [...cli.endpoints, { ...cli.endpoints[0], id: "x", program: "other" } as (typeof cli.endpoints)[number]] };
-    expect(entryLine(two)).toBe("2 programs with 2 commands (cobra), 1 with inferred details + 2 inferred (assumptions shown)");
+    expect(entryLine(two)).toBe("2 programs with 2 commands (Cobra), 1 with inferred details + 2 inferred (assumptions shown)");
     const noRoot = { ...cli, fact_count: 2, refined_count: 0, endpoints: cli.endpoints.filter((e) => e.transport === "cli" && e.path.length > 0) };
-    expect(entryLine(noRoot)).toBe("2 command-line commands (cobra) + 2 inferred (assumptions shown)");
+    expect(entryLine(noRoot)).toBe("2 command-line commands (Cobra) + 2 inferred (assumptions shown)");
     const onlyInferred = { ...cli, fact_count: 0, endpoints: cli.endpoints.filter((e) => e.tier !== "fact") };
     expect(entryLine(onlyInferred)).toBe("2 inferred command-line commands (assumptions shown)");
     render(<InterfacesCard request={ok({ ...endpointsGolden("api-endpoints-production"), entry_transports: [onlyInferred] })} arch={null} />);
@@ -364,7 +363,7 @@ describe("Interfaces card: CLI commands and MCP tools (EF-40, EF-41, EF-42)", ()
     expect(entryLine(rootOnly)).toBe("program mmdc (inferred, assumptions shown)");
     // Beside fact records, an inferred root alone is "+ 1 inferred program".
     const besideFacts = { ...noRoot, inferred_count: 1, endpoints: [...noRoot.endpoints.filter((e) => e.tier === "fact"), { ...root, tier: "inferred" as const }] };
-    expect(entryLine(besideFacts)).toBe("2 command-line commands (cobra) + 1 inferred program (assumptions shown)");
+    expect(entryLine(besideFacts)).toBe("2 command-line commands (Cobra) + 1 inferred program (assumptions shown)");
   });
 
   it("shows nothing for transports with no command or tool", () => {

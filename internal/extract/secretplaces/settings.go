@@ -31,12 +31,15 @@ var (
 func (r *reader) pair(name, value string, line int, spaces bool) bool {
 	value = strings.TrimSpace(value)
 	member := given{pos: -1, within: r.within}
+	r.hides.pair(r, name, value, line)
 	if local, replace, ok := r.address(value); ok {
+		r.hides.password(r, line, r.secret)
 		r.add(Place{Row: "SO-3", Form: Address, Name: name, Line: line, Local: local, ToReplace: replace}, member)
 		return true
 	}
 	secret := secretSetting(name)
 	if secret && r.setting(name, value, spaces) {
+		r.hides.text(r, line, name, value)
 		r.add(Place{Row: "SO-6", Form: FixedValue, Name: name, Line: line, ToReplace: asksToReplace(name, value)}, member)
 		return true
 	}
@@ -52,8 +55,10 @@ func (r *reader) pair(name, value string, line int, spaces bool) bool {
 		whole := m[0] == value
 		switch local, replace, ok := r.address(text); {
 		case ok && whole:
+			r.hides.password(r, line, r.secret)
 			r.add(Place{Row: "SO-7", Form: Address, Name: name, Line: line, Setting: setting, Local: local, ToReplace: replace}, member)
-		case (secret && whole || secretSetting(setting)) && r.setting(setting, text, spaces):
+		case (secret && whole || secretSetting(setting)) && !r.saysNone(text) && r.setting(setting, text, spaces):
+			r.hides.text(r, line, setting, text)
 			r.add(Place{Row: "SO-7", Form: FixedValue, Name: name, Line: line, Setting: setting, ToReplace: asksToReplace(setting, text)}, member)
 		default:
 			continue
@@ -80,6 +85,7 @@ func (r *reader) command(text string, line int) {
 			continue // read as a pair above
 		}
 		if local, replace, ok := r.address(m[1]); ok {
+			r.hides.password(r, line, r.secret)
 			r.add(Place{Row: "SO-3", Form: Address, Line: line, Local: local, ToReplace: replace}, noMember)
 		}
 	}
@@ -102,6 +108,10 @@ func (r *reader) lines() {
 	docker := strings.Contains(lower, "dockerfile") || strings.Contains(lower, "containerfile")
 	script := shellFile.MatchString(exampleEnds.ReplaceAllString(r.file, ""))
 	environment := environmentFile(r.file)
+	var shown map[int]bool
+	if script && r.hides == nil {
+		shown = printed(r.source)
+	}
 	for i, text := range strings.Split(r.source, "\n") {
 		line := i + 1
 		trimmed := strings.TrimSpace(text)
@@ -118,6 +128,9 @@ func (r *reader) lines() {
 					r.pair(m[1], unquote(m[3]), line, false)
 					continue
 				}
+			}
+			if shown[line] && !barePair.MatchString(text) {
+				continue // an example that the script prints
 			}
 			r.command(text, line)
 			continue
@@ -178,6 +191,9 @@ func (r *reader) yaml() {
 	w := &yamlWalker{r: r, lines: strings.Split(r.source, "\n"), environment: environmentFile(r.file)}
 	for _, d := range docs {
 		w.walk(d, "")
+		if r.hides != nil {
+			w.hide(d)
+		}
 	}
 }
 

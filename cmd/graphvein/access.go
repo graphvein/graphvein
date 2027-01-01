@@ -15,6 +15,7 @@ import (
 	"github.com/graphvein/graphvein/internal/export"
 	"github.com/graphvein/graphvein/internal/extract/logincheck"
 	"github.com/graphvein/graphvein/internal/projectlink"
+	"github.com/graphvein/graphvein/internal/server"
 	"github.com/graphvein/graphvein/internal/store"
 	"github.com/graphvein/graphvein/internal/storeloc"
 )
@@ -22,8 +23,8 @@ import (
 const accessUsage = "usage: graphvein access [path] [--format csv|json] [--state seen|declared|none-seen|not-known]... [--without-open] [--only-behind-checks] [--project DIR --repository MEMBER] [--out file] [--repository ID]"
 
 // accessCommand writes the login check of every stored route (ADR 0131). It
-// reads the store and graphvein.yaml (access) only: no index run, no source
-// file, no network.
+// reads the store and graphvein.yaml (access), and the file of a function marked
+// as a login check to compare it: no index run, no network.
 func accessCommand(args []string, stdout, stderr io.Writer) int {
 	f := flag.NewFlagSet("access", flag.ContinueOnError)
 	f.SetOutput(stderr)
@@ -71,6 +72,7 @@ func accessCommand(args []string, stdout, stderr io.Writer) int {
 	var (
 		s          store.Store
 		repository string
+		checkout   string
 	)
 	if *project != "" {
 		if len(positional) > 0 {
@@ -78,7 +80,7 @@ func accessCommand(args []string, stdout, stderr io.Writer) int {
 			return 2
 		}
 		var err error
-		if s, repository, opt, err = projectAccess(ctx, *project, *repo, override != nil, opt); err != nil {
+		if s, repository, checkout, opt, err = projectAccess(ctx, *project, *repo, override != nil, opt); err != nil {
 			fmt.Fprintln(stderr, err)
 			return 2
 		}
@@ -92,6 +94,7 @@ func accessCommand(args []string, stdout, stderr io.Writer) int {
 			fmt.Fprintln(stderr, err)
 			return 1
 		}
+		checkout = abs
 		if repository, err = config.ResolveRepository(abs, override); err != nil {
 			fmt.Fprintln(stderr, err)
 			return 2
@@ -117,6 +120,16 @@ func accessCommand(args []string, stdout, stderr io.Writer) int {
 		}
 	}
 	defer s.Close()
+	if len(opt.Access.Checks) > 0 {
+		marks, err := server.NewTextMarks(ctx, s, repository, checkout)
+		if err == nil {
+			opt.Access, err = marks.Access(opt.Access)
+		}
+		if err != nil {
+			fmt.Fprintln(stderr, err)
+			return 1
+		}
+	}
 	rep, err := access.Read(ctx, s, repository, opt)
 	if err != nil {
 		fmt.Fprintln(stderr, err)
@@ -160,27 +173,27 @@ func accessCommand(args []string, stdout, stderr io.Writer) int {
 
 // projectAccess opens the store of a project and the options with which one
 // of its members is read: its own marks and the links to the other members.
-func projectAccess(ctx context.Context, manifest, repository string, given bool, opt access.Options) (store.Store, string, access.Options, error) {
-	s, member, cfg, _, err := openProjectMember(ctx, manifest, repository, given)
+func projectAccess(ctx context.Context, manifest, repository string, given bool, opt access.Options) (store.Store, string, string, access.Options, error) {
+	s, member, checkout, cfg, _, err := openProjectMember(ctx, manifest, repository, given)
 	if err != nil {
-		return nil, "", opt, err
+		return nil, "", "", opt, err
 	}
 	opt.Access = cfg.Access
 	dir, err := projectDir(manifest)
 	if err != nil {
 		s.Close()
-		return nil, "", opt, err
+		return nil, "", "", opt, err
 	}
 	p, err := config.LoadProject(dir)
 	if err != nil {
 		s.Close()
-		return nil, "", opt, err
+		return nil, "", "", opt, err
 	}
 	v, err := projectlink.ReadView(ctx, s, p)
 	if err != nil {
 		s.Close()
-		return nil, "", opt, err
+		return nil, "", "", opt, err
 	}
 	opt.Across = access.AcrossOf(p.Name, v)
-	return s, member, opt, nil
+	return s, member, checkout, opt, nil
 }

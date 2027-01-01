@@ -6,7 +6,7 @@
     "finished_at": "2026-11-03T14:32:05.123Z",
     "indexer": {
       "name": "graphvein",
-      "version": "extractors-72"
+      "version": "extractors-73"
     }
   },
   "model_list_reasons": [],
@@ -1910,7 +1910,7 @@
               "reasons": [
                 {
                   "migration": "migration:pg-app/migrations/8_unreadable_alter.sql#migration",
-                  "reason": "8_unreadable_alter.sql is applied only if 7_unsupported.sql did not fail (CREATE VIEW may be refused: the columns and types of its query are not proven [contract R1b.P5])",
+                  "reason": "8_unreadable_alter.sql is applied only if 7_unsupported.sql did not fail (CREATE VIEW may be refused: the columns and types of its query are not proven)",
                   "row": "R1b.P5",
                   "span": {
                     "end_column": 31,
@@ -2502,7 +2502,7 @@
               "reasons": [
                 {
                   "migration": "migration:pg-app/migrations/10_reversible.up.sql#migration",
-                  "reason": "10_reversible.up.sql is applied only if 7_unsupported.sql did not fail (CREATE VIEW may be refused: the columns and types of its query are not proven [contract R1b.P5])",
+                  "reason": "10_reversible.up.sql is applied only if 7_unsupported.sql did not fail (CREATE VIEW may be refused: the columns and types of its query are not proven)",
                   "row": "R1b.P5",
                   "span": {
                     "end_column": 37,
@@ -2990,7 +2990,7 @@
               "reasons": [
                 {
                   "migration": "migration:pg-app/migrations/9_unterminated.sql#migration",
-                  "reason": "9_unterminated.sql is applied only if 7_unsupported.sql did not fail (CREATE VIEW may be refused: the columns and types of its query are not proven [contract R1b.P5])",
+                  "reason": "9_unterminated.sql is applied only if 7_unsupported.sql did not fail (CREATE VIEW may be refused: the columns and types of its query are not proven)",
                   "row": "R1b.P5",
                   "span": {
                     "end_column": 31,
@@ -5011,7 +5011,7 @@
               "reasons": [
                 {
                   "migration": "migration:pg-opaque-exists/migrations/2_if_not_exists.sql#migration",
-                  "reason": "2_if_not_exists.sql is applied only if 1_opaque.sql did not fail (the code may run \"CREATE TABLE made (x integer)\", which the pass does not analyse where it runs (row D) [contract O1.P12])",
+                  "reason": "2_if_not_exists.sql is applied only if 1_opaque.sql did not fail (the code may run \"CREATE TABLE made (x integer)\", which the pass does not analyse where it runs)",
                   "row": "O1.P12",
                   "span": {
                     "end_column": 56,
@@ -5033,7 +5033,7 @@
                 },
                 {
                   "migration": "migration:pg-opaque-exists/migrations/2_if_not_exists.sql#migration",
-                  "reason": "CREATE TABLE IF NOT EXISTS may have been skipped over an existing relation; the columns and constraints it writes are unknown [contract M1.P3]",
+                  "reason": "CREATE TABLE IF NOT EXISTS may have been skipped over an existing relation; the columns and constraints it writes are unknown",
                   "row": "M1.P3",
                   "span": {
                     "end_column": 56,
@@ -5044,7 +5044,7 @@
                 },
                 {
                   "migration": "migration:pg-opaque-exists/migrations/2_if_not_exists.sql#migration",
-                  "reason": "a conditional CREATE over a name code may have created: the object may be the code's [contract M1.P12]",
+                  "reason": "a conditional CREATE over a name code may have created: the object may be the code's",
                   "row": "M1.P12",
                   "span": {
                     "end_column": 56,
@@ -5098,7 +5098,7 @@
               "reasons": [
                 {
                   "migration": "migration:pg-opaque-exists/migrations/2_if_not_exists.sql#migration",
-                  "reason": "2_if_not_exists.sql is applied only if 1_opaque.sql did not fail (the code may run \"CREATE TABLE made (x integer)\", which the pass does not analyse where it runs (row D) [contract O1.P12])",
+                  "reason": "2_if_not_exists.sql is applied only if 1_opaque.sql did not fail (the code may run \"CREATE TABLE made (x integer)\", which the pass does not analyse where it runs)",
                   "row": "O1.P12",
                   "span": {
                     "end_column": 46,
@@ -5120,7 +5120,7 @@
                 },
                 {
                   "migration": "migration:pg-opaque-exists/migrations/2_if_not_exists.sql#migration",
-                  "reason": "CREATE TABLE IF NOT EXISTS may have been skipped over an existing relation; the columns and constraints it writes are unknown [contract M1.P3]",
+                  "reason": "CREATE TABLE IF NOT EXISTS may have been skipped over an existing relation; the columns and constraints it writes are unknown",
                   "row": "M1.P3",
                   "span": {
                     "end_column": 46,
@@ -5232,7 +5232,7 @@
               "reasons": [
                 {
                   "migration": "migration:pg-opaque-exists/migrations/2_if_not_exists.sql#migration",
-                  "reason": "2_if_not_exists.sql is applied only if 1_opaque.sql did not fail (the code may run \"CREATE TABLE made (x integer)\", which the pass does not analyse where it runs (row D) [contract O1.P12])",
+                  "reason": "2_if_not_exists.sql is applied only if 1_opaque.sql did not fail (the code may run \"CREATE TABLE made (x integer)\", which the pass does not analyse where it runs)",
                   "row": "O1.P12",
                   "span": {
                     "end_column": 32,
@@ -7578,7 +7578,7 @@
                 },
                 {
                   "migration": "migration:pg-rev2-columns/migrations/2_indexes.sql#migration",
-                  "reason": "DROP INDEX public.ledger_memo_idx may have dropped index ledger_memo_idx, which is no longer stated [contract M7.P3]",
+                  "reason": "DROP INDEX public.ledger_memo_idx may have dropped index ledger_memo_idx, which is no longer stated",
                   "row": "M7.P3",
                   "span": {
                     "end_column": 44,
@@ -8077,7 +8077,7 @@
               "reasons": [
                 {
                   "migration": "migration:pg-rev2-relations/migrations/3_after.sql#migration",
-                  "reason": "3_after.sql is applied only if 2_type_conflict.sql did not fail (an unqualified CREATE may be refused or land in another schema: the \"$user\" entry of the default search_path may name a schema the set created (the current user's name is not known, E4) [contract O3.P13])",
+                  "reason": "3_after.sql is applied only if 2_type_conflict.sql did not fail (an unqualified CREATE may be refused or land in another schema: the \"$user\" entry of the default search_path may name a schema the set created (the current user's name is not known, E4))",
                   "row": "O3.P13",
                   "span": {
                     "end_column": 37,
@@ -8444,7 +8444,7 @@
                 },
                 {
                   "migration": "migration:pg-rev2-relations/migrations/3_after.sql#migration",
-                  "reason": "3_after.sql is applied only if 2_type_conflict.sql did not fail (an unqualified CREATE may be refused or land in another schema: the \"$user\" entry of the default search_path may name a schema the set created (the current user's name is not known, E4) [contract O3.P13])",
+                  "reason": "3_after.sql is applied only if 2_type_conflict.sql did not fail (an unqualified CREATE may be refused or land in another schema: the \"$user\" entry of the default search_path may name a schema the set created (the current user's name is not known, E4))",
                   "row": "O3.P13",
                   "span": {
                     "end_column": 25,
@@ -8573,7 +8573,7 @@
               "reasons": [
                 {
                   "migration": "migration:pg-rev2-relations/migrations/2_type_conflict.sql#migration",
-                  "reason": "2_type_conflict.sql may fail as a whole (an unqualified CREATE may be refused or land in another schema: the \"$user\" entry of the default search_path may name a schema the set created (the current user's name is not known, E4) [contract O3.P13]), so its changes to this table may not apply",
+                  "reason": "2_type_conflict.sql may fail as a whole (an unqualified CREATE may be refused or land in another schema: the \"$user\" entry of the default search_path may name a schema the set created (the current user's name is not known, E4)), so its changes to this table may not apply",
                   "row": "O3.P13",
                   "span": {
                     "end_column": 39,
@@ -9210,7 +9210,7 @@
               "reasons": [
                 {
                   "migration": "migration:pg-rev2-schema/migrations/1_schema.sql#migration",
-                  "reason": "1_schema.sql may fail as a whole (an unqualified CREATE may be refused or land in another schema: the \"$user\" entry of the default search_path may name a schema the set created (the current user's name is not known, E4) [contract O3.P13]), so its changes to this table may not apply",
+                  "reason": "1_schema.sql may fail as a whole (an unqualified CREATE may be refused or land in another schema: the \"$user\" entry of the default search_path may name a schema the set created (the current user's name is not known, E4)), so its changes to this table may not apply",
                   "row": "O3.P13",
                   "span": {
                     "end_column": 39,
@@ -9339,7 +9339,7 @@
               "reasons": [
                 {
                   "migration": "migration:pg-rev2-schema/migrations/1_schema.sql#migration",
-                  "reason": "1_schema.sql may fail as a whole (an unqualified CREATE may be refused or land in another schema: the \"$user\" entry of the default search_path may name a schema the set created (the current user's name is not known, E4) [contract O3.P13]), so its changes to this table may not apply",
+                  "reason": "1_schema.sql may fail as a whole (an unqualified CREATE may be refused or land in another schema: the \"$user\" entry of the default search_path may name a schema the set created (the current user's name is not known, E4)), so its changes to this table may not apply",
                   "row": "O3.P13",
                   "span": {
                     "end_column": 32,
@@ -9571,7 +9571,7 @@
               "reasons": [
                 {
                   "migration": "migration:pg-rev2-schema/migrations/1_schema.sql#migration",
-                  "reason": "1_schema.sql may fail as a whole (an unqualified CREATE may be refused or land in another schema: the \"$user\" entry of the default search_path may name a schema the set created (the current user's name is not known, E4) [contract O3.P13]), so its changes to this table may not apply",
+                  "reason": "1_schema.sql may fail as a whole (an unqualified CREATE may be refused or land in another schema: the \"$user\" entry of the default search_path may name a schema the set created (the current user's name is not known, E4)), so its changes to this table may not apply",
                   "row": "O3.P13",
                   "span": {
                     "end_column": 32,
@@ -11444,7 +11444,7 @@
               "reasons": [
                 {
                   "migration": "migration:pg-search-path/migrations/2_switch.sql#migration",
-                  "reason": "2_switch.sql may fail as a whole (an unqualified CREATE may be refused or land in another schema: search_path entry \"app\" may or may not name an existing schema [contract O3.P13]), so its changes to this table may not apply",
+                  "reason": "2_switch.sql may fail as a whole (an unqualified CREATE may be refused or land in another schema: search_path entry \"app\" may or may not name an existing schema), so its changes to this table may not apply",
                   "row": "O3.P13",
                   "span": {
                     "end_column": 40,
@@ -11712,7 +11712,7 @@
                 },
                 {
                   "migration": "migration:pg-search-path/migrations/2_switch.sql#migration",
-                  "reason": "2_switch.sql may fail as a whole (an unqualified CREATE may be refused or land in another schema: search_path entry \"app\" may or may not name an existing schema [contract O3.P13]), so its changes to this table may not apply",
+                  "reason": "2_switch.sql may fail as a whole (an unqualified CREATE may be refused or land in another schema: search_path entry \"app\" may or may not name an existing schema), so its changes to this table may not apply",
                   "row": "O3.P13",
                   "span": {
                     "end_column": 39,
@@ -11981,7 +11981,7 @@
               "reasons": [
                 {
                   "migration": "migration:pg-search-path/migrations/2_switch.sql#migration",
-                  "reason": "2_switch.sql may fail as a whole (an unqualified CREATE may be refused or land in another schema: search_path entry \"app\" may or may not name an existing schema [contract O3.P13]), so its changes to this table may not apply",
+                  "reason": "2_switch.sql may fail as a whole (an unqualified CREATE may be refused or land in another schema: search_path entry \"app\" may or may not name an existing schema), so its changes to this table may not apply",
                   "row": "O3.P13",
                   "span": {
                     "end_column": 31,
@@ -12190,7 +12190,7 @@
               "reasons": [
                 {
                   "migration": "migration:pg-search-path/migrations/2_switch.sql#migration",
-                  "reason": "2_switch.sql may fail as a whole (an unqualified CREATE may be refused or land in another schema: search_path entry \"app\" may or may not name an existing schema [contract O3.P13]), so its changes to this table may not apply",
+                  "reason": "2_switch.sql may fail as a whole (an unqualified CREATE may be refused or land in another schema: search_path entry \"app\" may or may not name an existing schema), so its changes to this table may not apply",
                   "row": "O3.P13",
                   "span": {
                     "end_column": 62,
@@ -12673,7 +12673,7 @@
               "reasons": [
                 {
                   "migration": "migration:pg-select-into/migrations/3_after.sql#migration",
-                  "reason": "3_after.sql is applied only if 1_into.sql did not fail (SELECT INTO may be refused: the columns and types of its query are not proven [contract R1b.P5])",
+                  "reason": "3_after.sql is applied only if 1_into.sql did not fail (SELECT INTO may be refused: the columns and types of its query are not proven)",
                   "row": "R1b.P5",
                   "span": {
                     "end_column": 40,
@@ -12791,7 +12791,7 @@
               "reasons": [
                 {
                   "migration": "migration:pg-select-into/migrations/2_refused.sql#migration",
-                  "reason": "2_refused.sql is applied only if 1_into.sql did not fail (SELECT INTO may be refused: the columns and types of its query are not proven [contract R1b.P5])",
+                  "reason": "2_refused.sql is applied only if 1_into.sql did not fail (SELECT INTO may be refused: the columns and types of its query are not proven)",
                   "row": "R1b.P5",
                   "span": {
                     "end_column": 41,
@@ -12862,7 +12862,7 @@
               "reasons": [
                 {
                   "migration": "migration:pg-select-into/migrations/1_into.sql#migration",
-                  "reason": "1_into.sql may fail as a whole (SELECT INTO may be refused: the columns and types of its query are not proven [contract R1b.P5]), so its changes to this table may not apply",
+                  "reason": "1_into.sql may fail as a whole (SELECT INTO may be refused: the columns and types of its query are not proven), so its changes to this table may not apply",
                   "row": "R1b.P5",
                   "span": {
                     "end_column": 49,
@@ -12884,7 +12884,7 @@
                 },
                 {
                   "migration": "migration:pg-select-into/migrations/1_into.sql#migration",
-                  "reason": "CREATE TABLE IF NOT EXISTS may have been skipped over an existing relation; the columns and constraints it writes are unknown [contract M1.P3]",
+                  "reason": "CREATE TABLE IF NOT EXISTS may have been skipped over an existing relation; the columns and constraints it writes are unknown",
                   "row": "M1.P3",
                   "span": {
                     "end_column": 49,
@@ -12996,7 +12996,7 @@
               "reasons": [
                 {
                   "migration": "migration:pg-select-into/migrations/1_into.sql#migration",
-                  "reason": "1_into.sql may fail as a whole (SELECT INTO may be refused: the columns and types of its query are not proven [contract R1b.P5]), so its changes to this table may not apply",
+                  "reason": "1_into.sql may fail as a whole (SELECT INTO may be refused: the columns and types of its query are not proven), so its changes to this table may not apply",
                   "row": "R1b.P5",
                   "span": {
                     "end_column": 42,
@@ -13056,7 +13056,7 @@
               "reasons": [
                 {
                   "migration": "migration:pg-select-into/migrations/1_into.sql#migration",
-                  "reason": "1_into.sql may fail as a whole (SELECT INTO may be refused: the columns and types of its query are not proven [contract R1b.P5]), so its changes to this table may not apply",
+                  "reason": "1_into.sql may fail as a whole (SELECT INTO may be refused: the columns and types of its query are not proven), so its changes to this table may not apply",
                   "row": "R1b.P5",
                   "span": {
                     "end_column": 51,
@@ -13078,7 +13078,7 @@
                 },
                 {
                   "migration": "migration:pg-select-into/migrations/1_into.sql#migration",
-                  "reason": "CREATE TABLE IF NOT EXISTS may have been skipped over an existing relation; the columns and constraints it writes are unknown [contract M1.P3]",
+                  "reason": "CREATE TABLE IF NOT EXISTS may have been skipped over an existing relation; the columns and constraints it writes are unknown",
                   "row": "M1.P3",
                   "span": {
                     "end_column": 51,
@@ -13132,7 +13132,7 @@
               "reasons": [
                 {
                   "migration": "migration:pg-select-into/migrations/1_into.sql#migration",
-                  "reason": "1_into.sql may fail as a whole (SELECT INTO may be refused: the columns and types of its query are not proven [contract R1b.P5]), so its changes to this table may not apply",
+                  "reason": "1_into.sql may fail as a whole (SELECT INTO may be refused: the columns and types of its query are not proven), so its changes to this table may not apply",
                   "row": "R1b.P5",
                   "span": {
                     "end_column": 51,
@@ -13154,7 +13154,7 @@
                 },
                 {
                   "migration": "migration:pg-select-into/migrations/1_into.sql#migration",
-                  "reason": "CREATE TABLE IF NOT EXISTS may have been skipped over an existing relation; the columns and constraints it writes are unknown [contract M1.P3]",
+                  "reason": "CREATE TABLE IF NOT EXISTS may have been skipped over an existing relation; the columns and constraints it writes are unknown",
                   "row": "M1.P3",
                   "span": {
                     "end_column": 51,

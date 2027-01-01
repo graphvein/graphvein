@@ -102,7 +102,7 @@ export function leadText(members: readonly MemberRows[]): string {
   const things = members.reduce((n, m) => n + m.rows.filter((r) => r.cause !== null).length, 0);
   if (members.length === 1 && (things === 0 || !only.rows.some((r) => r.id === SCHEMA))) return only.page.lead;
   if (things === 0) return "Nothing is missing in the code that Graphvein reads in these repositories.";
-  return `Graphvein read ${members.length === 1 ? "this repository" : `these ${String(members.length)} repositories`}, except for ${plural(things, "thing", "things")}. Other views show what depends on ${things === 1 ? "it" : "them"} as unknown.`;
+  return `${plural(things, "gap", "gaps")}${members.length === 1 ? "" : ` in ${formatCount(members.length)} repositories`}. Other views show what depends on ${things === 1 ? "it" : "them"} as unknown.`;
 }
 
 /** UnreadHashParams is the page's state in the address:
@@ -171,7 +171,7 @@ export function keptItems(g: CauseGroup, filter: string): CauseItem[] {
 
 function itemText(i: CauseItem): string {
   const under = underText(i);
-  return `${i.method === "" ? "" : `${i.method} `}${i.code === "" ? i.text : i.code}${under === "" ? "" : ` · ${under}`}${i.right === "" ? "" : ` (${i.right})`}${i.mark === "" ? "" : ` [${i.mark}]`}${i.include === "" ? "" : `. Line for .graphveinignore: ${i.include}`}`;
+  return `${i.method === "" ? "" : `${i.method} `}${i.code === "" ? i.text : i.code}${under === "" ? "" : ` · ${under}`}${i.right === "" ? "" : ` (${i.right})`}${i.include === "" ? "" : `. Line for .graphveinignore: ${i.include}`}`;
 }
 
 function groupLines(g: CauseGroup): string[] {

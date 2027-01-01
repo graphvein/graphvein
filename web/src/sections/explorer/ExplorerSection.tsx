@@ -39,6 +39,7 @@ import { EnvironmentBar } from "@/sections/explorer/tryit/EnvironmentBar";
 import { DestinationNotice, TryItProvider } from "@/sections/explorer/tryit/TryIt";
 import { useProject } from "@/shell/project";
 import { serviceOptions, ServiceSelect, useServiceChoice, useServices, useServicesVersion } from "@/shell/service";
+import { formatCount } from "@/lib/count";
 
 /** OPEN_GROUPS_UP_TO: a document with at most this many operations opens
  * every group; a larger one starts collapsed so the groups fit on screen. */
@@ -88,7 +89,7 @@ function Group({ group, doc, openGroup, onGroup, openOps, onOp, claimScroll, not
         </span>
         <span className="ml-auto flex flex-none items-center gap-2 text-[12.5px] text-muted-foreground tabular-nums">
           {!openGroup && <MethodCounts ops={group.operations} />}
-          {group.operations.length} operation{group.operations.length === 1 ? "" : "s"}
+          {formatCount(group.operations.length)} operation{group.operations.length === 1 ? "" : "s"}
         </span>
       </button>
       {openGroup && (
@@ -134,7 +135,7 @@ function PathValuesTarget({ doc }: { doc: OpenApiDocument }) {
   return (
     <p role="status" className="rounded-lg border border-dashed px-3 py-2 text-[13px]" data-testid="path-values-target">
       {editors
-        ? `Path values are entered below, under "Unknown path part": ${String(doc.unresolved.length)} route${doc.unresolved.length === 1 ? " has" : "s have"} a part of the path that is not read.`
+        ? `Path values are entered below, under "Unknown path part": ${formatCount(doc.unresolved.length)} route${doc.unresolved.length === 1 ? " has" : "s have"} a part of the path that is not read.`
         : `No route of ${doc.repository} has an unknown path part, so there is no path value to enter here${doc.userValues.length > 0 ? `; the ${String(doc.userValues.length)} value${doc.userValues.length === 1 ? "" : "s"} set by you ${doc.userValues.length === 1 ? "is" : "are"} listed below` : ""}.`}
     </p>
   );
@@ -224,7 +225,7 @@ function Body({ doc, params, set, client, run, onReload, linked, note }: { doc: 
       <Coverage doc={doc} />
       {params.q !== "" && (
         <p className="text-[12.5px] text-muted-foreground" data-testid="filter-note">
-          Showing {filtered.length} of {doc.operations.length} operations matching “{params.q}”.
+          Showing {formatCount(filtered.length)} of {formatCount(doc.operations.length)} operations matching “{params.q}”.
         </p>
       )}
       {doc.operations.length === 0 ? (

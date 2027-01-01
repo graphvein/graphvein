@@ -20,7 +20,8 @@
 # Steps 2-4 run for testdata/fixtures/route-shape-fastapi,
 # testdata/fixtures/route-shape-fastapi-handlers,
 # testdata/fixtures/route-shape-fastapi-unpack and
-# testdata/fixtures/route-shape-fastapi-assign.
+# testdata/fixtures/route-shape-fastapi-assign, steps 2 and 3 for
+# testdata/fixtures/route-shape-fastapi-scopes.
 #
 # Usage: bash scripts/oracle/fastapi_shape.sh --scratch DIR [--python VENV_PYTHON]
 # Writes only under --scratch. Bash 3.2 compatible.
@@ -60,11 +61,12 @@ fi
 # The main fixture, the handlers fixture (a separate project: its
 # exception handlers apply to every route) and the unpack fixture (its
 # unpacked FastAPI may pass exception handlers).
-for fixture in main handlers unpack assign; do
+for fixture in main handlers unpack assign scopes; do
   name=route-shape-fastapi
   [ "$fixture" = handlers ] && name=route-shape-fastapi-handlers
   [ "$fixture" = unpack ] && name=route-shape-fastapi-unpack
   [ "$fixture" = assign ] && name=route-shape-fastapi-assign
+  [ "$fixture" = scopes ] && name=route-shape-fastapi-scopes
   root="$scratch/$name"
   rm -rf "$root"
   cp -R "$repo_root/testdata/fixtures/$name" "$root"
@@ -72,7 +74,9 @@ for fixture in main handlers unpack assign; do
     --app "app.main:app" --out "$scratch/openapi-$fixture.json")
   (cd "$repo_root" && GRAPHVEIN_FASTAPI_SHAPE_ROOT="$root" GRAPHVEIN_FASTAPI_SHAPE_OPENAPI="$scratch/openapi-$fixture.json" \
     go test ./internal/extract/routes -run '^TestFastAPIShapeOracle$' -count=1 -v)
-  (cd "$repo_root" && go run ./cmd/graphvein index "$root" --emit "$scratch/route-shape-$fixture.ndjson" >/dev/null)
+  # Scopes are only declared; there is nothing to check at runtime.
+  [ "$fixture" = scopes ] && continue
+  (cd "$repo_root" && XDG_DATA_HOME="$scratch/data" XDG_CONFIG_HOME="$scratch/config" go run ./cmd/graphvein index "$root" --emit "$scratch/route-shape-$fixture.ndjson" >/dev/null)
   (cd "$scratch" && "$py" -I -B -W ignore "$here/fastapi_shape_runtime.py" --root "$root" \
     --app "app.main:app" --ndjson "$scratch/route-shape-$fixture.ndjson" --fixture "$fixture")
 done

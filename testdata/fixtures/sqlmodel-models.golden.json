@@ -255,7 +255,7 @@
     {
       "code": "unresolved_calls",
       "file": "m_members.py",
-      "message": "6 calls could not be resolved without a type checker (external=6, unknown=0)",
+      "message": "7 calls could not be resolved without a type checker (external=7, unknown=0)",
       "severity": "info",
       "type": "diagnostic"
     },
@@ -591,7 +591,7 @@
     {
       "code": "unresolved_calls",
       "file": "x_sites.py",
-      "message": "13 calls could not be resolved without a type checker (external=9, unknown=4)",
+      "message": "15 calls could not be resolved without a type checker (external=11, unknown=4)",
       "severity": "info",
       "type": "diagnostic"
     }
@@ -37225,7 +37225,7 @@
     {
       "attributes": {
         "precision": "precise",
-        "unresolved_calls_external": 6,
+        "unresolved_calls_external": 7,
         "unresolved_calls_unknown": 0,
         "unresolved_unknown_call_sites": []
       },
@@ -37896,7 +37896,7 @@
     {
       "attributes": {
         "precision": "precise",
-        "unresolved_calls_external": 9,
+        "unresolved_calls_external": 11,
         "unresolved_calls_unknown": 4,
         "unresolved_unknown_call_sites": [
           {

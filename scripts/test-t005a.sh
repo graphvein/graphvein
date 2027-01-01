@@ -339,7 +339,7 @@ expect_output $'spike=false\nskip_tests=false\nweb=true\nwindows=true'
 mkdir "$temporary/mock-bin" "$temporary/artifacts"
 export MOCK_ARTIFACTS="$temporary/artifacts"
 for name in manifest.yaml NOTICES.md UPSTREAM_NOTICES.txt LLVM-LICENSE.txt WASI-SDK-NOTICES.txt; do echo mock > "$MOCK_ARTIFACTS/$name"; done
-for language in html angular c_sharp dart javascript typescript tsx; do
+for language in html angular c_sharp dart javascript typescript tsx go; do
   for name in "wasitter-$language.wasm" "$language-LICENSES.txt" "$language-build.json"; do echo 'mock test bytes, not WASM' > "$MOCK_ARTIFACTS/$name"; done
 done
 (cd "$MOCK_ARTIFACTS" && sha256sum * > SHA256SUMS)

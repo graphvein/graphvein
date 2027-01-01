@@ -24,6 +24,7 @@ const (
 	rowSuggestPackage    = "TI-39"
 	rowSuggestProcfile   = "TI-40"
 	rowSuggestDefault    = "TI-41"
+	rowSuggestListener   = "TI-62"
 )
 
 // tryItRows is the claim contract in table order.
@@ -68,7 +69,7 @@ var tryItRows = []tryItRow{
 	{rowSuggestGoListen, "suggestion: Go listen address literal", "TestTryItSuggestions"},
 	{rowSuggestPackage, "suggestion: package.json script port", "TestTryItSuggestions"},
 	{rowSuggestProcfile, "suggestion: Procfile port", "TestTryItSuggestions"},
-	{rowSuggestDefault, "suggestion: framework default", "TestTryItSuggestions"},
+	{rowSuggestDefault, "suggestion: framework default", "TestTryItListeners"},
 	{"TI-42", "CA file", "TestTryItCAFile"},
 	{"TI-43", "system proxy", "TestTryItSystemProxy"},
 	{"TI-44", "per-environment limits", "TestTryItEnvironmentLimits"},
@@ -89,5 +90,6 @@ var tryItRows = []tryItRow{
 	{"TI-59", "no grant where the service is not known", "TestTryItGrantRoutes"},
 	{"TI-60", "operations of a grant", "TestTryItGrantRoutes"},
 	{"TI-61", "addresses for calls are no destination", "TestTryItIgnoresLinkAddresses"},
+	{rowSuggestListener, "suggestion: port a service listens on", "TestTryItListeners"},
 	{"TI-D", "everything else", "TestTryItOperationMatch"},
 }

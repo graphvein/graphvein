@@ -38,7 +38,7 @@
           ],
           "resolution": "literal",
           "route": "route:src/lib.rs#GET%20%2Fclosure",
-          "rule": "Axum routes (ADR 0016)",
+          "rule": "Axum routes",
           "shape": {
             "depth_cap": [],
             "depth_limit": 6,
@@ -153,7 +153,7 @@
           ],
           "resolution": "literal",
           "route": "route:src/lib.rs#GET%20%2Fdeep",
-          "rule": "Axum routes (ADR 0016)",
+          "rule": "Axum routes",
           "shape": {
             "depth_cap": [],
             "depth_limit": 6,
@@ -440,7 +440,7 @@
           ],
           "resolution": "literal",
           "route": "route:src/lib.rs#POST%20%2Fecho",
-          "rule": "Axum routes (ADR 0016)",
+          "rule": "Axum routes",
           "shape": {
             "depth_cap": [],
             "depth_limit": 6,
@@ -616,7 +616,7 @@
           ],
           "resolution": "literal",
           "route": "route:src/lib.rs#POST%20%2Fevents",
-          "rule": "Axum routes (ADR 0016)",
+          "rule": "Axum routes",
           "shape": {
             "depth_cap": [],
             "depth_limit": 6,
@@ -804,7 +804,7 @@
           ],
           "resolution": "literal",
           "route": "route:src/lib.rs#GET%20%2Fform",
-          "rule": "Axum routes (ADR 0016)",
+          "rule": "Axum routes",
           "shape": {
             "depth_cap": [],
             "depth_limit": 6,
@@ -951,7 +951,7 @@
           ],
           "resolution": "literal",
           "route": "route:src/lib.rs#POST%20%2Fform",
-          "rule": "Axum routes (ADR 0016)",
+          "rule": "Axum routes",
           "shape": {
             "depth_cap": [],
             "depth_limit": 6,
@@ -1071,7 +1071,7 @@
           ],
           "resolution": "literal",
           "route": "route:src/lib.rs#GET%20%2Fhealth",
-          "rule": "Axum routes (ADR 0016)",
+          "rule": "Axum routes",
           "shape": {
             "depth_cap": [],
             "depth_limit": 6,
@@ -1295,7 +1295,7 @@
           ],
           "resolution": "literal",
           "route": "route:src/lib.rs#GET%20%2Fitems",
-          "rule": "Axum routes (ADR 0016)",
+          "rule": "Axum routes",
           "shape": {
             "depth_cap": [],
             "depth_limit": 6,
@@ -1586,7 +1586,7 @@
           ],
           "resolution": "literal",
           "route": "route:src/lib.rs#POST%20%2Fitems",
-          "rule": "Axum routes (ADR 0016)",
+          "rule": "Axum routes",
           "shape": {
             "depth_cap": [],
             "depth_limit": 6,
@@ -1846,7 +1846,7 @@
           ],
           "resolution": "literal",
           "route": "route:src/lib.rs#DELETE%20%2Fitems%2F%7Bid%7D",
-          "rule": "Axum routes (ADR 0016)",
+          "rule": "Axum routes",
           "shape": {
             "depth_cap": [],
             "depth_limit": 6,
@@ -2027,7 +2027,7 @@
           ],
           "resolution": "literal",
           "route": "route:src/lib.rs#GET%20%2Fitems%2F%7Bid%7D",
-          "rule": "Axum routes (ADR 0016)",
+          "rule": "Axum routes",
           "shape": {
             "depth_cap": [],
             "depth_limit": 6,
@@ -2249,7 +2249,7 @@
           ],
           "resolution": "literal",
           "route": "route:src/lib.rs#PUT%20%2Fitems%2F%7Bid%7D%2Ftags%2F%7Btag%7D",
-          "rule": "Axum routes (ADR 0016)",
+          "rule": "Axum routes",
           "shape": {
             "depth_cap": [],
             "depth_limit": 6,
@@ -2397,7 +2397,7 @@
           ],
           "resolution": "literal",
           "route": "route:src/lib.rs#GET%20%2Floop",
-          "rule": "Axum routes (ADR 0016)",
+          "rule": "Axum routes",
           "shape": {
             "depth_cap": [],
             "depth_limit": 6,
@@ -2601,7 +2601,7 @@
           ],
           "resolution": "literal",
           "route": "route:src/lib.rs#POST%20%2Fmaybe",
-          "rule": "Axum routes (ADR 0016)",
+          "rule": "Axum routes",
           "shape": {
             "depth_cap": [],
             "depth_limit": 6,
@@ -2795,7 +2795,7 @@
           ],
           "resolution": "literal",
           "route": "route:src/lib.rs#GET%20%2Fpair%2F%7Ba%7D%2F%7Bb%7D",
-          "rule": "Axum routes (ADR 0016)",
+          "rule": "Axum routes",
           "shape": {
             "depth_cap": [],
             "depth_limit": 6,
@@ -2946,7 +2946,7 @@
           ],
           "resolution": "literal",
           "route": "route:src/lib.rs#GET%20%2Fr%2Farms",
-          "rule": "Axum routes (ADR 0016)",
+          "rule": "Axum routes",
           "shape": {
             "depth_cap": [],
             "depth_limit": 6,
@@ -3165,7 +3165,7 @@
           ],
           "resolution": "literal",
           "route": "route:src/lib.rs#POST%20%2Fr%2Fboxed",
-          "rule": "Axum routes (ADR 0016)",
+          "rule": "Axum routes",
           "shape": {
             "depth_cap": [],
             "depth_limit": 6,
@@ -3329,7 +3329,7 @@
           ],
           "resolution": "literal",
           "route": "route:src/lib.rs#POST%20%2Fr%2Fcamel",
-          "rule": "Axum routes (ADR 0016)",
+          "rule": "Axum routes",
           "shape": {
             "depth_cap": [],
             "depth_limit": 6,
@@ -3476,7 +3476,7 @@
           ],
           "resolution": "literal",
           "route": "route:src/lib.rs#GET%20%2Fr%2Fcfg-named",
-          "rule": "Axum routes (ADR 0016)",
+          "rule": "Axum routes",
           "shape": {
             "depth_cap": [],
             "depth_limit": 6,
@@ -3607,7 +3607,7 @@
           ],
           "resolution": "literal",
           "route": "route:src/lib.rs#GET%20%2Fr%2Fclosure-shadow",
-          "rule": "Axum routes (ADR 0016)",
+          "rule": "Axum routes",
           "shape": {
             "depth_cap": [],
             "depth_limit": 6,
@@ -3721,7 +3721,7 @@
           ],
           "resolution": "literal",
           "route": "route:src/lib.rs#GET%20%2Fr%2Fdeep-query",
-          "rule": "Axum routes (ADR 0016)",
+          "rule": "Axum routes",
           "shape": {
             "depth_cap": [],
             "depth_limit": 6,
@@ -3912,7 +3912,7 @@
           ],
           "resolution": "literal",
           "route": "route:src/lib.rs#HEAD%20%2Fr%2Fform-head",
-          "rule": "Axum routes (ADR 0016)",
+          "rule": "Axum routes",
           "shape": {
             "depth_cap": [],
             "depth_limit": 6,
@@ -4042,7 +4042,7 @@
           ],
           "resolution": "literal",
           "route": "route:src/lib.rs#GET%20%2Fr%2Fguard",
-          "rule": "Axum routes (ADR 0016)",
+          "rule": "Axum routes",
           "shape": {
             "depth_cap": [],
             "depth_limit": 6,
@@ -4210,7 +4210,7 @@
           ],
           "resolution": "literal",
           "route": "route:src/lib.rs#GET%20%2Fr%2Fif",
-          "rule": "Axum routes (ADR 0016)",
+          "rule": "Axum routes",
           "shape": {
             "depth_cap": [],
             "depth_limit": 6,
@@ -4398,7 +4398,7 @@
           ],
           "resolution": "literal",
           "route": "route:src/lib.rs#GET%20%2Fr%2Flower",
-          "rule": "Axum routes (ADR 0016)",
+          "rule": "Axum routes",
           "shape": {
             "depth_cap": [],
             "depth_limit": 6,
@@ -4528,7 +4528,7 @@
           ],
           "resolution": "literal",
           "route": "route:src/lib.rs#GET%20%2Fr%2Fmetric",
-          "rule": "Axum routes (ADR 0016)",
+          "rule": "Axum routes",
           "shape": {
             "depth_cap": [],
             "depth_limit": 6,
@@ -4669,7 +4669,7 @@
           ],
           "resolution": "literal",
           "route": "route:src/lib.rs#GET%20%2Fr%2Fonly-err",
-          "rule": "Axum routes (ADR 0016)",
+          "rule": "Axum routes",
           "shape": {
             "depth_cap": [],
             "depth_limit": 6,
@@ -4797,7 +4797,7 @@
           ],
           "resolution": "literal",
           "route": "route:src/lib.rs#GET%20%2Fr%2Fproblem",
-          "rule": "Axum routes (ADR 0016)",
+          "rule": "Axum routes",
           "shape": {
             "depth_cap": [],
             "depth_limit": 6,
@@ -4937,7 +4937,7 @@
           ],
           "resolution": "literal",
           "route": "route:src/lib.rs#GET%20%2Fr%2Fproblem-dyn",
-          "rule": "Axum routes (ADR 0016)",
+          "rule": "Axum routes",
           "shape": {
             "depth_cap": [],
             "depth_limit": 6,
@@ -5175,7 +5175,7 @@
           ],
           "resolution": "literal",
           "route": "route:src/lib.rs#GET%20%2Fr%2Fq-forms",
-          "rule": "Axum routes (ADR 0016)",
+          "rule": "Axum routes",
           "shape": {
             "depth_cap": [],
             "depth_limit": 6,
@@ -5329,7 +5329,7 @@
           ],
           "resolution": "literal",
           "route": "route:src/lib.rs#POST%20%2Fr%2Fserde-as",
-          "rule": "Axum routes (ADR 0016)",
+          "rule": "Axum routes",
           "shape": {
             "depth_cap": [],
             "depth_limit": 6,
@@ -5460,7 +5460,7 @@
           ],
           "resolution": "literal",
           "route": "route:src/lib.rs#POST%20%2Fr%2Fshadow",
-          "rule": "Axum routes (ADR 0016)",
+          "rule": "Axum routes",
           "shape": {
             "depth_cap": [],
             "depth_limit": 6,
@@ -5657,7 +5657,7 @@
           ],
           "resolution": "literal",
           "route": "route:src/lib.rs#POST%20%2Fr%2Fshadow-helper",
-          "rule": "Axum routes (ADR 0016)",
+          "rule": "Axum routes",
           "shape": {
             "depth_cap": [],
             "depth_limit": 6,
@@ -5796,7 +5796,7 @@
           ],
           "resolution": "literal",
           "route": "route:src/lib.rs#GET%20%2Fr%2Ftraced",
-          "rule": "Axum routes (ADR 0016)",
+          "rule": "Axum routes",
           "shape": {
             "depth_cap": [],
             "depth_limit": 6,
@@ -5936,7 +5936,7 @@
           ],
           "resolution": "literal",
           "route": "route:src/lib.rs#GET%20%2Fr%2Ftwo-json",
-          "rule": "Axum routes (ADR 0016)",
+          "rule": "Axum routes",
           "shape": {
             "depth_cap": [],
             "depth_limit": 6,
@@ -6085,7 +6085,7 @@
           ],
           "resolution": "literal",
           "route": "route:src/lib.rs#GET%20%2Fr%2Fvia-extract",
-          "rule": "Axum routes (ADR 0016)",
+          "rule": "Axum routes",
           "shape": {
             "depth_cap": [],
             "depth_limit": 6,
@@ -6247,7 +6247,7 @@
           ],
           "resolution": "literal",
           "route": "route:src/lib.rs#GET%20%2Fr%2Fvia-macro",
-          "rule": "Axum routes (ADR 0016)",
+          "rule": "Axum routes",
           "shape": {
             "depth_cap": [],
             "depth_limit": 6,
@@ -6409,7 +6409,7 @@
           ],
           "resolution": "literal",
           "route": "route:src/lib.rs#POST%20%2Fraw",
-          "rule": "Axum routes (ADR 0016)",
+          "rule": "Axum routes",
           "shape": {
             "depth_cap": [],
             "depth_limit": 6,
@@ -6592,7 +6592,7 @@
           ],
           "resolution": "literal",
           "route": "route:src/lib.rs#GET%20%2Fredirect",
-          "rule": "Axum routes (ADR 0016)",
+          "rule": "Axum routes",
           "shape": {
             "depth_cap": [],
             "depth_limit": 6,
@@ -6722,7 +6722,7 @@
           ],
           "resolution": "literal",
           "route": "route:src/lib.rs#GET%20%2Frender",
-          "rule": "Axum routes (ADR 0016)",
+          "rule": "Axum routes",
           "shape": {
             "depth_cap": [],
             "depth_limit": 6,
@@ -6859,7 +6859,7 @@
           ],
           "resolution": "literal",
           "route": "route:src/lib.rs#GET%20%2Fsearch",
-          "rule": "Axum routes (ADR 0016)",
+          "rule": "Axum routes",
           "shape": {
             "depth_cap": [],
             "depth_limit": 6,
@@ -7107,7 +7107,7 @@
           ],
           "resolution": "literal",
           "route": "route:src/lib.rs#GET%20%2Fwhoami",
-          "rule": "Axum routes (ADR 0016)",
+          "rule": "Axum routes",
           "shape": {
             "depth_cap": [],
             "depth_limit": 6,
@@ -7313,7 +7313,7 @@
           ],
           "resolution": "literal",
           "route": "route:src/lib.rs#POST%20%2Fwrapped",
-          "rule": "Axum routes (ADR 0016)",
+          "rule": "Axum routes",
           "shape": {
             "depth_cap": [],
             "depth_limit": 6,

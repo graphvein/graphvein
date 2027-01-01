@@ -308,7 +308,7 @@ func TestSearchTextCancelled(t *testing.T) {
 		if err != nil {
 			t.Fatal(err)
 		}
-		if at, _ := pattern.find(ctx, "a.ts", []byte(strings.Repeat("needle\n", 5000))); len(at) != 0 {
+		if at, _ := pattern.find(ctx, strings.Repeat("needle\n", 5000), nil); len(at) != 0 {
 			t.Errorf("%d lines found after the cancel", len(at))
 		}
 	})

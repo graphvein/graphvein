@@ -82,7 +82,7 @@ func TestStoredMatcherReplaysClientLinks(t *testing.T) {
 					}
 					scope, _ := a["scope"].(string)
 					origin, _ := p["origin"].(string)
-					request := clients.CallRequest{Method: method, Template: template, Scope: scope, Base: base, Origin: origin, OriginUnresolved: p["origin_resolution"] == "unresolved", TrailingSlash: p["trailing_slash"] == true}
+					request := clients.CallRequest{Method: method, Template: template, Scope: scope, Base: base, Origin: origin, OriginUnresolved: p["origin_resolution"] == "unresolved", TrailingSlash: p["trailing_slash"] == true, File: n.File}
 					got := matcher.Call(request)
 					want := []string{}
 					for _, c := range p["candidates"].([]any) {

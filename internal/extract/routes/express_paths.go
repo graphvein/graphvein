@@ -7,6 +7,7 @@ import (
 	"path"
 	"regexp"
 	"sort"
+	"strconv"
 	"strings"
 
 	"go.yaml.in/yaml/v3"
@@ -484,7 +485,7 @@ func (r *resolver) expressMajor(file string) int {
 	}
 	major := expressMajorUnknown
 	for d := dir; ; d = path.Dir(d) {
-		if ranges, stop := expressDeclared(r, joinDir(d, "package.json")); stop {
+		if ranges, stop := declaredRanges(r, joinDir(d, "package.json"), "express"); stop {
 			major = majorOfRanges(ranges)
 			break
 		}
@@ -509,12 +510,12 @@ func joinDir(dir, name string) string {
 	return dir + "/" + name
 }
 
-// expressDeclared reads the express ranges a manifest declares. stop is
-// true when the manifest decides the major: it declares express, or it
+// declaredRanges reads the ranges a manifest declares for a package. stop is
+// true when the manifest decides the major: it declares the package, or it
 // exists and does not parse (its ranges are then empty: unknown). A UTF-8
 // byte order mark is ignored, as Node ignores it. A `catalog:` range is
 // replaced by the pnpm catalog entry it names.
-func expressDeclared(r *resolver, manifest string) (ranges []string, stop bool) {
+func declaredRanges(r *resolver, manifest, name string) (ranges []string, stop bool) {
 	data, ok := r.modules.Source(manifest)
 	if !ok {
 		return nil, false
@@ -533,7 +534,7 @@ func expressDeclared(r *resolver, manifest string) (ranges []string, stop bool) 
 		if json.Unmarshal(raw, &deps) != nil {
 			return nil, true
 		}
-		value, found := deps["express"]
+		value, found := deps[name]
 		if !found {
 			continue
 		}
@@ -544,7 +545,7 @@ func expressDeclared(r *resolver, manifest string) (ranges []string, stop bool) 
 		}
 		text = strings.TrimSpace(text)
 		if strings.HasPrefix(text, "catalog:") {
-			text = pnpmCatalog(r, path.Dir(manifest), strings.TrimPrefix(text, "catalog:"))
+			text = pnpmCatalog(r, path.Dir(manifest), strings.TrimPrefix(text, "catalog:"), name)
 		}
 		ranges = append(ranges, text)
 	}
@@ -554,12 +555,12 @@ func expressDeclared(r *resolver, manifest string) (ranges []string, stop bool) 
 	return ranges, stop
 }
 
-// pnpmCatalog reads the express entry of a pnpm catalog from the nearest
+// pnpmCatalog reads the entry of a package in a pnpm catalog from the nearest
 // pnpm-workspace.yaml at or above dir: the default catalog (`catalog:` or
 // `catalog:default`, the top-level `catalog` map or `catalogs.default`) or
 // a named one (`catalogs.<name>`). It returns "" (an unknown range) when
 // no file, catalog or entry is found or the file does not parse.
-func pnpmCatalog(r *resolver, dir, name string) string {
+func pnpmCatalog(r *resolver, dir, name, pkg string) string {
 	for d := dir; ; d = path.Dir(d) {
 		if data, ok := r.modules.Source(joinDir(d, "pnpm-workspace.yaml")); ok {
 			var workspace struct {
@@ -570,12 +571,12 @@ func pnpmCatalog(r *resolver, dir, name string) string {
 				return ""
 			}
 			if name == "" || name == "default" {
-				if v, ok := workspace.Catalog["express"]; ok {
+				if v, ok := workspace.Catalog[pkg]; ok {
 					return strings.TrimSpace(v)
 				}
 				name = "default"
 			}
-			return strings.TrimSpace(workspace.Catalogs[name]["express"])
+			return strings.TrimSpace(workspace.Catalogs[name][pkg])
 		}
 		if d == "." || d == "/" {
 			return ""
@@ -605,6 +606,31 @@ func majorOfRanges(ranges []string) int {
 		major = n
 	}
 	return major
+}
+
+// declaredMajor is the major version of a package that the nearest manifest
+// declaring it allows, 0 when that isn't one.
+func declaredMajor(r *resolver, file, name string) int {
+	for d := path.Dir(file); ; d = path.Dir(d) {
+		if ranges, stop := declaredRanges(r, joinDir(d, "package.json"), name); stop {
+			major := 0
+			for _, v := range ranges {
+				m := expressMajorRange.FindStringSubmatch(v)
+				if m == nil {
+					return 0
+				}
+				n, err := strconv.Atoi(m[1])
+				if err != nil || major != 0 && major != n {
+					return 0
+				}
+				major = n
+			}
+			return major
+		}
+		if d == "." || d == "/" {
+			return 0
+		}
+	}
 }
 
 // refusalSeverity is a refusal's diagnostic severity: a pattern Express 5

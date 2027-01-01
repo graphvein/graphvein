@@ -20,6 +20,28 @@ Each item links to the decision record (ADR) that describes it in full.
   every view that shows call edges carries the Best effort label
   ([ADR 0066](adr/0066-precision-labels.md),
   [ADR 0068](adr/0068-go-structure-contract.md)).
+- **Callers can be missing, and the answer says so.** A call outside every
+  function belongs to the route, exported constant, class or file that holds
+  it. Calls in a namespace block, in a class without a name, in a Rust `const`
+  or `static` and in a file with a syntax error have no caller; they are
+  counted for the language of the function asked for. `graphvein callers` and the MCP tools name the unresolved calls of
+  the same name and that count
+  ([ADR 0148](adr/0148-callers-outside-functions.md), [callers](lang/callers.md)).
+- **What a function handed over as a value is called by is not followed.** In
+  TypeScript, JavaScript and Go, `callers` lists the places that hand it over
+  (`handed to m.Post in registerWebRoutes, web.go:1649`). A function that is
+  only assigned to a field or returned is not listed
+  ([callers](lang/callers.md)).
+- **`new X()` leads to the class and its constructor.** The constructor that a class
+  inherits is not followed, nor what its fields and static blocks call (a function
+  kept in a field runs when something calls it), and neither are the methods called on the new
+  object ([callers](lang/callers.md)).
+- **Entries that a build makes are read from their source on an assumption.**
+  When a workspace package names its source under `source`, or a `.js` file
+  requires a `.ts` file that TypeScript compiles beside it, the link is
+  inferred and says so. Packages built with Vite, Rollup, esbuild or webpack
+  that name no source are not followed
+  ([TypeScript structure](lang/typescript-structure.md)).
 - **Go calls through an interface aren't linked to a method.** The same goes
   for calls on type parameters, calls of functions kept in a variable, and
   calls into another module, unless a `go.work` or a `replace` line makes every
@@ -41,6 +63,12 @@ Each item links to the decision record (ADR) that describes it in full.
   Best effort and claims nothing beyond the file itself
   ([ADR 0066](adr/0066-precision-labels.md),
   [ADR 0070](adr/0070-typescript-structure-contract.md)).
+- **A few forms of TypeScript, JavaScript and Go aren't read yet**, among them
+  `a < typeof b.c` and Go's `func()(x)`. In TypeScript and JavaScript the whole
+  file is then listed under "What Graphvein couldn't read" and shows no
+  functions or imports; in Go only the code around the form is missing. A
+  variable declared with `using` has no name in the call lists
+  ([ADR 0152](adr/0152-grammar-patches-for-current-typescript-and-go.md)).
 - **Java, C# and Dart are Best effort only.** Files, types, callables and
   some imports are read; calls are not
   ([ADR 0067](adr/0067-java-csharp-dart-best-effort.md)). Of their
@@ -97,6 +125,16 @@ Each item links to the decision record (ADR) that describes it in full.
   modelled. Graphvein never states that a route has no middleware
   ([ADR 0079](adr/0079-architecture-graph.md),
   [ADR 0107](adr/0107-outbound-http-calls-and-service-identity.md)).
+- **A component's role rests on closed lists.** Frameworks, tools, start
+  commands and database images outside the lists are not recognised. A role is a
+  fact only with one of the
+  [proofs](contract/claims/architecture-graph.md#the-proofs-of-a-role); most roles
+  are inferred and marked, and some of those are wrong. A command-line program
+  shipped as an image, for example, is taken for a "Service". An index
+  of v0.4.4 or before holds no start commands: some roles are not known until
+  the next index run. A Compose service that builds from the
+  root folder of a repository is not tied to a component
+  ([ADR 0156](adr/0156-the-map-by-layers-and-roles.md)).
 - **A route without a linked caller is not always uncalled.** Some client
   libraries are not read (jQuery, `superagent`, `EventSource`, Java, PHP,
   Ruby and C# HTTP clients), and some addresses are not known. Graphvein
@@ -116,7 +154,7 @@ Each item links to the decision record (ADR) that describes it in full.
 ## Routes and calls
 
 - **Only the listed frameworks give routes.** Express, FastAPI, Axum,
-  Go `net/http`, chi, gin, echo v4 and gorilla/mux, Next.js, annotated
+  Go `net/http`, chi, gin, echo v4 and gorilla/mux, Next.js, Effect, annotated
   Spring MVC controllers, Angular and Tauri are read. A gorilla/mux route with a `Host`, `Headers`,
   `Queries`, `Schemes` or `MatcherFunc` matcher, or a path variable whose
   regexp can match `/`, is listed without a path; a mux route an earlier
@@ -156,34 +194,72 @@ Each item links to the decision record (ADR) that describes it in full.
   procedure and no call. A handler written in place has its file and line but no function of its
   own, so a call chain goes on only through the functions it calls by name
   ([ADR 0137](adr/0137-effect-rpc-procedures.md)).
+- **Requests of Effect's HTTP client are read as values.** Graphvein follows a
+  request to the client that sends it, for its base address. When it finds no such
+  client, the address stands as it is written, and a request with only a path has no
+  known base ([ADR 0153](adr/0153-effect-http-commands-and-tools.md)).
+- **Routes of Effect servers are read without their schemas and login checks.** The
+  state of a login check is not known, also with a middleware. Endpoints without a
+  handler in the repository are counted, not listed. The older `HttpRouter` of
+  `@effect/platform` is not read ([ADR 0153](adr/0153-effect-http-commands-and-tools.md)).
+- **Commands of Effect programs need a program.** A command that no
+  `Command.run` in production code leads to is counted in its file, not listed; a tool that no MCP server registers is counted the same way
+  ([ADR 0153](adr/0153-effect-http-commands-and-tools.md)).
 - **Login checks are read with limits.** The state says what the code shows, not
   what a request gets: a check in a proxy or a gateway outside the repository is
-  not part of it. gorilla/mux routes, Tauri commands and Effect RPC procedures have
-  none. A tRPC check that a library or an unread helper makes leaves the
-  procedure not known, with the line that causes it. Callers through gRPC, queues or a
+  not part of it. gorilla/mux routes, Tauri commands, Electron messages, and the routes and RPC
+  procedures of Effect programs have none; an object that holds the permission of each procedure counts when
+  `access.tables` names it. A tRPC check that a library or an unread helper makes leaves the
+  procedure not known, with the line that causes it. So does an answer that code outside
+  the repository gives where a login is missing. Callers through gRPC, queues or a
   service mesh are not listed among a route's callers
   ([ADR 0131](adr/0131-login-checks-per-route.md)).
-- **Other frameworks are found, not read.** fiber, httprouter, Hono, Fastify, NestJS, Koa, gRPC, Flask, Django and the
-  other frameworks of a closed table give no route, procedure or table.
-  When a manifest (`package.json`, `pyproject.toml`, `requirements*.txt`,
-  `go.mod`, `Cargo.toml`, `pom.xml`, `build.gradle(.kts)`,
-  `composer.json`) declares one, the Overview names it with a count,
-  "Hono found in 2 manifests, not read", and the MCP answers about
-  endpoints and calls name it; this says only that it is declared, never
-  that it is used. A framework outside the table, or one declared only
-  elsewhere (peer dependencies, `setup.py`, a Maven parent POM or BOM, a
-  Gradle version catalog), still shows nothing; a `pom.xml`, Gradle build
-  or `composer.json` holding declarations the pass does not read (a
-  catalog reference, a `${...}` coordinate, a file that is not
-  well-formed) is named as read in part, with what it did not read, so
-  the answers covering it do not read as complete
-  ([ADR 0095](adr/0095-frameworks-found-not-read.md)).
+- **Electron messages are read in part.** Handlers behind a class decorator, a
+  `Proxy` as the page's object, one channel whose message names the request,
+  MessagePort traffic and channels with a part made when the program runs give no
+  link. A message to a window with listeners in several files has none either.
+  Every link from a page and every link to a window rests on a named assumption
+  about which preload script the window loads, and a link to the main process is a
+  fact only when the registration is proven to run at start; otherwise it names what
+  it assumes. "Graphvein found no handler" is said only when every use of `ipcMain`
+  was read; when one goes where Graphvein does not follow, or an import leads to code
+  that is not indexed, the message names that place instead. A package that
+  registers handlers by itself is not seen. When a channel was not read, the
+  API page says so ([Electron messages](extract/electron-ipc.md),
+  [ADR 0155](adr/0155-electron-messages.md)).
+- **Other libraries are found, not read.** The frameworks, ORMs, database
+  clients, job queues, schedulers, message brokers, HTTP clients and SDKs of a
+  closed table give no route, procedure, table, job or request. Among them are
+  Fastify, NestJS, Hono, Django, Knex, ClickHouse, BullMQ, Celery, Kafka
+  clients, and the SQL part of Effect. Every page whose list is incomplete because of one says so with the
+  number of files that use it, and so do the MCP answers and the exported files:
+  "Found, not read: Knex (58 files). Its tables and queries are not shown." A library that no file imports is called "declared". One outside
+  the table, or declared only in a peer dependency, `setup.py`, a Maven parent
+  POM or a Gradle version catalog, is not named; a build file read only in part is
+  named as such
+  ([ADR 0147](adr/0147-one-table-of-what-is-not-read.md),
+  [the table](extract/frameworks-not-read.md)).
+- **An app mounted by a method of the project's own has no full path.** Express
+  routes on apps and routers that the project's own functions make are listed. Where
+  such an app is mounted by the project's own method (`app.lazyUse("/admin", app)`)
+  or through a package that is not read (`vhost`), its routes show "path not known"
+  ([ADR 0151](adr/0151-routes-hidden-by-small-causes.md)).
+- **`module.exports = app` inside a function that is started with `.call(this)` is
+  not read** (`(function () { ... }).call(this)`, as CoffeeScript writes it), nor is a
+  write in one of several such functions of a file. The routes of such an Express app
+  are listed without a path ([row CJ-E7](extract/routes.md)).
+- **Routes behind a project's own router are counted, not listed.** When a
+  project registers routes through its own router type, app or function, the API
+  page names the file and the number of calls. It is not known which paths they
+  have. Counted in Go and in JavaScript and TypeScript
+  ([routes](extract/routes.md)).
 - **CLI commands and MCP tools are read in Go, TypeScript and
   JavaScript, Python and Rust only.** Go: Cobra commands and the tools of
   the MCP Go SDK and mcp-go. TypeScript and JavaScript: commander (also
   with `@commander-js/extra-typings`) and yargs commands, and the tools of
   the MCP TypeScript SDK v1 (`@modelcontextprotocol/sdk`) and of its v2
-  server package (`@modelcontextprotocol/server`). Python: click and
+  server package (`@modelcontextprotocol/server`), and the commands and
+  tools of programs written with Effect. Python: click and
   Typer commands and the tools of the MCP Python SDK and FastMCP. Rust:
   clap's derive and builder and rmcp's tool routers
   ([ADR 0103](adr/0103-cli-and-tool-table-entry-points.md), Revisions 4
@@ -255,6 +331,18 @@ Each item links to the decision record (ADR) that describes it in full.
   joins, or that is kept in a package variable filled at start is not
   recognised. Links to such routes have the lowest number
   ([ADR 0124](adr/0124-routes-behind-a-configured-base-path.md)).
+- **A route that takes every address gets a call only with evidence.** A route
+  such as `/` answers a call when the call's package talks to the same server, or
+  when Graphvein found no other. The link then names this assumption. When code
+  that Graphvein can't read may answer first, there is no link
+  ([client calls](extract/clients.md), row LF-4). A server made for a login that
+  listens on a fixed port outside Go is not told from a real one.
+- **A call with a possible route is not linked.** When the start of an address
+  or of a route's path is not read, equal ends prove nothing, so the call stands
+  under "Possible route, not linked" with the route that fits (rows PR-1 and
+  PR-2 of [client calls](extract/clients.md)). A call that has a variable where
+  the route has a word (`/settings/${type}/test` and `/settings/radarr/test`)
+  still counts as unmatched.
 - **Commands and tools in other forms are counted, not read.** A command group
   of an own class, commands registered in a loop or a root command that other
   code may rewrite give no command. The CLI and MCP tabs then say "found, not
@@ -474,7 +562,17 @@ Each item links to the decision record (ADR) that describes it in full.
   place in a URL or connection string, or by their look. A password of
   ordinary letters in a place that says nothing about it, such as a path
   segment or the argument of a call named `check`, is stored like any other
-  text. The source view shows your own files and hides what it recognises.
+  text. The source view shows your own files and hides what it recognises: more than
+  is masked in the index, because it also reads values over several lines, in comments
+  and in the options of commands ([ADR 0157](adr/0157-code-beside-a-password.md)).
+  A password stays readable there where nothing beside it says that it is one: an argument
+  by position of a call with an ordinary name, what another call is given (`hash("...")`), a
+  user and a password on a line without a name, a word under an ordinary name
+  (`GREETING=`), a word in a path. A short or ordinary word is hidden where it is
+  given, not where it stands once more in the file; neither is a text that also stands under
+  a name that is no secret. Files over 2 MB are read line by line
+  only. A portable index file holds the hash of every file, which confirms a guess to someone
+  who has the rest of the text.
   Replace a credential that is written in source code rather than rely on
   the masking.
 - **A declaration is taken on your word.** An answer given on the page "What
@@ -553,7 +651,11 @@ Each item links to the decision record (ADR) that describes it in full.
 - **Some tools are found, not read.** Diesel, Prisma Migrate, drizzle-kit,
   Sequelize and TypeORM migrations are listed as "not read"
   ([ADR 0055](adr/0055-schema-assumptions-and-model-tables-in-the-api.md),
-  [ADR 0062](adr/0062-diesel-models.md)).
+  [ADR 0062](adr/0062-diesel-models.md)). So are other SQL files that create
+  tables, with their folder: those of goose, golang-migrate, dbmate, Flyway,
+  node-pg-migrate and sql-migrate, numbered files of no known tool, and scripts.
+  Files in folders for seeds, tests, examples and vendored code are left out
+  ([frameworks found, not read](extract/frameworks-not-read.md#found-in-sql-files)).
 - **SQLAlchemy models are read in the forms audited.** A column built in
   part by a repository function the reader does not follow is shown by
   name with its other facts unknown, and as an inferred record when the
@@ -587,12 +689,23 @@ Each item links to the decision record (ADR) that describes it in full.
   can call the definition unchanged while the column's meaning changed
   ([ADR 0048](adr/0048-schema-read-api.md)).
 
+- **The Prisma client of another package is read when it is imported, or handed on
+  under its own name or as `tx`.** A client under another name (`this.db`), from
+  a function (`getPrisma()`) or of a package with two schemas is not followed in a
+  package without a schema, so its tables miss that use ([ADR 0151](adr/0151-routes-hidden-by-small-causes.md)).
+
 ## Project mode
 
 - **Links without declarations rest on path matching.** A frontend that
   also calls a third-party API with paths like a member's routes can link
   wrongly. Such links are labelled inferred and show the assumption
   ([ADR 0075](adr/0075-multi-repository-projects.md)).
+- **An API description links across repositories only with evidence of its
+  server:** calls generated from it by Orval that are linked to one other
+  repository, or a `consumes` entry. Equal methods and paths are not enough,
+  because a service and the gateway in front of it share them. A description
+  that another generator or hand-written calls use needs the entry
+  ([ADR 0151](adr/0151-routes-hidden-by-small-causes.md)).
 - **Base URL suggestions** read env files, Compose files, dev-server proxy
   configs and literal build-time defines only; Kubernetes and reverse-proxy
   configs are not read.
@@ -630,16 +743,17 @@ Each item links to the decision record (ADR) that describes it in full.
   process limit) is not read; physical memory is the bound. The limit is soft: a repository whose live data
   does not fit is still killed by the operating system. During an index
   run the garbage collector's target is also lowered (`GOGC` 25 for a
-  first index, 50 for a re-index; a `GOGC` or `GOMEMLIMIT` value of your
+  first index, 35 for a re-index; a `GOGC` or `GOMEMLIMIT` value of your
   own replaces it). How much memory a run needs grows with the number of
   source files it parses. A first index peaks at about 0.45 GB plus
   0.2 GB per 1,000 parsed source files (about 2.5 GB for 10,000 files),
   up to about 0.35 GB per 1,000 files for TypeScript code with many
   routes or command-line programs, and up to about 0.6 GB per 1,000 files
   for large TypeScript monorepos (one of about 9,800 files peaked at
-  5.3 GB); a re-index of an unchanged repository
-  needs about as much, up to a third more (6.1 GB there; measured on
-  Linux with four workers; other systems may differ somewhat). Excluding vendored and
+  5.3 GB, one of 11,947 at 7.4 GB with v0.4.5); a re-index after a change
+  needs about as much, up to a third more (6.1 GB and 7.9 GB there; measured on
+  Linux with four workers; other systems may differ somewhat). A re-index
+  that finds nothing changed ends after its scan. Excluding vendored and
   generated folders in `.graphveinignore` reduces what is held: one
   TypeScript monorepo of about 28,000 files, most of them in one vendored
   folder, finished within a 7 GiB memory cap once that folder was
@@ -672,6 +786,10 @@ Each item links to the decision record (ADR) that describes it in full.
   ([ADR 0087](adr/0087-multi-index-server.md)).
 - **Folder names are matched by letter case only**: on macOS, the same
   folder typed in another Unicode form can become a second entry.
+- **Test lists that a program builds are not read.** Graphvein reads the lists of
+  vitest, jest and Playwright as they are written. Files that only mocha, ava,
+  pytest or a script name count by their names and folders; `tests.include` in
+  `graphvein.yaml` adds the others.
 - **Search matches exact text**: "get user" finds only that text, not
   both words. Nested repositories are not listed
   ([ADR 0089](adr/0089-search-and-couldnt-read-endpoints.md)).

@@ -15,7 +15,29 @@ type Scope string
 const Test Scope = "test"
 
 // Rules holds validated patterns; its zero value applies only built-in rules.
-type Rules struct{ include, exclude []pattern }
+type Rules struct {
+	include, exclude []pattern
+	// files are the files that the repository itself shows to be test code
+	// (package testcode), whatever they are called.
+	files map[string]bool
+}
+
+// WithFiles adds files that the repository itself shows to be test code. The
+// user's tests.exclude still wins.
+func (r Rules) WithFiles(files []string) Rules {
+	if len(files) == 0 {
+		return r
+	}
+	all := make(map[string]bool, len(r.files)+len(files))
+	for f := range r.files {
+		all[f] = true
+	}
+	for _, f := range files {
+		all[f] = true
+	}
+	r.files = all
+	return r
+}
 
 // Match exposes explicit pattern matches without applying built-in test names,
 // so discovery configuration can share exactly the test-scope pattern syntax.
@@ -92,7 +114,7 @@ func Classify(file string, rules Rules) Scope {
 			return ""
 		}
 	}
-	if builtin {
+	if builtin || rules.files[file] {
 		return Test
 	}
 	for _, p := range rules.include {
@@ -141,6 +163,12 @@ func matchSegments(patterns, parts []string) bool {
 	}
 	ok, _ := path.Match(patterns[0], parts[0])
 	return ok && matchSegments(patterns[1:], parts[1:])
+}
+
+// TestFile reports a file whose own name says that it is a test, whatever its
+// folder or the configuration says.
+func TestFile(file string) bool {
+	return testBasename.MatchString(file[strings.LastIndexByte(file, '/')+1:])
 }
 
 // ClassifyFolder is Classify for a file directly in the folder whose own

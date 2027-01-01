@@ -12,7 +12,7 @@ import (
 
 // unresolvedArgs are the unresolved tool's arguments.
 type unresolvedArgs struct {
-	Transport  string `json:"transport,omitempty" jsonschema:"http (default), tauri_ipc, server_action, rpc (remote procedures such as tRPC), cli (CLI commands) or mcp (MCP tools)"`
+	Transport  string `json:"transport,omitempty" jsonschema:"http (default), tauri_ipc (Tauri commands and Electron messages; framework names which), server_action, rpc (remote procedures such as tRPC), cli (CLI commands) or mcp (MCP tools)"`
 	Status     string `json:"status,omitempty" jsonschema:"comma-separated call statuses (default: every status but linked that the transport's summary counts)"`
 	File       string `json:"file,omitempty" jsonschema:"keep only the calls in this repository-relative file, and the endpoints without a stored caller declared in it; a folder ending in / keeps everything below it"`
 	Scope      string `json:"scope,omitempty" jsonschema:"production (default; documentation examples left out and counted), with_documentation (production with them), test, documentation (only them) or all"`
@@ -120,7 +120,6 @@ func unresolvedTool(ctx context.Context, s *Server, in unresolvedArgs, e *Envelo
 		if m, ok := t["registrations_not_read"].(map[string]any); ok {
 			// API row EF-129: found in the code, not read.
 			summary["registrations_not_read"] = m
-			e.unknown("MC-36", "registrations_not_read", str(m["text"]), nil)
 		}
 	}
 	if transport == "http" && in.File == "" && in.Status == "" && offset == 0 {
@@ -200,14 +199,18 @@ func unresolvedTool(ctx context.Context, s *Server, in unresolvedArgs, e *Envelo
 	// MC-48 (T124): the declared frameworks the endpoints listed here do
 	// not cover, narrowed to the file filter's folder.
 	if areas := notReadAreas(transport); areas != nil {
+		if transport == "http" {
+			areas = append(areas, "requests")
+		}
 		folder := in.File
 		if folder != "" && !strings.HasSuffix(folder, "/") {
 			folder = path.Dir(folder)
 		}
-		if err := s.notReadNote(ctx, e, q, scope, folder, areas, "their endpoints and calls"); err != nil {
+		if err := s.notReadNote(ctx, e, q, scope, folder, areas); err != nil {
 			return err
 		}
 	}
+	registrationsUnknown(e, "MC-36", summary)
 	if err := s.leftOutNote(ctx, e, q, scope, in.File); err != nil {
 		return err
 	}
@@ -337,7 +340,7 @@ func unlinkedCall(e *Envelope, raw any) map[string]any {
 			} else {
 				out[k] = m[k]
 			}
-		case "reasons", "targets", "project":
+		case "reasons", "targets", "project", "possible_routes":
 			out[k] = m[k]
 		default:
 			e.notModelled("call."+k, m[k])
@@ -416,7 +419,7 @@ var (
 		// The calls of a server to a service or another host (outbound-http.md).
 		"language", "base_env", "base_env_default", "authority", "authority_host", "authority_host_env", "authority_port", "service_identity",
 		"unplaced_reason", "external_host", "suggested_target", "branch", "branch_assumes", "helper", "client_expression", "gateway_route", "declared_base",
-		"path", "procedure_type", "declared_type", "assumption_texts", "declared_env_base", "declared_service", "declared_request_helper", "server_side", "base_join", "may_call_one_of", "url_parameter")
+		"path", "procedure_type", "declared_type", "direction", "bridge", "channels", "assumption_texts", "declared_env_base", "declared_service", "declared_request_helper", "server_side", "base_join", "may_call_one_of", "url_parameter")
 	// callAttributeOmitted are the call facts left out for size, with
 	// where they are served.
 	callAttributeOmitted = map[string]string{
@@ -425,6 +428,7 @@ var (
 	callPathKeys = keySet("template", "resolution", "status", "candidates", "candidate_count", "conditional", "base", "match", "origin",
 		"trailing_slash", "origin_resolution", "nextjs_origin", "nextjs_rewrite", "nextjs_rewrite_destination", "nextjs_rewrite_phase", "origin_assumption", "assumes", "route_prefix",
 		"base_expression", "base_join", "page_base", "page_root", "base_setting", "base_path", "base_path_file", "base_path_removed", "base_form", "base_not_dropped", "routes_without_base",
+		"possible_routes", "possible_route_count", "possible_route_unread", "possible_route_missing", "possible_route_missing_count", "server_assumption", "route_base_setting", "route_base_path", "route_base_path_file", "same_base_setting",
 		"form", "branch", "branch_assumes", "service_identity", "unplaced_reason", "external_host", "suggested_target", "base_env", "base_env_default", "authority",
 		"authority_host", "authority_host_env", "authority_port", "helper", "url_parameter", "confidence", "segment_starts", "gateway_route")
 	noCallerKeys    = keySet("id", "name", "method", "path", "prefix_unknown", "served_paths", "command", "action", "file", "line", "flags", "project_possible_caller_count", "documentation_caller_count", "uncalled", "service")

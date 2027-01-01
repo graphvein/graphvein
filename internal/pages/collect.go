@@ -190,7 +190,7 @@ var kindWords = map[string]string{
 }
 
 var familyWords = map[string]string{
-	"http": "HTTP", "tauri_ipc": "Tauri commands", "sql": "SQL", "in_process": "in the same process", "server_action": "Next.js server actions",
+	"http": "HTTP", "tauri_ipc": "desktop IPC", "sql": "SQL", "in_process": "in the same process", "server_action": "Next.js server actions",
 }
 
 type architecture struct {
@@ -255,7 +255,12 @@ type component struct {
 		File    string  `json:"file"`
 		Package *string `json:"package"`
 	} `json:"manifests"`
-	Counts struct {
+	Role struct {
+		ID    string `json:"id"`
+		Label string `json:"label"`
+	} `json:"role"`
+	Technology []string `json:"technology"`
+	Counts     struct {
 		Files  int `json:"files"`
 		Routes int `json:"routes"`
 		Tables int `json:"tables"`
@@ -298,9 +303,18 @@ func (f *facts) readArchitecture(ctx context.Context) error {
 			f.parts = append(f.parts, f.add(p))
 			continue
 		}
+		// The role as the map names it, then what else its code holds.
 		var words []string
+		if c.Role.ID != "unknown" && c.Role.Label != "" {
+			words = append(words, c.Role.Label)
+		}
 		for _, k := range c.Kinds {
-			if w := kindWords[k]; w != "" {
+			if k == "package" || k == "client" {
+				// What a component is says its role alone: a manifest makes no
+				// package, and one call no client.
+				continue
+			}
+			if w := kindWords[k]; w != "" && !strings.EqualFold(w, c.Role.Label) {
 				words = append(words, w)
 			}
 		}
@@ -308,7 +322,7 @@ func (f *facts) readArchitecture(ctx context.Context) error {
 		if c.Directory == "." {
 			folder = "the root folder"
 		}
-		p.Facts = append(append(words, c.Frameworks...), folder, Count(c.Counts.Files, "file"))
+		p.Facts = append(append(words, c.Technology...), folder, Count(c.Counts.Files, "file"))
 		if c.Counts.Routes > 0 {
 			p.Facts = append(p.Facts, Count(c.Counts.Routes, "route"))
 		}
@@ -429,6 +443,7 @@ func and(list []string) string {
 }
 
 type endpoint struct {
+	Framework     *string `json:"framework"`
 	ID            string  `json:"id"`
 	Name          string  `json:"name"`
 	Method        *string `json:"method"`
@@ -531,6 +546,9 @@ func (f *facts) readEndpoints(ctx context.Context) error {
 				}
 				p := e.place(KindCommand)
 				p.Word = "Tauri command"
+				if e.Framework != nil && *e.Framework == "electron" {
+					p.Word = "Electron channel"
+				}
 				if e.Command != nil {
 					p.Name = *e.Command
 				}
@@ -973,7 +991,7 @@ func (f *facts) readNotRead(ctx context.Context) error {
 	}
 	for _, c := range []struct{ name, noun, says string }{
 		{"files_not_read", "file", "Files that could not be read"},
-		{"files_syntax_errors", "file", "Files read with syntax errors"},
+		{"files_syntax_errors", "file", "Files with syntax that Graphvein can't read yet"},
 		{"unplaced_routes", "route", "Routes without a full path"},
 		{"dynamic_calls", "call", "Client calls with an address built at run time"},
 	} {

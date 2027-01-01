@@ -38,7 +38,14 @@
     {
       "code": "unresolved_calls",
       "file": "lexical.ts",
-      "message": "7 calls could not be resolved without a type checker (external=7, unknown=0)",
+      "message": "9 calls could not be resolved without a type checker (external=9, unknown=0)",
+      "severity": "info",
+      "type": "diagnostic"
+    },
+    {
+      "code": "unresolved_calls",
+      "file": "local-decorator.ts",
+      "message": "1 calls could not be resolved without a type checker (external=1, unknown=0)",
       "severity": "info",
       "type": "diagnostic"
     },
@@ -311,12 +318,90 @@
     {
       "code": "unresolved_calls",
       "file": "main.ts",
-      "message": "8 calls could not be resolved without a type checker (external=7, unknown=1)",
+      "message": "67 calls could not be resolved without a type checker (external=66, unknown=1)",
+      "severity": "info",
+      "type": "diagnostic"
+    },
+    {
+      "code": "unresolved_calls",
+      "file": "providers.ts",
+      "message": "1 calls could not be resolved without a type checker (external=1, unknown=0)",
+      "severity": "info",
+      "type": "diagnostic"
+    },
+    {
+      "code": "unresolved_calls",
+      "file": "shadow.ts",
+      "message": "1 calls could not be resolved without a type checker (external=1, unknown=0)",
+      "severity": "info",
+      "type": "diagnostic"
+    },
+    {
+      "code": "unresolved_calls",
+      "file": "tokens.ts",
+      "message": "1 calls could not be resolved without a type checker (external=1, unknown=0)",
       "severity": "info",
       "type": "diagnostic"
     }
   ],
   "edges": [
+    {
+      "confidence": 1,
+      "evidence": [
+        {
+          "file": "main.ts",
+          "span": {
+            "end_column": 59,
+            "end_line": 36,
+            "start_column": 48,
+            "start_line": 36
+          }
+        }
+      ],
+      "kind": "calls",
+      "provenance": "fact",
+      "source": "class:main.ts#Sites",
+      "target": "class:main.ts#Local",
+      "type": "edge"
+    },
+    {
+      "confidence": 1,
+      "evidence": [
+        {
+          "file": "shadow.ts",
+          "span": {
+            "end_column": 43,
+            "end_line": 5,
+            "start_column": 30,
+            "start_line": 5
+          }
+        }
+      ],
+      "kind": "calls",
+      "provenance": "fact",
+      "source": "class:shadow.ts#Shadow",
+      "target": "function:shadow-core.ts#inject",
+      "type": "edge"
+    },
+    {
+      "confidence": 1,
+      "evidence": [
+        {
+          "file": "main.ts",
+          "span": {
+            "end_column": 21,
+            "end_line": 109,
+            "start_column": 0,
+            "start_line": 109
+          }
+        }
+      ],
+      "kind": "calls",
+      "provenance": "fact",
+      "source": "file:main.ts#main.ts",
+      "target": "method:main.ts#TestBed.inject",
+      "type": "edge"
+    },
     {
       "confidence": 1,
       "evidence": [
@@ -334,6 +419,63 @@
       "provenance": "fact",
       "source": "function:lexical.ts#calleeBlock",
       "target": "function:lexical.ts#calleeBlock.inject",
+      "type": "edge"
+    },
+    {
+      "confidence": 1,
+      "evidence": [
+        {
+          "file": "local-decorator.ts",
+          "span": {
+            "end_column": 60,
+            "end_line": 5,
+            "start_column": 43,
+            "start_line": 5
+          }
+        }
+      ],
+      "kind": "calls",
+      "provenance": "fact",
+      "source": "method:local-decorator.ts#LocalDecorator.constructor",
+      "target": "function:local-decorator.ts#Inject",
+      "type": "edge"
+    },
+    {
+      "confidence": 1,
+      "evidence": [
+        {
+          "file": "main.ts",
+          "span": {
+            "end_column": 75,
+            "end_line": 57,
+            "start_column": 64,
+            "start_line": 57
+          }
+        }
+      ],
+      "kind": "calls",
+      "provenance": "fact",
+      "source": "method:main.ts#Own.constructor",
+      "target": "class:main.ts#Local",
+      "type": "edge"
+    },
+    {
+      "confidence": 1,
+      "evidence": [
+        {
+          "file": "main.ts",
+          "span": {
+            "end_column": 21,
+            "end_line": 26,
+            "start_column": 5,
+            "start_line": 26
+          }
+        }
+      ],
+      "kind": "calls",
+      "provenance": "fact",
+      "source": "method:main.ts#Types.constructor",
+      "target": "function:main.ts#OtherDecorator",
       "type": "edge"
     },
     {
@@ -3153,7 +3295,8 @@
         "decorators": [
           "@Injectable()"
         ],
-        "exported": true
+        "exported": true,
+        "parent_constructor": "Base"
       },
       "content_hash": "sha256:8ce669a2a4c095a50b985848b025d4f2a48e4e9aae9fa6dd7057806cca25b32d",
       "file": "main.ts",
@@ -3373,7 +3516,8 @@
         "decorators": [
           "@Injectable()"
         ],
-        "exported": true
+        "exported": true,
+        "parent_constructor": "Base"
       },
       "content_hash": "sha256:ae6bdd669be361c385f88a387d94a1f1301f8784a206539ae8633bca297583b4",
       "file": "main.ts",
@@ -3961,7 +4105,7 @@
     {
       "attributes": {
         "precision": "precise",
-        "unresolved_calls_external": 7,
+        "unresolved_calls_external": 9,
         "unresolved_calls_unknown": 0,
         "unresolved_unknown_call_sites": []
       },
@@ -3983,7 +4127,7 @@
     {
       "attributes": {
         "precision": "precise",
-        "unresolved_calls_external": 0,
+        "unresolved_calls_external": 1,
         "unresolved_calls_unknown": 0,
         "unresolved_unknown_call_sites": []
       },
@@ -4005,7 +4149,8 @@
     {
       "attributes": {
         "precision": "precise",
-        "unresolved_calls_external": 7,
+        "unresolved_calls_external": 66,
+        "unresolved_calls_not_linked": 1,
         "unresolved_calls_unknown": 1,
         "unresolved_unknown_call_sites": [
           {
@@ -4060,7 +4205,7 @@
     {
       "attributes": {
         "precision": "precise",
-        "unresolved_calls_external": 0,
+        "unresolved_calls_external": 1,
         "unresolved_calls_unknown": 0,
         "unresolved_unknown_call_sites": []
       },
@@ -4126,7 +4271,7 @@
     {
       "attributes": {
         "precision": "precise",
-        "unresolved_calls_external": 0,
+        "unresolved_calls_external": 1,
         "unresolved_calls_unknown": 0,
         "unresolved_unknown_call_sites": []
       },
@@ -4148,7 +4293,7 @@
     {
       "attributes": {
         "precision": "precise",
-        "unresolved_calls_external": 0,
+        "unresolved_calls_external": 1,
         "unresolved_calls_unknown": 0,
         "unresolved_unknown_call_sites": []
       },

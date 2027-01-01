@@ -175,6 +175,9 @@ func (h serviceNameHandler) read(ctx context.Context) (nameData, error) {
 	ah := &apiHandler{opt: h.opt}
 	_, err = ah.consistent(ctx, func(_ context.Context, rd *reader, _ []store.Run) (any, error) {
 		var err error
+		if d.cfg.Tests, err = rd.testRules(cfg.Tests); err != nil {
+			return nil, err
+		}
 		d.identity = d.identity[:0]
 		for _, kind := range identity.ModelKinds {
 			list, err := rd.nodes(kind)

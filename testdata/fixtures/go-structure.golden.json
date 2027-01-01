@@ -23,6 +23,13 @@
     },
     {
       "code": "unresolved_calls",
+      "file": "calls/once.go",
+      "message": "2 calls could not be resolved without a type checker (external=1, unknown=1)",
+      "severity": "info",
+      "type": "diagnostic"
+    },
+    {
+      "code": "unresolved_calls",
       "file": "calls/scopes.go",
       "message": "7 calls could not be resolved without a type checker (external=0, unknown=7)",
       "severity": "info",
@@ -45,7 +52,7 @@
     {
       "code": "syntax_error",
       "file": "gen/broken1.go",
-      "message": "tree-sitter recovered from invalid syntax",
+      "message": "Graphvein can't read some of this file's syntax yet",
       "severity": "warning",
       "type": "diagnostic"
     },
@@ -59,7 +66,7 @@
     {
       "code": "syntax_error",
       "file": "gen/broken2.go",
-      "message": "tree-sitter recovered from invalid syntax",
+      "message": "Graphvein can't read some of this file's syntax yet",
       "severity": "warning",
       "type": "diagnostic"
     },
@@ -137,6 +144,13 @@
       "code": "go_structure_unread",
       "file": "util/u.go",
       "message": "4 Go declarations or imports are outside the structural claim contract and claim nothing (nested_module_import=1, undecided_package_import=3)",
+      "severity": "info",
+      "type": "diagnostic"
+    },
+    {
+      "code": "local_dependency_not_followed",
+      "file": "util/u.go",
+      "message": "util/u.go imports example.test/ext from a folder of this repository. Graphvein doesn't follow this import.",
       "severity": "info",
       "type": "diagnostic"
     },
@@ -372,6 +386,25 @@
       "provenance": "fact",
       "source": "function:calls/builds/tagged.go#Tagged",
       "target": "method:calls/builds/on_windows.go#Plain.Close",
+      "type": "edge"
+    },
+    {
+      "confidence": 1,
+      "evidence": [
+        {
+          "file": "calls/once.go",
+          "span": {
+            "end_column": 28,
+            "end_line": 8,
+            "start_column": 14,
+            "start_line": 8
+          }
+        }
+      ],
+      "kind": "calls",
+      "provenance": "fact",
+      "source": "function:calls/once.go#Once",
+      "target": "method:calls/scopes.go#A.Run",
       "type": "edge"
     },
     {
@@ -1414,6 +1447,25 @@
       "provenance": "fact",
       "source": "file:calls/dep/dep.go#calls%2Fdep%2Fdep.go",
       "target": "struct:calls/dep/dep.go#Store",
+      "type": "edge"
+    },
+    {
+      "confidence": 1,
+      "evidence": [
+        {
+          "file": "calls/once.go",
+          "span": {
+            "end_column": 30,
+            "end_line": 8,
+            "start_column": 0,
+            "start_line": 8
+          }
+        }
+      ],
+      "kind": "contains",
+      "provenance": "fact",
+      "source": "file:calls/once.go#calls%2Fonce.go",
+      "target": "function:calls/once.go#Once",
       "type": "edge"
     },
     {
@@ -3253,6 +3305,25 @@
       "confidence": 1,
       "evidence": [
         {
+          "file": "calls/once.go",
+          "span": {
+            "end_column": 13,
+            "end_line": 3,
+            "start_column": 7,
+            "start_line": 3
+          }
+        }
+      ],
+      "kind": "imports",
+      "provenance": "fact",
+      "source": "file:calls/once.go#calls%2Fonce.go",
+      "target": "external:.#go%3Async",
+      "type": "edge"
+    },
+    {
+      "confidence": 1,
+      "evidence": [
+        {
           "file": "calls/scopes.go",
           "span": {
             "end_column": 41,
@@ -3844,25 +3915,6 @@
         {
           "file": "util/u.go",
           "span": {
-            "end_column": 19,
-            "end_line": 4,
-            "start_column": 1,
-            "start_line": 4
-          }
-        }
-      ],
-      "kind": "imports",
-      "provenance": "fact",
-      "source": "file:util/u.go#util%2Fu.go",
-      "target": "external:.#go%3Aexample.test%2Fext",
-      "type": "edge"
-    },
-    {
-      "confidence": 1,
-      "evidence": [
-        {
-          "file": "util/u.go",
-          "span": {
             "end_column": 32,
             "end_line": 10,
             "start_column": 1,
@@ -4304,20 +4356,6 @@
     {
       "attributes": {
         "ecosystem": "go",
-        "name": "example.test/ext"
-      },
-      "content_hash": "sha256:003b5e278956f47266282dfa1b0e0b6e9d78c6319ae570aac6fb62a8ec7d711e",
-      "file": ".",
-      "identity": "external:.#go%3Aexample.test%2Fext",
-      "kind": "external",
-      "level": 1,
-      "name": "example.test/ext",
-      "qualified_name": "go:example.test/ext",
-      "type": "node"
-    },
-    {
-      "attributes": {
-        "ecosystem": "go",
         "name": "example.test/structure/lib"
       },
       "content_hash": "sha256:fb3c38ea568805aefcfeb8f1dd483ea3e7622e00e9ebf43d8ea395eff1e5f026",
@@ -4383,6 +4421,20 @@
       "level": 1,
       "name": "strings",
       "qualified_name": "go:strings",
+      "type": "node"
+    },
+    {
+      "attributes": {
+        "ecosystem": "go",
+        "name": "sync"
+      },
+      "content_hash": "sha256:560a99ef6c1df15ef701394fe5c9b3f7046d2236df138489273d00a25f47f338",
+      "file": ".",
+      "identity": "external:.#go%3Async",
+      "kind": "external",
+      "level": 1,
+      "name": "sync",
+      "qualified_name": "go:sync",
       "type": "node"
     },
     {
@@ -4689,6 +4741,7 @@
       "attributes": {
         "precision": "precise",
         "unresolved_calls_external": 1,
+        "unresolved_calls_not_linked": 4,
         "unresolved_calls_unknown": 4,
         "unresolved_unknown_call_sites": [
           {
@@ -4774,6 +4827,7 @@
       "attributes": {
         "precision": "precise",
         "unresolved_calls_external": 0,
+        "unresolved_calls_not_linked": 1,
         "unresolved_calls_unknown": 1,
         "unresolved_unknown_call_sites": [
           {
@@ -4894,7 +4948,41 @@
     {
       "attributes": {
         "precision": "precise",
+        "unresolved_calls_external": 1,
+        "unresolved_calls_unknown": 1,
+        "unresolved_unknown_call_sites": [
+          {
+            "caller": "function:calls/once.go#Once",
+            "name": "single",
+            "span": {
+              "end_column": 22,
+              "end_line": 8,
+              "start_column": 14,
+              "start_line": 8
+            }
+          }
+        ]
+      },
+      "content_hash": "sha256:d2a08341311af4fa846669584c7e0177e19e407e0f93bbe9240f2553015b5543",
+      "file": "calls/once.go",
+      "identity": "file:calls/once.go#calls%2Fonce.go",
+      "kind": "file",
+      "level": 3,
+      "name": "once.go",
+      "qualified_name": "calls/once.go",
+      "span": {
+        "end_column": 0,
+        "end_line": 9,
+        "start_column": 0,
+        "start_line": 1
+      },
+      "type": "node"
+    },
+    {
+      "attributes": {
+        "precision": "precise",
         "unresolved_calls_external": 0,
+        "unresolved_calls_not_linked": 6,
         "unresolved_calls_unknown": 7,
         "unresolved_unknown_call_sites": [
           {
@@ -6681,6 +6769,23 @@
     },
     {
       "attributes": {},
+      "content_hash": "sha256:14d65c929f36a2151954dab061af2887d232e352ca4da0fb5f9b371bd40303f8",
+      "file": "calls/once.go",
+      "identity": "function:calls/once.go#Once",
+      "kind": "function",
+      "level": 4,
+      "name": "Once",
+      "qualified_name": "Once",
+      "span": {
+        "end_column": 30,
+        "end_line": 8,
+        "start_column": 0,
+        "start_line": 8
+      },
+      "type": "node"
+    },
+    {
+      "attributes": {},
       "content_hash": "sha256:045f3ff619d3189b3fca2bf944d0d4b1bb3558f00bffaab6f03308f7e2c92dc4",
       "file": "calls/scopes.go",
       "identity": "function:calls/scopes.go#After",
@@ -7973,6 +8078,7 @@
     },
     {
       "attributes": {
+        "code": true,
         "directory": "ext",
         "ecosystem": "go",
         "main_files": [],
@@ -7995,6 +8101,7 @@
     },
     {
       "attributes": {
+        "code": true,
         "directory": ".",
         "ecosystem": "go",
         "main_files": [
@@ -8022,6 +8129,7 @@
     },
     {
       "attributes": {
+        "code": true,
         "directory": "nested",
         "ecosystem": "go",
         "main_files": [],

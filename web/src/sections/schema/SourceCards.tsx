@@ -43,7 +43,7 @@ export function commonDir(files: readonly string[]): string {
 
 /** cardLine2 is a group card's second line. */
 function cardLine2(g: SchemaGroup): string {
-  const v = (k: "tool" | "dialect" | "package") => (g.conflicts.includes(k) ? "conflicting values" : (g[k] ?? `${k} unknown`));
+  const v = (k: "tool" | "dialect" | "package") => (g.conflicts.includes(k) ? "conflicting values" : g[k] === null ? `${k} unknown` : k === "tool" ? toolLabel(g[k]) : g[k]);
   if (g.source === "models") {
     const dir = g.files === null ? "files unknown" : commonDir(g.files.map((f) => f.file)) || "repository root";
     return `${v("tool")} · ${dir}`;
@@ -53,7 +53,7 @@ function cardLine2(g: SchemaGroup): string {
 }
 
 function plural(n: number, one: string, many: string): string {
-  return `${String(n)} ${n === 1 ? one : many}`;
+  return `${n.toLocaleString("en-US")} ${n === 1 ? one : many}`;
 }
 
 function GroupCard({ g, selected, onSelect }: { g: SchemaGroup; selected: boolean; onSelect: () => void }) {
@@ -135,29 +135,29 @@ const DASHED = "grid h-full w-[236px] max-[1000px]:h-auto max-[1000px]:w-full fl
  * group. The models card names model_list_reasons (T018f Revision 2, B1:
  * .py files not read or a scan gap), since those files may define model
  * tables. */
-function EmptyCard({ source, reasons }: { source: "migrations" | "models"; reasons: readonly string[] }) {
+function EmptyCard({ source, reasons, found }: { source: "migrations" | "models"; reasons: readonly string[]; found: boolean }) {
   const models = source === "models";
   const reasonTexts = models ? reasons.map((r) => tableListReason(r, null).text) : [];
-  const short = reasons.length === 0 || !models ? null : reasons.length === 1 && reasons[0] === "python_scan_gap" ? "Scan gaps may hide .py files." : "Some .py files were not read.";
+  const short = reasons.length === 0 || !models ? null : reasons.length === 1 && reasons[0] === "python_scan_gap" ? "Some paths were not read." : "Some .py files were not read.";
   return (
     <div className={DASHED} data-testid="source-card" data-kind="empty" data-source={source}>
       <span>
         <SourceLabel source={source} />
       </span>
-      <span className="text-xs">{models ? "No model table claimed." : "No migration set found."}</span>
+      <span className="text-xs">{models ? "No model table claimed." : found ? "Migrations found, not read." : "No migration set found."}</span>
       {short !== null && (
         <span className="text-xs text-dynamic" data-testid="empty-reason">
           {short}
         </span>
       )}
       <span className="text-xs text-muted-foreground">
-        Not &quot;none in the project&quot; ·{" "}
+        {!found && <>Not &quot;none in the project&quot; · </>}
         <WhyButton
           testId="source-why"
           className="text-brand-text underline underline-offset-[3px]"
           why={() => ({
             kind: "source",
-            title: models ? "No model table claimed" : "No migration set found",
+            title: models ? "No model table claimed" : found ? "Migrations found, not read" : "No migration set found",
             source,
             lead: models ? (
               <>
@@ -172,8 +172,8 @@ function EmptyCard({ source, reasons }: { source: "migrations" | "models"; reaso
               </>
             ) : (
               <>
-                The migration pass ran on this index and found no migration set: no sqlx <span className="font-mono">migrations/</span> directory in a Cargo package that depends on sqlx, no
-                Supabase migrations and no Alembic revisions. Other tools and layouts are not looked for, so the project may still have migrations.
+                The migration pass ran on this index and found no migration set it reads: no sqlx <span className="font-mono">migrations/</span> directory in a Cargo package that depends on sqlx, no
+                Supabase migrations and no Alembic revisions. Migrations of other tools and layouts are not read.
               </>
             ),
             entry: null,
@@ -277,14 +277,14 @@ function UnreadCard({ tool }: { tool: UnreadTool }) {
 }
 
 /** SourceCards renders the cards; selected is the selected group. */
-export function SourceCards({ cards, selected, onSelect }: { cards: readonly SourceCard[]; selected: SchemaGroup; onSelect: (g: SchemaGroup) => void }) {
+export function SourceCards({ cards, selected, onSelect, migrationsNotRead = false }: { cards: readonly SourceCard[]; selected: SchemaGroup; onSelect: (g: SchemaGroup) => void; migrationsNotRead?: boolean | undefined }) {
   return (
     <div className="flex min-w-0 gap-2 overflow-x-auto p-2 max-[1000px]:flex-col max-[1000px]:overflow-visible" data-testid="source-cards">
       {cards.map((c, i) =>
         c.kind === "group" ? (
           <GroupCard key={groupKeyOf(c.group)} g={c.group} selected={c.group === selected} onSelect={() => { onSelect(c.group); }} />
         ) : c.kind === "empty" ? (
-          <EmptyCard key={`empty:${c.source}`} source={c.source} reasons={c.reasons} />
+          <EmptyCard key={`empty:${c.source}`} source={c.source} reasons={c.reasons} found={c.source === "migrations" && migrationsNotRead} />
         ) : (
           <UnreadCard key={`unread:${String(i)}`} tool={c.tool} />
         ),

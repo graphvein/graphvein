@@ -21,9 +21,11 @@ import { Popover } from "radix-ui";
 import type { Freshness, WorkspaceEntry } from "@/api/workspace";
 import { useLabel } from "@/hooks/useLabels";
 import { cn } from "@/lib/utils";
-import { useProject, type ProjectState } from "@/shell/project";
+import { useProject, useWholeShown, type ProjectState } from "@/shell/project";
+import { AllRow, pointing } from "@/shell/ProjectMembers";
 import type { WorkspaceState } from "@/shell/workspace/WorkspaceRoot";
-import { conflictHint, dotState, entryDot, entryTitle, errorWords, freshnessText, jobProgress, jobRunning, needsIndex, type DotState } from "@/shell/workspace/words";
+import { conflictHint, dotState, entryDot, entryTitle, errorWords, freshnessText, jobProgress, jobRunning, needsIndex, outdatedEntries, type DotState } from "@/shell/workspace/words";
+import { formatCount } from "@/lib/count";
 
 /** FILTER_FROM is the entry count from which the filter box appears. */
 export const FILTER_FROM = 9;
@@ -127,16 +129,17 @@ function useIndexIt(entry: WorkspaceEntry, state: WorkspaceState): IndexIt {
 }
 
 /** IndexItLine is the line under an entry whose check found no index
- * (WS-55): "not indexed yet · Index it" on one line that never wraps,
+ * (WS-55) or one of an earlier version (WS-61): "not indexed yet · Index it" on one line that never wraps,
  * starting under the entry's icon. The sidebar's list is about 187 px
  * wide: on the entry's own row the 157 px of this line would leave the
  * name no width at all, so the row keeps the name (truncated when long)
  * and the neutral dot, and the action sits under it. */
 function IndexItLine({ entry, run, indent }: { entry: WorkspaceEntry; run: IndexIt; indent: string }) {
-  if (!needsIndex(entry)) return null;
+  const need = needsIndex(entry);
+  if (need === null) return null;
   return (
     <div className={cn("flex min-h-6 min-w-0 items-center gap-1.5 overflow-hidden pr-2 pb-0.5 text-[11.5px] whitespace-nowrap", indent)} data-testid="ws-not-indexed">
-      <span className="flex-none text-muted-foreground">not indexed yet</span>
+      <span className="flex-none text-muted-foreground">{need.why}</span>
       <span aria-hidden="true" className="flex-none text-muted-foreground">
         ·
       </span>
@@ -144,11 +147,11 @@ function IndexItLine({ entry, run, indent }: { entry: WorkspaceEntry; run: Index
         type="button"
         onClick={run.start}
         disabled={run.busy}
-        aria-label={`Index ${entry.name}`}
+        aria-label={`${need.action === "Re-index" ? "Re-index" : "Index"} ${entry.name}`}
         className="flex-none rounded-sm font-medium text-brand-text outline-none hover:underline focus-visible:ring-2 focus-visible:ring-ring disabled:opacity-60"
         data-testid="ws-index-it"
       >
-        {run.busy ? "Starting…" : "Index it"}
+        {run.busy ? "Starting…" : need.action}
       </button>
     </div>
   );
@@ -233,7 +236,7 @@ interface MemberItem {
 /** viewedMembers are the viewed project's members as its own document
  * states them (fresher than the list's recorded checks), with the time
  * the server computed each state. A member whose state carries no time
- * keeps the list's recorded check (or none): the UI never stamps the
+ * or is not checked yet keeps the list's recorded check (or none): the UI never stamps the
  * time of a render on a state (T038 review). */
 function viewedMembers(p: ProjectState, listed: WorkspaceEntry["members"]): MemberItem[] {
   return p.project.members.map((m) => {
@@ -242,7 +245,7 @@ function viewedMembers(p: ProjectState, listed: WorkspaceEntry["members"]): Memb
     return {
       repository: m.repository,
       checkout: m.checkout,
-      freshness: !m.checkout ? null : at === null ? recorded : { state: m.freshness.state, checked_at: at, changed_count: m.freshness.changed_count, error: m.freshness.error },
+      freshness: !m.checkout ? null : at === null || (m.freshness.state === "checking" && recorded !== null) ? recorded : { state: m.freshness.state, checked_at: at, changed_count: m.freshness.changed_count, error: m.freshness.error },
     };
   });
 }
@@ -265,6 +268,7 @@ function Highlight({ text, filter }: { text: string; filter: string }) {
 
 function ProjectGroup({ entry, state, viewed, opening, filter }: { entry: WorkspaceEntry; state: WorkspaceState; viewed: ProjectState | null; opening: boolean; filter: string }) {
   const isViewed = state.entry?.id === entry.id;
+  const whole = useWholeShown(viewed);
   const [expanded, setExpanded] = useState(() => expandedChoice.get(entry.id) ?? isViewed);
   const members: MemberItem[] = isViewed && viewed !== null ? viewedMembers(viewed, entry.members) : (entry.members ?? []).map((m) => ({ repository: m.repository, freshness: m.freshness, checkout: m.checkout }));
   const nameMatches = matches(entry.name, filter);
@@ -299,7 +303,7 @@ function ProjectGroup({ entry, state, viewed, opening, filter }: { entry: Worksp
           <span className={cn("min-w-0 truncate", gone && "line-through")}>
             <Highlight text={entry.name} filter={filter} />
           </span>
-          {!open && entry.members !== null && <span className="ml-auto text-xs text-muted-foreground tabular-nums">{entry.members.length}</span>}
+          {!open && entry.members !== null && <span className="ml-auto text-xs text-muted-foreground tabular-nums">{formatCount(entry.members.length)}</span>}
           <span className="sr-only">, project, {entryWord(entry)}</span>
           <span className={cn(open || entry.members === null ? "ml-auto" : "")}>
             <RowEnd entry={entry} opening={isViewed && opening} dot={entryDot(entry)} dotLabel={gone ? "folder not found" : entryWord(entry)} />
@@ -320,8 +324,9 @@ function ProjectGroup({ entry, state, viewed, opening, filter }: { entry: Worksp
             </p>
           )}
           <ul role={isViewed ? "radiogroup" : undefined} aria-label={`Repositories of ${entry.name}`} className="grid grid-cols-[minmax(0,1fr)] gap-px">
+            {isViewed && viewed !== null && filter === "" && <AllRow state={viewed} selected={whole} />}
             {shownMembers.map((m) => {
-              const selected = isViewed && viewed !== null && viewed.repository === m.repository;
+              const selected = isViewed && viewed !== null && !whole && viewed.repository === m.repository;
               const dot = m.checkout ? dotState(m.freshness) : "none";
               const word = m.checkout ? freshnessText(m.freshness) : "no local checkout here";
               return (
@@ -334,6 +339,7 @@ function ProjectGroup({ entry, state, viewed, opening, filter }: { entry: Worksp
                     data-repository={m.repository}
                     title={`${m.repository}: ${word}`}
                     disabled={gone}
+                    {...(isViewed && viewed !== null ? pointing(viewed, m.repository) : {})}
                     onClick={() => {
                       if (isViewed && viewed !== null) viewed.select(m.repository);
                       else state.switchTo(entry.id, m.repository);
@@ -405,6 +411,52 @@ function RepositoryRow({ entry, state, opening, filter }: { entry: WorkspaceEntr
   );
 }
 
+/** ReindexAllLine stands above the list while more than one index was made by
+ * another version of Graphvein (after an update): how many, and one click
+ * that re-indexes them all, one after the other (WS-61). */
+function ReindexAllLine({ state }: { state: WorkspaceState }) {
+  const [asked, setAsked] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+  const waiting = state.workspace.reindexing.length;
+  const n = outdatedEntries(state.workspace.entries).length;
+  if (waiting === 0 && n < 2) return null;
+  const start = () => {
+    setAsked(true);
+    setError(null);
+    state.client
+      .reindexAll(state.workspace.token)
+      .then(state.refresh, (err: unknown) => {
+        setError(errorWords(err instanceof Error ? err : new Error(String(err))).message);
+      })
+      .finally(() => {
+        setAsked(false);
+      });
+  };
+  return (
+    <div className="flex min-h-6 min-w-0 flex-none items-center gap-1.5 px-2 pb-1 text-[11.5px] whitespace-nowrap" data-testid="ws-reindex-all">
+      {waiting > 0 ? (
+        <span role="status" className="text-muted-foreground">
+          Re-indexing · {waiting} left
+        </span>
+      ) : (
+        <>
+          <span className="min-w-0 truncate text-muted-foreground" title={`${String(n)} indexes were made by an earlier version of Graphvein.`}>
+            {n} outdated
+          </span>
+          <button type="button" onClick={start} disabled={asked} className="flex-none rounded-sm font-medium text-brand-text outline-none hover:underline focus-visible:ring-2 focus-visible:ring-ring disabled:opacity-60">
+            Re-index all
+          </button>
+          {error !== null && (
+            <span className="min-w-0 truncate text-unmatched" title={error}>
+              {error}
+            </span>
+          )}
+        </>
+      )}
+    </div>
+  );
+}
+
 /** WorkspaceTree is the list itself (sidebar and rail popover). */
 export function WorkspaceTree({ state, opening, scroll = true }: { state: WorkspaceState; opening: boolean; scroll?: boolean }) {
   const viewed = useProject();
@@ -468,7 +520,7 @@ export function WorkspaceTree({ state, opening, scroll = true }: { state: Worksp
     <div className={cn("flex min-h-0 flex-col", scroll && "flex-1")} data-testid="workspace">
       <div className="flex h-[30px] flex-none items-center gap-1.5 px-2 text-xs font-medium text-muted-foreground">
         <span>Workspace</span>
-        {showFilter && <span className="tabular-nums">{active === "" ? entries.length : `${String(shown.length)} of ${String(entries.length)}`}</span>}
+        {showFilter && <span className="tabular-nums">{active === "" ? entries.length : `${formatCount(shown.length)} of ${formatCount(entries.length)}`}</span>}
         <button
           type="button"
           onClick={() => {
@@ -481,6 +533,7 @@ export function WorkspaceTree({ state, opening, scroll = true }: { state: Worksp
           Add
         </button>
       </div>
+      <ReindexAllLine state={state} />
       {showFilter && (
         <label className="mx-1 mb-1 flex h-8 flex-none items-center gap-1.5 rounded-md border bg-background px-2 text-[13px] focus-within:ring-2 focus-within:ring-ring">
           <Search aria-hidden="true" className="size-3.5 flex-none text-muted-foreground" />

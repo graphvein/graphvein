@@ -259,8 +259,8 @@
   "chi GET /unknown/filled": {
     "checks": null,
     "reasons": [
-      "some_cases: filled (chiapp/app.go:301) refuses a request without a login in some cases. Graphvein couldn't read in which.",
-      "condition: requireUser (chiapp/app.go:295) runs only if login."
+      "condition: requireUser (chiapp/app.go:295) runs only if login.",
+      "some_cases: filled (chiapp/app.go:301) refuses a request without a login in some cases. Graphvein couldn't read in which."
     ],
     "state": "not_known",
     "steps": [
@@ -269,7 +269,7 @@
       "filled",
       "requireUser"
     ],
-    "why": "filled (chiapp/app.go:301) refuses a request without a login in some cases. Graphvein couldn't read in which."
+    "why": "requireUser (chiapp/app.go:295) runs only if login."
   },
   "chi GET /unknown/gate": {
     "checks": null,
@@ -300,8 +300,8 @@
   "chi GET /unknown/method": {
     "checks": null,
     "reasons": [
-      "some_cases: loaded (chiapp/app.go:299) refuses a request without a login in some cases. Graphvein couldn't read in which.",
-      "condition: requireUser (chiapp/app.go:295) runs only if login."
+      "condition: requireUser (chiapp/app.go:295) runs only if login.",
+      "some_cases: loaded (chiapp/app.go:299) refuses a request without a login in some cases. Graphvein couldn't read in which."
     ],
     "state": "not_known",
     "steps": [
@@ -310,7 +310,7 @@
       "loaded",
       "requireUser"
     ],
-    "why": "loaded (chiapp/app.go:299) refuses a request without a login in some cases. Graphvein couldn't read in which."
+    "why": "requireUser (chiapp/app.go:295) runs only if login."
   },
   "chi GET /unknown/passed": {
     "checks": null,
@@ -328,8 +328,8 @@
   "chi GET /unknown/pointer": {
     "checks": null,
     "reasons": [
-      "some_cases: pointed (chiapp/app.go:300) refuses a request without a login in some cases. Graphvein couldn't read in which.",
-      "condition: requireUser (chiapp/app.go:295) runs only if login."
+      "condition: requireUser (chiapp/app.go:295) runs only if login.",
+      "some_cases: pointed (chiapp/app.go:300) refuses a request without a login in some cases. Graphvein couldn't read in which."
     ],
     "state": "not_known",
     "steps": [
@@ -338,7 +338,7 @@
       "pointed",
       "requireUser"
     ],
-    "why": "pointed (chiapp/app.go:300) refuses a request without a login in some cases. Graphvein couldn't read in which."
+    "why": "requireUser (chiapp/app.go:295) runs only if login."
   },
   "chi GET /unknown/private": {
     "checks": null,
@@ -2566,13 +2566,15 @@
   "nextjs GET /api/unknown/changed": {
     "checks": null,
     "reasons": [
+      "some_cases: GET (nextreturn/app/api/unknown/changed/route.ts:5) refuses a request without a login in some cases. Graphvein couldn't read in which.",
       "function: Line 6 calls allowGuests, which may refuse a request without a login. Graphvein couldn't read its code to the end."
     ],
     "state": "not_known",
     "steps": [
+      "GET",
       "allowGuests"
     ],
-    "why": "Line 6 calls allowGuests, which may refuse a request without a login. Graphvein couldn't read its code to the end."
+    "why": "GET (nextreturn/app/api/unknown/changed/route.ts:5) refuses a request without a login in some cases. Graphvein couldn't read in which."
   },
   "nextjs GET /api/unknown/copied": {
     "checks": null,
@@ -2632,13 +2634,15 @@
   "nextjs GET /api/unknown/labelled": {
     "checks": null,
     "reasons": [
+      "some_cases: GET (nextreturn/app/api/unknown/labelled/route.ts:12) refuses a request without a login in some cases. Graphvein couldn't read in which.",
       "function: Line 5 calls wayIn, which may refuse a request without a login. Graphvein couldn't read its code to the end."
     ],
     "state": "not_known",
     "steps": [
+      "GET",
       "wayIn"
     ],
-    "why": "Line 5 calls wayIn, which may refuse a request without a login. Graphvein couldn't read its code to the end."
+    "why": "GET (nextreturn/app/api/unknown/labelled/route.ts:12) refuses a request without a login in some cases. Graphvein couldn't read in which."
   },
   "nextjs GET /api/unknown/listed": {
     "checks": null,
@@ -2676,13 +2680,13 @@
   "nextjs GET /api/unknown/prefetch": {
     "checks": null,
     "reasons": [
-      "condition: nextmaybe/middleware.ts (nextmaybe/middleware.ts:3) runs only under a condition, so it may not run for this route."
+      "condition: nextmaybe/middleware.ts:3 runs only under a condition, so it may not run for this route."
     ],
     "state": "not_known",
     "steps": [
       "nextmaybe/middleware.ts"
     ],
-    "why": "nextmaybe/middleware.ts (nextmaybe/middleware.ts:3) runs only under a condition, so it may not run for this route."
+    "why": "nextmaybe/middleware.ts:3 runs only under a condition, so it may not run for this route."
   },
   "nextjs GET /api/unknown/profile": {
     "checks": null,
@@ -2906,13 +2910,13 @@
   "server action ACTION rename": {
     "checks": null,
     "reasons": [
-      "path: actionsedge/middleware.ts (actionsedge/middleware.ts:3) runs only for some paths. Graphvein couldn't read whether this route is one of them."
+      "path: actionsedge/middleware.ts:3 runs only for some paths. Graphvein couldn't read whether this route is one of them."
     ],
     "state": "not_known",
     "steps": [
       "actionsedge/middleware.ts"
     ],
-    "why": "actionsedge/middleware.ts (actionsedge/middleware.ts:3) runs only for some paths. Graphvein couldn't read whether this route is one of them."
+    "why": "actionsedge/middleware.ts:3 runs only for some paths. Graphvein couldn't read whether this route is one of them."
   },
   "server action ACTION returning": {
     "checks": [

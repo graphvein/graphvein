@@ -4,6 +4,7 @@ import (
 	"context"
 	"net/http"
 	"net/url"
+	"slices"
 	"sort"
 
 	"github.com/graphvein/graphvein/internal/contract"
@@ -12,6 +13,7 @@ import (
 	"github.com/graphvein/graphvein/internal/extract/rpc"
 	"github.com/graphvein/graphvein/internal/query"
 	"github.com/graphvein/graphvein/internal/store"
+	"github.com/graphvein/graphvein/internal/traverse"
 )
 
 // This file holds GET /api/v0/api/flow (ADR 0045, docs/cli/serve.md): the
@@ -152,8 +154,8 @@ type flowEdge struct {
 	Evidence   []contract.Evidence `json:"evidence"`
 }
 
-// flowProcedureEdge is a stored calls_procedure edge with the assumptions
-// its call rests on.
+// flowProcedureEdge is a stored calls_procedure edge, or an inferred
+// invokes_command edge, with the assumptions its call rests on.
 type flowProcedureEdge struct {
 	flowEdge
 	Assumptions []clients.LinkAssumption `json:"assumptions,omitempty"`
@@ -419,8 +421,9 @@ func (b *flowBuilder) build(endpoint contract.Node, handler *contract.Node, expo
 		}
 		down1 = distinct(append(callees1, nested1...))
 	}
-	if handler == nil && endpoint.Kind == rpc.KindProcedure {
-		// A procedure written in place calls its functions itself.
+	if handler == nil {
+		// An endpoint written in place calls its functions itself (row CW-2
+		// of docs/lang/callers.md).
 		callees, err := b.expand([]string{endpoint.Identity}, store.Outgoing, roleCallee, 1)
 		if err != nil {
 			return err
@@ -566,6 +569,12 @@ func (b *flowBuilder) expand(ids []string, dir store.Direction, role string, hop
 		}
 		return e.Source, e.Target
 	}
+	// A class is reached here only through a call (row WK-1 of
+	// docs/lang/callers.md); one that owns a call has the role of its caller.
+	edges = slices.DeleteFunc(edges, func(e contract.Edge) bool {
+		self, _ := from(e)
+		return self != b.endpoint && !traverse.FromCreated(self, e)
+	})
 	var others []string
 	for _, e := range edges {
 		if self, other := from(e); expanded[self] {
@@ -629,7 +638,11 @@ func (b *flowBuilder) induceCalls() error {
 		return err
 	}
 	for _, e := range edges {
-		if b.nodes[e.Source] != nil && b.nodes[e.Target] != nil {
+		if b.nodes[e.Source] == nil || b.nodes[e.Target] == nil {
+			continue
+		}
+		// A class the chain creates does not make its own calls (row WK-1).
+		if _, made := b.nodes[e.Source].roles[roleCallee]; !made || traverse.FromCreated(e.Source, e) {
 			b.addEdge(e)
 		}
 	}
@@ -773,7 +786,7 @@ func (b *flowBuilder) presentEdges(p *presenter) []any {
 			out = append(out, re)
 			continue
 		}
-		if b.t.Name == rpcTransport.Name && e.Kind == b.t.CallEdge {
+		if (b.t.Name == rpcTransport.Name || b.t.Name == tauriTransport.Name && e.Provenance != "fact") && e.Kind == b.t.CallEdge {
 			out = append(out, flowProcedureEdge{flowEdge: fe, Assumptions: rpc.Assumptions(b.nodes[e.Source].node.Attributes)})
 			continue
 		}

@@ -37,9 +37,9 @@ describe("project goldens in the UI (T022 B9)", () => {
     expect([summary?.never_called, summary?.never_called_in_project]).toEqual([2, 0]);
     render(<EndpointDetailView detail={d} summary={summary} openGap={() => undefined} tab="callers" />);
     expect(screen.queryByTestId("never-called")).toBeNull();
-    expect(screen.getByTestId("no-repo-callers").textContent).toContain("No caller inside backend; 1 call of other repositories is linked");
+    expect(screen.getByTestId("no-repo-callers").textContent).toContain("No caller inside backend; 2 calls of other repositories are linked");
     const row = screen.getAllByTestId("project-caller")[0] as HTMLElement;
-    expect(screen.getAllByTestId("project-caller")).toHaveLength(2);
+    expect(screen.getAllByTestId("project-caller")).toHaveLength(3);
     expect(within(row).getByTestId("repo-badge").textContent).toBe("frontend");
     expect(row.querySelector('[data-marker="assumption"]')?.getAttribute("aria-label")).toBe("Assumes that the base URL leads to the matched repository, which the code doesn't show, and VITE_API holds no path.");
     expect(screen.getByRole("heading", { name: /Documented in other repositories/ })).toBeTruthy();
@@ -50,7 +50,7 @@ describe("project goldens in the UI (T022 B9)", () => {
     render(<EndpointDetailView detail={d} summary={undefined} openGap={() => undefined} tab="callers" onTab={() => undefined} />);
     const count = screen.getByTestId("caller-count");
     const plus = screen.getByTestId("project-caller-count");
-    expect(plus.textContent).toBe("+1");
+    expect(plus.textContent).toBe("+2");
     for (const cls of ["inline-flex", "h-5", "px-1.5", "leading-none", "whitespace-nowrap", "flex-none", "border"]) {
       expect(count.classList.contains(cls), `count ${cls}`).toBe(true);
       expect(plus.classList.contains(cls), `+N ${cls}`).toBe(true);
@@ -67,28 +67,28 @@ describe("project goldens in the UI (T022 B9)", () => {
 
   it("the frontend's endpoints count its calls linked across repositories", () => {
     const http = parseEndpoints(raw(users["2a-endpoints-frontend"])).transports.find((t) => t.transport === "http");
-    expect(http?.project_linked_calls).toBe(2);
+    expect(http?.project_linked_calls).toBe(3);
     // T022 MR-UI: the counts every view reads are the project's; the
     // repository's own are kept apart.
-    expect(http?.calls.by_status).toEqual({ linked_across: 2 });
-    expect(http?.calls.repository_by_status).toEqual({ unmatched: 2 });
-    expect(http?.roots.map((r) => [r.by_status, r.repository_by_status])).toEqual([[{ linked_across: 2 }, { unmatched: 2 }]]);
+    expect(http?.calls.by_status).toEqual({ linked_across: 3, wrapper: 1 });
+    expect(http?.calls.repository_by_status).toEqual({ unmatched: 3, wrapper: 1 });
+    expect(http?.roots.map((r) => [r.by_status, r.repository_by_status])).toEqual([[{ linked_across: 3, wrapper: 1 }, { unmatched: 3, wrapper: 1 }]]);
   });
 
   it("MR-UI R1: the frontend's card headlines the project's counts, the repository's as secondary text", () => {
     const res = parseEndpoints(raw(users["2a-endpoints-frontend"]));
     render(<CoverageCards transports={res.transports} repository="frontend" scope={res.scope} actions={{ openGap: () => undefined, setRoot: () => undefined, activeGap: null, root: null }} />);
-    expect(screen.getByTestId("pct-http").textContent).toBe("100%");
-    expect(screen.getByTestId("card-http").textContent).toContain("linked in the project · 2 client calls");
+    expect(screen.getByTestId("pct-http").textContent).toBe("75%");
+    expect(screen.getByTestId("card-http").textContent).toContain("linked in the project · 4 client calls");
     const across = document.querySelector('[data-cell="linked_across"]');
-    expect(across?.textContent).toContain("2");
+    expect(across?.textContent).toContain("3");
     expect(across?.textContent).toContain("Linked across repositories");
     const unmatched = document.querySelector('[data-cell="unmatched"]');
     expect(unmatched?.textContent).toContain("0");
     expect(unmatched?.textContent).toContain("Unmatched in the project");
-    expect(screen.getByTestId("repository-counts-http").textContent).toContain("Inside frontend alone: 0% linked · 2 unmatched.");
+    expect(screen.getByTestId("repository-counts-http").textContent).toContain("Inside frontend alone: 0% linked · 3 unmatched");
     render(<SummaryStrip transports={res.transports} scope={res.scope} actions={{ openGap: () => undefined, setRoot: () => undefined, activeGap: null, root: null }} open={false} onOpen={() => undefined} />);
-    expect(screen.getByTestId("strip-pct-http").textContent).toBe("100% linked");
+    expect(screen.getByTestId("strip-pct-http").textContent).toBe("75% linked");
     expect(screen.getByTestId("strip-pct-http").getAttribute("title")).toContain("inside this repository alone 0%");
   });
 
@@ -97,13 +97,13 @@ describe("project goldens in the UI (T022 B9)", () => {
     expect(callsPath({ transport: "http", statuses: ["unmatched"], scope: "all", root: null })).toBe("/api/v0/api/calls?transport=http&scope=all&status=unmatched");
     const calls = parseCalls(raw(users["6c-calls-frontend-project-scope"]));
     const notes = itemsFromCalls(calls).map((i) => i.project);
-    expect(notes).toHaveLength(2);
+    expect(notes).toHaveLength(3);
     for (const n of notes) expect(n?.startsWith("Linked across repositories to backend")).toBe(true);
   });
 
   it("flow and calls carry the project links", () => {
     const flow = parseFlow(raw(users["6a-flow-backend-route"]));
-    expect(flow.project?.callers).toHaveLength(1);
+    expect(flow.project?.callers).toHaveLength(2);
     const calls = parseCalls(raw(users["6b-calls-frontend"]));
     const notes = itemsFromCalls(calls).map((i) => i.project);
     expect(notes.filter((n) => n !== null && n.startsWith("Linked across repositories to backend"))).not.toHaveLength(0);

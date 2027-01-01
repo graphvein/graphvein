@@ -2,12 +2,14 @@ package main
 
 import (
 	"context"
+	"errors"
 	"fmt"
 	"os"
 	"path/filepath"
 	"strings"
 	"time"
 
+	"github.com/graphvein/graphvein/internal/server"
 	"github.com/graphvein/graphvein/internal/store"
 	"github.com/graphvein/graphvein/internal/store/postgres"
 	"github.com/graphvein/graphvein/internal/store/sqlite"
@@ -101,6 +103,27 @@ func (a storeAt) openRead(ctx context.Context) (store.Store, error) {
 		return postgres.OpenRead(ctx, os.Getenv(storeloc.EnvPostgres))
 	}
 	return sqlite.OpenRead(ctx, loc.Path)
+}
+
+// openServed is openRead for a server: an index an earlier version made
+// opens too, and answers once a re-index upgraded it.
+func (a storeAt) openServed(ctx context.Context) (store.Store, error) {
+	s, err := a.openRead(ctx)
+	if !errors.Is(err, store.ErrOlderStore) {
+		return s, err
+	}
+	return server.OlderStore(a.openRead, a.olderRuns), nil
+}
+
+func (a storeAt) olderRuns(ctx context.Context, repository string) ([]store.Run, error) {
+	loc, err := a.locate()
+	if err != nil {
+		return nil, err
+	}
+	if loc.Origin == storeloc.OriginPostgres {
+		return postgres.OlderRuns(ctx, os.Getenv(storeloc.EnvPostgres), repository)
+	}
+	return sqlite.OlderRuns(ctx, loc.Path, repository)
 }
 
 // dir is the directory of the store's files, where an index run writes

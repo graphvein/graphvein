@@ -13,7 +13,7 @@ TestNextRoutesContract checks that. No file needs an inert name.
 - `blog/`: literal `basePath`, `trailingSlash` and `pageExtensions`,
   `src/app`.
 - `broken/`: `app` and `src/pages` under different folders (refused).
-- `odd/`: a function config (every key unread: routes not read).
+- `odd/`: a function config: every key unread, routes under assumption NX-V4.
 - `web/components/swr.tsx` (T024a2): SWR template and conditional keys,
   inline fetch and axios fetchers, and the forms row NX-L2 leaves to D.
 - `proxy/` (T024a2): literal `basePath` `/proxy` and literal rewrites in

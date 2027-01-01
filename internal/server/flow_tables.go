@@ -7,6 +7,7 @@ import (
 
 	"github.com/graphvein/graphvein/internal/contract"
 	"github.com/graphvein/graphvein/internal/store"
+	"github.com/graphvein/graphvein/internal/traverse"
 )
 
 // This file holds the Flow endpoint's downstream additions of T026 AG-C3
@@ -66,7 +67,8 @@ type flowBeyond struct {
 func isFunction(n contract.Node) bool { return n.Kind == "function" || n.Kind == "method" }
 
 // nestedOf follows stored contains edges from ids to functions and
-// methods, transitively up to flowNestedDepth. It returns the edges used
+// methods, transitively up to flowNestedDepth; from a class only to its
+// constructor. It returns the edges used
 // and the nested nodes; edges to a node that is not stored are reported
 // in missing.
 func (b *flowBuilder) nestedOf(ids []string) (used []contract.Edge, nested map[string]contract.Node, missing []contract.Edge, err error) {
@@ -93,7 +95,7 @@ func (b *flowBuilder) nestedOf(ids []string) (used []contract.Edge, nested map[s
 				missing = append(missing, e)
 				continue
 			}
-			if !isFunction(n) {
+			if !isFunction(n) || !traverse.FromCreated(e.Source, e) {
 				continue
 			}
 			used = append(used, e)
@@ -311,7 +313,7 @@ func (b *flowBuilder) beyond() (*flowBeyond, error) {
 	}
 	var targets []string
 	for _, e := range calls {
-		if b.nodes[e.Target] == nil {
+		if traverse.FromCreated(e.Source, e) && b.nodes[e.Target] == nil {
 			targets = append(targets, e.Target)
 		}
 	}

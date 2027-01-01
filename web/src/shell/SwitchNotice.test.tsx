@@ -1,4 +1,4 @@
-import { act, fireEvent, render, renderHook, screen } from "@testing-library/react";
+import { act, fireEvent, render, renderHook, screen, waitFor } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 import type { IndexRun, IndexRunClient } from "@/api/indexRun";
@@ -45,6 +45,29 @@ describe("useRunSwitchNotice", () => {
     expect(screen.getByTestId("switch-notice").textContent).toContain(
       `Now showing the index of ${formatTime(later)} (was ${formatTime(T)})`,
     );
+  });
+});
+
+describe("a re-index that finds nothing changed", () => {
+  it("says so, keeps the index and offers to index again anyway", async () => {
+    window.location.hash = "#/api";
+    const fetcher: StatusFetcher = () => Promise.resolve(statusAt("fresh", T));
+    let next: IndexRun = runDoc("free");
+    const start = vi.fn((force?: boolean) => {
+      next = runDoc("free", { id: force === true ? "J2" : "J1", state: "committed", ended_at: T, phase: null, run: { id: "R1", finished_at: T }, ...(force === true ? {} : { unchanged: true }) });
+      return Promise.resolve(next);
+    });
+    render(<AppShell fetcher={fetcher} client={fakeClient([])} runClient={{ fetch: () => Promise.resolve(next), start }} />);
+    await screen.findByText("Fresh", { exact: false });
+    fireEvent.click(screen.getByTestId("reindex-slot"));
+    const notice = await screen.findByTestId("unchanged-notice");
+    expect(notice.textContent).toBe(`No changes since the index of ${formatShortTime(T)}.Force re-indexDismiss`);
+    expect(start).toHaveBeenLastCalledWith(false);
+    fireEvent.click(screen.getByRole("button", { name: "Force re-index" }));
+    await waitFor(() => {
+      expect(screen.queryByTestId("unchanged-notice")).toBeNull();
+    });
+    expect(start).toHaveBeenLastCalledWith(true);
   });
 });
 

@@ -19,8 +19,8 @@ import (
 
 	"github.com/graphvein/graphvein/internal/config"
 	"github.com/graphvein/graphvein/internal/contract"
+	"github.com/graphvein/graphvein/internal/extract/secretplaces"
 	"github.com/graphvein/graphvein/internal/generated"
-	"github.com/graphvein/graphvein/internal/secretclass"
 	"github.com/graphvein/graphvein/internal/store"
 	"github.com/graphvein/graphvein/internal/testscope"
 )
@@ -39,9 +39,6 @@ const (
 	// MaxTextLine is how much of one line is searched, in bytes. Longer
 	// lines are minified code and data; TextAnswer.LongLines counts them.
 	MaxTextLine = MaxLineBytes
-	// maskedLine is how much of a long line the masking reads, so that a
-	// credential cut by MaxTextLine is still recognised.
-	maskedLine = 2 * MaxTextLine
 	// maxShownLine is the length of a line in the answer, in runes: a
 	// longer one is cut around the match.
 	maxShownLine = 200
@@ -296,8 +293,7 @@ func lowerLetters(data []byte) []byte {
 var foldsToASCII = [][]byte{[]byte("\u017f"), []byte("\u212a")}
 
 // possibleLines returns the numbers of the lines that hold a piece of the
-// pattern, ascending, or all of them when no piece can tell. It reads the
-// file's own text, never saying which lines match.
+// pattern, ascending, or all of them when no piece can tell.
 func (p textPattern) possibleLines(data []byte) []int {
 	every := p.pieces == nil
 	var lower []byte
@@ -357,19 +353,6 @@ func (p textPattern) possibleLines(data []byte) []int {
 	return out
 }
 
-// textLines are the lines of a file as the search masks them: without a
-// byte order mark and cut at maskedLine.
-func textLines(data []byte) []string {
-	text := strings.TrimSuffix(strings.TrimPrefix(string(data), bom), "\n")
-	lines := strings.Split(text, "\n")
-	for i, l := range lines {
-		if len(l) > maskedLine {
-			lines[i] = cutBytes(l, maskedLine)
-		}
-	}
-	return lines
-}
-
 func cutBytes(s string, n int) string {
 	if len(s) <= n {
 		return s
@@ -380,36 +363,25 @@ func cutBytes(s string, n int) string {
 	return s[:n]
 }
 
-// find returns the numbers of the matching lines of a file and their masked
-// texts.
-func (p textPattern) find(ctx context.Context, file string, data []byte) (at []int, texts []string) {
-	possible := p.possibleLines(data)
+// find returns the numbers of the matching lines of a file, given as it may be
+// shown: with "*" for every byte of its hidden ranges, and how many lines were compared. The file's own text is
+// not asked, so the time a search takes says nothing about a hidden text.
+func (p textPattern) find(ctx context.Context, text string, ranges []secretplaces.Range) (at []int, looked int) {
+	possible := p.possibleLines([]byte(secretplaces.Masked(text, ranges)))
 	if len(possible) == 0 {
-		return nil, nil
+		return nil, 0
 	}
-	lines := textLines(data)
-	for len(possible) > 0 && possible[len(possible)-1] > len(lines) {
-		possible = possible[:len(possible)-1]
-	}
-	const batch = 2000
-	if len(possible) <= batch {
-		for i, text := range secretclass.HideLinesAt(file, lines, possible) {
-			if text = cutBytes(text, MaxTextLine); p.re.MatchString(text) {
-				at, texts = append(at, possible[i]), append(texts, text)
-			}
+	view := secretplaces.NewView(text, ranges)
+	for i, line := range possible {
+		// Many lines of one file: the time limit is looked at in between.
+		if i%2000 == 0 && ctx.Err() != nil {
+			break
 		}
-		return at, texts
-	}
-	// Many lines of one file: the time limit is looked at in between.
-	for from := 0; from < len(possible) && ctx.Err() == nil; from += batch {
-		part := possible[from:min(from+batch, len(possible))]
-		for i, text := range secretclass.HideLinesAt(file, lines, part) {
-			if text = cutBytes(text, MaxTextLine); p.re.MatchString(text) {
-				at, texts = append(at, part[i]), append(texts, text)
-			}
+		if p.re.MatchString(view.Line(line, MaxTextLine)) {
+			at = append(at, line)
 		}
 	}
-	return at, texts
+	return at, len(possible)
 }
 
 // longLines counts the lines longer than MaxTextLine.
@@ -517,7 +489,7 @@ func searchText(ctx context.Context, h *apiHandler, pattern textPattern, q TextQ
 		}
 		limited, cancel := context.WithDeadline(ctx, started.Add(budget))
 		defer cancel()
-		out, found, err := scanText(limited, root, files, pattern)
+		out, found, err := scanText(limited, root, files, pattern, hiddenOf(h.opt.Store, h.opt.Repository))
 		if err != nil {
 			return nil, err
 		}
@@ -558,7 +530,7 @@ func inDotFolder(file string) bool {
 
 // scanText searches files side by side. A file the time did not reach is
 // counted, never reported as without a match.
-func scanText(ctx context.Context, root string, files []string, pattern textPattern) (TextAnswer, []fileMatches, error) {
+func scanText(ctx context.Context, root string, files []string, pattern textPattern, hidden *hiddenFiles) (TextAnswer, []fileMatches, error) {
 	out := TextAnswer{ByCategory: map[string]TextCount{}, PathFiles: len(files)}
 	dir, err := os.OpenRoot(root)
 	if err != nil {
@@ -592,13 +564,15 @@ func scanText(ctx context.Context, root string, files []string, pattern textPatt
 					continue
 				}
 				data := normalized(r.data)
-				lines, _ := pattern.find(ctx, files[i], data)
+				text, hash := secretplaces.Text(data), contract.ContentHash(data)
+				lines, looked := pattern.find(ctx, text, hidden.ranges(ctx, files[i], hash, text))
+				hidden.looked.Add(int64(looked))
 				if ctx.Err() != nil {
 					return
 				}
 				results[i].state, results[i].long = searched, longLines(data)
 				if len(lines) > 0 {
-					m := fileMatches{file: files[i], lines: lines, hash: contract.ContentHash(data)}
+					m := fileMatches{file: files[i], lines: lines, hash: hash}
 					if generated.Text(files[i], data) {
 						m.category = TextGenerated
 					}
@@ -636,6 +610,9 @@ func categorize(rd *reader, root string, found []fileMatches) error {
 	cfg, err := config.Load(root)
 	if err != nil {
 		return badRequest("reading graphvein.yaml: %v", err)
+	}
+	if cfg.Tests, err = rd.testRules(cfg.Tests); err != nil {
+		return err
 	}
 	var evidence *testscope.DocEvidence
 	for i := range found {
@@ -719,11 +696,12 @@ func textGroups(rd *reader, root string, hashes map[string]string, found []fileM
 				fileID = n.Identity
 			}
 		}
-		lines := textLines(data)
-		texts := secretclass.HideLinesAt(f.file, lines, page)
-		for i, line := range page {
+		text := secretplaces.Text(data)
+		lines := strings.Split(strings.TrimSuffix(text, "\n"), "\n")
+		view := hiddenOf(rd.s, rd.repo).view(rd.ctx, f.file, f.hash, text)
+		for _, line := range page {
 			n := textNode(nodes, line, changed)
-			masked := cutBytes(texts[i], MaxTextLine)
+			masked := view.Line(line, MaxTextLine)
 			m := TextMatch{Line: line}
 			at := 0
 			m.Text, m.Ranges, at = shownText(masked, pattern.re)
@@ -734,8 +712,8 @@ func textGroups(rd *reader, root string, hashes map[string]string, found []fileM
 				}
 			}
 			if q.Context > 0 {
-				m.Before = around(f.file, lines, max(1, line-q.Context), line-1)
-				m.After = around(f.file, lines, line+1, min(len(lines), line+q.Context))
+				m.Before = around(view, max(1, line-q.Context), line-1)
+				m.After = around(view, line+1, min(len(lines), line+q.Context))
 			}
 			if k := len(out) - 1; k >= 0 && out[k].File == f.file && sameNode(out[k].Node, n) {
 				out[k].Matches = append(out[k].Matches, m)
@@ -754,14 +732,13 @@ func sameNode(a, b *contract.Node) bool {
 }
 
 // around are the masked lines from to to, each cut like a match.
-func around(file string, lines []string, from, to int) []string {
-	var at []int
+func around(view *secretplaces.View, from, to int) []string {
+	out := []string{}
 	for i := from; i <= to; i++ {
-		at = append(at, i)
+		out = append(out, view.Line(i, MaxTextLine))
 	}
-	out := secretclass.HideLinesAt(file, lines, at)
 	for i, l := range out {
-		if r := []rune(cutBytes(l, MaxTextLine)); len(r) > maxShownLine {
+		if r := []rune(l); len(r) > maxShownLine {
 			out[i] = string(r[:maxShownLine]) + "…"
 		}
 	}

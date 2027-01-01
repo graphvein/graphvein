@@ -51,15 +51,30 @@
         "tier": "fact",
         "to": "variable:src/handlers.ts#listUsers",
         "wording": "handled by"
-      }
-    ],
-    "ends": [
+      },
       {
-        "member": "function:src/services.ts#loadUser",
-        "row": "CH11",
-        "text": "? not modelled: no stored callee; src/services.ts has 2 calls the indexer could not resolve, not followed (this function's calls may be among them)"
+        "count": 1,
+        "dashed": false,
+        "evidence": [
+          {
+            "file": "src/handlers.ts",
+            "span": {
+              "end_column": 31,
+              "end_line": 12,
+              "start_column": 9,
+              "start_line": 12
+            }
+          }
+        ],
+        "from": "variable:src/handlers.ts#listUsers",
+        "kind": "calls",
+        "row": "CH1",
+        "tier": "fact",
+        "to": "function:src/services.ts#loadUser",
+        "wording": "calls"
       }
     ],
+    "ends": [],
     "hidden_test": 0,
     "members": 2,
     "not_followed": {},
@@ -143,7 +158,7 @@
     "finished_at": "2026-11-03T14:32:05.123Z",
     "indexer": {
       "name": "graphvein",
-      "version": "extractors-72"
+      "version": "extractors-73"
     }
   },
   "map": {
@@ -226,9 +241,9 @@
             "file": "src/helpers.ts",
             "span": {
               "end_column": 95,
-              "end_line": 47,
+              "end_line": 55,
               "start_column": 75,
-              "start_line": 47
+              "start_line": 55
             }
           }
         ],
@@ -289,9 +304,9 @@
             "file": "src/helpers.ts",
             "span": {
               "end_column": 95,
-              "end_line": 47,
+              "end_line": 55,
               "start_column": 75,
-              "start_line": 47
+              "start_line": 55
             }
           }
         ],
@@ -406,7 +421,7 @@
             "file": "src/helpers.ts",
             "id": "rpc_call:src/helpers.ts#callInsideExecute.RPC%20request%28ListUsers%29",
             "kind": "rpc_call",
-            "line": 47,
+            "line": 55,
             "name": "RPC request(ListUsers)",
             "parents": [
               "rpc_procedure:src/rpcs.ts#Users.PROCEDURE%20ListUsers"
@@ -467,7 +482,7 @@
             "file": "src/helpers.ts",
             "id": "function:src/helpers.ts#callInsideExecute",
             "kind": "function",
-            "line": 47,
+            "line": 55,
             "name": "callInsideExecute",
             "parents": [
               "rpc_call:src/helpers.ts#callInsideExecute.RPC%20request%28ListUsers%29"

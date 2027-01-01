@@ -91,7 +91,7 @@ func TestServeProject(t *testing.T) {
 			} `json:"link_pass"`
 		}
 		fetch(http.MethodGet, "api/v0/project", 200, &project)
-		if len(project.Members) != 2 || project.LinkPass.State != "fresh" || project.LinkPass.Pass != 1 || project.LinkPass.Links != 3 {
+		if len(project.Members) != 2 || project.LinkPass.State != "fresh" || project.LinkPass.Pass != 1 || project.LinkPass.Links != 4 {
 			t.Errorf("project = %+v", project)
 		}
 		fetch(http.MethodGet, "api/v0/status", 400, nil)
@@ -111,7 +111,7 @@ func TestServeProject(t *testing.T) {
 			} `json:"project"`
 		}
 		fetch(http.MethodGet, "api/v0/api/endpoint?repository=backend&id="+url.QueryEscape(usersRoute), 200, &endpoint)
-		if len(endpoint.Project.Callers) != 1 || endpoint.Project.Callers[0].Repository != "frontend" || endpoint.Project.Callers[0].Assumption == "" {
+		if len(endpoint.Project.Callers) != 2 || endpoint.Project.Callers[0].Repository != "frontend" || endpoint.Project.Callers[0].Assumption == "" {
 			t.Errorf("endpoint project callers = %+v", endpoint.Project)
 		}
 
@@ -147,7 +147,7 @@ func TestServeProject(t *testing.T) {
 			}
 			time.Sleep(50 * time.Millisecond)
 		}
-		if doc.Project != "users" || doc.Job.State != "committed" || doc.Job.Project.LinkPass == nil || doc.Job.Project.LinkPass.Pass != 2 || doc.Job.Project.LinkPass.Links != 3 ||
+		if doc.Project != "users" || doc.Job.State != "committed" || doc.Job.Project.LinkPass == nil || doc.Job.Project.LinkPass.Pass != 2 || doc.Job.Project.LinkPass.Links != 4 ||
 			len(doc.Job.Project.Members) != 2 || doc.Job.Project.Members[0].State != "committed" || doc.Job.Project.Members[1].State != "committed" {
 			t.Errorf("project re-index = %+v %+v", doc, doc.Job)
 		}

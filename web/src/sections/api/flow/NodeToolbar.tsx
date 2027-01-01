@@ -16,6 +16,7 @@ import { cn } from "@/lib/utils";
 import { useFlowActions, type Neighbour } from "@/sections/api/flow/context";
 import type { GraphNode } from "@/sections/api/flow/graph";
 import { TIER_LABEL } from "@/sections/api/flow/tiers";
+import { formatCount } from "@/lib/count";
 
 const BTN =
   "inline-flex h-7 items-center gap-1 whitespace-nowrap rounded-md px-2 text-xs font-medium outline-none hover:bg-accent focus-visible:ring-2 focus-visible:ring-ring [&_svg]:size-3.5";
@@ -39,7 +40,7 @@ function Menu({ label, icon, items, testId }: { label: string; icon: "in" | "out
         }}
       >
         <Icon aria-hidden="true" />
-        {label} {items.length}
+        {label} {formatCount(items.length)}
       </button>
       {open && items.length > 0 && (
         <ul className="absolute top-8 left-0 z-20 grid max-h-64 min-w-64 gap-px overflow-auto rounded-md border bg-popover p-1 shadow-md">

@@ -1,0 +1,86 @@
+{
+ "commands": {
+  "lazy.ts#cliLazy": [
+   {
+    "path": [
+     "lazy"
+    ]
+   },
+   {
+    "path": [
+     "lazy",
+     "down"
+    ]
+   },
+   {
+    "path": [
+     "lazy",
+     "up"
+    ]
+   },
+   {
+    "path": [
+     "lazy",
+     "up",
+     "all"
+    ]
+   }
+  ],
+  "main.ts#cliNotes": [
+   {
+    "path": [
+     "jot"
+    ]
+   },
+   {
+    "path": [
+     "jot",
+     "login"
+    ]
+   },
+   {
+    "path": [
+     "jot",
+     "notes"
+    ]
+   },
+   {
+    "path": [
+     "jot",
+     "notes",
+     "add"
+    ]
+   },
+   {
+    "path": [
+     "jot",
+     "notes",
+     "list"
+    ],
+    "alias": "ls"
+   },
+   {
+    "path": [
+     "jot",
+     "notes",
+     "purge"
+    ],
+    "unlisted": true
+   },
+   {
+    "path": [
+     "jot",
+     "notes",
+     "remove"
+    ]
+   },
+   {
+    "path": [
+     "jot",
+     "sync"
+    ],
+    "alias": "s"
+   }
+  ]
+ }
+}

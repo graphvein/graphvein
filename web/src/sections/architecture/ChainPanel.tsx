@@ -16,6 +16,7 @@ import { LinkAssumptionLine } from "@/components/LinkAssumptions";
 import { ArrowDownUp, ExternalLink, Link2, Network, X } from "lucide-react";
 import { useState } from "react";
 
+import { electronChannel } from "@/api/categories";
 import type { ChainDirection, ChainEdge, ChainMember } from "@/api/architecture";
 import { CodePeek } from "@/components/CodePeek";
 import { DepthSwitch } from "@/components/DepthSwitch";
@@ -82,6 +83,12 @@ export function sharedEnds(members: readonly string[], ends: ReadonlyMap<string,
   return members.every((m) => JSON.stringify(ends.get(m) ?? []) === key) ? first : null;
 }
 
+/** missingShort is a function's calls that were not followed as its row says
+ * them; the tooltip has the whole sentence. */
+export function missingShort(text: string): string {
+  return text.replace(/(\S+) (?:more )?(calls?) in this function could not be followed: /, "$1 $2 not followed: ");
+}
+
 function Badge({ n, on }: { n: number; on: boolean }) {
   return <span className={cn("grid size-[22px] flex-none place-items-center rounded-full text-[11px] font-semibold", on ? "bg-foreground text-background" : "bg-brand text-brand-foreground")}>{n}</span>;
 }
@@ -89,11 +96,16 @@ function Badge({ n, on }: { n: number; on: boolean }) {
 function Step({ p, view, selected, onSelect, databaseName }: { p: ChainPosition; view: ChainView; selected: string | null; onSelect: (id: string) => void; databaseName?: ((id: string) => string | null) | undefined }) {
   const style = useLabelStyle();
   const [all, setAll] = useState(false);
-  const kinds = [...new Set(p.members.map((m) => label(style, "nodeKind", m.kind).text))];
+  const electron = view.positions.some((x) => x.members.some((m) => electronChannel(m.id)));
+  const kinds = [...new Set(p.members.map((m) => (electron && m.kind === "ipc_command" ? "IPC channel" : electron && m.kind === "ipc_call" ? "IPC message" : label(style, "nodeKind", m.kind).text)))];
   const on = p.members.some((m) => m.id === selected);
   const list = all ? p.members : p.members.slice(0, STEP_ROWS);
   const ends = new Map<string, string[]>();
+  // The calls a function makes that could not be followed: one muted line
+  // each, whole in its tooltip.
+  const missing = new Map(view.ends.filter((e) => e.row === "CH17").map((e) => [e.member, label(style, "chainEnd", { text: e.text, row: e.row })]));
   for (const e of view.ends) {
+    if (e.row === "CH17") continue;
     const t = label(style, "chainEnd", { text: e.text, row: e.row }).text;
     ends.set(e.member, [...(ends.get(e.member) ?? []), t]);
   }
@@ -124,9 +136,9 @@ function Step({ p, view, selected, onSelect, databaseName }: { p: ChainPosition;
       </div>
     );
   return (
-    <li className="grid gap-1" data-step={p.number} data-side={p.side}>
+    <li className="grid grid-cols-[minmax(0,1fr)] gap-1" data-step={p.number} data-side={p.side}>
       {p.side === "down" && qualityLine}
-      <div className={cn("grid gap-0.5 rounded-lg px-1.5 py-1", on && "bg-brand-soft/60 ring-1 ring-brand/40")}>
+      <div className={cn("grid grid-cols-[minmax(0,1fr)] gap-0.5 rounded-lg px-1.5 py-1", on && "bg-brand-soft/60 ring-1 ring-brand/40")}>
         <div className="flex min-w-0 items-center gap-2">
           <Badge n={p.number} on={on} />
           <span className="min-w-0 truncate text-[11.5px] font-semibold tracking-wide text-muted-foreground uppercase">
@@ -135,7 +147,7 @@ function Step({ p, view, selected, onSelect, databaseName }: { p: ChainPosition;
           </span>
           <span className="ml-auto flex-none text-xs text-muted-foreground tabular-nums">{formatCount(p.members.length)}</span>
         </div>
-        <ul className="grid gap-0.5 pl-[30px]">
+        <ul className="grid grid-cols-[minmax(0,1fr)] gap-0.5 pl-[30px]">
           {list.map((m) => {
             const ps = pathStep(m);
             return (
@@ -161,6 +173,11 @@ function Step({ p, view, selected, onSelect, databaseName }: { p: ChainPosition;
                 {ps !== null && m.id === selected && (
                   <span className="block pl-1.5 text-[11px] text-muted-foreground">
                     path <LinkTierChip tier={m.tier} size="sm" /> at step {ps}
+                  </span>
+                )}
+                {missing.has(m.id) && (
+                  <span className="block truncate pl-1.5 text-[11.5px] text-muted-foreground" title={missing.get(m.id)?.title} data-testid="chain-missing">
+                    {missingShort(missing.get(m.id)?.text ?? "")}
                   </span>
                 )}
                 {shared === null && (ends.get(m.id) ?? []).map((t) => endNote(t, t))}
@@ -214,7 +231,7 @@ export function ChainPanel(p: ChainPanelProps) {
   const summary = view !== null ? label(style, "chainSummary", { start: p.startName, steps: view.positions.length, members: view.members, folded: view.folded, direction: view.response.direction }) : null;
   const btn = "inline-flex h-7 items-center gap-1 rounded-md border px-2 text-[12.5px] font-medium hover:bg-accent [&_svg]:size-3.5";
   return (
-    <section className="grid gap-2 border-t px-4 py-3" data-testid="chain-panel" aria-label="Chain">
+    <section className="grid grid-cols-[minmax(0,1fr)] gap-2 border-t px-4 py-3" data-testid="chain-panel" aria-label="Chain">
       <div className="flex items-center gap-2">
         <h3 className="text-[11.5px] font-semibold tracking-wide text-muted-foreground uppercase">Evidence chain</h3>
         <button type="button" className="ml-auto grid size-6 place-items-center rounded-md hover:bg-accent" aria-label="Clear the chain" title="Clear the chain (Esc)" onClick={p.onClear}>
@@ -274,7 +291,7 @@ export function ChainPanel(p: ChainPanelProps) {
       )}
       {view !== null && view.positions.length <= 1 && <p className="text-xs text-muted-foreground">No stored edge the chain follows starts here.</p>}
       {view !== null && (
-        <ol className="grid gap-1" data-testid="chain-steps">
+        <ol className="grid grid-cols-[minmax(0,1fr)] gap-1" data-testid="chain-steps">
           {view.positions.map((pos) => (
             <Step key={pos.number} p={pos} view={view} selected={p.selected} onSelect={p.onSelect} databaseName={p.databaseName} />
           ))}

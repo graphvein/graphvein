@@ -104,6 +104,13 @@ func TestOpenAPIServedAndEdited(t *testing.T) {
 		if err := os.WriteFile(filepath.Join(root, "graphvein.yaml"), []byte(original), 0o644); err != nil {
 			t.Fatal(err)
 		}
+		// storeRoutes gives a file its own name as text.
+		if err := os.MkdirAll(filepath.Join(root, "src"), 0o755); err != nil {
+			t.Fatal(err)
+		}
+		if err := os.WriteFile(filepath.Join(root, "src/app.js"), []byte("src/app.js"), 0o644); err != nil {
+			t.Fatal(err)
+		}
 		opt := testOptions(root, s)
 		es := &explorerServer{t: t, h: NewHandler(opt, testHosts)}
 

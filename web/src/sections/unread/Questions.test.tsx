@@ -158,7 +158,7 @@ describe("Questions", () => {
     const merged = question({ kind: "env_base", gain: { unit: "reads_more", total: 1, method: "unplaced.preview_of_first_preset", parts: { calls_external: 1 } } });
     expect(gainWords(merged)).toBe("marks 1 call as going to an external service");
     const env = question({ kind: "env_base", gain: { unit: "reads_more", total: 0, method: "env_base", parts: { calls: 2 } } });
-    expect(gainWords(env)).toBe("2 calls build on it");
+    expect(gainWords(env)).toBe("gives 2 calls their address");
   });
 
   it("words a count of one in the singular", () => {
@@ -278,5 +278,12 @@ describe("Questions", () => {
     fireEvent.click(await screen.findByTestId("help-answer"));
     expect(screen.getByTestId("help-folder-files").textContent).toContain("dist/a.js");
     expect(screen.queryByTestId("help-code")).toBeNull();
+  });
+
+  it("names no files for a question about one file", async () => {
+    const q = question({ kind: "ignore_folder", key: "core/menu.min.js", question: "Should Graphvein leave out `core/menu.min.js`?", evidence: [{ file: "core/menu.min.js", line: null, text: "", source: "file:core/menu.min.js#core%2Fmenu.min.js", ide: null }] });
+    render(<HelpPanel fetcher={() => Promise.resolve(answer([q]))} client={client()} />);
+    fireEvent.click(await screen.findByTestId("help-answer"));
+    expect(screen.queryByTestId("help-folder-files")).toBeNull();
   });
 });

@@ -111,7 +111,10 @@ type Binding struct {
 
 // ModuleResolver resolves only current scanned inventory; no Cargo execution is used.
 type ModuleResolver struct {
-	files       map[string]facts.Facts
+	files map[string]facts.Facts
+	// named holds the methods of all files by name, in the order of the files
+	// and of their nodes, made when follow first asks.
+	named       map[string][]namedMethod
 	crates      []*rustCrate
 	libraries   map[string][]*rustCrate
 	members     map[string][]*rustCrate
@@ -856,7 +859,7 @@ func (r *ModuleResolver) build(root, name string, outlined bool) *rustCrate {
 			c.tree.alts[q] = append(c.tree.alts[q], alt)
 			q = alt
 		}
-		c.tree.modules[q] = m
+		c.tree.add(q, m)
 		found := false
 		for _, prior := range r.members[m.file] {
 			found = found || prior == c
@@ -1685,6 +1688,28 @@ func (r *ModuleResolver) path(c *rustCrate, q string, scope int, file, text stri
 	return r.follow(b, parts)
 }
 
+// namedMethod is a method node of a file.
+type namedMethod struct {
+	file string
+	node contract.Node
+}
+
+// methodsNamed returns the methods of all files that have a name, without the
+// items of function bodies.
+func (r *ModuleResolver) methodsNamed(name string) []namedMethod {
+	if r.named == nil {
+		r.named = map[string][]namedMethod{}
+		for _, p := range facts.Paths(r.files) {
+			for _, node := range r.files[p].Nodes {
+				if node.Kind == "method" && !localNode(node) {
+					r.named[node.Name] = append(r.named[node.Name], namedMethod{p, node})
+				}
+			}
+		}
+	}
+	return r.named[name]
+}
+
 // follow resolves the remaining segments of a path from binding b.
 func (r *ModuleResolver) follow(b Binding, parts []string) Binding {
 	for i := 0; ; i++ {
@@ -1711,59 +1736,55 @@ func (r *ModuleResolver) follow(b Binding, parts []string) Binding {
 		// Retain existing method identities, without instance type inference.
 		if b.Identity != "" {
 			var inherent, traits []Binding
-			for _, p := range facts.Paths(r.files) {
-				for _, node := range r.files[p].Nodes {
-					if node.Kind != "method" || node.Name != name || localNode(node) {
-						continue
+			for _, method := range r.methodsNamed(name) {
+				p, node := method.file, method.node
+				mqs := moduleNames(b.crate.tree, p, attribute(node, "module"), contract.Span{})
+				if len(mqs) == 0 {
+					continue
+				}
+				mq := mqs[0]
+				ms := r.moduleBinding(b.crate, mq).Scope
+				var receiver Binding
+				if r.unconfigured {
+					// T113 Revision 4: the impl's self type read from
+					// the impl's module (its own site), and an impl in
+					// a module that may be configured out while the
+					// site exists refuses.
+					site, siteModule := r.site, r.siteModule
+					r.site, r.siteModule = b.crate, mq
+					receiver = r.path(b.crate, mq, ms, p, attribute(node, "receiver_path"))
+					r.site, r.siteModule = site, siteModule
+					if receiver.refused == configuredOut {
+						return Binding{refused: configuredOut}
 					}
-					mqs := moduleNames(b.crate.tree, p, attribute(node, "module"), contract.Span{})
-					if len(mqs) == 0 {
-						continue
+					if receiver.Identity == b.Identity && r.configuredChain(b.crate, mq) {
+						r.tag("CF-7")
+						return Binding{refused: configuredOut}
 					}
-					mq := mqs[0]
-					ms := r.moduleBinding(b.crate, mq).Scope
-					var receiver Binding
-					if r.unconfigured {
-						// T113 Revision 4: the impl's self type read from
-						// the impl's module (its own site), and an impl in
-						// a module that may be configured out while the
-						// site exists refuses.
-						site, siteModule := r.site, r.siteModule
-						r.site, r.siteModule = b.crate, mq
-						receiver = r.path(b.crate, mq, ms, p, attribute(node, "receiver_path"))
-						r.site, r.siteModule = site, siteModule
-						if receiver.refused == configuredOut {
-							return Binding{refused: configuredOut}
-						}
-						if receiver.Identity == b.Identity && r.configuredChain(b.crate, mq) {
-							r.tag("CF-7")
-							return Binding{refused: configuredOut}
-						}
-						if receiver.Identity == b.Identity && r.configuredMethod(p, node.Identity) {
-							// T113 Revision 5 (row CF-6): a candidate
-							// method that may be configured out (another
-							// candidate is taken then).
-							r.tag("CF-6")
-							return Binding{refused: configuredOut}
-						}
-					} else {
-						receiver = r.path(b.crate, mq, ms, p, attribute(node, "receiver_path"))
+					if receiver.Identity == b.Identity && r.configuredMethod(p, node.Identity) {
+						// T113 Revision 5 (row CF-6): a candidate
+						// method that may be configured out (another
+						// candidate is taken then).
+						r.tag("CF-6")
+						return Binding{refused: configuredOut}
 					}
-					if receiver.Identity != b.Identity {
-						continue
+				} else {
+					receiver = r.path(b.crate, mq, ms, p, attribute(node, "receiver_path"))
+				}
+				if receiver.Identity != b.Identity {
+					continue
+				}
+				v := Binding{File: p, Identity: node.Identity, Name: node.Name, crate: b.crate, module: mq, Scope: ms}
+				if attribute(node, "trait") == "" {
+					if r.unconfigured && !r.strict && !r.methodAccessible(b, v) {
+						// T113 Revision 6 (review finding J7): rustc
+						// skips an inherent candidate the call cannot
+						// access; the step refuses.
+						return Binding{refused: configuredOut}
 					}
-					v := Binding{File: p, Identity: node.Identity, Name: node.Name, crate: b.crate, module: mq, Scope: ms}
-					if attribute(node, "trait") == "" {
-						if r.unconfigured && !r.strict && !r.methodAccessible(b, v) {
-							// T113 Revision 6 (review finding J7): rustc
-							// skips an inherent candidate the call cannot
-							// access; the step refuses.
-							return Binding{refused: configuredOut}
-						}
-						inherent = append(inherent, v)
-					} else {
-						traits = append(traits, v)
-					}
+					inherent = append(inherent, v)
+				} else {
+					traits = append(traits, v)
 				}
 			}
 			if r.unconfigured && !r.strict && r.assocShadow(b.Identity, name) {

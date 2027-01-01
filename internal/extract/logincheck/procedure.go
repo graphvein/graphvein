@@ -41,10 +41,43 @@ type Procedure struct {
 	File     string
 	Line     int
 	Steps    []ProcedureStep
-	// Unsure: the code makes the procedure's builder in more than one way.
+	// Others are the middleware of the other ways in which the code makes the
+	// procedure's builder: a request may run through any of them (LC-26).
+	Others [][]ProcedureStep
+	// Unsure: there are more ways than are listed.
 	Unsure bool
 	// Resolver is the procedure's own function, nil when it is not read.
 	Resolver *facts.RouteExpr
 	Scope    int
-	Served   []Served
+	// Within is the helper's function around Resolver, nil without one.
+	Within *Within
+	Served []Served
+	// Paths are the builders of the calls that make the procedure, by the path
+	// each call gives it; nil when they are all the same.
+	Paths map[string]Builders
+}
+
+// Builders are Steps, Others and Unsure of a Procedure.
+type Builders struct {
+	Steps  []ProcedureStep
+	Others [][]ProcedureStep
+	Unsure bool
+}
+
+// Within is the function that a helper gives a procedure, as in
+// `(builder, resolve) => builder.query((opts) => resolve(opts))`: it runs in
+// the place of the procedure's own function and may call that.
+type Within struct {
+	File       string
+	Scope      int
+	Expression facts.RouteExpr
+	// Arguments are what the call of the helper gives its parameters.
+	Arguments map[string]Argument
+}
+
+// Argument is an argument as written, read in File and Scope.
+type Argument struct {
+	File       string
+	Scope      int
+	Expression facts.RouteExpr
 }

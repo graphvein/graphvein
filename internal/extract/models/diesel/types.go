@@ -358,7 +358,7 @@ func (g *group) mysqlType(tr *tableRec, t *Type, maxLength *int) typeAnswer {
 		case "Enum", "Set":
 			// The labels are not in schema.rs and are no kit modifier, so
 			// no family is claimed either.
-			return typeUnknown(fmt.Sprintf("%s: the %s's labels are not in schema.rs and a type family has no labels modifier (ADR 0065): the type is unknown", ident, strings.ToLower(name)))
+			return typeUnknown(fmt.Sprintf("%s: the %s's labels are not in schema.rs and a type family has no labels modifier: the type is unknown", ident, strings.ToLower(name)))
 		}
 		return typeUnknown(fmt.Sprintf("the mysql_type struct %s names %q, which print-schema does not write: the type is unknown", ident, name))
 	}

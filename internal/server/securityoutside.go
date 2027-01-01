@@ -13,10 +13,12 @@ import (
 	"github.com/graphvein/graphvein/internal/contract"
 	"github.com/graphvein/graphvein/internal/extract/clients"
 	"github.com/graphvein/graphvein/internal/extract/clientsnotread"
+	"github.com/graphvein/graphvein/internal/extract/notread"
 	"github.com/graphvein/graphvein/internal/extract/outbound"
 	"github.com/graphvein/graphvein/internal/extract/secretplaces"
 	"github.com/graphvein/graphvein/internal/query"
 	"github.com/graphvein/graphvein/internal/store"
+	"github.com/graphvein/graphvein/internal/traverse"
 )
 
 // This file is the kind "outside_systems" of the security overview (rows SO-9
@@ -85,8 +87,10 @@ type outsidePlace struct {
 	// Node is the class, whose code a view can show.
 	Node string `json:"node,omitempty"`
 	// ID is the stored call; without one no routes are looked for.
-	ID  string         `json:"id,omitempty"`
-	IDE *query.IDELink `json:"ide"`
+	ID string `json:"id,omitempty"`
+	// Source is the id of the file, for a call that is no stored node.
+	Source string         `json:"source,omitempty"`
+	IDE    *query.IDELink `json:"ide"`
 }
 
 type outsideRoute struct {
@@ -110,6 +114,7 @@ type outsideCall struct {
 	Base   string         `json:"base_class,omitempty"`
 	Node   string         `json:"node,omitempty"`
 	ID     string         `json:"id,omitempty"`
+	Source string         `json:"source,omitempty"`
 	IDE    *query.IDELink `json:"ide"`
 }
 
@@ -379,8 +384,8 @@ type outsideFacts struct {
 	notRead []string
 	labels  []string
 	handed  []string
-	// inline is the number of routes whose calls are not stored.
-	inline int
+	// open are the routes whose calls are not stored.
+	open openRoutes
 }
 
 // groupClass is the row an entry of a group is put into: code, deployment files
@@ -613,17 +618,32 @@ func (r *outsideRow) settle() {
 	}
 }
 
+// openRoutes are the production routes whose handler has no function in the
+// index, so that what it calls is not stored.
+type openRoutes struct {
+	// inline handlers are written in the registration; the others name
+	// something that is no function of the repository, or none that was found,
+	// such as pprof.Index. example is one of these as written.
+	inline, others int
+	example        string
+}
+
 // addRoutes gives the rows the routes that lead to their calls (row SV-12).
-// inline is the number of routes whose handler has no function of its own: what
-// it calls is not stored.
-func addRoutes(ctx context.Context, rd *reader, rows []outsideRow) (inline int, err error) {
+func addRoutes(ctx context.Context, rd *reader, rows []outsideRow) (open openRoutes, err error) {
 	routes, err := rd.nodes(httpTransport.EndpointKind)
 	if err != nil {
-		return 0, err
+		return open, err
 	}
 	for _, n := range routes {
 		if handler, _ := n.Attributes["handler"].(string); handler == "" && inScope(n, scopeProduction) {
-			inline++
+			if written, _ := n.Attributes["handler_inline"].(bool); written {
+				open.inline++
+				continue
+			}
+			open.others++
+			if text, _ := n.Attributes["handler_expression"].(string); open.example == "" && len(text) <= 60 {
+				open.example = text
+			}
 		}
 	}
 	var ids []string
@@ -636,11 +656,11 @@ func addRoutes(ctx context.Context, rd *reader, rows []outsideRow) (inline int, 
 	}
 	found, err := access.RoutesTo(ctx, rd.s, rd.repo, ids)
 	if err != nil {
-		return 0, err
+		return open, err
 	}
 	for i := range rows {
 		seen := map[string]bool{}
-		rows[i].RoutesKnown = inline == 0
+		rows[i].RoutesKnown = open.inline+open.others == 0
 		for _, p := range rows[i].Places {
 			rows[i].RoutesKnown = rows[i].RoutesKnown && p.ID != ""
 			for _, c := range found[p.ID] {
@@ -655,7 +675,7 @@ func addRoutes(ctx context.Context, rd *reader, rows []outsideRow) (inline int, 
 			return x.Path < y.Path || x.Path == y.Path && x.Method < y.Method
 		})
 	}
-	return inline, nil
+	return open, nil
 }
 
 func outsideSystems(rd *reader, in securityInput) (securityKind, error) {
@@ -669,7 +689,7 @@ func outsideSystems(rd *reader, in securityInput) (securityKind, error) {
 	if err != nil {
 		return out, err
 	}
-	if facts.inline, err = addRoutes(rd.ctx, rd, facts.rows); err != nil {
+	if facts.open, err = addRoutes(rd.ctx, rd, facts.rows); err != nil {
 		return out, err
 	}
 	rows, calls, files := []outsideRow{}, []outsideCall{}, map[string]bool{}
@@ -690,7 +710,10 @@ func outsideSystems(rd *reader, in securityInput) (securityKind, error) {
 		}
 		if r.Group != secretplaces.GroupTest || in.withTests {
 			for i := range r.Places {
-				r.Places[i].IDE = link(r.Places[i].File, r.Places[i].Line)
+				p := &r.Places[i]
+				if p.IDE = link(p.File, p.Line); p.ID == "" && p.Node == "" {
+					p.Source = in.present.sourceID(p.File)
+				}
 			}
 			r.IDE = link(r.File, r.Line)
 			rows = append(rows, r)
@@ -701,7 +724,9 @@ func outsideSystems(rd *reader, in securityInput) (securityKind, error) {
 			out.NotKnown++
 		}
 		if c.Group != secretplaces.GroupTest || in.withTests {
-			c.IDE = link(c.File, c.Line)
+			if c.IDE = link(c.File, c.Line); c.ID == "" && c.Node == "" {
+				c.Source = in.present.sourceID(c.File)
+			}
 			calls = append(calls, c)
 		}
 	}
@@ -718,6 +743,23 @@ func outsideSystems(rd *reader, in securityInput) (securityKind, error) {
 	}
 	out.InFiles, out.Rows, out.CallsNotKnown = len(files), rows, calls
 	out.Read.LeftOut = outsideLeftOut(facts)
+	found, err := readNotRead(rd, indexOf(in.runs), in.tests, scopeProduction)
+	if err != nil {
+		return out, err
+	}
+	for _, l := range found.Lines {
+		if l.ID == notread.AreaOutside {
+			sdks := securityLeftOut{Cause: leftSDKs, Count: len(l.Names), Text: l.sentence(), Files: []string{}}
+			for _, f := range found.Frameworks {
+				if f.Area == l.ID {
+					sdks.Files = append(sdks.Files, f.all...)
+				}
+			}
+			slices.Sort(sdks.Files)
+			sdks.Files = slices.Compact(sdks.Files)
+			out.Read.LeftOut = append(out.Read.LeftOut, sdks)
+		}
+	}
 	out.Text = outsideText(out, len(open), facts)
 	out.entries = firstOutside(open)
 	return out, nil
@@ -739,6 +781,13 @@ func outsideText(k securityKind, open int, facts outsideFacts) string {
 	if n := len(setOf(append(slices.Clone(facts.notRead), facts.handed...)...)); n > 0 {
 		out += " · requests in " + countOf(n, "file", "files") + " not read"
 	}
+	if open == 0 {
+		for _, left := range k.Read.LeftOut {
+			if left.Cause == leftSDKs {
+				out += " · " + countOf(left.Count, "SDK", "SDKs") + " not read"
+			}
+		}
+	}
 	return out
 }
 
@@ -747,7 +796,16 @@ const (
 	leftClients   = "clients_not_read"
 	leftBaseClass = "base_class"
 	leftInline    = "inline_handlers"
+	leftHandlers  = "handlers_not_found"
+	// leftSDKs are the libraries of outside systems, named (row FN-S11).
+	leftSDKs = "sdks"
+	// leftRoutes is why no route is listed (row FN-S13).
+	leftRoutes = "routes_not_read"
 )
+
+func routesLeftOut(n *notReadHere) securityLeftOut {
+	return securityLeftOut{Cause: leftRoutes, Count: len(n.Names), Text: n.Text, Files: []string{}}
+}
 
 func outsideLeftOut(f outsideFacts) []securityLeftOut {
 	out := []securityLeftOut{}
@@ -763,12 +821,23 @@ func outsideLeftOut(f outsideFacts) []securityLeftOut {
 	if files = slices.Compact(files); len(files) > 0 {
 		out = append(out, securityLeftOut{Cause: leftClients, Count: len(files), Text: countOf(len(files), "file sends", "files send") + " requests in a way whose addresses Graphvein does not read: " + strings.Join(f.labels, ", ") + ".", Files: files})
 	}
-	if f.inline > 0 && len(f.rows) > 0 {
+	if n := f.open.inline; n > 0 && len(f.rows) > 0 {
 		text := "1 route has its handler written in place, so which outside systems it calls is not known."
-		if f.inline > 1 {
-			text = fmt.Sprintf("%d routes have their handler written in place, so which outside systems they call is not known.", f.inline)
+		if n > 1 {
+			text = fmt.Sprintf("%d routes have their handler written in place, so which outside systems they call is not known.", n)
 		}
-		out = append(out, securityLeftOut{Cause: leftInline, Count: f.inline, Text: text, Files: []string{}})
+		out = append(out, securityLeftOut{Cause: leftInline, Count: n, Text: text, Files: []string{}})
+	}
+	if n := f.open.others; n > 0 && len(f.rows) > 0 {
+		named, such := "", ""
+		if f.open.example != "" {
+			named, such = " ("+f.open.example+")", ", such as "+f.open.example+","
+		}
+		text := "The handler of 1 route" + named + " is not in this repository or was not found, so which outside systems it calls is not known."
+		if n > 1 {
+			text = fmt.Sprintf("The handlers of %d routes%s are not in this repository or were not found, so which outside systems they call is not known.", n, such)
+		}
+		out = append(out, securityLeftOut{Cause: leftHandlers, Count: n, Text: text, Files: []string{}})
 	}
 	return out
 }
@@ -826,7 +895,10 @@ func outsideOfRoute(ctx context.Context, rd *reader, in securityInput, endpoint 
 		}
 		frontier = nil
 		for _, e := range edges {
-			if e.Kind == "contains" {
+			if !traverse.FromCreated(e.Source, e) {
+				continue
+			}
+			if e.Kind == "contains" && !traverse.Constructs(e) {
 				held[e.Target] = true
 			} else if !known[e.Target] {
 				known[e.Target] = true

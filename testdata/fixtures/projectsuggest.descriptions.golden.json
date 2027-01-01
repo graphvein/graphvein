@@ -1,0 +1,28 @@
+{
+  "proposals": [
+    {
+      "caution": "Equal methods and paths prove nothing: a gateway in front of the real server has them too.",
+      "declared": false,
+      "evidence": [
+        {
+          "file": "openapi.yaml",
+          "key": "operations with a route of the same method and path in gateway",
+          "line": 0,
+          "member": "user",
+          "row": "SG-M6",
+          "value": "2 of 3"
+        }
+      ],
+      "matches": [
+        "SG-M6"
+      ],
+      "member": "user",
+      "number": 1,
+      "provider": "gateway",
+      "question": "Does gateway serve this API?",
+      "select": {}
+    }
+  ],
+  "unmatched": [],
+  "unread": []
+}

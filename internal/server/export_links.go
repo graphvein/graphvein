@@ -73,9 +73,10 @@ func (b *bookBuilder) links() error {
 	if err != nil {
 		return err
 	}
-	names := map[string]string{}
+	names, roles := map[string]string{}, map[string]string{}
 	for _, c := range a.Components {
 		names[c.ID] = c.Name
+		roles[c.ID] = c.Role.Label
 	}
 	for _, d := range a.Databases {
 		tool := "database"
@@ -83,10 +84,12 @@ func (b *bookBuilder) links() error {
 			tool = models.ToolName(*d.Tool)
 		}
 		names[d.ID] = tool + " schema"
+		roles[d.ID] = roleLabels[roleDatabase]
 	}
 	if a.Project != nil {
 		for _, m := range a.Project.Members {
 			names[m.ID] = m.Name
+			roles[m.ID] = roleLabels[roleRepository]
 		}
 	}
 	name := func(id string) string {
@@ -97,7 +100,9 @@ func (b *bookBuilder) links() error {
 	}
 	s := export.Sheet{Key: "links", Title: "Links", Columns: []export.Column{
 		{Key: "from", Title: "From", Exact: true},
+		{Key: "from_role", Title: "From is"},
 		{Key: "to", Title: "To", Exact: true},
+		{Key: "to_role", Title: "To is"},
 		{Key: "kind", Title: "Kind"},
 		{Key: "count", Title: "Links", Number: true},
 		{Key: "back_count", Title: "Links back", Number: true},
@@ -126,7 +131,7 @@ func (b *bookBuilder) links() error {
 				rests = append(rests, x.Text)
 			}
 		}
-		s.Rows = append(s.Rows, []any{name(l.Source), name(l.Target), word(familyWords, l.Family), l.Count, l.BackCount, tiersText(l.Tiers),
+		s.Rows = append(s.Rows, []any{name(l.Source), roles[l.Source], name(l.Target), roles[l.Target], word(familyWords, l.Family), l.Count, l.BackCount, tiersText(l.Tiers),
 			linkCell(l.Cells.Protocol), word(cellStateWords, l.Cells.Protocol.State), linkCell(l.Cells.Auth), word(cellStateWords, l.Cells.Auth.State), linkCell(l.Cells.TLS), word(cellStateWords, l.Cells.TLS.State),
 			b.assumed.of(rests), strings.Join(slices.Compact(members), "\n")})
 	}

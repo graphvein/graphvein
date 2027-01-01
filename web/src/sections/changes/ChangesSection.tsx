@@ -51,7 +51,6 @@ function RefusalCard({ r, c }: { r: Refusal; c: CompareState }) {
   return (
     <Card testId="changes-refusal">
       <h2 className="m-0 text-base font-semibold">{r.title}</h2>
-      {r.code !== "first_run" && <code className="rounded bg-muted px-1.5 font-mono text-[11.5px]">{r.code}</code>}
       <p className="m-0 max-w-[62ch]">{r.body}</p>
       <div className="flex flex-wrap gap-2">
         {r.actions.map((a) => (
@@ -83,7 +82,7 @@ function NothingChanged({ data, label }: { data: ChangesSummary; label: string }
       <h2 className="m-0 text-base font-semibold">Nothing changed since {label}</h2>
       <p className="m-0 max-w-[62ch]">
         No fact differs between the sides under contract {s.contract_version}
-        {s.partial ? "; one side has knowledge gaps (see the banner), so facts there are unknown, not unchanged" : ", and both sides are complete"}. {plural(moves, "fact")} moved (only
+        {s.partial ? "; some files of one side couldn't be read (see the note above), so facts there are unknown, not unchanged" : ", and both sides are complete"}. {plural(moves, "fact")} moved (only
         their lines changed); moves are counted, not listed.
         {hidden > 0 ? ` ${plural(hidden, "test-scope item")} hidden.` : ""}
       </p>
@@ -132,7 +131,7 @@ function Panes({ params, summary, setParams }: { params: ChangesParams; summary:
           setParams({ pane: "list" });
         }}
       >
-        {"‹"} {groupLabel(groupId)}
+        {"‹"} {groupLabel(groupId, group?.framework ?? null)}
       </button>
       <span className="text-muted-foreground">› item</span>
     </div>

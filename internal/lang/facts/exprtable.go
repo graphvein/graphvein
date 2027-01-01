@@ -83,38 +83,67 @@ type keywordEntry struct {
 
 // MarshalJSON writes the table layout described above.
 func (r RouteFacts) MarshalJSON() ([]byte, error) {
+	wire, err := r.Cached()
+	if err != nil {
+		return nil, err
+	}
+	return json.Marshal(wire)
+}
+
+// Cached is r as the cache keeps it. A type whose Routes field is one is written
+// in one go, where MarshalJSON's text is checked and copied once more.
+func (r RouteFacts) Cached() (*CachedRoutes, error) {
 	enc := newExprEncoder(r.source, r.sourceAt)
 	plain, ok := enc.replace(reflect.ValueOf(routeFactsPlain(r))).Interface().(routeFactsPlain)
 	if !ok {
 		return nil, fmt.Errorf("encoding route facts: unexpected copy type")
 	}
-	wire := routeFactsWire{Layout: routeFactsLayout, Exprs: enc.entries, Facts: &plain}
+	wire := CachedRoutes{Layout: routeFactsLayout, Exprs: enc.entries, Facts: &plain}
 	if enc.hi > enc.lo {
 		wire.Source = r.source[enc.lo-r.sourceAt : enc.hi-r.sourceAt]
 		wire.SourceAt = enc.lo
 	}
-	return json.Marshal(wire)
+	return &wire, nil
 }
 
 // UnmarshalJSON reads the table layout; any other layout is an error.
 func (r *RouteFacts) UnmarshalJSON(data []byte) error {
-	var wire routeFactsWire
+	var wire CachedRoutes
 	if err := json.Unmarshal(data, &wire); err != nil {
 		return err
 	}
-	if wire.Layout != routeFactsLayout || wire.Facts == nil {
-		return fmt.Errorf("route facts: unknown cache layout %d", wire.Layout)
-	}
-	table, err := decodeExprTable(wire.Exprs, wire.Source, wire.SourceAt)
+	f, err := wire.Read()
 	if err != nil {
 		return err
 	}
-	if err := resolveRefs(reflect.ValueOf(wire.Facts).Elem(), table); err != nil {
-		return err
-	}
-	*r = RouteFacts(*wire.Facts)
-	r.source, r.sourceAt = wire.Source, wire.SourceAt
+	*r = *f
 	return nil
+}
+
+// CachedRoutes is what a cached RouteFacts decodes to before its expressions
+// are put together. A type whose Routes field is one reads its text once, where
+// a method that reads JSON makes the decoder go over it three times.
+type CachedRoutes routeFactsWire
+
+// Read puts the route facts together; nil gives nil.
+func (c *CachedRoutes) Read() (*RouteFacts, error) {
+	if c == nil {
+		return nil, nil
+	}
+	wire := *c
+	if wire.Layout != routeFactsLayout || wire.Facts == nil {
+		return nil, fmt.Errorf("route facts: unknown cache layout %d", wire.Layout)
+	}
+	table, err := decodeExprTable(wire.Exprs, wire.Source, wire.SourceAt)
+	if err != nil {
+		return nil, err
+	}
+	if err := resolveRefs(reflect.ValueOf(wire.Facts).Elem(), table); err != nil {
+		return nil, err
+	}
+	r := (*RouteFacts)(wire.Facts)
+	r.source, r.sourceAt = wire.Source, wire.SourceAt
+	return r, nil
 }
 
 // listKey identifies a slice by its first element's address and length:

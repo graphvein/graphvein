@@ -59,6 +59,12 @@
       "number": 4,
       "part": "What was not read",
       "text": "4 calls have an address or method that Graphvein could not read. Links can be missing."
+    },
+    {
+      "name": "Files read in part",
+      "number": 1,
+      "part": "What was not read",
+      "text": "1 file has code or settings that Graphvein does not read. Some of what they hold can be missing."
     }
   ],
   "links": [
@@ -68,6 +74,7 @@
       "count": 2,
       "found": "2 inferred (0.9)",
       "from": "unassigned",
+      "from_role": "Role not known",
       "kind": "HTTP",
       "linked": "GET /t016d-items\nGET /t016d-api/t016d-users",
       "middleware": "mixed",
@@ -76,7 +83,8 @@
       "protocol_known": "read in the code",
       "tls": "not known",
       "tls_known": "not known",
-      "to": "t016d-server"
+      "to": "t016d-server",
+      "to_role": "Server"
     },
     {
       "assumptions": "A1",
@@ -84,6 +92,7 @@
       "count": 8,
       "found": "6 inferred (0.9), 1 inferred (0.7), 1 inferred (0.6)",
       "from": "t016d-web",
+      "from_role": "Role not known",
       "kind": "HTTP",
       "linked": "GET /t016d-api/t016d-users\nGET /t016d-items\nPOST /t016d-items\nGET /t016d-items\nGET /t016d-items/{id} (as written /t016d-items/:id)\nGET /t016d-api/t016d-users\nGET /t016d-items\nGET /t016d-api/t016d-users",
       "middleware": "mixed",
@@ -92,7 +101,8 @@
       "protocol_known": "read in the code",
       "tls": "not known",
       "tls_known": "not known",
-      "to": "t016d-server"
+      "to": "t016d-server",
+      "to_role": "Server"
     },
     {
       "assumptions": "",
@@ -100,6 +110,7 @@
       "count": 1,
       "found": "1 inferred (0.9)",
       "from": "t016d-ui",
+      "from_role": "Package",
       "kind": "HTTP",
       "linked": "GET /t016d-items/{id} (as written /t016d-items/:id)",
       "middleware": "no route middleware (as written)",
@@ -108,7 +119,8 @@
       "protocol_known": "read in the code",
       "tls": "not known",
       "tls_known": "not known",
-      "to": "t016d-server"
+      "to": "t016d-server",
+      "to_role": "Server"
     }
   ]
 }

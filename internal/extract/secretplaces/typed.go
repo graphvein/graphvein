@@ -121,6 +121,7 @@ func (c *codeReader) typedText(i int) {
 	}
 	c.used[i] = true
 	if text := pressedKey.ReplaceAllString(v.text, ""); c.value("password", text, true) {
+		c.hides.literal(c, i, "")
 		c.add(Place{Row: "SO-24", Form: FixedValue, Line: v.line, ToReplace: toBeReplaced.MatchString(text)}, noMember)
 	}
 }
@@ -159,6 +160,7 @@ func (r *reader) paired(text string, line int) {
 			if p == nil || isMarker(p[2]) || r.toFillIn(p[2]) || standIn(p[1], p[2]) {
 				continue
 			}
+			r.hides.text(r, line, "", p[2])
 			r.add(Place{Row: "SO-25", Form: FixedValue, Line: line, ToReplace: toBeReplaced.MatchString(p[2])}, noMember)
 		}
 	}

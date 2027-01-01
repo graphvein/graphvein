@@ -212,6 +212,14 @@
           "conditional": false,
           "match": null,
           "origin": null,
+          "possible_route_count": 1,
+          "possible_route_unread": "call",
+          "possible_routes": [
+            {
+              "id": "route:server.ts#GET%20%2F%3Aorg%2Fsettings",
+              "name": "GET /{org}/settings"
+            }
+          ],
           "resolution": "literal",
           "status": "unmatched",
           "template": "/acme/settings"
@@ -726,6 +734,14 @@
           "match": null,
           "origin": null,
           "origin_resolution": "unresolved",
+          "possible_route_count": 1,
+          "possible_route_unread": "call",
+          "possible_routes": [
+            {
+              "id": "route:server.ts#GET%20%2F%3Aorg%2Fsettings",
+              "name": "GET /{org}/settings"
+            }
+          ],
           "resolution": "evaluated",
           "status": "unmatched",
           "template": "/acme/settings"

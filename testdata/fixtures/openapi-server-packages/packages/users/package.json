@@ -1,0 +1,1 @@
+{ "name": "@t212p/users", "main": "index.ts", "dependencies": { "express": "^4.21.1", "@t212p/orders": "workspace:*" } }

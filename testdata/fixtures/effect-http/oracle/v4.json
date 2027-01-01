@@ -1,0 +1,142 @@
+{
+ "sends": {
+  "clients.ts#sendChosen": {
+   "sent": [
+    "GET https://chosen.example/x"
+   ]
+  },
+  "clients.ts#sendEndpoint": {
+   "sent": [
+    "DELETE https://one.example/v2/orders/8/lines/3"
+   ]
+  },
+  "clients.ts#sendGroup": {
+   "sent": [
+    "GET https://group.example/base/v2/orders"
+   ]
+  },
+  "clients.ts#sendLet": {
+   "sent": [
+    "GET https://let.example/x"
+   ]
+  },
+  "clients.ts#sendMade": {
+   "sent": [
+    "GET https://shop.example/v2/orders",
+    "DELETE https://shop.example/v2/orders/7/lines/2",
+    "GET https://shop.example/v2/health"
+   ]
+  },
+  "clients.ts#sendMethod": {
+   "sent": [
+    "POST https://api.example/orders"
+   ]
+  },
+  "clients.ts#sendModified": {
+   "sent": [
+    "DELETE https://api.example/order"
+   ]
+  },
+  "clients.ts#sendTransformed": {
+   "sent": [
+    "GET https://moved.example/v2/orders"
+   ]
+  },
+  "refused.ts#sendSet": {
+   "sent": [
+    "GET https://proxy.example/in"
+   ]
+  },
+  "refused.ts#sendTwice": {
+   "sent": [
+    "GET https://one.example/same",
+    "GET https://two.example/same"
+   ]
+  },
+  "refused.ts#sendUpdated": {
+   "sent": [
+    "GET https://new.example/a"
+   ]
+  },
+  "refused.ts#sendUsage": {
+   "sent": [
+    "GET https://usage.example/usage"
+   ]
+  },
+  "requests.ts#sendAuthorized": {
+   "sent": [
+    "HEAD https://auth.example/me"
+   ]
+  },
+  "requests.ts#sendChat": {
+   "sent": [
+    "POST https://chat.example/api/chat.post"
+   ]
+  },
+  "requests.ts#sendFlow": {
+   "sent": [
+    "DELETE https://flow.example/api/items/1"
+   ]
+  },
+  "requests.ts#sendMail": {
+   "sent": [
+    "POST https://mail.example/emails"
+   ]
+  },
+  "requests.ts#sendMailList": {
+   "sent": [
+    "GET https://mail.example/emails"
+   ]
+  },
+  "requests.ts#sendMapped": {
+   "sent": [
+    "GET https://mapped.example/one"
+   ]
+  },
+  "requests.ts#sendModels": {
+   "sent": [
+    "GET https://api.openai.com/v1/models"
+   ]
+  },
+  "requests.ts#sendPing": {
+   "sent": [
+    "PUT https://status.example/ping"
+   ]
+  },
+  "requests.ts#sendRemove": {
+   "sent": [
+    "DELETE https://files.example/files/7"
+   ]
+  },
+  "requests.ts#sendStatus": {
+   "sent": [
+    "GET https://status.example/health?deep=1"
+   ]
+  },
+  "requests.ts#sendTrace": {
+   "sent": [
+    "PATCH https://files.example/files"
+   ]
+  },
+  "requests.ts#sendUpload": {
+   "sent": [
+    "POST https://files.example/uploads"
+   ]
+  },
+  "requests.ts#sendWithBase": {
+   "sent": [
+    "GET https://base.example/v2/users"
+   ]
+  },
+  "settings.ts#sendBilling": {
+   "sent": [
+    "GET https://api.stripe.com/invoices"
+   ]
+  },
+  "settings.ts#sendCharge": {
+   "sent": [
+    "POST https://pay.example/v1/charges"
+   ]
+  }
+ }
+}

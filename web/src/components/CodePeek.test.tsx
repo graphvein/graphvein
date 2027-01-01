@@ -5,7 +5,7 @@ import { cleanup, fireEvent, render, screen, waitFor, within } from "@testing-li
 import { describe, expect, it, vi } from "vitest";
 
 import type { SourceParams } from "@/api/source";
-import { CodePeek, kindLabel, lineParts, stateInfo } from "@/components/CodePeek";
+import { CodePeek, HIDDEN_NOTE, kindLabel, lineParts, stateInfo } from "@/components/CodePeek";
 import { parseSource, type SourceClient } from "@/api/source";
 import { NO_SOURCE, RUN, goldenNode, noSource, notFound, sourceBody, stubSource, type SourceOver } from "@/test/sourceFixtures";
 
@@ -145,6 +145,14 @@ describe("CodePeek", () => {
     const node = { ...goldenNode(), ide: { link: "zed://file/x/root-call.ts:4:10", line: 4, column: 10, exact: true, line_only: false, caveat: null } };
     const b = await peek({ node, ide: { available: true, error: null, label: null } });
     expect(within(b.panel).getByRole("link", { name: "Open in Zed" })).toBeTruthy();
+  });
+
+  it("says once in its header that Graphvein hides passwords, and nothing when no line has one", async () => {
+    const a = await peek({ hidden: true });
+    expect(within(a.panel).getAllByText(HIDDEN_NOTE)).toHaveLength(1);
+    cleanup();
+    const b = await peek({});
+    expect(within(b.panel).queryByTestId("peek-hidden")).toBeNull();
   });
 
   it("Show more re-requests with 8 more lines up to 50", async () => {

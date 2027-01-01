@@ -97,6 +97,8 @@ cascades also touch tables, and no row claims them.
 - **TA-V5** The function returns an object of the class that its return
   annotation names. Python does not check this. 30 links that rest on it were
   compared with the source of five projects, and all were right.
+- **TA-V6** This object is the Prisma client that other code of the same
+  package imports from the package that makes it.
 
 ## Claim contract
 
@@ -113,6 +115,7 @@ cascades also touch tables, and no row claims them.
 | CT-R1 | `<r>.<delegate>.<op>(args)` in a package with exactly one Prisma group whose models include `Delegate` (delegate = model name with its first letter lower-cased); `op` read: `findUnique`, `findUniqueOrThrow`, `findFirst`, `findFirstOrThrow`, `findMany`, `count`, `aggregate`, `groupBy`; write: `create`, `createMany`, `createManyAndReturn`, `update`, `updateMany`, `updateManyAndReturn`, `upsert`, `delete`, `deleteMany` | `reads_table` or `writes_table` to the model table (`find`, `count`, `aggregate`, `insert`, `update`, `upsert`, `delete`); always `inferred` (`assumes: TA-V3a`; receivers are `this.prisma`, an imported module object, `tx`) | `<r>[expr].<op>` (dynamic delegate): unknown with the group's tables as `candidates`; an `op` outside the lists (`$extends` model methods): no site; a delegate that is not a model: no site | TA-V2, TA-V3a |
 | CT-R2 | in a CT-R1 site's argument object: relation fields of the model (from the Prisma group) under `include`, `select` or a relation filter (`some`, `every`, `none`, `is`, `isNot`) in `where`, nested at any depth; under `data`, a relation field with `create`, `createMany`, `connectOrCreate`, `upsert`, `update`, `updateMany`, `delete`, `deleteMany` | `reads_table` to each related model read; `writes_table` to each related model nested-written; same provenance as its CT-R1 site | an object with a spread (`Spread`, payload 1): `partial` unknown; `connect`, `disconnect`, `set` (the table holding the key depends on the relation side; implicit many-to-many writes the join table): unknown for that relation (`relation_write_side`); a key that is not a relation field: nothing | TA-V2, TA-V3a |
 | CT-R3 | `<r>.$queryRaw`...``, `<r>.$executeRaw`...`` (tagged; substitutions are bound parameters by Prisma's semantics), `<r>.$queryRawUnsafe("<literal>", ...)`, `<r>.$executeRawUnsafe("<literal>", ...)` | the SQL subset reader over the text (a substitution read as a parameter `$n`), against the package's Prisma group tables (`@@map` name, else the model name; `@@schema`, else `public`); `inferred` (`assumes: TA-V1, TA-V3a`), `tool: "sql"` | a non-literal argument, `Prisma.sql`/`Prisma.raw`/`Prisma.join` fragments (hoppscotch binds them to locals): unknown (`sql_not_literal`); the reader's refusals | TA-V1, TA-V3a, TA-V4 |
+| CT-R4 | a CT-R1, CT-R2 or CT-R3 site in a package without a Prisma group of its own, where `<r>` is the client of another package of the repository: a name that is imported from a package with exactly one Prisma group (also through re-exports, a const bound to it, `ns.prisma` of a namespace import) and whose value is itself a client: `new PrismaClient(...)`; a `??`, `\|\|`, `?:`, `as` or assignment one of whose sides is one; `<client>.$extends(...)`; a name or member of the file that is given one; the call of a function or static method all of whose returns are one; a call that gets a callback which makes and returns one (`remember("prisma", () => new PrismaClient())`), each followed through the imports of that package; the parameter of the callback of such a client's `$transaction(async (tx) => ...)`; or, when all clients that the site's package imports belong to one group, a client handed on: a parameter or an unpacked name with the name of an imported client, `ctx.prisma` (a member with that name on anything), a parameter or member `tx` or `trx`; never a variable of the file that is declared without a value (`let prisma`), nor what a call or `new` gives that gets the client as an argument (`createCaller({ prisma })`) | the claim of CT-R1, CT-R2 or CT-R3 against the group of the package that makes the client, with the confidence of that row: the way to the client is read (60 of 60 judged places right, 3 exported clients); a client handed on also assumes `TA-V6` and has confidence 0.6 (73 of 74 judged places right, 47 different things from three repositories; the wrong one was a variable of the file) | any other receiver (`caller.project.create()`), clients of two groups in one package for a client handed on, a package with a group of its own (CT-R1 to CT-R3 read it): no site; a package that calls a model of the group on another imported value keeps the note `schema_model_not_proven` | TA-V2, TA-V3a, TA-V6 |
 | CT-Z1 | `<r>.select(...)`, `.selectDistinct(...)`, `.selectDistinctOn(...)` followed on the chain by `.from(t)`; `.leftJoin(t, ...)`, `.innerJoin`, `.rightJoin`, `.fullJoin`, `.crossJoin` (and `...Lateral`); `<r>.$count(t)`; with `t` a table const of a Drizzle group of the package (W7), resolved as the Targets table says | `reads_table` to each `t` (`select`, `count`); `inferred` (`assumes: TA-V3b`) | `t` a subquery (`.as("x")`), a `$with` CTE, a view, a parameter of a generic helper, or anything else unresolved: no claim for it, unknown (`partial` when another table is claimed) | TA-V2, TA-V3b |
 | CT-Z2 | `<r>.insert(t)`, `<r>.update(t)` (with `.from(u)`: also reads `u`), `<r>.delete(t)`, any chain (`.values`, `.set`, `.where`, `.onConflictDoUpdate`, `.onConflictDoNothing`, `.returning`) | `writes_table` to `t` (`insert`, `update`, `delete`; `onConflictDoUpdate`: `upsert`); `reads_table` to `u`; `inferred` (`assumes: TA-V3b`) | as CT-Z1; insert ... select is `.insert(t).select(qb)` (Revision 4): the inner chain is its own CT-Z1 site | TA-V2, TA-V3b |
 | CT-Z3 | `<r>.query.<key>.findMany(cfg)`, `.findFirst(cfg)`, where `key` is the exported name of a table const in the schema modules of exactly one Drizzle group of the package (kaneo and dokploy pass `import * as schema`); `with: { rel: ... }` nested at any depth, `rel` an entry of the table's `orm_relations` (DR-R1) | `reads_table` to the key's table and to each `with` relation's target (`find`); `inferred` (`assumes: TA-V3b`) | a key that is no table const or is one in two groups: unknown; a `with` key not in `orm_relations`, a `cfg` with a spread: `partial` unknown; `defineRelations` (1.x): D | TA-V2, TA-V3b |
@@ -409,7 +412,8 @@ side, relation attributes unread), no record change. Every site is
   `where`, `include`, `select`, `orderBy` or `data` that is not an object
   literal (a variable may hold relation fields: `candidates` null). The
   site keeps its claims.
-- **CT-R3.** `$queryRaw` and `$executeRaw` as tagged templates: the
+- **CT-R3.** `$queryRaw` and `$executeRaw` as tagged templates, with or
+  without type arguments (`$queryRaw<Row[]>`...``): the
   cooked template text (escape sequences decoded) with each substitution
   read as a bound parameter `$1`, `$2`, ... (Prisma's semantics); a call
   with parentheses (`$queryRaw(query)`) is `sql_not_literal`, and so is a
@@ -510,8 +514,7 @@ substitutions).
   kept.
 - **Row D, executions.** In such a file, `<r>.transaction(fn)` whose span
   holds no Drizzle site, and `<r>.execute(x)` whose argument is an `sql`
-  value that is not an inline template (a local bound to one, a generic
-  `sql<T>`...``), are `statement_not_traced` (tool `drizzle`).
+  value that is not an inline template (a local bound to one), are `statement_not_traced` (tool `drizzle`).
 
 ## sqlx rows (CT-S1, CT-S2)
 
@@ -904,18 +907,17 @@ rows instead of objects, an attribute that is no column.
 - Prisma fluent API (R5-C1): only relation fields called directly on the
   chain are read; a single-record call stored in a local and extended
   later (`const u = prisma.user.findUnique(...); u.posts()`) is not.
-- Prisma: a generic tagged template (`prisma.$queryRaw<T>`...``) is
-  parsed by the TypeScript grammar only through error recovery (no call,
-  or a callee that is not a member chain), so it is no site. A delegate reached through a local (`const users =
-  prisma.user; users.findMany()`), a `$extends` model method and a client
-  whose schema lives in another package are no site. Relation reads by
+- Prisma: a delegate reached through a local (`const users =
+  prisma.user; users.findMany()`) and a `$extends` model method are no
+  site. A client of another package is read by row CT-R4 only: one that a
+  function returns at the call (`getPrisma().user`), that another name holds
+  (`ctx.db.user`), or that is a class of its own (`class Db extends
+  PrismaClient`) is no site. Relation reads by
   `orderBy`, `_count` and to-one filters without `is`/`isNot` are
   `site_partial`, not claims (they are not row forms).
 - Drizzle: a destructured binding (`const { userTable: user } = schema`,
   `const { default: db, schema } = await import(...)`) is not cached, so a
-  table position through it is `entity_unresolved`. A generic `sql<T>`
-  template is not read (the grammar's error recovery; known gap as for
-  Prisma); run by `execute` it is a `statement_not_traced` record.
+  table position through it is `entity_unresolved`.
   `sql` fragments inside builder arguments (`where(sql`...`)`, `set({ x:
   sql`...` })`) are not read: a table they name is neither claimed nor
   recorded (lower bound). A builder bound to a local and extended later

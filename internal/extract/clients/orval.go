@@ -2,10 +2,10 @@ package clients
 
 import (
 	"encoding/json"
+	"errors"
 	"fmt"
-	"os"
+	"io/fs"
 	"path"
-	"path/filepath"
 	"regexp"
 	"sort"
 	"strings"
@@ -13,6 +13,7 @@ import (
 	"github.com/graphvein/graphvein/internal/contract"
 	"github.com/graphvein/graphvein/internal/lang/facts"
 	"github.com/graphvein/graphvein/internal/lang/typescript"
+	"github.com/graphvein/graphvein/internal/outside"
 	"github.com/graphvein/graphvein/internal/testscope"
 )
 
@@ -489,7 +490,7 @@ func predictedFile(candidate, file string) bool {
 // Generated source, when scanned, remains authoritative over this bounded model.
 // Existing client attribute maps in the context are updated when a proven
 // mutator send must become a wrapper.
-func LinkOrval(files map[string]facts.Facts, modules *typescript.ModuleResolver, sources map[string][]byte, specs, routes []contract.Node, root string, goPrograms map[string][]string, linked []contract.Edge, rules testscope.Rules) ([]contract.Node, []contract.Edge, []contract.Diagnostic) {
+func LinkOrval(files map[string]facts.Facts, modules *typescript.ModuleResolver, sources map[string][]byte, specs, routes []contract.Node, root string, goPrograms map[string][]string, unread []UnreadRegistration, linked []contract.Edge, rules testscope.Rules) ([]contract.Node, []contract.Edge, []contract.Diagnostic) {
 	r := &resolver{files: files, modules: modules, defaults: map[string][]baseAssignment{}, memo: map[string]memoValue{}}
 	var projects []orvalProject
 	var diagnostics []contract.Diagnostic
@@ -530,8 +531,9 @@ func LinkOrval(files map[string]facts.Facts, modules *typescript.ModuleResolver,
 	var edges []contract.Edge
 	duplicates := map[string]int{}
 	transportDiagnostics := map[string]bool{}
-	client := newMatcher(routes, routesProof(files, modules, routes)).withNextOrigins(nextOrigins(sources))
-	program := newPrograms(routes, sources, goPrograms)
+	client := r.withNextBases(newMatcher(routes, routesProof(files, modules, routes)).withNextOrigins(nextOrigins(sources)))
+	program := newPrograms(routes, sources, goPrograms, unread)
+	client = client.withOwnServers(program)
 	var unplaced []func(talks talkers)
 	for _, file := range facts.Paths(files) {
 		d := files[file].Routes
@@ -670,7 +672,7 @@ func generatedAbsent(root, directory string, sources map[string][]byte) string {
 	if root == "" {
 		return "generated output " + directory + " has no scanned files"
 	}
-	if _, err := os.Stat(filepath.Join(root, filepath.FromSlash(directory))); os.IsNotExist(err) {
+	if _, err := outside.Stat(root, directory); errors.Is(err, fs.ErrNotExist) {
 		return "generated output " + directory + " is absent (directory does not exist)"
 	}
 	if source := generatedIgnoreSource(directory, sources); source != "" {

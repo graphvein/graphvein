@@ -165,7 +165,7 @@
           ],
           "resolution": "literal",
           "route": "route:app/main.py#GET%20%2Fdup",
-          "rule": "FastAPI routes (ADR 0015, ADR 0019)",
+          "rule": "FastAPI routes",
           "shape": {
             "depth_cap": [],
             "depth_limit": 6,
@@ -419,7 +419,7 @@
           ],
           "resolution": "literal",
           "route": "route:app/main.py#GET%20%2Fv2%2Fpets",
-          "rule": "FastAPI routes (ADR 0015, ADR 0019)",
+          "rule": "FastAPI routes",
           "shape": {
             "depth_cap": [],
             "depth_limit": 6,
@@ -929,7 +929,7 @@
           ],
           "resolution": "literal",
           "route": "route:app/main.py#POST%20%2Fv2%2Fpets",
-          "rule": "FastAPI routes (ADR 0015, ADR 0019)",
+          "rule": "FastAPI routes",
           "shape": {
             "depth_cap": [],
             "depth_limit": 6,
@@ -1409,7 +1409,7 @@
           ],
           "resolution": "literal",
           "route": "route:app/main.py#POST%20%2Fv2%2Fpets%2F%7Bpet_id%7D%2Fphoto",
-          "rule": "FastAPI routes (ADR 0015, ADR 0019)",
+          "rule": "FastAPI routes",
           "shape": {
             "depth_cap": [],
             "depth_limit": 6,
@@ -1734,7 +1734,7 @@
           ],
           "resolution": "literal",
           "route": "route:app/main.py#POST%20%2Fv30%2Faccounts",
-          "rule": "FastAPI routes (ADR 0015, ADR 0019)",
+          "rule": "FastAPI routes",
           "shape": {
             "depth_cap": [],
             "depth_limit": 6,
@@ -2152,7 +2152,7 @@
           ],
           "resolution": "literal",
           "route": "route:app/main.py#POST%20%2Fv30%2Fcharset",
-          "rule": "FastAPI routes (ADR 0015, ADR 0019)",
+          "rule": "FastAPI routes",
           "shape": {
             "depth_cap": [],
             "depth_limit": 6,
@@ -2578,7 +2578,7 @@
           ],
           "resolution": "literal",
           "route": "route:app/main.py#POST%20%2Fv30%2Fitems",
-          "rule": "FastAPI routes (ADR 0015, ADR 0019)",
+          "rule": "FastAPI routes",
           "shape": {
             "depth_cap": [],
             "depth_limit": 6,
@@ -3310,7 +3310,7 @@
           ],
           "resolution": "literal",
           "route": "route:app/main.py#GET%20%2Fv30%2Fitems%2F%7Bitem_id%7D",
-          "rule": "FastAPI routes (ADR 0015, ADR 0019)",
+          "rule": "FastAPI routes",
           "shape": {
             "depth_cap": [],
             "depth_limit": 6,
@@ -3964,7 +3964,7 @@
           ],
           "resolution": "literal",
           "route": "route:app/main.py#GET%20%2Fv30%2Fplain",
-          "rule": "FastAPI routes (ADR 0015, ADR 0019)",
+          "rule": "FastAPI routes",
           "shape": {
             "depth_cap": [],
             "depth_limit": 6,
@@ -4218,7 +4218,7 @@
           ],
           "resolution": "literal",
           "route": "route:app/main.py#GET%20%2Fv30%2Fsecure",
-          "rule": "FastAPI routes (ADR 0015, ADR 0019)",
+          "rule": "FastAPI routes",
           "shape": {
             "depth_cap": [],
             "depth_limit": 6,
@@ -4479,7 +4479,7 @@
           ],
           "resolution": "literal",
           "route": "route:app/main.py#GET%20%2Fv30%2Fsecure2",
-          "rule": "FastAPI routes (ADR 0015, ADR 0019)",
+          "rule": "FastAPI routes",
           "shape": {
             "depth_cap": [],
             "depth_limit": 6,
@@ -4762,7 +4762,7 @@
           ],
           "resolution": "literal",
           "route": "route:app/main.py#POST%20%2Fv30%2Fwild",
-          "rule": "FastAPI routes (ADR 0015, ADR 0019)",
+          "rule": "FastAPI routes",
           "shape": {
             "depth_cap": [],
             "depth_limit": 6,
@@ -5113,7 +5113,7 @@
           ],
           "resolution": "literal",
           "route": "route:app/main.py#GET%20%2Fv31%2Fauth",
-          "rule": "FastAPI routes (ADR 0015, ADR 0019)",
+          "rule": "FastAPI routes",
           "shape": {
             "depth_cap": [],
             "depth_limit": 6,
@@ -5499,7 +5499,7 @@
           ],
           "resolution": "literal",
           "route": "route:app/main.py#PUT%20%2Fv31%2Fthings%2F%7Bthing_id%7D",
-          "rule": "FastAPI routes (ADR 0015, ADR 0019)",
+          "rule": "FastAPI routes",
           "shape": {
             "depth_cap": [],
             "depth_limit": 6,

@@ -15,6 +15,13 @@
       "type": "diagnostic"
     },
     {
+      "code": "unresolved_calls",
+      "file": "mismatch/src/app.ts",
+      "message": "1 calls could not be resolved without a type checker (external=1, unknown=0)",
+      "severity": "info",
+      "type": "diagnostic"
+    },
+    {
       "code": "angular_template_scope_unknown",
       "file": "ranges/multi/src/app.ts",
       "message": "class:ranges/multi/src/app.ts#MultiMajor template scope standalone unknown",
@@ -29,6 +36,13 @@
       "type": "diagnostic"
     },
     {
+      "code": "unresolved_calls",
+      "file": "ranges/multi/src/app.ts",
+      "message": "1 calls could not be resolved without a type checker (external=1, unknown=0)",
+      "severity": "info",
+      "type": "diagnostic"
+    },
+    {
       "code": "angular_template_scope_unknown",
       "file": "ranges/src/app.ts",
       "message": "class:ranges/src/app.ts#RangeVersion template scope no declaring module or duplicate declaration",
@@ -36,9 +50,23 @@
       "type": "diagnostic"
     },
     {
+      "code": "unresolved_calls",
+      "file": "ranges/src/app.ts",
+      "message": "1 calls could not be resolved without a type checker (external=1, unknown=0)",
+      "severity": "info",
+      "type": "diagnostic"
+    },
+    {
       "code": "angular_template_scope_unknown",
       "file": "v15/shared.html",
       "message": "class:v15/src/decorators.ts#ParentPath template scope no declaring module or duplicate declaration",
+      "severity": "info",
+      "type": "diagnostic"
+    },
+    {
+      "code": "unresolved_calls",
+      "file": "v15/src/changed.ts",
+      "message": "2 calls could not be resolved without a type checker (external=0, unknown=2)",
       "severity": "info",
       "type": "diagnostic"
     },
@@ -218,6 +246,20 @@
       "type": "diagnostic"
     },
     {
+      "code": "unresolved_calls",
+      "file": "v15/src/decorators.ts",
+      "message": "37 calls could not be resolved without a type checker (external=36, unknown=1)",
+      "severity": "info",
+      "type": "diagnostic"
+    },
+    {
+      "code": "unresolved_calls",
+      "file": "v15/src/module.spec.ts",
+      "message": "1 calls could not be resolved without a type checker (external=1, unknown=0)",
+      "severity": "info",
+      "type": "diagnostic"
+    },
+    {
       "code": "angular_scope_entry_invalid",
       "file": "v15/src/modules.ts",
       "message": "class:v15/src/modules.ts#InvalidEntries metadata declarations: invalid target class:v15/src/targets.ts#Standalone",
@@ -323,6 +365,13 @@
       "type": "diagnostic"
     },
     {
+      "code": "unresolved_calls",
+      "file": "v15/src/modules.ts",
+      "message": "12 calls could not be resolved without a type checker (external=11, unknown=1)",
+      "severity": "info",
+      "type": "diagnostic"
+    },
+    {
       "code": "angular_template_scope_unknown",
       "file": "v15/src/page.html",
       "message": "class:v15/src/decorators.ts#Alias template scope no declaring module or duplicate declaration",
@@ -372,6 +421,20 @@
       "type": "diagnostic"
     },
     {
+      "code": "unresolved_calls",
+      "file": "v15/src/revision.ts",
+      "message": "1 calls could not be resolved without a type checker (external=1, unknown=0)",
+      "severity": "info",
+      "type": "diagnostic"
+    },
+    {
+      "code": "unresolved_calls",
+      "file": "v15/src/single.ts",
+      "message": "1 calls could not be resolved without a type checker (external=1, unknown=0)",
+      "severity": "info",
+      "type": "diagnostic"
+    },
+    {
       "code": "angular_duplicate_declaration",
       "file": "v15/src/targets.ts",
       "message": "class:v15/src/targets.ts#Duplicate metadata declarations: declared by class:v15/src/third.ts#SecondOwner, class:v15/src/twice.ts#FirstOwner",
@@ -400,9 +463,51 @@
       "type": "diagnostic"
     },
     {
+      "code": "unresolved_calls",
+      "file": "v15/src/targets.ts",
+      "message": "12 calls could not be resolved without a type checker (external=12, unknown=0)",
+      "severity": "info",
+      "type": "diagnostic"
+    },
+    {
+      "code": "unresolved_calls",
+      "file": "v15/src/third.ts",
+      "message": "1 calls could not be resolved without a type checker (external=1, unknown=0)",
+      "severity": "info",
+      "type": "diagnostic"
+    },
+    {
+      "code": "unresolved_calls",
+      "file": "v15/src/twice.ts",
+      "message": "1 calls could not be resolved without a type checker (external=1, unknown=0)",
+      "severity": "info",
+      "type": "diagnostic"
+    },
+    {
+      "code": "unresolved_calls",
+      "file": "v15/src/wild-mutation.ts",
+      "message": "1 calls could not be resolved without a type checker (external=0, unknown=1)",
+      "severity": "info",
+      "type": "diagnostic"
+    },
+    {
       "code": "angular_scope_entry_unresolved",
       "file": "v15/src/wild.ts",
       "message": "class:v15/src/wild.ts#DynamicModule metadata declarations: mutated or cyclic const array",
+      "severity": "info",
+      "type": "diagnostic"
+    },
+    {
+      "code": "unresolved_calls",
+      "file": "v15/src/wild.ts",
+      "message": "1 calls could not be resolved without a type checker (external=1, unknown=0)",
+      "severity": "info",
+      "type": "diagnostic"
+    },
+    {
+      "code": "unresolved_calls",
+      "file": "v21/src/app.ts",
+      "message": "1 calls could not be resolved without a type checker (external=1, unknown=0)",
       "severity": "info",
       "type": "diagnostic"
     },
@@ -426,9 +531,54 @@
       "message": "class:v21/src/revision.ts#UnknownStandalone metadata standalone: value cannot be evaluated",
       "severity": "info",
       "type": "diagnostic"
+    },
+    {
+      "code": "unresolved_calls",
+      "file": "v21/src/revision.ts",
+      "message": "2 calls could not be resolved without a type checker (external=2, unknown=0)",
+      "severity": "info",
+      "type": "diagnostic"
     }
   ],
   "edges": [
+    {
+      "confidence": 1,
+      "evidence": [
+        {
+          "file": "v15/src/decorators.ts",
+          "span": {
+            "end_column": 31,
+            "end_line": 63,
+            "start_column": 21,
+            "start_line": 63
+          }
+        }
+      ],
+      "kind": "calls",
+      "provenance": "fact",
+      "source": "class:v15/src/decorators.ts#HelperSelector",
+      "target": "function:v15/src/constants.ts#selector",
+      "type": "edge"
+    },
+    {
+      "confidence": 1,
+      "evidence": [
+        {
+          "file": "v15/src/modules.ts",
+          "span": {
+            "end_column": 97,
+            "end_line": 12,
+            "start_column": 82,
+            "start_line": 12
+          }
+        }
+      ],
+      "kind": "calls",
+      "provenance": "fact",
+      "source": "class:v15/src/modules.ts#InvalidEntries",
+      "target": "method:v15/src/modules.ts#Local.forRoot",
+      "type": "edge"
+    },
     {
       "confidence": 1,
       "evidence": [
@@ -6867,7 +7017,7 @@
     {
       "attributes": {
         "precision": "precise",
-        "unresolved_calls_external": 0,
+        "unresolved_calls_external": 1,
         "unresolved_calls_unknown": 0,
         "unresolved_unknown_call_sites": []
       },
@@ -6955,7 +7105,7 @@
     {
       "attributes": {
         "precision": "precise",
-        "unresolved_calls_external": 0,
+        "unresolved_calls_external": 1,
         "unresolved_calls_unknown": 0,
         "unresolved_unknown_call_sites": []
       },
@@ -6999,7 +7149,7 @@
     {
       "attributes": {
         "precision": "precise",
-        "unresolved_calls_external": 0,
+        "unresolved_calls_external": 1,
         "unresolved_calls_unknown": 0,
         "unresolved_unknown_call_sites": []
       },
@@ -7154,8 +7304,29 @@
       "attributes": {
         "precision": "precise",
         "unresolved_calls_external": 0,
-        "unresolved_calls_unknown": 0,
-        "unresolved_unknown_call_sites": []
+        "unresolved_calls_unknown": 2,
+        "unresolved_unknown_call_sites": [
+          {
+            "caller": null,
+            "name": "push",
+            "span": {
+              "end_column": 22,
+              "end_line": 5,
+              "start_column": 0,
+              "start_line": 5
+            }
+          },
+          {
+            "caller": null,
+            "name": "push",
+            "span": {
+              "end_column": 32,
+              "end_line": 7,
+              "start_column": 0,
+              "start_line": 7
+            }
+          }
+        ]
       },
       "content_hash": "sha256:ea7883126fc35119de64d6223a76f7dd37003bb50b0a6ab88975c459e0b3362e",
       "file": "v15/src/changed.ts",
@@ -7197,9 +7368,21 @@
     {
       "attributes": {
         "precision": "precise",
-        "unresolved_calls_external": 0,
-        "unresolved_calls_unknown": 0,
-        "unresolved_unknown_call_sites": []
+        "unresolved_calls_external": 36,
+        "unresolved_calls_not_linked": 1,
+        "unresolved_calls_unknown": 1,
+        "unresolved_unknown_call_sites": [
+          {
+            "caller": "function:v15/src/decorators.ts#shadow",
+            "name": "Component",
+            "span": {
+              "end_column": 55,
+              "end_line": 76,
+              "start_column": 3,
+              "start_line": 76
+            }
+          }
+        ]
       },
       "content_hash": "sha256:e249c9dbeac47ac5c667394c5194da33100cf8ba4c6ad7cc067b323f286d9c10",
       "file": "v15/src/decorators.ts",
@@ -7219,7 +7402,7 @@
     {
       "attributes": {
         "precision": "precise",
-        "unresolved_calls_external": 0,
+        "unresolved_calls_external": 1,
         "unresolved_calls_unknown": 0,
         "unresolved_unknown_call_sites": []
       },
@@ -7241,9 +7424,20 @@
     {
       "attributes": {
         "precision": "precise",
-        "unresolved_calls_external": 0,
-        "unresolved_calls_unknown": 0,
-        "unresolved_unknown_call_sites": []
+        "unresolved_calls_external": 11,
+        "unresolved_calls_unknown": 1,
+        "unresolved_unknown_call_sites": [
+          {
+            "caller": "class:v15/src/modules.ts#Unrelated",
+            "name": "ComponentDecorator",
+            "span": {
+              "end_column": 23,
+              "end_line": 16,
+              "start_column": 1,
+              "start_line": 16
+            }
+          }
+        ]
       },
       "content_hash": "sha256:e08f18c23e6d839d3beeef65a1144354e3cb098d0355528eeb081f3757a77d52",
       "file": "v15/src/modules.ts",
@@ -7307,7 +7501,7 @@
     {
       "attributes": {
         "precision": "precise",
-        "unresolved_calls_external": 0,
+        "unresolved_calls_external": 1,
         "unresolved_calls_unknown": 0,
         "unresolved_unknown_call_sites": []
       },
@@ -7329,7 +7523,7 @@
     {
       "attributes": {
         "precision": "precise",
-        "unresolved_calls_external": 0,
+        "unresolved_calls_external": 1,
         "unresolved_calls_unknown": 0,
         "unresolved_unknown_call_sites": []
       },
@@ -7351,7 +7545,7 @@
     {
       "attributes": {
         "precision": "precise",
-        "unresolved_calls_external": 0,
+        "unresolved_calls_external": 12,
         "unresolved_calls_unknown": 0,
         "unresolved_unknown_call_sites": []
       },
@@ -7373,7 +7567,7 @@
     {
       "attributes": {
         "precision": "precise",
-        "unresolved_calls_external": 0,
+        "unresolved_calls_external": 1,
         "unresolved_calls_unknown": 0,
         "unresolved_unknown_call_sites": []
       },
@@ -7395,7 +7589,7 @@
     {
       "attributes": {
         "precision": "precise",
-        "unresolved_calls_external": 0,
+        "unresolved_calls_external": 1,
         "unresolved_calls_unknown": 0,
         "unresolved_unknown_call_sites": []
       },
@@ -7418,8 +7612,19 @@
       "attributes": {
         "precision": "precise",
         "unresolved_calls_external": 0,
-        "unresolved_calls_unknown": 0,
-        "unresolved_unknown_call_sites": []
+        "unresolved_calls_unknown": 1,
+        "unresolved_unknown_call_sites": [
+          {
+            "caller": null,
+            "name": "push",
+            "span": {
+              "end_column": 34,
+              "end_line": 4,
+              "start_column": 0,
+              "start_line": 4
+            }
+          }
+        ]
       },
       "content_hash": "sha256:5e24827ae70fe05f82787bf45b49fc617c97f2f709324f1251a76d48b89694e5",
       "file": "v15/src/wild-mutation.ts",
@@ -7439,7 +7644,7 @@
     {
       "attributes": {
         "precision": "precise",
-        "unresolved_calls_external": 0,
+        "unresolved_calls_external": 1,
         "unresolved_calls_unknown": 0,
         "unresolved_unknown_call_sites": []
       },
@@ -7527,7 +7732,7 @@
     {
       "attributes": {
         "precision": "precise",
-        "unresolved_calls_external": 0,
+        "unresolved_calls_external": 1,
         "unresolved_calls_unknown": 0,
         "unresolved_unknown_call_sites": []
       },
@@ -7549,7 +7754,7 @@
     {
       "attributes": {
         "precision": "precise",
-        "unresolved_calls_external": 0,
+        "unresolved_calls_external": 2,
         "unresolved_calls_unknown": 0,
         "unresolved_unknown_call_sites": []
       },
@@ -7670,6 +7875,9 @@
           "@angular/compiler-cli",
           "@angular/core"
         ],
+        "dev_dependencies": [
+          "@angular/compiler-cli"
+        ],
         "directory": "mismatch",
         "ecosystem": "npm",
         "name": "fixture-mismatch"
@@ -7695,6 +7903,9 @@
           "@angular/compiler-cli",
           "@angular/core"
         ],
+        "dev_dependencies": [
+          "@angular/compiler-cli"
+        ],
         "directory": "ranges/multi",
         "ecosystem": "npm",
         "name": "fixture-multi-range"
@@ -7719,6 +7930,9 @@
         "dependencies": [
           "@angular/compiler-cli",
           "@angular/core"
+        ],
+        "dev_dependencies": [
+          "@angular/compiler-cli"
         ],
         "directory": "ranges",
         "ecosystem": "npm",
@@ -7747,6 +7961,9 @@
           "@angular/core",
           "@angular/router"
         ],
+        "dev_dependencies": [
+          "@angular/compiler-cli"
+        ],
         "directory": "v15",
         "ecosystem": "npm",
         "name": "fixture-v15"
@@ -7771,6 +7988,9 @@
         "dependencies": [
           "@angular/compiler-cli",
           "@angular/core"
+        ],
+        "dev_dependencies": [
+          "@angular/compiler-cli"
         ],
         "directory": "v21",
         "ecosystem": "npm",

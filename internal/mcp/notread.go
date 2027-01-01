@@ -4,27 +4,29 @@ import (
 	"context"
 	"fmt"
 	"net/url"
-	"path"
 	"strings"
 )
 
 // notReadNote states, on an answer that covers routes, calls or a folder,
-// the declared frameworks Graphvein does not read there (row MC-48, the
-// frameworks not-read rows FN-S6, T124): an empty or short list is then
-// not presented as complete for them. folder narrows the note to the
-// manifests at, above or below a repository-relative folder ("" is the
-// whole repository). It reads /api/v0/frameworks-not-read in the
-// answer's scope (production leaves out test manifests, row FN-S3);
-// q carries the member in project mode. Nothing is said when the list is
-// not known (the overview tool says why) or empty.
-func (s *Server) notReadNote(ctx context.Context, e *Envelope, q url.Values, scope, folder string, areas []string, what string) error {
-	return s.notReadNoteFor(ctx, e, q, scope, func(dir string) bool { return related(folder, dir) }, areas, what)
+// what the repository uses there and Graphvein does not read (row MC-48, the
+// frameworks not-read rows FN-S6 and FN-S10): an empty or short list is then
+// not presented as complete. folder narrows the note to what lies at, above or
+// below a repository-relative folder ("" is the whole repository), areas to
+// kinds of libraries (nil for all). It passes on the lines of
+// /api/v0/frameworks-not-read in the answer's scope; q carries the member in
+// project mode. Nothing is said when the list is not known (the overview tool
+// says why) or empty.
+func (s *Server) notReadNote(ctx context.Context, e *Envelope, q url.Values, scope, folder string, areas []string) error {
+	nq := url.Values{}
+	if folder != "" && folder != "." {
+		nq.Set("folder", folder)
+	}
+	return s.notReadLines(ctx, e, q, nq, scope, areas)
 }
 
-// notReadAt is the note of an answer about one target (row MC-48): the
-// declared frameworks of the manifests at the target file's folder or
-// above it, whose code the target may belong to.
-func (s *Server) notReadAt(ctx context.Context, e *Envelope, repository, file string) error {
+// notReadAt is the note of an answer about one target (row MC-48): what the
+// package of the target's file declares and imports.
+func (s *Server) notReadAt(ctx context.Context, e *Envelope, repository, file string, areas []string) error {
 	if file == "" || file == "." {
 		return nil
 	}
@@ -32,19 +34,19 @@ func (s *Server) notReadAt(ctx context.Context, e *Envelope, repository, file st
 	if repository != "" && s.opt.Project != nil {
 		q.Set("repository", repository)
 	}
-	folder := path.Dir(file)
-	above := func(dir string) bool { return dir == "." || dir == folder || strings.HasPrefix(folder, dir+"/") }
-	return s.notReadNoteFor(ctx, e, q, "production", above, nil, "their routes, procedures, tables, commands and tools, and the calls their code makes")
+	return s.notReadLines(ctx, e, q, url.Values{"file": {file}}, "production", areas)
 }
 
-// notReadNoteFor is notReadNote with the manifest folders keep accepts.
-func (s *Server) notReadNoteFor(ctx context.Context, e *Envelope, q url.Values, scope string, keep func(dir string) bool, areas []string, what string) error {
-	nq := url.Values{"scope": {"production"}}
+func (s *Server) notReadLines(ctx context.Context, e *Envelope, q, nq url.Values, scope string, areas []string) error {
+	nq.Set("scope", "production")
 	if scope == "all" {
 		nq.Set("scope", "all")
 	}
 	if r := q.Get("repository"); r != "" {
 		nq.Set("repository", r)
+	}
+	if len(areas) > 0 {
+		nq.Set("areas", strings.Join(areas, ","))
 	}
 	raw, err := s.reader.Read(ctx, "/api/v0/frameworks-not-read", nq)
 	if err != nil {
@@ -58,43 +60,7 @@ func (s *Server) notReadNoteFor(ctx context.Context, e *Envelope, q url.Values, 
 	if known, _ := m["known"].(bool); !known {
 		return nil
 	}
-	var kept, found []any
-	var names, words []string
-	for _, f := range listOf(m["frameworks"]) {
-		fm, _ := f.(map[string]any)
-		if len(areas) > 0 && !contains(areas, str(fm["area"])) {
-			continue
-		}
-		if str(fm["evidence"]) == "code" {
-			for _, dir := range listOf(fm["folders"]) {
-				if keep(str(dir)) {
-					found, words = append(found, fm), append(words, codeWords(fm))
-					break
-				}
-			}
-			continue
-		}
-		var manifests []string
-		for _, mf := range listOf(fm["manifests"]) {
-			if keep(path.Dir(str(mf))) {
-				manifests = append(manifests, str(mf))
-			}
-		}
-		if len(manifests) == 0 {
-			continue
-		}
-		kept = append(kept, map[string]any{"framework": fm["framework"], "area": fm["area"], "packages": fm["packages"], "manifests": manifests})
-		names = append(names, fmt.Sprintf("%s (%s)", str(fm["framework"]), strings.Join(manifests, ", ")))
-	}
-	if len(kept) > 0 {
-		tagRow("MC-48")
-		text := fmt.Sprintf("declared and not read: %s; %s are not in this answer, so it is not complete for them (declared only; this does not say they are used)", strings.Join(names, "; "), what)
-		e.unknown("MC-48", "frameworks_not_read", text, kept)
-	}
-	if len(found) > 0 {
-		tagRow("MC-48")
-		e.unknown("MC-48", "frameworks_not_read", foundNotRead(words, "Their routes and addresses"), found)
-	}
+	notReadUnknown(e, "MC-48", m)
 	// Row FN-S8 (review finding F6): a build manifest read only in part
 	// may declare frameworks the list does not name; an answer covering
 	// its folder says so instead of reading as complete.
@@ -103,7 +69,7 @@ func (s *Server) notReadNoteFor(ctx context.Context, e *Envelope, q url.Values, 
 	for _, p := range listOf(m["read_in_part"]) {
 		pm, _ := p.(map[string]any)
 		manifest := str(pm["manifest"])
-		if manifest == "" || !keep(path.Dir(manifest)) {
+		if manifest == "" {
 			continue
 		}
 		partial = append(partial, map[string]any{"manifest": manifest, "forms": pm["forms"], "declarations_not_read": pm["declarations_not_read"], "reason": pm["reason"]})
@@ -111,30 +77,56 @@ func (s *Server) notReadNoteFor(ctx context.Context, e *Envelope, q url.Values, 
 	}
 	if len(partial) > 0 {
 		tagRow("MC-48")
-		text := fmt.Sprintf("manifests read in part: %s; the frameworks their unread declarations name are not known, so this answer is not complete for %s", strings.Join(partialNames, "; "), what)
+		text := fmt.Sprintf("manifests read in part: %s; the frameworks their unread declarations name are not known, so this answer is not complete for them", strings.Join(partialNames, "; "))
 		e.unknown("MC-48", "manifest_read_in_part", text, partial)
 	}
 	return nil
 }
 
-// codeWords names what the files themselves show (row FN-S9): "servlets (3
-// files)".
-func codeWords(f map[string]any) string {
-	n, _ := asInt(f["file_count"])
-	plural := "s"
-	if n == 1 {
-		plural = ""
+// notReadUnknown passes on the lines of a frameworks_not_read value as one
+// unknown, with the libraries and the number of files behind them.
+func notReadUnknown(e *Envelope, row string, m map[string]any) {
+	var lines []string
+	for _, l := range listOf(m["lines"]) {
+		lm, _ := l.(map[string]any)
+		lines = append(lines, str(lm["text"])+" "+str(lm["means"]))
 	}
-	name := str(f["framework"])
-	if name == "Servlets" { // notread.Servlets, inside a sentence
-		name = "servlets"
+	if len(lines) == 0 {
+		return
 	}
-	return fmt.Sprintf("%s (%d file%s)", name, n, plural)
+	tagRow(row)
+	var found []any
+	for _, f := range listOf(m["frameworks"]) {
+		fm, _ := f.(map[string]any)
+		item := map[string]any{"framework": fm["framework"], "area": fm["area"], "packages": fm["packages"]}
+		if n, ok := asInt(fm["file_count"]); ok && n > 0 {
+			item["files"] = n
+		}
+		if list := listOf(fm["manifests"]); len(list) > 0 {
+			item["manifests"] = list
+		}
+		found = append(found, item)
+	}
+	e.unknown(row, "frameworks_not_read", strings.Join(lines, " "), found)
 }
 
-func foundNotRead(words []string, what string) string {
-	return fmt.Sprintf("Found in the code and not read: %s. %s are missing from this answer.", strings.Join(words, ", "), what)
+// registrationsUnknown says which commands or tools were found and not read
+// (API row EF-129) when the note of the libraries, which has them in its
+// lines, does not: for an index of an earlier version.
+func registrationsUnknown(e *Envelope, row string, summary map[string]any) {
+	if m, ok := summary["registrations_not_read"].(map[string]any); ok && !e.says("frameworks_not_read") {
+		e.unknown(row, "registrations_not_read", str(m["text"]), nil)
+	}
 }
+
+// Areas of libraries that hide what an answer lists: callers come in through
+// entryAreas, and tables are used through tableAreas.
+var (
+	entryAreas = []string{"http_routes", "rpc", "cli", "mcp", "jobs", "messages"}
+	tableAreas = []string{"orm", "migrations", "queries"}
+	// definingAreas are those of them that define tables.
+	definingAreas = []string{"orm", "migrations"}
+)
 
 // notReadAreas are the frameworks not-read areas an answer about a
 // transport's endpoints or calls does not cover (row MC-48); nil for a
@@ -142,7 +134,7 @@ func foundNotRead(words []string, what string) string {
 func notReadAreas(transport string) []string {
 	switch transport {
 	case "http":
-		return []string{"http_routes", "rpc"}
+		return []string{"http_routes", "rpc", "messages"}
 	case "cli", "mcp":
 		return []string{transport}
 	}

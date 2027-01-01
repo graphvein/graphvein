@@ -151,7 +151,7 @@ func (r *resolver) nodeRequest(file string, c facts.ClientCall) (request, bool) 
 // nodeInstance reads got.extend(options), ky.create(options) and
 // ky.extend(options), on the default export or on an instance: an
 // instance object whose options are the chain's, in order.
-func (r *resolver) nodeInstance(file string, scope int, e expr, depth int, seen map[string]bool) (object, bool) {
+func (r *resolver) nodeInstance(file string, scope int, e expr, depth int, seen resolving) (object, bool) {
 	if e.Object == nil || e.Object.Kind != "member_expression" || e.Object.Object == nil {
 		return object{}, false
 	}

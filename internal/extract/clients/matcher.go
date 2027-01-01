@@ -46,6 +46,10 @@ type ExactResult struct {
 	// NX-V3), the unknown-prefix tier's (UP-V1, UP-V2) and the matched
 	// route path entry's (GR-V5, RO-V1, RO-V2).
 	Assumes []string
+	// Server is the text of AssumeOpenServer when the link rests on it, and
+	// ServerConfidence the most such a link has.
+	Server           string
+	ServerConfidence float64
 }
 
 // Exact uses the existing matcher with a resolved base, disabling suffix fallback.
@@ -80,6 +84,9 @@ func (m RouteMatcher) Exact(request ExactRequest) ExactResult {
 		result.Match = "exact"
 		result.Candidates = []string{edges[0].Target}
 		result.Assumes, _ = attrs["assumes"].([]string)
+		if result.Server, _ = attrs[serverAssumption].(string); result.Server != "" {
+			result.ServerConfidence = openServerBand()
+		}
 	}
 	return result
 }
@@ -127,7 +134,7 @@ func storedMatcher(nodes []contract.Node, next bool) RouteMatcher {
 		}
 		kept = append(kept, n)
 	}
-	return RouteMatcher{routes: newMatcher(kept, storedProof(kept))}
+	return RouteMatcher{routes: newMatcher(kept, storedProof(kept)).withStoredServers(kept)}
 }
 
 // storedProof turns equivalent_registrations into the matcher's proof map:
@@ -189,6 +196,9 @@ type CallRequest struct {
 	// AB-3).
 	LeftOut        LeftOutBase
 	BaseNotDropped bool
+	// File is the calling file, which row LF-7 compares with the file of a
+	// test's own server; empty applies no such rule.
+	File string
 }
 
 // CallResult is the matcher's outcome for one alternative: the same status,
@@ -253,7 +263,7 @@ func (m RouteMatcher) Call(request CallRequest) CallResult {
 	if m.project {
 		attrs["project_link"] = true
 	}
-	edges := m.routes.link("", "", contract.Span{}, attrs)
+	edges := m.routes.ownServers(request.File, attrs).link("", "", contract.Span{}, attrs)
 	result := CallResult{Status: attrs["status"].(string), Candidates: attrs["candidates"].([]string), CandidateCount: attrs["candidate_count"].(int)}
 	result.UnknownPrefix = attrs[unknownPrefixTier] == true
 	result.WithoutBase, _ = attrs[routesWithoutBase].([]string)

@@ -49,6 +49,15 @@ type PrefixUnknownPath struct {
 	// reason (Spring MVC) or the entry names a value (PrefixSettingText);
 	// PrefixReasonText words the reason code otherwise.
 	Text string `json:"reason_text,omitempty"`
+	// Assumptions are the ids the part below the prefix rests on (NX-V4); Texts
+	// those of their texts that name something of this path.
+	Assumptions []string          `json:"assumptions,omitempty"`
+	Texts       map[string]string `json:"assumption_texts,omitempty"`
+}
+
+// AssumptionText is the shown text of one of the path's assumptions.
+func (p PrefixUnknownPath) AssumptionText(id string) string {
+	return PathAssumption{Texts: p.Texts}.Text(id)
 }
 
 // FullPathEntry reports whether a stored "paths" entry is a full composed
@@ -78,13 +87,15 @@ func PrefixDisplay(above, template string, trailingSlash bool) string {
 // when the route has none.
 func PrefixUnknownPaths(attrs map[string]any) []PrefixUnknownPath {
 	out := []PrefixUnknownPath{}
-	seen := map[PrefixUnknownPath]bool{}
+	type shown struct {
+		path, reason, text, scope string
+	}
+	seen := map[shown]bool{}
 	add := func(p PrefixUnknownPath) {
 		if text, _ := attrs[PrefixReasonAttribute].(string); text != "" {
 			p.Text = text
 		}
-		key := p
-		key.Hop = nil
+		key := shown{p.Path, p.Reason, p.Text, p.Scope}
 		if !seen[key] {
 			seen[key] = true
 			out = append(out, p)
@@ -99,6 +110,7 @@ func PrefixUnknownPaths(attrs map[string]any) []PrefixUnknownPath {
 		slash := e["trailing_slash"] == true
 		p := PrefixUnknownPath{Path: PrefixDisplay(above, template, slash), Above: above, Template: template, TrailingSlash: slash, Scope: entryScope(e)}
 		p.Reason, _ = e["prefix_reason"].(string)
+		p.Assumptions, p.Texts = storedStrings(e["assumptions"]), storedTextMap(e["assumption_texts"])
 		if hop, ok := e["hop"].(string); ok {
 			p.Hop = &hop
 		}
@@ -113,7 +125,8 @@ func PrefixUnknownPaths(attrs map[string]any) []PrefixUnknownPath {
 			continue
 		}
 		slash := e["trailing_slash"] == true
-		add(PrefixUnknownPath{Path: PrefixDisplay("", template, slash), Template: template, TrailingSlash: slash, Scope: entryScope(e), Reason: NextBasePathUnresolved})
+		add(PrefixUnknownPath{Path: PrefixDisplay("", template, slash), Template: template, TrailingSlash: slash, Scope: entryScope(e), Reason: NextBasePathUnresolved,
+			Assumptions: storedStrings(e["assumptions"]), Texts: storedTextMap(e["assumption_texts"])})
 	}
 	return out
 }
@@ -186,6 +199,7 @@ var PathAssumptionText = map[string]string{
 	"GR-V11": "the value in front of this path is only a path, without a method or a host",
 	"GR-V12": "another route of the same router, which Graphvein can't compare with this one, doesn't take this path",
 	"MA-3":   strings.Replace(typescript.AliasAssumption, "<file>", "the file that registers it", 1),
+	"NX-V4":  "no unread Next.js setting changes pageExtensions",
 	"RO-V1":  "a mount at an unknown prefix may answer first: assumes the mount added before the route, whose prefix the code does not read, does not take this path",
 	"RO-V2":  "a mounted app's catch-all may answer first: assumes the app or router mounted earlier below this path's prefix passes the request on",
 	"RO-V3":  "this route is added before the mount that would otherwise take its path",
@@ -199,7 +213,7 @@ var PathAssumptionText = map[string]string{
 // checked on real code" band, confidence PendingPathConfidence, in-repo
 // and project links alike, until an adjudication sets its band (T126
 // review 2, V7: GR-V8 and GR-V9 as GR-V7).
-var PathAssumptionPending = map[string]bool{"GR-V7": true, "GR-V8": true, "GR-V9": true, "GR-V10": true, "GR-V11": true, "GR-V12": true, assumeModuleAlias: true, orderAssumption: true, conditionAssumption: true}
+var PathAssumptionPending = map[string]bool{"GR-V7": true, "GR-V8": true, "GR-V9": true, "GR-V10": true, "GR-V11": true, "GR-V12": true, assumeModuleAlias: true, orderAssumption: true, conditionAssumption: true, nextExtensionsAssumption: true}
 
 // PendingPathConfidence is the confidence of a link resting on a pending
 // path assumption: the fixed confidence of the "not yet checked on real

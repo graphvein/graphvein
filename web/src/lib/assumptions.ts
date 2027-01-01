@@ -7,6 +7,7 @@
 import { DECLARED_ADDRESS, declaredIn } from "@/components/DeclaredLink";
 import { counted, namesText, plainText, type Noun } from "@/lib/words";
 import { explorerNamedHash } from "@/sections/explorer/params";
+import { formatCount } from "@/lib/count";
 
 /** Place is a position an assumption rests on; name is what is there (a
  * middleware), empty when only the position counts. */
@@ -178,7 +179,7 @@ export function assumptionTitle(list: readonly Assumption[]): string {
 export function who(n: number, total: number, noun: Noun): { text: string; one: boolean } {
   if (total === 1) return { text: `This ${noun.one}`, one: true };
   if (n === total) return { text: total === 2 ? `Both ${noun.many}` : `All ${String(total)} ${noun.many}`, one: false };
-  return { text: `${String(n)} of ${String(total)} ${noun.many}`, one: n === 1 };
+  return { text: `${formatCount(n)} of ${formatCount(total)} ${noun.many}`, one: n === 1 };
 }
 
 /** SharedLine is what a list says once above its items. */

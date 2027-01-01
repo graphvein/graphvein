@@ -22,6 +22,13 @@
       "type": "diagnostic"
     },
     {
+      "code": "unresolved_calls",
+      "file": "multi/prisma.config.ts",
+      "message": "2 calls could not be resolved without a type checker (external=2, unknown=0)",
+      "severity": "info",
+      "type": "diagnostic"
+    },
+    {
       "code": "schema_model_import_failure",
       "file": "multi/prisma/schema/audit.prisma",
       "message": "multi/prisma/schema/audit.prisma:20: PR-P1: model Stray: @@schema(\"elsewhere\") names a schema the datasource's schemas list does not hold; Prisma rejects the schema, so the model's table is not claimed",
@@ -45,7 +52,7 @@
     {
       "code": "schema_model_unread",
       "file": "nodep/schema.prisma",
-      "message": "2 .prisma file(s) are outside every discovered Prisma schema and not read: nodep/schema.prisma, nonliteral/prisma/schema.prisma",
+      "message": "2 .prisma file(s) not read, because no package.json or pyproject.toml beside them shows a version of Prisma that Graphvein reads: nodep/schema.prisma, nonliteral/prisma/schema.prisma",
       "severity": "info",
       "type": "diagnostic"
     },
@@ -53,6 +60,13 @@
       "code": "schema_model_not_proven",
       "file": "nonliteral/package.json",
       "message": "nonliteral/package.json: no Prisma schema is proven for this package: the schema setting of nonliteral/prisma.config.ts is not a string literal",
+      "severity": "info",
+      "type": "diagnostic"
+    },
+    {
+      "code": "unresolved_calls",
+      "file": "nonliteral/prisma.config.ts",
+      "message": "2 calls could not be resolved without a type checker (external=2, unknown=0)",
       "severity": "info",
       "type": "diagnostic"
     },
@@ -120,10 +134,24 @@
       "type": "diagnostic"
     },
     {
+      "code": "unresolved_calls",
+      "file": "twin/app/prisma.config.ts",
+      "message": "1 calls could not be resolved without a type checker (external=1, unknown=0)",
+      "severity": "info",
+      "type": "diagnostic"
+    },
+    {
       "code": "schema_model_import_failure",
       "file": "urlv7/schema.prisma",
       "message": "urlv7/schema.prisma:4: PR-P1: schema rejected by the pinned Prisma version: the datasource property url is not supported by Prisma 7 (connection URLs belong in prisma.config.ts); nothing of urlv7/schema.prisma is claimed",
       "severity": "warning",
+      "type": "diagnostic"
+    },
+    {
+      "code": "unresolved_calls",
+      "file": "v6/prisma.config.ts",
+      "message": "1 calls could not be resolved without a type checker (external=1, unknown=0)",
+      "severity": "info",
       "type": "diagnostic"
     }
   ],
@@ -3343,6 +3371,82 @@
       "confidence": 1,
       "evidence": [
         {
+          "file": "python/schema.prisma",
+          "span": {
+            "end_column": 0,
+            "end_line": 15,
+            "start_column": 0,
+            "start_line": 15
+          }
+        }
+      ],
+      "kind": "contains",
+      "provenance": "fact",
+      "source": "table:python/schema.prisma#Graph",
+      "target": "column:python/schema.prisma#Graph.id",
+      "type": "edge"
+    },
+    {
+      "confidence": 1,
+      "evidence": [
+        {
+          "file": "python/schema.prisma",
+          "span": {
+            "end_column": 0,
+            "end_line": 16,
+            "start_column": 0,
+            "start_line": 16
+          }
+        }
+      ],
+      "kind": "contains",
+      "provenance": "fact",
+      "source": "table:python/schema.prisma#Graph",
+      "target": "column:python/schema.prisma#Graph.name",
+      "type": "edge"
+    },
+    {
+      "confidence": 1,
+      "evidence": [
+        {
+          "file": "python/schema.prisma",
+          "span": {
+            "end_column": 0,
+            "end_line": 22,
+            "start_column": 0,
+            "start_line": 22
+          }
+        }
+      ],
+      "kind": "contains",
+      "provenance": "fact",
+      "source": "table:python/schema.prisma#Node",
+      "target": "column:python/schema.prisma#Node.graphId",
+      "type": "edge"
+    },
+    {
+      "confidence": 1,
+      "evidence": [
+        {
+          "file": "python/schema.prisma",
+          "span": {
+            "end_column": 0,
+            "end_line": 21,
+            "start_column": 0,
+            "start_line": 21
+          }
+        }
+      ],
+      "kind": "contains",
+      "provenance": "fact",
+      "source": "table:python/schema.prisma#Node",
+      "target": "column:python/schema.prisma#Node.id",
+      "type": "edge"
+    },
+    {
+      "confidence": 1,
+      "evidence": [
+        {
           "file": "sqlite/schema.prisma",
           "span": {
             "end_column": 0,
@@ -4857,6 +4961,25 @@
       "provenance": "fact",
       "source": "column:pg/prisma/schema.prisma#_post_labels.B",
       "target": "column:pg/prisma/schema.prisma#Post.id",
+      "type": "edge"
+    },
+    {
+      "confidence": 1,
+      "evidence": [
+        {
+          "file": "python/schema.prisma",
+          "span": {
+            "end_column": 0,
+            "end_line": 23,
+            "start_column": 0,
+            "start_line": 23
+          }
+        }
+      ],
+      "kind": "foreign_key",
+      "provenance": "fact",
+      "source": "column:python/schema.prisma#Node.graphId",
+      "target": "column:python/schema.prisma#Graph.id",
       "type": "edge"
     },
     {
@@ -31018,6 +31141,634 @@
     },
     {
       "attributes": {
+        "attribute": "id",
+        "claims": [
+          {
+            "fact": "name",
+            "file": "python/schema.prisma",
+            "row": "PR-B3",
+            "span": {
+              "end_column": 0,
+              "end_line": 15,
+              "start_column": 0,
+              "start_line": 15
+            },
+            "verification": "oracle"
+          },
+          {
+            "fact": "type",
+            "file": "python/schema.prisma",
+            "row": "PR-F1",
+            "span": {
+              "end_column": 0,
+              "end_line": 15,
+              "start_column": 0,
+              "start_line": 15
+            },
+            "verification": "oracle"
+          },
+          {
+            "fact": "nullable",
+            "file": "python/schema.prisma",
+            "row": "PR-F2",
+            "span": {
+              "end_column": 0,
+              "end_line": 15,
+              "start_column": 0,
+              "start_line": 15
+            },
+            "verification": "oracle"
+          },
+          {
+            "fact": "primary_key",
+            "file": "python/schema.prisma",
+            "row": "PR-A1",
+            "span": {
+              "end_column": 0,
+              "end_line": 15,
+              "start_column": 0,
+              "start_line": 15
+            },
+            "verification": "oracle"
+          },
+          {
+            "fact": "index",
+            "file": "python/schema.prisma",
+            "row": "PR-AA3",
+            "span": {
+              "end_column": 0,
+              "end_line": 15,
+              "start_column": 0,
+              "start_line": 15
+            },
+            "verification": "oracle"
+          },
+          {
+            "fact": "unique",
+            "file": "python/schema.prisma",
+            "row": "PR-A2",
+            "span": {
+              "end_column": 0,
+              "end_line": 15,
+              "start_column": 0,
+              "start_line": 15
+            },
+            "verification": "oracle"
+          },
+          {
+            "fact": "default",
+            "file": "python/schema.prisma",
+            "row": "PR-A3",
+            "span": {
+              "end_column": 0,
+              "end_line": 15,
+              "start_column": 0,
+              "start_line": 15
+            },
+            "verification": "oracle"
+          },
+          {
+            "fact": "server_default",
+            "file": "python/schema.prisma",
+            "row": "PR-A3",
+            "span": {
+              "end_column": 0,
+              "end_line": 15,
+              "start_column": 0,
+              "start_line": 15
+            },
+            "verification": "oracle"
+          },
+          {
+            "fact": "foreign_keys",
+            "file": "python/schema.prisma",
+            "row": "PR-R1",
+            "span": {
+              "end_column": 0,
+              "end_line": 15,
+              "start_column": 0,
+              "start_line": 15
+            },
+            "verification": "oracle"
+          }
+        ],
+        "default": "client",
+        "default_value": "uuid()",
+        "defined_in": {
+          "file": "python/schema.prisma",
+          "line": 15
+        },
+        "foreign_keys": [],
+        "index": false,
+        "length": null,
+        "name": "id",
+        "native_type": null,
+        "nullable": false,
+        "precision": null,
+        "primary_key": true,
+        "reasons": [],
+        "scale": null,
+        "server_default": false,
+        "server_default_text": null,
+        "source": "model",
+        "sql_type": "text",
+        "state": "read",
+        "timezone": null,
+        "type": "String",
+        "unique": false
+      },
+      "content_hash": "sha256:079403ab8d697007ccbdec0435c94998fa8b52cfb185b83f55006356c254e469",
+      "file": "python/schema.prisma",
+      "identity": "column:python/schema.prisma#Graph.id",
+      "kind": "column",
+      "level": 4,
+      "name": "id",
+      "qualified_name": "Graph.id",
+      "span": {
+        "end_column": 0,
+        "end_line": 15,
+        "start_column": 0,
+        "start_line": 15
+      },
+      "type": "node"
+    },
+    {
+      "attributes": {
+        "attribute": "name",
+        "claims": [
+          {
+            "fact": "name",
+            "file": "python/schema.prisma",
+            "row": "PR-B3",
+            "span": {
+              "end_column": 0,
+              "end_line": 16,
+              "start_column": 0,
+              "start_line": 16
+            },
+            "verification": "oracle"
+          },
+          {
+            "fact": "type",
+            "file": "python/schema.prisma",
+            "row": "PR-F1",
+            "span": {
+              "end_column": 0,
+              "end_line": 16,
+              "start_column": 0,
+              "start_line": 16
+            },
+            "verification": "oracle"
+          },
+          {
+            "fact": "nullable",
+            "file": "python/schema.prisma",
+            "row": "PR-F2",
+            "span": {
+              "end_column": 0,
+              "end_line": 16,
+              "start_column": 0,
+              "start_line": 16
+            },
+            "verification": "oracle"
+          },
+          {
+            "fact": "primary_key",
+            "file": "python/schema.prisma",
+            "row": "PR-A1",
+            "span": {
+              "end_column": 0,
+              "end_line": 16,
+              "start_column": 0,
+              "start_line": 16
+            },
+            "verification": "oracle"
+          },
+          {
+            "fact": "index",
+            "file": "python/schema.prisma",
+            "row": "PR-AA3",
+            "span": {
+              "end_column": 0,
+              "end_line": 16,
+              "start_column": 0,
+              "start_line": 16
+            },
+            "verification": "oracle"
+          },
+          {
+            "fact": "unique",
+            "file": "python/schema.prisma",
+            "row": "PR-A2",
+            "span": {
+              "end_column": 0,
+              "end_line": 16,
+              "start_column": 0,
+              "start_line": 16
+            },
+            "verification": "oracle"
+          },
+          {
+            "fact": "default",
+            "file": "python/schema.prisma",
+            "row": "PR-A3",
+            "span": {
+              "end_column": 0,
+              "end_line": 16,
+              "start_column": 0,
+              "start_line": 16
+            },
+            "verification": "oracle"
+          },
+          {
+            "fact": "server_default",
+            "file": "python/schema.prisma",
+            "row": "PR-A3",
+            "span": {
+              "end_column": 0,
+              "end_line": 16,
+              "start_column": 0,
+              "start_line": 16
+            },
+            "verification": "oracle"
+          },
+          {
+            "fact": "foreign_keys",
+            "file": "python/schema.prisma",
+            "row": "PR-R1",
+            "span": {
+              "end_column": 0,
+              "end_line": 16,
+              "start_column": 0,
+              "start_line": 16
+            },
+            "verification": "oracle"
+          }
+        ],
+        "default": "absent",
+        "default_value": null,
+        "defined_in": {
+          "file": "python/schema.prisma",
+          "line": 16
+        },
+        "foreign_keys": [],
+        "index": false,
+        "length": null,
+        "name": "name",
+        "native_type": null,
+        "nullable": false,
+        "precision": null,
+        "primary_key": false,
+        "reasons": [],
+        "scale": null,
+        "server_default": false,
+        "server_default_text": null,
+        "source": "model",
+        "sql_type": "text",
+        "state": "read",
+        "timezone": null,
+        "type": "String",
+        "unique": false
+      },
+      "content_hash": "sha256:2923b4f1f0d699a04a2104fed45dd36273b90d4ce0f40948888fa003566a69f3",
+      "file": "python/schema.prisma",
+      "identity": "column:python/schema.prisma#Graph.name",
+      "kind": "column",
+      "level": 4,
+      "name": "name",
+      "qualified_name": "Graph.name",
+      "span": {
+        "end_column": 0,
+        "end_line": 16,
+        "start_column": 0,
+        "start_line": 16
+      },
+      "type": "node"
+    },
+    {
+      "attributes": {
+        "attribute": "graphId",
+        "claims": [
+          {
+            "fact": "name",
+            "file": "python/schema.prisma",
+            "row": "PR-B3",
+            "span": {
+              "end_column": 0,
+              "end_line": 22,
+              "start_column": 0,
+              "start_line": 22
+            },
+            "verification": "oracle"
+          },
+          {
+            "fact": "type",
+            "file": "python/schema.prisma",
+            "row": "PR-F1",
+            "span": {
+              "end_column": 0,
+              "end_line": 22,
+              "start_column": 0,
+              "start_line": 22
+            },
+            "verification": "oracle"
+          },
+          {
+            "fact": "nullable",
+            "file": "python/schema.prisma",
+            "row": "PR-F2",
+            "span": {
+              "end_column": 0,
+              "end_line": 22,
+              "start_column": 0,
+              "start_line": 22
+            },
+            "verification": "oracle"
+          },
+          {
+            "fact": "primary_key",
+            "file": "python/schema.prisma",
+            "row": "PR-A1",
+            "span": {
+              "end_column": 0,
+              "end_line": 22,
+              "start_column": 0,
+              "start_line": 22
+            },
+            "verification": "oracle"
+          },
+          {
+            "fact": "index",
+            "file": "python/schema.prisma",
+            "row": "PR-AA3",
+            "span": {
+              "end_column": 0,
+              "end_line": 22,
+              "start_column": 0,
+              "start_line": 22
+            },
+            "verification": "oracle"
+          },
+          {
+            "fact": "unique",
+            "file": "python/schema.prisma",
+            "row": "PR-A2",
+            "span": {
+              "end_column": 0,
+              "end_line": 22,
+              "start_column": 0,
+              "start_line": 22
+            },
+            "verification": "oracle"
+          },
+          {
+            "fact": "default",
+            "file": "python/schema.prisma",
+            "row": "PR-A3",
+            "span": {
+              "end_column": 0,
+              "end_line": 22,
+              "start_column": 0,
+              "start_line": 22
+            },
+            "verification": "oracle"
+          },
+          {
+            "fact": "server_default",
+            "file": "python/schema.prisma",
+            "row": "PR-A3",
+            "span": {
+              "end_column": 0,
+              "end_line": 22,
+              "start_column": 0,
+              "start_line": 22
+            },
+            "verification": "oracle"
+          },
+          {
+            "fact": "foreign_keys",
+            "file": "python/schema.prisma",
+            "row": "PR-R1",
+            "span": {
+              "end_column": 0,
+              "end_line": 22,
+              "start_column": 0,
+              "start_line": 22
+            },
+            "verification": "oracle"
+          }
+        ],
+        "default": "absent",
+        "default_value": null,
+        "defined_in": {
+          "file": "python/schema.prisma",
+          "line": 22
+        },
+        "foreign_keys": [
+          {
+            "column": "id",
+            "columns": [
+              "id"
+            ],
+            "local_columns": [
+              "graphId"
+            ],
+            "name": null,
+            "on_delete": "Restrict",
+            "on_update": "Cascade",
+            "schema": "public",
+            "status": "resolved",
+            "table": "Graph"
+          }
+        ],
+        "index": false,
+        "length": null,
+        "name": "graphId",
+        "native_type": null,
+        "nullable": false,
+        "precision": null,
+        "primary_key": false,
+        "reasons": [],
+        "scale": null,
+        "server_default": false,
+        "server_default_text": null,
+        "source": "model",
+        "sql_type": "text",
+        "state": "read",
+        "timezone": null,
+        "type": "String",
+        "unique": false
+      },
+      "content_hash": "sha256:567c870fddbc9021af4a1deeddd3e65ccb0948da662894b6c66fae0722c1aa95",
+      "file": "python/schema.prisma",
+      "identity": "column:python/schema.prisma#Node.graphId",
+      "kind": "column",
+      "level": 4,
+      "name": "graphId",
+      "qualified_name": "Node.graphId",
+      "span": {
+        "end_column": 0,
+        "end_line": 22,
+        "start_column": 0,
+        "start_line": 22
+      },
+      "type": "node"
+    },
+    {
+      "attributes": {
+        "attribute": "id",
+        "claims": [
+          {
+            "fact": "name",
+            "file": "python/schema.prisma",
+            "row": "PR-B3",
+            "span": {
+              "end_column": 0,
+              "end_line": 21,
+              "start_column": 0,
+              "start_line": 21
+            },
+            "verification": "oracle"
+          },
+          {
+            "fact": "type",
+            "file": "python/schema.prisma",
+            "row": "PR-F1",
+            "span": {
+              "end_column": 0,
+              "end_line": 21,
+              "start_column": 0,
+              "start_line": 21
+            },
+            "verification": "oracle"
+          },
+          {
+            "fact": "nullable",
+            "file": "python/schema.prisma",
+            "row": "PR-F2",
+            "span": {
+              "end_column": 0,
+              "end_line": 21,
+              "start_column": 0,
+              "start_line": 21
+            },
+            "verification": "oracle"
+          },
+          {
+            "fact": "primary_key",
+            "file": "python/schema.prisma",
+            "row": "PR-A1",
+            "span": {
+              "end_column": 0,
+              "end_line": 21,
+              "start_column": 0,
+              "start_line": 21
+            },
+            "verification": "oracle"
+          },
+          {
+            "fact": "index",
+            "file": "python/schema.prisma",
+            "row": "PR-AA3",
+            "span": {
+              "end_column": 0,
+              "end_line": 21,
+              "start_column": 0,
+              "start_line": 21
+            },
+            "verification": "oracle"
+          },
+          {
+            "fact": "unique",
+            "file": "python/schema.prisma",
+            "row": "PR-A2",
+            "span": {
+              "end_column": 0,
+              "end_line": 21,
+              "start_column": 0,
+              "start_line": 21
+            },
+            "verification": "oracle"
+          },
+          {
+            "fact": "default",
+            "file": "python/schema.prisma",
+            "row": "PR-A3",
+            "span": {
+              "end_column": 0,
+              "end_line": 21,
+              "start_column": 0,
+              "start_line": 21
+            },
+            "verification": "oracle"
+          },
+          {
+            "fact": "server_default",
+            "file": "python/schema.prisma",
+            "row": "PR-A3",
+            "span": {
+              "end_column": 0,
+              "end_line": 21,
+              "start_column": 0,
+              "start_line": 21
+            },
+            "verification": "oracle"
+          },
+          {
+            "fact": "foreign_keys",
+            "file": "python/schema.prisma",
+            "row": "PR-R1",
+            "span": {
+              "end_column": 0,
+              "end_line": 21,
+              "start_column": 0,
+              "start_line": 21
+            },
+            "verification": "oracle"
+          }
+        ],
+        "default": "absent",
+        "default_value": null,
+        "defined_in": {
+          "file": "python/schema.prisma",
+          "line": 21
+        },
+        "foreign_keys": [],
+        "index": false,
+        "length": null,
+        "name": "id",
+        "native_type": null,
+        "nullable": false,
+        "precision": null,
+        "primary_key": true,
+        "reasons": [],
+        "scale": null,
+        "server_default": false,
+        "server_default_text": null,
+        "source": "model",
+        "sql_type": "text",
+        "state": "read",
+        "timezone": null,
+        "type": "String",
+        "unique": false
+      },
+      "content_hash": "sha256:6809692a237e623d9c982efc1736382b10d95a31d2031305b9a26a1ffdfe1e5e",
+      "file": "python/schema.prisma",
+      "identity": "column:python/schema.prisma#Node.id",
+      "kind": "column",
+      "level": 4,
+      "name": "id",
+      "qualified_name": "Node.id",
+      "span": {
+        "end_column": 0,
+        "end_line": 21,
+        "start_column": 0,
+        "start_line": 21
+      },
+      "type": "node"
+    },
+    {
+      "attributes": {
         "attribute": "big",
         "claims": [
           {
@@ -41836,7 +42587,7 @@
     {
       "attributes": {
         "precision": "precise",
-        "unresolved_calls_external": 0,
+        "unresolved_calls_external": 2,
         "unresolved_calls_unknown": 0,
         "unresolved_unknown_call_sites": []
       },
@@ -42012,7 +42763,7 @@
     {
       "attributes": {
         "precision": "precise",
-        "unresolved_calls_external": 0,
+        "unresolved_calls_external": 2,
         "unresolved_calls_unknown": 0,
         "unresolved_unknown_call_sites": []
       },
@@ -42122,6 +42873,9 @@
     {
       "attributes": {
         "precision": "best_effort",
+        "role_signs": {
+          "lists_packages": true
+        },
         "unresolved_calls_external": 0,
         "unresolved_calls_unknown": 0,
         "unresolved_unknown_call_sites": []
@@ -42180,6 +42934,50 @@
       "span": {
         "end_column": 0,
         "end_line": 287,
+        "start_column": 0,
+        "start_line": 1
+      },
+      "type": "node"
+    },
+    {
+      "attributes": {
+        "precision": "best_effort",
+        "unresolved_calls_external": 0,
+        "unresolved_calls_unknown": 0,
+        "unresolved_unknown_call_sites": []
+      },
+      "content_hash": "sha256:b20978d64e9a11df5401ecc0f441c2f0a510c0be9e478ec9cb0b91fb466731a3",
+      "file": "python/pyproject.toml",
+      "identity": "file:python/pyproject.toml#python%2Fpyproject.toml",
+      "kind": "file",
+      "level": 3,
+      "name": "pyproject.toml",
+      "qualified_name": "python/pyproject.toml",
+      "span": {
+        "end_column": 0,
+        "end_line": 4,
+        "start_column": 0,
+        "start_line": 1
+      },
+      "type": "node"
+    },
+    {
+      "attributes": {
+        "precision": "best_effort",
+        "unresolved_calls_external": 0,
+        "unresolved_calls_unknown": 0,
+        "unresolved_unknown_call_sites": []
+      },
+      "content_hash": "sha256:289af8d692ace089fef6191de76ff323a8d1d34d47b7378133ecc36d18e8cda2",
+      "file": "python/schema.prisma",
+      "identity": "file:python/schema.prisma#python%2Fschema.prisma",
+      "kind": "file",
+      "level": 3,
+      "name": "schema.prisma",
+      "qualified_name": "python/schema.prisma",
+      "span": {
+        "end_column": 0,
+        "end_line": 25,
         "start_column": 0,
         "start_line": 1
       },
@@ -42364,7 +43162,7 @@
     {
       "attributes": {
         "precision": "precise",
-        "unresolved_calls_external": 0,
+        "unresolved_calls_external": 1,
         "unresolved_calls_unknown": 0,
         "unresolved_unknown_call_sites": []
       },
@@ -42584,7 +43382,7 @@
     {
       "attributes": {
         "precision": "precise",
-        "unresolved_calls_external": 0,
+        "unresolved_calls_external": 1,
         "unresolved_calls_unknown": 0,
         "unresolved_unknown_call_sites": []
       },
@@ -42609,6 +43407,9 @@
           "@prisma/client",
           "prisma"
         ],
+        "dev_dependencies": [
+          "prisma"
+        ],
         "directory": "cockroach",
         "ecosystem": "npm",
         "name": "cockroach"
@@ -42631,6 +43432,9 @@
     {
       "attributes": {
         "dependencies": [
+          "prisma"
+        ],
+        "dev_dependencies": [
           "prisma"
         ],
         "directory": "dupe",
@@ -42658,6 +43462,9 @@
           "@prisma/client",
           "prisma"
         ],
+        "dev_dependencies": [
+          "prisma"
+        ],
         "directory": "dynamic",
         "ecosystem": "npm",
         "name": "dynamic"
@@ -42680,6 +43487,9 @@
     {
       "attributes": {
         "dependencies": [
+          "prisma"
+        ],
+        "dev_dependencies": [
           "prisma"
         ],
         "directory": "emulated",
@@ -42707,6 +43517,9 @@
           "@prisma/client",
           "prisma"
         ],
+        "dev_dependencies": [
+          "prisma"
+        ],
         "directory": "mongo",
         "ecosystem": "npm",
         "name": "mongo"
@@ -42732,6 +43545,9 @@
           "@prisma/client",
           "prisma"
         ],
+        "dev_dependencies": [
+          "prisma"
+        ],
         "directory": "multi",
         "ecosystem": "npm",
         "name": "multi"
@@ -42755,6 +43571,9 @@
       "attributes": {
         "dependencies": [
           "@prisma/client",
+          "prisma"
+        ],
+        "dev_dependencies": [
           "prisma"
         ],
         "directory": "mysql",
@@ -42806,6 +43625,9 @@
           "@prisma/client",
           "prisma"
         ],
+        "dev_dependencies": [
+          "prisma"
+        ],
         "directory": "nonliteral",
         "ecosystem": "npm",
         "name": "nonliteral"
@@ -42828,6 +43650,9 @@
     {
       "attributes": {
         "dependencies": [
+          "prisma"
+        ],
+        "dev_dependencies": [
           "prisma"
         ],
         "directory": "noview",
@@ -42855,6 +43680,7 @@
         "directory": ".",
         "ecosystem": "npm",
         "name": "prisma-models-fixture",
+        "private": true,
         "workspaces": [
           "pg",
           "multi",
@@ -42899,6 +43725,9 @@
           "@prisma/client",
           "prisma"
         ],
+        "dev_dependencies": [
+          "prisma"
+        ],
         "directory": "pg",
         "ecosystem": "npm",
         "name": "pg"
@@ -42923,6 +43752,9 @@
         "dependencies": [
           "prisma"
         ],
+        "dev_dependencies": [
+          "prisma"
+        ],
         "directory": "split/legacy",
         "ecosystem": "npm",
         "name": "split-legacy"
@@ -42945,6 +43777,9 @@
     {
       "attributes": {
         "dependencies": [
+          "prisma"
+        ],
+        "dev_dependencies": [
           "prisma"
         ],
         "directory": "split",
@@ -42972,6 +43807,9 @@
           "@prisma/client",
           "prisma"
         ],
+        "dev_dependencies": [
+          "prisma"
+        ],
         "directory": "sqlite",
         "ecosystem": "npm",
         "name": "sqlite"
@@ -42995,6 +43833,9 @@
       "attributes": {
         "dependencies": [
           "@prisma/client",
+          "prisma"
+        ],
+        "dev_dependencies": [
           "prisma"
         ],
         "directory": "sqlserver",
@@ -43021,6 +43862,9 @@
         "dependencies": [
           "prisma"
         ],
+        "dev_dependencies": [
+          "prisma"
+        ],
         "directory": "twin/app",
         "ecosystem": "npm",
         "name": "twin-app"
@@ -43043,6 +43887,9 @@
     {
       "attributes": {
         "dependencies": [
+          "prisma"
+        ],
+        "dev_dependencies": [
           "prisma"
         ],
         "directory": "twin",
@@ -43069,6 +43916,9 @@
         "dependencies": [
           "prisma"
         ],
+        "dev_dependencies": [
+          "prisma"
+        ],
         "directory": "urlv7",
         "ecosystem": "npm",
         "name": "urlv7"
@@ -43093,6 +43943,9 @@
         "dependencies": [
           "prisma"
         ],
+        "dev_dependencies": [
+          "prisma"
+        ],
         "directory": "v5",
         "ecosystem": "npm",
         "name": "v5"
@@ -43115,6 +43968,9 @@
     {
       "attributes": {
         "dependencies": [
+          "prisma"
+        ],
+        "dev_dependencies": [
           "prisma"
         ],
         "directory": "v6",
@@ -45296,6 +46152,106 @@
         "end_line": 230,
         "start_column": 0,
         "start_line": 230
+      },
+      "type": "node"
+    },
+    {
+      "attributes": {
+        "assumptions": [
+          "PR-V1",
+          "PR-V2",
+          "PR-V3",
+          "PR-V4",
+          "PR-V5"
+        ],
+        "check_constraints": [],
+        "column_set": "complete",
+        "constraint_set": "complete",
+        "dialect": "postgresql",
+        "indexes": [],
+        "model": "Graph",
+        "name": "Graph",
+        "pins": null,
+        "primary_key": [
+          "id"
+        ],
+        "primary_key_name": null,
+        "reasons": [],
+        "relation_mode": "foreignKeys",
+        "schema": "public",
+        "schema_known": true,
+        "set": "models/prisma/python/schema.prisma",
+        "source": "model",
+        "state": "complete",
+        "tool": "prisma",
+        "unique_constraints": [],
+        "verification": "oracle",
+        "verification_counts": {
+          "oracle": 18
+        }
+      },
+      "content_hash": "sha256:e16009d440a11e1ab60fcad25099be5b82a2571219dfb81945602b9f4a49450d",
+      "file": "python/schema.prisma",
+      "identity": "table:python/schema.prisma#Graph",
+      "kind": "table",
+      "level": 4,
+      "name": "Graph",
+      "qualified_name": "Graph",
+      "span": {
+        "end_column": 0,
+        "end_line": 18,
+        "start_column": 0,
+        "start_line": 14
+      },
+      "type": "node"
+    },
+    {
+      "attributes": {
+        "assumptions": [
+          "PR-V1",
+          "PR-V2",
+          "PR-V3",
+          "PR-V4",
+          "PR-V5"
+        ],
+        "check_constraints": [],
+        "column_set": "complete",
+        "constraint_set": "complete",
+        "dialect": "postgresql",
+        "indexes": [],
+        "model": "Node",
+        "name": "Node",
+        "pins": null,
+        "primary_key": [
+          "id"
+        ],
+        "primary_key_name": null,
+        "reasons": [],
+        "relation_mode": "foreignKeys",
+        "schema": "public",
+        "schema_known": true,
+        "set": "models/prisma/python/schema.prisma",
+        "source": "model",
+        "state": "complete",
+        "tool": "prisma",
+        "unique_constraints": [],
+        "verification": "oracle",
+        "verification_counts": {
+          "oracle": 18
+        }
+      },
+      "content_hash": "sha256:67cbc9e504d3c3c0111ff672f4ae6e12007e4aa3bf1559c07dead4ec3b1d47e9",
+      "file": "python/schema.prisma",
+      "identity": "table:python/schema.prisma#Node",
+      "kind": "table",
+      "level": 4,
+      "name": "Node",
+      "qualified_name": "Node",
+      "span": {
+        "end_column": 0,
+        "end_line": 24,
+        "start_column": 0,
+        "start_line": 20
       },
       "type": "node"
     },

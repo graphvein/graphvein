@@ -219,6 +219,14 @@
           "conditional": false,
           "match": null,
           "origin": null,
+          "possible_route_count": 1,
+          "possible_route_unread": "both",
+          "possible_routes": [
+            {
+              "id": "route:server/api.go#GET%20%2Fupb%2Finner%2F%7Bname%7D",
+              "name": "GET …/upb/inner/{name}"
+            }
+          ],
           "resolution": "literal",
           "status": "unmatched",
           "template": "/outer/upb/inner/{id}"
@@ -305,6 +313,14 @@
           "conditional": false,
           "match": null,
           "origin": null,
+          "possible_route_count": 1,
+          "possible_route_unread": "both",
+          "possible_routes": [
+            {
+              "id": "route:server/api.go#GET%20%2Fupb%2Forders%2F%7Bid%7D",
+              "name": "GET …/upb/orders/{id}"
+            }
+          ],
           "resolution": "literal",
           "status": "unmatched",
           "template": "/v1/upb/orders/{id}"
@@ -567,6 +583,14 @@
           "conditional": false,
           "match": null,
           "origin": null,
+          "possible_route_count": 1,
+          "possible_route_unread": "route",
+          "possible_routes": [
+            {
+              "id": "route:server/api.go#GET%20%2F%7Borg%7D%2Fupb%2Fsettings",
+              "name": "GET …/{org}/upb/settings"
+            }
+          ],
           "resolution": "literal",
           "status": "unmatched",
           "template": "/v1/acme/upb/settings"
@@ -801,6 +825,14 @@
           "conditional": false,
           "match": null,
           "origin": null,
+          "possible_route_count": 1,
+          "possible_route_unread": "route",
+          "possible_routes": [
+            {
+              "id": "route:server/api.go#GET%20%2Fupbping",
+              "name": "GET …/upbping"
+            }
+          ],
           "resolution": "literal",
           "status": "unmatched",
           "template": "/v1/upbping"
@@ -882,6 +914,14 @@
           "conditional": false,
           "match": null,
           "origin": null,
+          "possible_route_count": 1,
+          "possible_route_unread": "route",
+          "possible_routes": [
+            {
+              "id": "route:server/api.go#GET%20%2Fupb%2Forders%2F%7Bid%7D",
+              "name": "GET …/upb/orders/{id}"
+            }
+          ],
           "resolution": "literal",
           "status": "unmatched",
           "template": "/{tenant}/upb/orders/{id}"

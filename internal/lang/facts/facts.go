@@ -62,6 +62,21 @@ type Call struct {
 	// unknown owner (row TSX-26): link time does not resolve it through the
 	// static member resolver of ADR 0026 either.
 	MemberWritten bool `json:",omitempty"`
+	// New marks a TypeScript/JavaScript `new X()`: link time resolves the
+	// name to a class, or to a function used as a constructor (rows NX-1 to
+	// NX-3 of docs/lang/callers.md).
+	New bool `json:",omitempty"`
+	// FuncLine and FuncColumn are the start of the innermost function
+	// without a record of its own that holds the TypeScript/JavaScript
+	// call, FuncLine 0 when there is none: a function written in place of a
+	// route registration belongs to that route (row CW-2).
+	FuncLine   int `json:",omitempty"`
+	FuncColumn int `json:",omitempty"`
+	// ArgsLine and ArgsColumn are the start of the argument list of a
+	// TypeScript/JavaScript call that has a function without a record in it,
+	// at any depth; ArgsLine is 0 for every other call.
+	ArgsLine   int `json:",omitempty"`
+	ArgsColumn int `json:",omitempty"`
 	// Callee is the number of a Go call's callee in GoFacts.Calls.Nodes, 0
 	// when it is not read.
 	Callee int `json:",omitempty"`
@@ -113,10 +128,18 @@ type Facts struct {
 	// EdgeAssumptions are what the file's inferred imports and calls edges
 	// rest on (link time; the file node's attribute of the same name).
 	EdgeAssumptions []EdgeAssumption `json:"-"`
-	Nodes           []contract.Node
-	Edges           []contract.Edge
-	Imports         []Import
-	Calls           []Call
+	// HandedOver says what each function that the file hands over as a
+	// value is handed to (link time; the file node's attribute
+	// HandedOverAttribute).
+	HandedOver []HandedOver `json:"-"`
+	Nodes      []contract.Node
+	Edges      []contract.Edge
+	Imports    []Import
+	Calls      []Call
+	// CallsNotRead counts the calls of the file in code no row reads (a
+	// namespace block, a class without a name): they have no record, so
+	// callers may be missing (row CW-U of docs/lang/callers.md).
+	CallsNotRead int `json:",omitempty"`
 	// MemberWrittenNames are the property names a TypeScript/JavaScript
 	// file writes through receivers whose owner the call binding model
 	// does not know (row TSX-26), "*" when such a key is not static. Link
@@ -174,6 +197,30 @@ type TypeScriptFacts struct {
 	// hold: Member is the exported member path ("" for the module value or
 	// the default export).
 	ExportLoads []ExportWrite `json:",omitempty"`
+}
+
+// CallsNotReadAttribute is the file node attribute that holds
+// Facts.CallsNotRead, absent when there is none.
+const CallsNotReadAttribute = "calls_not_read"
+
+// ParentConstructor is the attribute of a TypeScript or JavaScript class whose
+// creation also runs the constructor of another class: what its `extends`
+// clause names, absent for a built-in one such as Error (row NX-4 of
+// docs/lang/callers.md). No call of that constructor is stored.
+const ParentConstructor = "parent_constructor"
+
+// HandedOverAttribute is the file node attribute that holds
+// Facts.HandedOver, absent when there is none.
+const HandedOverAttribute = "handed_over"
+
+// HandedOver is one place where a function is handed over as a value: what
+// takes it, as written (`m.Post`, `cli.Command.Action`; "" for no name), by
+// the start of the evidence of its passes_function edge. Edges have no
+// attributes of their own.
+type HandedOver struct {
+	Line   int    `json:"line"`
+	Column int    `json:"column"`
+	To     string `json:"to"`
 }
 
 // EdgeAssumptionsAttribute is the file node attribute that holds
@@ -280,6 +327,9 @@ type BridgeSite struct {
 	Source, Scope, Name string
 	Span                contract.Span
 	Shadowed            bool `json:",omitempty"`
+	// To is what a passed value is handed to: the callee, or the JSX
+	// attribute, as written; "" when it has no name.
+	To string `json:",omitempty"`
 }
 
 // LazyComponent is a module-level React.lazy binding of a dynamic import.
@@ -378,6 +428,26 @@ type UnknownSite struct {
 	Name   *string       `json:"name"`
 	Span   contract.Span `json:"span"`
 	Caller *string       `json:"caller"`
+}
+
+// CallsNotLinkedAttribute is the file node attribute that counts the unknown
+// calls that a function of the repository may answer: a function, a method or
+// a class of the language has the name, or the call has none. Absent when
+// there is none.
+const CallsNotLinkedAttribute = "unresolved_calls_not_linked"
+
+// CallableNames are the names of the functions, methods and classes of a
+// language's files.
+func CallableNames(files map[string]Facts) map[string]bool {
+	out := map[string]bool{}
+	for _, f := range files {
+		for _, n := range f.Nodes {
+			if n.Kind == "function" || n.Kind == "method" || n.Kind == "class" {
+				out[n.Name] = true
+			}
+		}
+	}
+	return out
 }
 
 // Unknown records the static final callee segment, if available.

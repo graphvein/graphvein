@@ -16,6 +16,13 @@
     },
     {
       "code": "unresolved_calls",
+      "file": "drizzle.config.ts",
+      "message": "1 calls could not be resolved without a type checker (external=1, unknown=0)",
+      "severity": "info",
+      "type": "diagnostic"
+    },
+    {
+      "code": "unresolved_calls",
       "file": "other/index.ts",
       "message": "3 calls could not be resolved without a type checker (external=0, unknown=3)",
       "severity": "info",
@@ -30,6 +37,27 @@
     },
     {
       "code": "unresolved_calls",
+      "file": "src/db/client.ts",
+      "message": "1 calls could not be resolved without a type checker (external=1, unknown=0)",
+      "severity": "info",
+      "type": "diagnostic"
+    },
+    {
+      "code": "unresolved_calls",
+      "file": "src/db/extra.ts",
+      "message": "4 calls could not be resolved without a type checker (external=3, unknown=1)",
+      "severity": "info",
+      "type": "diagnostic"
+    },
+    {
+      "code": "unresolved_calls",
+      "file": "src/db/schema.ts",
+      "message": "65 calls could not be resolved without a type checker (external=31, unknown=34)",
+      "severity": "info",
+      "type": "diagnostic"
+    },
+    {
+      "code": "unresolved_calls",
       "file": "src/query.ts",
       "message": "8 calls could not be resolved without a type checker (external=1, unknown=7)",
       "severity": "info",
@@ -38,14 +66,14 @@
     {
       "code": "unresolved_calls",
       "file": "src/raw.ts",
-      "message": "26 calls could not be resolved without a type checker (external=14, unknown=12)",
+      "message": "30 calls could not be resolved without a type checker (external=16, unknown=14)",
       "severity": "info",
       "type": "diagnostic"
     },
     {
       "code": "unresolved_calls",
       "file": "src/select.ts",
-      "message": "61 calls could not be resolved without a type checker (external=9, unknown=52)",
+      "message": "63 calls could not be resolved without a type checker (external=9, unknown=54)",
       "severity": "info",
       "type": "diagnostic"
     },
@@ -635,6 +663,25 @@
           "file": "src/raw.ts",
           "span": {
             "end_column": 1,
+            "end_line": 55,
+            "start_column": 0,
+            "start_line": 52
+          }
+        }
+      ],
+      "kind": "contains",
+      "provenance": "fact",
+      "source": "file:src/raw.ts#src%2Fraw.ts",
+      "target": "function:src/raw.ts#typedTemplates",
+      "type": "edge"
+    },
+    {
+      "confidence": 1,
+      "evidence": [
+        {
+          "file": "src/raw.ts",
+          "span": {
+            "end_column": 1,
             "end_line": 42,
             "start_column": 0,
             "start_line": 39
@@ -645,6 +692,25 @@
       "provenance": "fact",
       "source": "file:src/raw.ts#src%2Fraw.ts",
       "target": "function:src/raw.ts#viaLocal",
+      "type": "edge"
+    },
+    {
+      "confidence": 1,
+      "evidence": [
+        {
+          "file": "src/raw.ts",
+          "span": {
+            "end_column": 27,
+            "end_line": 51,
+            "start_column": 0,
+            "start_line": 51
+          }
+        }
+      ],
+      "kind": "contains",
+      "provenance": "fact",
+      "source": "file:src/raw.ts#src%2Fraw.ts",
+      "target": "type_alias:src/raw.ts#Total",
       "type": "edge"
     },
     {
@@ -2390,6 +2456,44 @@
       "kind": "reads_table",
       "provenance": "inferred",
       "source": "function:src/raw.ts#rawNames",
+      "target": "table:src/db/schema.ts#users",
+      "type": "edge"
+    },
+    {
+      "confidence": 0.9,
+      "evidence": [
+        {
+          "file": "src/raw.ts",
+          "span": {
+            "end_column": 64,
+            "end_line": 53,
+            "start_column": 8,
+            "start_line": 53
+          }
+        }
+      ],
+      "kind": "reads_table",
+      "provenance": "inferred",
+      "source": "function:src/raw.ts#typedTemplates",
+      "target": "table:src/db/schema.ts#posts",
+      "type": "edge"
+    },
+    {
+      "confidence": 0.9,
+      "evidence": [
+        {
+          "file": "src/raw.ts",
+          "span": {
+            "end_column": 66,
+            "end_line": 54,
+            "start_column": 8,
+            "start_line": 54
+          }
+        }
+      ],
+      "kind": "reads_table",
+      "provenance": "inferred",
+      "source": "function:src/raw.ts#typedTemplates",
       "target": "table:src/db/schema.ts#users",
       "type": "edge"
     },
@@ -5897,7 +6001,7 @@
     {
       "attributes": {
         "precision": "precise",
-        "unresolved_calls_external": 0,
+        "unresolved_calls_external": 1,
         "unresolved_calls_unknown": 0,
         "unresolved_unknown_call_sites": []
       },
@@ -6016,6 +6120,9 @@
     {
       "attributes": {
         "precision": "best_effort",
+        "role_signs": {
+          "lists_packages": true
+        },
         "unresolved_calls_external": 0,
         "unresolved_calls_unknown": 0,
         "unresolved_unknown_call_sites": []
@@ -6103,7 +6210,7 @@
     {
       "attributes": {
         "precision": "precise",
-        "unresolved_calls_external": 0,
+        "unresolved_calls_external": 1,
         "unresolved_calls_unknown": 0,
         "unresolved_unknown_call_sites": []
       },
@@ -6125,9 +6232,20 @@
     {
       "attributes": {
         "precision": "precise",
-        "unresolved_calls_external": 0,
-        "unresolved_calls_unknown": 0,
-        "unresolved_unknown_call_sites": []
+        "unresolved_calls_external": 3,
+        "unresolved_calls_unknown": 1,
+        "unresolved_unknown_call_sites": [
+          {
+            "caller": "variable:src/db/extra.ts#profiles",
+            "name": "primaryKey",
+            "span": {
+              "end_column": 41,
+              "end_line": 6,
+              "start_column": 10,
+              "start_line": 6
+            }
+          }
+        ]
       },
       "content_hash": "sha256:c50ff94b61fee344e76810b43bb21dad610d91a9ad7441defdcb70750bf98a90",
       "file": "src/db/extra.ts",
@@ -6147,9 +6265,350 @@
     {
       "attributes": {
         "precision": "precise",
-        "unresolved_calls_external": 0,
-        "unresolved_calls_unknown": 0,
-        "unresolved_unknown_call_sites": []
+        "unresolved_calls_external": 31,
+        "unresolved_calls_unknown": 34,
+        "unresolved_unknown_call_sites": [
+          {
+            "caller": "variable:src/db/schema.ts#users",
+            "name": "primaryKey",
+            "span": {
+              "end_column": 31,
+              "end_line": 6,
+              "start_column": 6,
+              "start_line": 6
+            }
+          },
+          {
+            "caller": "variable:src/db/schema.ts#users",
+            "name": "unique",
+            "span": {
+              "end_column": 41,
+              "end_line": 7,
+              "start_column": 9,
+              "start_line": 7
+            }
+          },
+          {
+            "caller": "variable:src/db/schema.ts#users",
+            "name": "notNull",
+            "span": {
+              "end_column": 32,
+              "end_line": 7,
+              "start_column": 9,
+              "start_line": 7
+            }
+          },
+          {
+            "caller": "variable:src/db/schema.ts#posts",
+            "name": "primaryKey",
+            "span": {
+              "end_column": 31,
+              "end_line": 13,
+              "start_column": 6,
+              "start_line": 13
+            }
+          },
+          {
+            "caller": "variable:src/db/schema.ts#posts",
+            "name": "references",
+            "span": {
+              "end_column": 31,
+              "end_line": 16,
+              "start_column": 12,
+              "start_line": 14
+            }
+          },
+          {
+            "caller": "variable:src/db/schema.ts#posts",
+            "name": "notNull",
+            "span": {
+              "end_column": 14,
+              "end_line": 15,
+              "start_column": 12,
+              "start_line": 14
+            }
+          },
+          {
+            "caller": "variable:src/db/schema.ts#posts",
+            "name": "notNull",
+            "span": {
+              "end_column": 32,
+              "end_line": 17,
+              "start_column": 9,
+              "start_line": 17
+            }
+          },
+          {
+            "caller": "variable:src/db/schema.ts#comments",
+            "name": "primaryKey",
+            "span": {
+              "end_column": 31,
+              "end_line": 22,
+              "start_column": 6,
+              "start_line": 22
+            }
+          },
+          {
+            "caller": "variable:src/db/schema.ts#comments",
+            "name": "references",
+            "span": {
+              "end_column": 31,
+              "end_line": 25,
+              "start_column": 10,
+              "start_line": 23
+            }
+          },
+          {
+            "caller": "variable:src/db/schema.ts#comments",
+            "name": "notNull",
+            "span": {
+              "end_column": 14,
+              "end_line": 24,
+              "start_column": 10,
+              "start_line": 23
+            }
+          },
+          {
+            "caller": "variable:src/db/schema.ts#comments",
+            "name": "notNull",
+            "span": {
+              "end_column": 30,
+              "end_line": 26,
+              "start_column": 8,
+              "start_line": 26
+            }
+          },
+          {
+            "caller": "variable:src/db/schema.ts#tags",
+            "name": "primaryKey",
+            "span": {
+              "end_column": 31,
+              "end_line": 30,
+              "start_column": 6,
+              "start_line": 30
+            }
+          },
+          {
+            "caller": "variable:src/db/schema.ts#tags",
+            "name": "unique",
+            "span": {
+              "end_column": 41,
+              "end_line": 31,
+              "start_column": 9,
+              "start_line": 31
+            }
+          },
+          {
+            "caller": "variable:src/db/schema.ts#tags",
+            "name": "notNull",
+            "span": {
+              "end_column": 32,
+              "end_line": 31,
+              "start_column": 9,
+              "start_line": 31
+            }
+          },
+          {
+            "caller": "variable:src/db/schema.ts#postTags",
+            "name": "references",
+            "span": {
+              "end_column": 33,
+              "end_line": 39,
+              "start_column": 12,
+              "start_line": 37
+            }
+          },
+          {
+            "caller": "variable:src/db/schema.ts#postTags",
+            "name": "notNull",
+            "span": {
+              "end_column": 16,
+              "end_line": 38,
+              "start_column": 12,
+              "start_line": 37
+            }
+          },
+          {
+            "caller": "variable:src/db/schema.ts#postTags",
+            "name": "references",
+            "span": {
+              "end_column": 32,
+              "end_line": 42,
+              "start_column": 11,
+              "start_line": 40
+            }
+          },
+          {
+            "caller": "variable:src/db/schema.ts#postTags",
+            "name": "notNull",
+            "span": {
+              "end_column": 16,
+              "end_line": 41,
+              "start_column": 11,
+              "start_line": 40
+            }
+          },
+          {
+            "caller": "variable:src/db/schema.ts#auditLog",
+            "name": "table",
+            "span": {
+              "end_column": 2,
+              "end_line": 54,
+              "start_column": 24,
+              "start_line": 50
+            }
+          },
+          {
+            "caller": "variable:src/db/schema.ts#auditLog",
+            "name": "primaryKey",
+            "span": {
+              "end_column": 31,
+              "end_line": 51,
+              "start_column": 6,
+              "start_line": 51
+            }
+          },
+          {
+            "caller": "variable:src/db/schema.ts#auditLog",
+            "name": "notNull",
+            "span": {
+              "end_column": 34,
+              "end_line": 52,
+              "start_column": 10,
+              "start_line": 52
+            }
+          },
+          {
+            "caller": "variable:src/db/schema.ts#activeUsers",
+            "name": "as",
+            "span": {
+              "end_column": 114,
+              "end_line": 57,
+              "start_column": 27,
+              "start_line": 57
+            }
+          },
+          {
+            "caller": "variable:src/db/schema.ts#activeUsers",
+            "name": "where",
+            "span": {
+              "end_column": 113,
+              "end_line": 57,
+              "start_column": 61,
+              "start_line": 57
+            }
+          },
+          {
+            "caller": "variable:src/db/schema.ts#activeUsers",
+            "name": "from",
+            "span": {
+              "end_column": 84,
+              "end_line": 57,
+              "start_column": 61,
+              "start_line": 57
+            }
+          },
+          {
+            "caller": "variable:src/db/schema.ts#activeUsers",
+            "name": "select",
+            "span": {
+              "end_column": 72,
+              "end_line": 57,
+              "start_column": 61,
+              "start_line": 57
+            }
+          },
+          {
+            "caller": "variable:src/db/schema.ts#usersRelations",
+            "name": "many",
+            "span": {
+              "end_column": 20,
+              "end_line": 60,
+              "start_column": 9,
+              "start_line": 60
+            }
+          },
+          {
+            "caller": "variable:src/db/schema.ts#usersRelations",
+            "name": "one",
+            "span": {
+              "end_column": 76,
+              "end_line": 61,
+              "start_column": 11,
+              "start_line": 61
+            }
+          },
+          {
+            "caller": "variable:src/db/schema.ts#usersRelations",
+            "name": "one",
+            "span": {
+              "end_column": 79,
+              "end_line": 62,
+              "start_column": 11,
+              "start_line": 62
+            }
+          },
+          {
+            "caller": "variable:src/db/schema.ts#postsRelations",
+            "name": "one",
+            "span": {
+              "end_column": 74,
+              "end_line": 66,
+              "start_column": 10,
+              "start_line": 66
+            }
+          },
+          {
+            "caller": "variable:src/db/schema.ts#postsRelations",
+            "name": "many",
+            "span": {
+              "end_column": 26,
+              "end_line": 67,
+              "start_column": 12,
+              "start_line": 67
+            }
+          },
+          {
+            "caller": "variable:src/db/schema.ts#postsRelations",
+            "name": "many",
+            "span": {
+              "end_column": 26,
+              "end_line": 68,
+              "start_column": 12,
+              "start_line": 68
+            }
+          },
+          {
+            "caller": "variable:src/db/schema.ts#commentsRelations",
+            "name": "one",
+            "span": {
+              "end_column": 73,
+              "end_line": 72,
+              "start_column": 8,
+              "start_line": 72
+            }
+          },
+          {
+            "caller": "variable:src/db/schema.ts#postTagsRelations",
+            "name": "one",
+            "span": {
+              "end_column": 73,
+              "end_line": 76,
+              "start_column": 8,
+              "start_line": 76
+            }
+          },
+          {
+            "caller": "variable:src/db/schema.ts#postTagsRelations",
+            "name": "one",
+            "span": {
+              "end_column": 69,
+              "end_line": 77,
+              "start_column": 7,
+              "start_line": 77
+            }
+          }
+        ]
       },
       "content_hash": "sha256:e640ee2a82e3ddfcd77eaa8972492358f889971768f879122ce08fe9f497f2df",
       "file": "src/db/schema.ts",
@@ -6284,8 +6743,8 @@
     {
       "attributes": {
         "precision": "precise",
-        "unresolved_calls_external": 14,
-        "unresolved_calls_unknown": 12,
+        "unresolved_calls_external": 16,
+        "unresolved_calls_unknown": 14,
         "unresolved_unknown_call_sites": [
           {
             "caller": "function:src/raw.ts#countPosts",
@@ -6406,10 +6865,30 @@
               "start_column": 8,
               "start_line": 47
             }
+          },
+          {
+            "caller": "function:src/raw.ts#typedTemplates",
+            "name": "execute",
+            "span": {
+              "end_column": 64,
+              "end_line": 53,
+              "start_column": 8,
+              "start_line": 53
+            }
+          },
+          {
+            "caller": "function:src/raw.ts#typedTemplates",
+            "name": "execute",
+            "span": {
+              "end_column": 66,
+              "end_line": 54,
+              "start_column": 8,
+              "start_line": 54
+            }
           }
         ]
       },
-      "content_hash": "sha256:450fab3a596940360484acb50624f4c76b4a2048197643fc9768c7fe6b85a02c",
+      "content_hash": "sha256:3ef4d6ff87ebc1dbdc9b04192d6872ec8aab450333132d648abe0a99360acba4",
       "file": "src/raw.ts",
       "identity": "file:src/raw.ts#src%2Fraw.ts",
       "kind": "file",
@@ -6418,7 +6897,7 @@
       "qualified_name": "src/raw.ts",
       "span": {
         "end_column": 0,
-        "end_line": 49,
+        "end_line": 56,
         "start_column": 0,
         "start_line": 1
       },
@@ -6428,7 +6907,7 @@
       "attributes": {
         "precision": "precise",
         "unresolved_calls_external": 9,
-        "unresolved_calls_unknown": 52,
+        "unresolved_calls_unknown": 54,
         "unresolved_unknown_call_sites": [
           {
             "caller": "function:src/select.ts#listUsers",
@@ -6918,6 +7397,26 @@
               "end_line": 86,
               "start_column": 9,
               "start_line": 86
+            }
+          },
+          {
+            "caller": "variable:src/select.ts#allPosts",
+            "name": "from",
+            "span": {
+              "end_column": 47,
+              "end_line": 90,
+              "start_column": 24,
+              "start_line": 90
+            }
+          },
+          {
+            "caller": "variable:src/select.ts#allPosts",
+            "name": "select",
+            "span": {
+              "end_column": 35,
+              "end_line": 90,
+              "start_column": 24,
+              "start_line": 90
             }
           },
           {
@@ -8129,6 +8628,65 @@
         "end_line": 17,
         "start_column": 0,
         "start_line": 15
+      },
+      "type": "node"
+    },
+    {
+      "attributes": {
+        "exported": true,
+        "table_access": [
+          {
+            "assumes": [
+              "TA-V1",
+              "TA-V3b"
+            ],
+            "kind": "reads_table",
+            "operations": [
+              "select"
+            ],
+            "role": "executes",
+            "rows": [
+              "CT-Q1",
+              "CT-Q2",
+              "CT-Z4"
+            ],
+            "target": "table:src/db/schema.ts#posts",
+            "tool": "sql",
+            "verification": "oracle"
+          },
+          {
+            "assumes": [
+              "TA-V1",
+              "TA-V3b"
+            ],
+            "kind": "reads_table",
+            "operations": [
+              "select"
+            ],
+            "role": "executes",
+            "rows": [
+              "CT-Q1",
+              "CT-Q2",
+              "CT-Z4"
+            ],
+            "target": "table:src/db/schema.ts#users",
+            "tool": "sql",
+            "verification": "oracle"
+          }
+        ]
+      },
+      "content_hash": "sha256:de2d54c023ed24c5dfcce37a1dcde6a2eee651993dcd9b8dcca7a8122dd3f937",
+      "file": "src/raw.ts",
+      "identity": "function:src/raw.ts#typedTemplates",
+      "kind": "function",
+      "level": 4,
+      "name": "typedTemplates",
+      "qualified_name": "typedTemplates",
+      "span": {
+        "end_column": 1,
+        "end_line": 55,
+        "start_column": 0,
+        "start_line": 52
       },
       "type": "node"
     },
@@ -9353,7 +9911,8 @@
         "dependencies": [],
         "directory": "other",
         "ecosystem": "npm",
-        "name": "other"
+        "name": "other",
+        "private": true
       },
       "content_hash": "sha256:e508f9b65beffa79d0189b4839a1f620c8ea07ea847d004bf18082d680c227d3",
       "file": "other/package.json",
@@ -9376,9 +9935,13 @@
           "drizzle-kit",
           "drizzle-orm"
         ],
+        "dev_dependencies": [
+          "drizzle-kit"
+        ],
         "directory": ".",
         "ecosystem": "npm",
         "name": "table-access-drizzle",
+        "private": true,
         "workspaces": [
           "other"
         ]
@@ -9824,6 +10387,23 @@
         "end_line": 10,
         "start_column": 0,
         "start_line": 5
+      },
+      "type": "node"
+    },
+    {
+      "attributes": {},
+      "content_hash": "sha256:b941820b6ca1d38ff975d5c7f995e7f30f643be9c661067e0c0d224d2661a41d",
+      "file": "src/raw.ts",
+      "identity": "type_alias:src/raw.ts#Total",
+      "kind": "type_alias",
+      "level": 4,
+      "name": "Total",
+      "qualified_name": "Total",
+      "span": {
+        "end_column": 27,
+        "end_line": 51,
+        "start_column": 0,
+        "start_line": 51
       },
       "type": "node"
     },

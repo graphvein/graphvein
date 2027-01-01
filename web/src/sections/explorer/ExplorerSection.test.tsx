@@ -5,9 +5,10 @@ import { beforeEach, describe, expect, it } from "vitest";
 
 import synthetic from "../../../../internal/openapi/testdata/synthetic.golden.json";
 
-import { parseOpenApi, type ExplorerClient, type PathValueOp } from "@/api/openapi";
+import { parseOpenApi, type ExplorerClient, type MountHop, type PathValueOp } from "@/api/openapi";
 import type { StatusView } from "@/hooks/useStatus";
 import { ExplorerSection } from "@/sections/explorer/ExplorerSection";
+import { keyLabel } from "@/sections/explorer/PathValues";
 import { goldenStatus } from "@/test/fixtures";
 import { project } from "@/test/projectFixtures";
 import { setRequestRepository } from "@/api/client";
@@ -227,14 +228,16 @@ describe("ExplorerSection (T029)", () => {
     render(<ExplorerSection status={ok()} client={client} />);
     const list = await screen.findByTestId("missing-prefixes");
     const set = within(list).getByTestId("set-missing-prefix");
-    expect(set.textContent).toContain("Set the missing prefix for all 2 routes under app.use(base,api)");
+    expect(set.textContent).toBe("Set prefix");
+    expect(set.getAttribute("aria-label")).toBe("Set prefix for all 2 routes under app.use(base,api)");
+    expect(set.title).toBe("Set prefix for all 2 routes under app.use(base,api)");
     fireEvent.click(set);
     const input = screen.getByTestId("path-value-input");
     expect((input as HTMLInputElement).value).toBe("/");
     fireEvent.change(input, { target: { value: "/v1" } });
     const meaning = screen.getByTestId("mount-meaning").textContent;
-    expect(meaning).toContain("only the part app.use(base,api)");
-    expect(meaning).toContain("read the prefix above it, /x");
+    expect(meaning).toContain("only the part that app.use(base,api)");
+    expect(meaning).toContain("puts the prefix it read, /x, in front");
     const preview = screen.getByTestId("mount-preview").textContent;
     expect(preview).toContain("GET /x/v1/lorn");
     // Express ignores a trailing slash: "/" below the hop is the prefix.
@@ -243,6 +246,15 @@ describe("ExplorerSection (T029)", () => {
     fireEvent.click(screen.getByTestId("path-value-preview-button"));
     await screen.findByTestId("path-value-diff");
     expect(edits[0]?.body.operations).toEqual([{ op: "set", key: "mount:src/orphan.js#%28module%29%20app.use%28base%29", value: "/v1" }]);
+  });
+
+  it("names a key as the code writes it", () => {
+    const m = { key: "mount:goapp/chi.go#Nested%20r.Route%28base%29@2", hop: "r.Route(base,func(...){...})", file: "goapp/chi.go", line: 44 } as MountHop;
+    expect(keyLabel(m.key, [m])).toBe("r.Route(base) in Nested, goapp/chi.go:44");
+    expect(keyLabel("mount:src/a.js#%28module%29%20app.use%28base%29")).toBe("app.use(base) in src/a.js");
+    expect(keyLabel("route:src/a.js#GET%20%2Fitems%2F%7Bid%7D")).toBe("GET /items/{id} in src/a.js");
+    expect(keyLabel("nextjs_base_path:web")).toBe("Next.js project web");
+    expect(keyLabel("odd%zz")).toBe("odd%zz");
   });
 
   it("says what a mount value covers: nothing (only /) or the whole prefix from the root", async () => {
@@ -277,13 +289,16 @@ describe("ExplorerSection (T029)", () => {
     render(<ExplorerSection status={ok()} client={client} />);
     const list = await screen.findByTestId("missing-prefixes");
     fireEvent.click(within(list).getAllByTestId("set-missing-prefix")[0] as HTMLElement);
-    expect(screen.getByTestId("mount-meaning").textContent).toContain("The only value is /");
-    expect(screen.getByTestId("mount-preview").textContent).toContain("GET /v2/status");
+    // The question shows the code it asks about.
+    expect(within(list).getByTestId("code-peek").getAttribute("data-node")).toMatch(/^file:/);
+    expect(screen.getByTestId("mount-meaning").textContent).toContain("Enter / to confirm");
+    expect(screen.getByTestId("mount-preview").textContent).toBe("With this value, the route below gets this path:GET /v2/status");
+    expect(within(list).getAllByTestId("set-missing-prefix")[0]?.getAttribute("aria-label")).toContain("Set prefix for the route under");
     fireEvent.change(screen.getByTestId("path-value-input"), { target: { value: "/svc" } });
     expect(screen.getByTestId("mount-preview").textContent).toContain("only / is accepted");
     fireEvent.click(screen.getByText("Cancel"));
     fireEvent.click(within(list).getAllByTestId("set-missing-prefix")[1] as HTMLElement);
-    expect(screen.getByTestId("mount-meaning").textContent).toContain("the whole prefix from the root: the routers above");
+    expect(screen.getByTestId("mount-meaning").textContent).toContain("Enter the whole prefix from the root");
   });
 
   it("opens the value editor of the missing prefix a link names (prefix= in the hash)", async () => {
@@ -318,7 +333,7 @@ describe("ExplorerSection (T029)", () => {
   it("says when the missing prefix a link names is not listed", async () => {
     window.history.replaceState(null, "", `#/explorer?prefix=${encodeURIComponent("mount:gone")}`);
     render(<ExplorerSection status={ok()} client={fakeClient()} />);
-    expect((await screen.findByTestId("linked-prefix-absent")).textContent).toContain("not listed here now");
+    expect((await screen.findByTestId("linked-prefix-absent")).textContent).toContain("not in the list any more");
   });
 
   it("shows values set by you with their use and warnings", async () => {

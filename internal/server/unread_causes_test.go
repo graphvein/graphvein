@@ -90,12 +90,12 @@ func TestUnreadCauses(t *testing.T) {
 			"1 source file is read only in part",
 			"Function calls in 1 Java file aren't read",
 			"also: 2 files are in formats Graphvein doesn't read",
-			"also: 1 function call leads to an unknown function",
+			"also: 1 call uses a name that no function here has",
 		}
 		if got := causeTitles(page.Causes); !reflect.DeepEqual(got, want) {
 			t.Errorf("titles\n got %q\nwant %q", got, want)
 		}
-		if page.Lead != "Graphvein read this repository, except for 9 things. Other views show what depends on them as unknown." {
+		if page.Lead != "9 gaps. Other views show what depends on them as unknown." {
 			t.Errorf("lead %q", page.Lead)
 		}
 		for id, n := range map[string]int{countUnplacedCalls: 1, countRoutesWithGaps: 3, countSourceFilesWithGaps: 3, countFilesWithoutCalls: 1} {
@@ -133,7 +133,7 @@ func TestUnreadCauses(t *testing.T) {
 		if c := causeByID(t, foreign.Causes, alsoFormats); !strings.Contains(c.About, "Another indexer") {
 			t.Errorf("formats of another indexer's run: %+v", c)
 		}
-		if got := strings.Join(causeTitles(foreign.Causes), "|"); strings.Contains(got, "Java") || strings.Contains(got, "unknown function") {
+		if got := strings.Join(causeTitles(foreign.Causes), "|"); strings.Contains(got, "Java") || strings.Contains(got, "a name that no function") {
 			t.Errorf("another indexer's run is judged by the built-in readers: %s", got)
 		}
 		if err := os.WriteFile(filepath.Join(root, "graphvein.yaml"), []byte("nonsense: ["), 0o644); err != nil {
@@ -402,4 +402,88 @@ func TestQuestionCauses(t *testing.T) {
 			t.Errorf("kind %s belongs to no cause", k.ID)
 		}
 	}
+}
+
+// TestCallsNotLinked is the cause unknown_calls (rows CR-25 and CR-53): the
+// calls that a function here may answer are counted, those in tests and those
+// whose name no function here has are said apart.
+func TestCallsNotLinked(t *testing.T) {
+	yes, no := true, false
+	page := func(scope string, notLinked, inTests, noName, external int) *unreadResponse {
+		files, left := 3, 0
+		out := &unreadResponse{Scope: scope}
+		out.CodeCalls = unreadCodeCalls{unreadPart: availablePart(), NotLinked: &notLinked, NotLinkedTests: &inTests, NoName: &noName, External: &external, FilesCounted: &files, FilesNotCounted: &left}
+		return out
+	}
+	all := &unreadAll{unresolved: []unresolvedFile{
+		{File: "src/a.ts", External: 9, Unknown: 5, NotLinked: 1, Test: &no},
+		{File: "src/b.ts", Unknown: 4, NotLinked: 3, Test: &no},
+		{File: "src/b.test.ts", Unknown: 7, NotLinked: 7, Test: &yes},
+	}}
+	for _, c := range []struct {
+		page               *unreadResponse
+		title, about, note string
+		files              string
+	}{
+		{page(scopeProduction, 51880, 25767, 150376, 2), "51,880 calls were not linked to a function of this repository", "Callers may be missing there.",
+			"25,767 more are in tests. 150,376 calls use a name that no function here has, most of them from libraries. 2 calls go to code outside the repository. Counted in 3 files.", "src/b.ts 3 calls, src/a.ts 1 call"},
+		{page(scopeProduction, 1, 1, 1, 0), "1 call was not linked to a function of this repository", "Callers may be missing there.",
+			"1 more is in tests. 1 call uses a name that no function here has. Counted in 3 files.", "src/b.ts 3 calls, src/a.ts 1 call"},
+		{page(scopeTest, 7, 0, 0, 0), "7 calls were not linked to a function of this repository", "Callers may be missing there.",
+			"Counted in 3 files.", "src/b.test.ts 7 calls, src/b.ts 3 calls, src/a.ts 1 call"},
+		{page(scopeProduction, 0, 0, 5, 0), "5 calls use a name that no function here has", "Call paths may stop there.",
+			"Counted in 3 files.", "src/a.ts 4 calls, src/b.ts 1 call"},
+		{page(scopeProduction, 0, 0, 0, 9), "9 function calls go to code outside the repository", "Call paths end there.",
+			"Counted in 3 files.", "src/a.ts 9 calls"},
+	} {
+		files := all
+		if *c.page.CodeCalls.NoName == 0 {
+			files = &unreadAll{unresolved: []unresolvedFile{{File: "src/a.ts", External: 9, NotLinked: 0, Test: &no}}}
+			if *c.page.CodeCalls.NotLinked > 0 {
+				files = all
+			}
+		}
+		b := causeBuilder{page: c.page, all: files, limit: 10}
+		b.unknownCalls()
+		if len(b.out) != 1 {
+			t.Fatalf("%d causes for %q", len(b.out), c.title)
+		}
+		got, group := b.out[0], b.out[0].All.Groups[0]
+		var shown []string
+		for _, it := range group.Items {
+			shown = append(shown, it.File+" "+it.Right)
+		}
+		if got.Title != c.title || got.About != c.about || group.Note != c.note || strings.Join(shown, ", ") != c.files {
+			t.Errorf("%q\n%q\n%q\n%q\nwant\n%q\n%q\n%q\n%q", got.Title, got.About, group.Note, shown, c.title, c.about, c.note, c.files)
+		}
+	}
+	b := causeBuilder{page: page(scopeProduction, 0, 3, 2, 0), all: &unreadAll{}, limit: 10}
+	if b.unknownCalls(); len(b.out) != 0 {
+		t.Errorf("calls in tests only: %+v", b.out)
+	}
+}
+
+// TestUnknownAddressBesideMissingRoutes: a call whose address is not known is
+// said to reach any of the routes only while no routes are known to be missing.
+func TestUnknownAddressBesideMissingRoutes(t *testing.T) {
+	backends(t, func(t *testing.T, w, s store.Store) {
+		for name, more := range map[string]string{"The addresses of these 5 calls aren't known": "import Koa from \"koa\";\nexport const app = new Koa();\n", "Each of these 5 calls may reach any of the 2 routes": "export const a = 1;\n"} {
+			root := t.TempDir()
+			writeFiles(t, root, map[string]string{
+				"package.json": `{"name":"a","dependencies":{"express":"5","koa":"3"}}`,
+				"src/app.js":   "const express = require(\"express\");\nconst app = express();\napp.get(\"/a\", (req, res) => res.end());\napp.get(\"/b\", (req, res) => res.end());\napp.listen(80);\n",
+				"src/get.ts":   strings.Join([]string{"", "", "", "", "", "", ""}, "export const get = () => fetch(process.env.URL as string);\n"),
+				"src/more.ts":  more,
+			})
+			if !strings.Contains(more, "koa") {
+				writeFiles(t, root, map[string]string{"package.json": `{"name":"a","dependencies":{"express":"5"}}`})
+			}
+			indexRoot(t, root, w)
+			page := notReadBody[unreadCausesResponse](t, testOptions(root, s), unreadCausesPath)
+			at := slices.IndexFunc(page.Causes, func(c pageCause) bool { return c.ID == causeClientCalls })
+			if at < 0 || page.Causes[at].First.Groups[0].Title != name {
+				t.Errorf("want %q: %+v", name, page.Causes)
+			}
+		}
+	})
 }

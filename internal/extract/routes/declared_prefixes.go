@@ -90,6 +90,12 @@ type PrefixUse struct {
 	Reason string
 }
 
+func fitsEntry(kept, key string, entry map[string]any) bool {
+	registration, _ := entry["registration"].(string)
+	hop, _ := entry["hop"].(string)
+	return FitsRegistration(kept, registration, key, hop)
+}
+
 // ApplyDeclaredPrefixes adds the declared full paths to the route nodes
 // (in place) and returns one use per declaration, in file order, and a
 // diagnostic per declaration that applies to nothing.
@@ -128,9 +134,9 @@ func ApplyDeclaredPrefixes(nodes []contract.Node, prefixes []config.RoutePrefix)
 		switch {
 		case len(hits) == 0:
 			use.Reason = PrefixNoHop
-		case hits[0].entry["registration"] != p.Registration:
+		case !fitsEntry(p.Registration, p.Hop, hits[0].entry):
 			use.Reason = PrefixChanged
-		case len(keysByRegistration[p.Registration]) > 1:
+		case len(keysByRegistration[fmt.Sprint(hits[0].entry["registration"])]) > 1:
 			use.Reason = PrefixAmbiguous
 		case hits[0].entry["value_covers"] == MountCoversNothing && p.Value != "/":
 			use.Reason = PrefixAddsNothing

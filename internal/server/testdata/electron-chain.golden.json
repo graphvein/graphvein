@@ -1,0 +1,405 @@
+{
+  "api_version": 0,
+  "caps": {
+    "depth": 10,
+    "fan_out": 200,
+    "members": 2000
+  },
+  "depth": 6,
+  "direction": "both",
+  "down": {
+    "caps": [],
+    "edges": [
+      {
+        "count": 1,
+        "dashed": false,
+        "evidence": [
+          {
+            "file": "src/main/index.ts",
+            "span": {
+              "end_column": 39,
+              "end_line": 14,
+              "start_column": 0,
+              "start_line": 14
+            }
+          }
+        ],
+        "from": "ipc_command:src/main/index.ts#HANDLE%20notes%3Aload",
+        "kind": "exposes_command",
+        "row": "CH5",
+        "tier": "fact",
+        "to": "function:src/main/notes.ts#loadNote",
+        "wording": "handled by"
+      },
+      {
+        "count": 1,
+        "dashed": false,
+        "evidence": [
+          {
+            "file": "src/main/notes.ts",
+            "span": {
+              "end_column": 22,
+              "end_line": 4,
+              "start_column": 9,
+              "start_line": 4
+            }
+          }
+        ],
+        "from": "function:src/main/notes.ts#loadNote",
+        "kind": "calls",
+        "row": "CH1",
+        "tier": "fact",
+        "to": "function:src/main/notes.ts#readStore",
+        "wording": "calls"
+      }
+    ],
+    "ends": [],
+    "hidden_test": 0,
+    "members": 2,
+    "not_followed": {},
+    "steps": [
+      {
+        "bounds": [],
+        "hidden_test": 0,
+        "map": {
+          "folded": 0,
+          "shown": [
+            "ipc_command:src/main/index.ts#HANDLE%20notes%3Aload"
+          ]
+        },
+        "members": [
+          {
+            "command": "notes:load",
+            "component": ".",
+            "file": "src/main/index.ts",
+            "id": "ipc_command:src/main/index.ts#HANDLE%20notes%3Aload",
+            "kind": "ipc_command",
+            "line": 14,
+            "name": "HANDLE notes:load",
+            "parents": [],
+            "qualified_name": "HANDLE notes:load",
+            "row": "",
+            "tier": "fact",
+            "tier_step": 0
+          }
+        ],
+        "step": 0
+      },
+      {
+        "bounds": [],
+        "hidden_test": 0,
+        "map": {
+          "folded": 0,
+          "shown": [
+            "function:src/main/notes.ts#loadNote"
+          ]
+        },
+        "members": [
+          {
+            "component": ".",
+            "file": "src/main/notes.ts",
+            "id": "function:src/main/notes.ts#loadNote",
+            "kind": "function",
+            "line": 3,
+            "name": "loadNote",
+            "parents": [
+              "ipc_command:src/main/index.ts#HANDLE%20notes%3Aload"
+            ],
+            "qualified_name": "loadNote",
+            "row": "CH5",
+            "tier": "fact",
+            "tier_step": 0
+          }
+        ],
+        "step": 1
+      },
+      {
+        "bounds": [],
+        "hidden_test": 0,
+        "map": {
+          "folded": 0,
+          "shown": [
+            "function:src/main/notes.ts#readStore"
+          ]
+        },
+        "members": [
+          {
+            "component": ".",
+            "file": "src/main/notes.ts",
+            "id": "function:src/main/notes.ts#readStore",
+            "kind": "function",
+            "line": 11,
+            "name": "readStore",
+            "parents": [
+              "function:src/main/notes.ts#loadNote"
+            ],
+            "qualified_name": "readStore",
+            "row": "CH1",
+            "tier": "fact",
+            "tier_step": 0
+          }
+        ],
+        "step": 2
+      }
+    ]
+  },
+  "index": {
+    "contract_version": 1,
+    "finished_at": "2026-11-03T14:32:05.123Z",
+    "indexer": {
+      "name": "graphvein",
+      "version": "extractors-73"
+    }
+  },
+  "map": {
+    "folded": 0,
+    "open_in_flow": false,
+    "per_step": 5,
+    "shown": 7,
+    "steps": 3,
+    "total": 40
+  },
+  "repository": "electron-app",
+  "scope": "production",
+  "start": {
+    "id": "ipc_command:src/main/index.ts#HANDLE%20notes%3Aload",
+    "kind": "ipc_command",
+    "level": "node"
+  },
+  "up": {
+    "caps": [],
+    "edges": [
+      {
+        "assumptions": [
+          {
+            "id": "electron_preload",
+            "text": "The link assumes that the page loads the preload script src/preload/index.ts, the only one that sets window.desktop."
+          }
+        ],
+        "count": 1,
+        "dashed": false,
+        "evidence": [
+          {
+            "file": "src/page/app.ts",
+            "span": {
+              "end_column": 54,
+              "end_line": 3,
+              "start_column": 30,
+              "start_line": 3
+            }
+          }
+        ],
+        "from": "ipc_command:src/main/index.ts#HANDLE%20notes%3Aload",
+        "kind": "invokes_command",
+        "row": "CH5",
+        "tier": "inferred 0.6",
+        "to": "ipc_call:src/page/app.ts#callLoad.INVOKE%20notes%3Aload",
+        "wording": "invoked by IPC call"
+      },
+      {
+        "assumptions": [
+          {
+            "id": "electron_preload",
+            "text": "The link assumes that the page loads the preload script src/preload/index.ts, the only one that sets window.desktop."
+          }
+        ],
+        "count": 1,
+        "dashed": false,
+        "evidence": [
+          {
+            "file": "src/page/panel.vue",
+            "span": {
+              "end_column": 43,
+              "end_line": 2,
+              "start_column": 19,
+              "start_line": 2
+            }
+          }
+        ],
+        "from": "ipc_command:src/main/index.ts#HANDLE%20notes%3Aload",
+        "kind": "invokes_command",
+        "row": "CH5",
+        "tier": "inferred 0.6",
+        "to": "ipc_call:src/page/panel.vue#INVOKE%20notes%3Aload",
+        "wording": "invoked by IPC call"
+      },
+      {
+        "count": 1,
+        "dashed": false,
+        "evidence": [
+          {
+            "file": "src/preload/index.ts",
+            "span": {
+              "end_column": 61,
+              "end_line": 9,
+              "start_column": 24,
+              "start_line": 9
+            }
+          }
+        ],
+        "from": "ipc_command:src/main/index.ts#HANDLE%20notes%3Aload",
+        "kind": "invokes_command",
+        "row": "CH5",
+        "tier": "fact",
+        "to": "ipc_call:src/preload/index.ts#INVOKE%20notes%3Aload",
+        "wording": "invoked by IPC call"
+      },
+      {
+        "count": 1,
+        "dashed": false,
+        "evidence": [
+          {
+            "file": "src/page/app.ts",
+            "span": {
+              "end_column": 54,
+              "end_line": 3,
+              "start_column": 30,
+              "start_line": 3
+            }
+          }
+        ],
+        "from": "ipc_call:src/page/app.ts#callLoad.INVOKE%20notes%3Aload",
+        "kind": "contains",
+        "row": "CH2",
+        "tier": "fact",
+        "to": "function:src/page/app.ts#callLoad",
+        "wording": "made in"
+      }
+    ],
+    "ends": [
+      {
+        "member": "function:src/page/app.ts#callLoad",
+        "row": "CH11",
+        "text": "? not modelled: no stored caller and no resolved bridge; JSX renders and passed callbacks are followed only where the tag or value resolves to this function, other dependency injection and dynamic calls are not modelled"
+      }
+    ],
+    "hidden_test": 0,
+    "members": 4,
+    "not_followed": {
+      "contains": 4
+    },
+    "steps": [
+      {
+        "bounds": [],
+        "hidden_test": 0,
+        "map": {
+          "folded": 0,
+          "shown": [
+            "ipc_command:src/main/index.ts#HANDLE%20notes%3Aload"
+          ]
+        },
+        "members": [
+          {
+            "command": "notes:load",
+            "component": ".",
+            "file": "src/main/index.ts",
+            "id": "ipc_command:src/main/index.ts#HANDLE%20notes%3Aload",
+            "kind": "ipc_command",
+            "line": 14,
+            "name": "HANDLE notes:load",
+            "parents": [],
+            "qualified_name": "HANDLE notes:load",
+            "row": "",
+            "tier": "fact",
+            "tier_step": 0
+          }
+        ],
+        "step": 0
+      },
+      {
+        "bounds": [],
+        "hidden_test": 0,
+        "map": {
+          "folded": 0,
+          "shown": [
+            "ipc_call:src/preload/index.ts#INVOKE%20notes%3Aload",
+            "ipc_call:src/page/app.ts#callLoad.INVOKE%20notes%3Aload",
+            "ipc_call:src/page/panel.vue#INVOKE%20notes%3Aload"
+          ]
+        },
+        "members": [
+          {
+            "command": "notes:load",
+            "component": ".",
+            "file": "src/preload/index.ts",
+            "id": "ipc_call:src/preload/index.ts#INVOKE%20notes%3Aload",
+            "kind": "ipc_call",
+            "line": 9,
+            "name": "INVOKE notes:load",
+            "parents": [
+              "ipc_command:src/main/index.ts#HANDLE%20notes%3Aload"
+            ],
+            "qualified_name": "INVOKE notes:load",
+            "row": "CH5",
+            "status": "linked",
+            "tier": "fact",
+            "tier_step": 0
+          },
+          {
+            "command": "notes:load",
+            "component": ".",
+            "file": "src/page/app.ts",
+            "id": "ipc_call:src/page/app.ts#callLoad.INVOKE%20notes%3Aload",
+            "kind": "ipc_call",
+            "line": 3,
+            "name": "INVOKE notes:load",
+            "parents": [
+              "ipc_command:src/main/index.ts#HANDLE%20notes%3Aload"
+            ],
+            "qualified_name": "callLoad.INVOKE notes:load",
+            "row": "CH5",
+            "status": "linked",
+            "tier": "inferred 0.6",
+            "tier_step": 1
+          },
+          {
+            "command": "notes:load",
+            "component": ".",
+            "file": "src/page/panel.vue",
+            "id": "ipc_call:src/page/panel.vue#INVOKE%20notes%3Aload",
+            "kind": "ipc_call",
+            "line": 2,
+            "name": "INVOKE notes:load",
+            "parents": [
+              "ipc_command:src/main/index.ts#HANDLE%20notes%3Aload"
+            ],
+            "qualified_name": "INVOKE notes:load",
+            "row": "CH5",
+            "status": "linked",
+            "tier": "inferred 0.6",
+            "tier_step": 1
+          }
+        ],
+        "step": 1
+      },
+      {
+        "bounds": [],
+        "hidden_test": 0,
+        "map": {
+          "folded": 0,
+          "shown": [
+            "function:src/page/app.ts#callLoad"
+          ]
+        },
+        "members": [
+          {
+            "component": ".",
+            "file": "src/page/app.ts",
+            "id": "function:src/page/app.ts#callLoad",
+            "kind": "function",
+            "line": 3,
+            "name": "callLoad",
+            "parents": [
+              "ipc_call:src/page/app.ts#callLoad.INVOKE%20notes%3Aload"
+            ],
+            "qualified_name": "callLoad",
+            "row": "CH2",
+            "tier": "inferred 0.6",
+            "tier_step": 1
+          }
+        ],
+        "step": 2
+      }
+    ]
+  }
+}

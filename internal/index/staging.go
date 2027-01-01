@@ -6,7 +6,6 @@ import (
 	"fmt"
 	"sync"
 
-	"github.com/graphvein/graphvein/internal/lang/facts"
 	"github.com/graphvein/graphvein/internal/lang/template"
 	"github.com/graphvein/graphvein/internal/scan"
 	"github.com/graphvein/graphvein/internal/secretmask"
@@ -36,7 +35,11 @@ var stageFacts = true
 
 // stagedVersion is the fact cache version a parsed file's entry is staged
 // under until it is promoted to version.
-func stagedVersion(version string) string { return version + "+staged" }
+//
+// It is as long as version: SQLite then changes the version in place when the
+// entry is promoted, where another length makes it write the whole row, its
+// facts included, a second time.
+func stagedVersion(version string) string { return "+" + version[1:] }
 
 // stagedEntry is one file's cache entry waiting to be encoded and saved.
 type stagedEntry struct {
@@ -48,14 +51,13 @@ type stagedEntry struct {
 // encodeFacts encodes a file's cache entry with every literal of its source
 // that may be a secret replaced by its position (ADR 0122).
 // secretmask.Restore turns it back with the same source. The entry point
-// payload of a Python file gets a row of its own (store.EntryCachePath),
-// and the file's row only says that there is one (splitPyFacts).
+// payload gets a row of its own (store.EntryCachePath), and the file's row only
+// says that there is one (split).
 func encodeFacts(path string, value any, source []byte) ([]store.FactCacheRow, error) {
 	paths := []string{path}
-	var payload *facts.PyEntry
-	if f, ok := value.(facts.Facts); ok && f.Python != nil && f.Python.Entry != nil {
-		payload = f.Python.Entry
-		value = splitFacts{Facts: f, Python: &splitPyFacts{PythonFacts: *f.Python, Entry: true}}
+	value, payload, err := split(value)
+	if err != nil {
+		return nil, err
 	}
 	data, err := json.Marshal(value)
 	if err != nil {
@@ -144,12 +146,10 @@ func (st *stager) finish() error {
 }
 
 // decodeStaged decodes one staged entry as the cache phase decodes a
-// replayed one, leaving its entry point payload undecoded (entryMark):
-// only the entry point passes read it, and entryCache.restore reads it
-// back from the staged row when a pass runs, as it does for a replayed
-// file from its cached row. A Python file's payload is in a row of its own
-// (splitMark), staged and promoted with the file's row and read by pyEntry. Nothing else is checked: the entry is what
-// this run's extraction encoded.
+// replayed one, without its entry point payload: that is in a row of its own
+// (splitMark), staged and promoted with the file's row, and only the entry
+// point passes read it (entryCache.restore, pyEntry). Nothing else is checked:
+// the entry is what this run's extraction encoded.
 func decodeStaged(f scan.File, data []byte) (out cacheDecoded) {
 	if len(data) == 0 {
 		out.invalid = fmt.Errorf("the staged facts of %s are missing", f.Record.Path)
@@ -170,6 +170,7 @@ func decodeStaged(f scan.File, data []byte) (out cacheDecoded) {
 		var lazy lazyCachedFacts
 		if err = json.Unmarshal(data, &lazy); err == nil {
 			payload := lazy.CachedFacts
+			payload.Facts.Routes, err = lazy.Routes.Read()
 			var tsEntry, goEntry bool
 			payload.Facts.TypeScript, tsEntry = lazy.TypeScript.plain()
 			payload.Facts.Go, goEntry = lazy.Go.plain()
@@ -179,6 +180,7 @@ func decodeStaged(f scan.File, data []byte) (out cacheDecoded) {
 		var lazy lazyFacts
 		if err = json.Unmarshal(data, &lazy); err == nil {
 			cached := lazy.Facts
+			cached.Routes, err = lazy.Routes.Read()
 			var tsEntry, goEntry, pyEntry, rsEntry bool
 			cached.TypeScript, tsEntry = lazy.TypeScript.plain()
 			cached.Go, goEntry = lazy.Go.plain()

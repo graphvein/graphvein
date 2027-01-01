@@ -352,7 +352,7 @@
     "finished_at": "2026-11-03T14:32:05.123Z",
     "indexer": {
       "name": "graphvein",
-      "version": "extractors-72"
+      "version": "extractors-73"
     }
   },
   "login_check": {
@@ -498,6 +498,96 @@
       "exact": true,
       "line": 16,
       "link": "vscode://file/{ROOT}/server/api.go:16:1"
+    },
+    "server/api.go:17": {
+      "column": 1,
+      "exact": true,
+      "line": 17,
+      "link": "vscode://file/{ROOT}/server/api.go:17:1"
+    },
+    "server/api.go:18": {
+      "column": 1,
+      "exact": true,
+      "line": 18,
+      "link": "vscode://file/{ROOT}/server/api.go:18:1"
+    },
+    "server/api.go:19": {
+      "column": 1,
+      "exact": true,
+      "line": 19,
+      "link": "vscode://file/{ROOT}/server/api.go:19:1"
+    },
+    "server/api.go:20": {
+      "column": 1,
+      "exact": true,
+      "line": 20,
+      "link": "vscode://file/{ROOT}/server/api.go:20:1"
+    },
+    "server/api.go:21": {
+      "column": 1,
+      "exact": true,
+      "line": 21,
+      "link": "vscode://file/{ROOT}/server/api.go:21:1"
+    },
+    "server/api.go:22": {
+      "column": 1,
+      "exact": true,
+      "line": 22,
+      "link": "vscode://file/{ROOT}/server/api.go:22:1"
+    },
+    "server/api.go:23": {
+      "column": 1,
+      "exact": true,
+      "line": 23,
+      "link": "vscode://file/{ROOT}/server/api.go:23:1"
+    },
+    "server/api.go:24": {
+      "column": 1,
+      "exact": true,
+      "line": 24,
+      "link": "vscode://file/{ROOT}/server/api.go:24:1"
+    },
+    "server/api.go:27": {
+      "column": 1,
+      "exact": true,
+      "line": 27,
+      "link": "vscode://file/{ROOT}/server/api.go:27:1"
+    },
+    "server/api.go:31": {
+      "column": 1,
+      "exact": true,
+      "line": 31,
+      "link": "vscode://file/{ROOT}/server/api.go:31:1"
+    },
+    "server/api.go:40": {
+      "column": 1,
+      "exact": true,
+      "line": 40,
+      "link": "vscode://file/{ROOT}/server/api.go:40:1"
+    },
+    "server/api.go:50": {
+      "column": 1,
+      "exact": true,
+      "line": 50,
+      "link": "vscode://file/{ROOT}/server/api.go:50:1"
+    },
+    "server/api.go:69": {
+      "column": 1,
+      "exact": true,
+      "line": 69,
+      "link": "vscode://file/{ROOT}/server/api.go:69:1"
+    },
+    "server/api.go:76": {
+      "column": 1,
+      "exact": true,
+      "line": 76,
+      "link": "vscode://file/{ROOT}/server/api.go:76:1"
+    },
+    "server/api_test.go:15": {
+      "column": 1,
+      "exact": true,
+      "line": 15,
+      "link": "vscode://file/{ROOT}/server/api_test.go:15:1"
     }
   },
   "shares_code": {

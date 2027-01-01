@@ -125,7 +125,7 @@ describe("Changes: item pane", () => {
     const pane = await screen.findByTestId("item-pane");
     const banner = await within(pane).findByTestId("unknown-now");
     expect(banner.textContent).toContain("It is not removed");
-    expect(within(pane).getByTestId("loc-head").textContent).toContain("state unknown in the head");
+    expect(within(pane).getByTestId("loc-head").textContent).toContain("not known in the newer index, whose file could not be read: not removed");
     expect(within(pane).getAllByTestId("change-chip")[0]?.textContent).toContain("can't be read any more");
   });
 
@@ -631,7 +631,9 @@ describe("Changes: one service", () => {
       expect(screen.getByTestId("summary-total").textContent).toBe(`2 of ${String(whole.summary.total)} changes`);
     });
     expect(window.location.hash).toContain("service=cart");
-    expect(calls.some((c) => c.startsWith("items:") && c.includes('"service":"cart"'))).toBe(true);
+    await waitFor(() => {
+      expect(calls.some((c) => c.startsWith("items:") && c.includes('"service":"cart"'))).toBe(true);
+    });
     expect(screen.getByTestId("compare-count").textContent).toBe(String(whole.summary.total));
     fireEvent.click(screen.getByRole("button", { name: "Show all services" }));
     await waitFor(() => {

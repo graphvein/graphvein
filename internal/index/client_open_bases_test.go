@@ -259,6 +259,9 @@ func openBaseConfidence(attrs map[string]any, c float64) float64 {
 	if slices.Contains(assumes, clients.AssumeOwnServer) {
 		c = min(c, clients.OwnServerBand())
 	}
+	if slices.Contains(assumes, clients.AssumeNextBase) {
+		c = min(c, 0.3)
+	}
 	if !slices.Contains(assumes, clients.AssumeOpenBase) {
 		return c
 	}

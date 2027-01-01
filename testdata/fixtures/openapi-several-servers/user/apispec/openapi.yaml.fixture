@@ -1,0 +1,5 @@
+openapi: 3.0.3
+info: {title: User, version: 1.0.0}
+paths:
+  /t212s/users:
+    get: {responses: {'200': {description: ok}}}

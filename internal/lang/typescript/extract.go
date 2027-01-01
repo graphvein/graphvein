@@ -6,6 +6,7 @@ import (
 	"fmt"
 	"maps"
 	"path"
+	"slices"
 	"sort"
 	"strings"
 	"unicode"
@@ -129,6 +130,12 @@ func Extract(file string, source []byte, root *parse.Node) Facts {
 	// calls are claim sites, not require_call forms.
 	reqSites := requireSites(file, root)
 	reqCalls := map[*parse.Node]bool{}
+	// The bodies of the functions that run at once (row CJ-E7) and their scopes.
+	atOnce, bodyScopes := map[*parse.Node]bool{}, map[*parse.Node]*lexScope{}
+	startsAt := map[int]*parse.Node{}
+	for _, b := range moduleBodies(root) {
+		atOnce[b.block], startsAt[int(b.function.Start)] = true, b.block
+	}
 	for _, site := range reqSites {
 		reqCalls[site.call] = true
 	}
@@ -177,6 +184,7 @@ func Extract(file string, source []byte, root *parse.Node) Facts {
 	declarations := map[string]int{}
 	// The bridge rows' syntax (T026 AG-B5, bridges_extract.go).
 	bc := newBridgeCollector(file, source)
+	var parents []parentSite
 	add := func(n *parse.Node, kind, name, q, ownerID string, exported, defaultExport bool, decorators []string) string {
 		location := span(n)
 		key := id(kind, file, q)
@@ -212,6 +220,113 @@ func Extract(file string, source []byte, root *parse.Node) Facts {
 		}
 		return identity
 	}
+	// What runs outside every function with a record of its own belongs to
+	// the exported constant or class being evaluated, else to the file
+	// (rows CW-3 to CW-5 of docs/lang/callers.md). inPlace is the innermost
+	// function without a record: a route written around it is the caller of
+	// what it runs (row CW-2).
+	holder, holderRow := "", ""
+	hold := func(identity, row string) func() {
+		outer, outerRow := holder, holderRow
+		holder, holderRow = identity, row
+		return func() { holder, holderRow = outer, outerRow }
+	}
+	var inPlace *parse.Node
+	inside := func(fn *parse.Node) func() {
+		outer := inPlace
+		inPlace = fn
+		return func() { inPlace = outer }
+	}
+	sourceOf := func(caller string) string {
+		switch {
+		case caller != "":
+			callerTag("CW-1")
+			return caller
+		case holder != "":
+			callerTag(holderRow)
+			return holder
+		}
+		callerTag("CW-5")
+		return fileID
+	}
+	// argumentsOf is the call of each argument list, holding the calls whose
+	// argument lists the visit is in.
+	argumentsOf := map[*parse.Node]int{}
+	var holding []*parse.Node
+	record := func(n *parse.Node, source, scope string) {
+		callee := n.Fields["function"]
+		if n.Kind == "new_expression" {
+			callee = n.Fields["constructor"]
+		}
+		call := Call{Source: source, Scope: scope, Span: span(n), New: n.Kind == "new_expression"}
+		if callee != nil && (callee.Kind == "identifier" || callee.Kind == "member_expression") {
+			call.Name = strings.ReplaceAll(callee.Text, "?.", ".")
+		}
+		if callee != nil && callee.Kind == "member_expression" {
+			call.StaticName = text(callee.Fields["property"])
+		}
+		if inPlace != nil {
+			call.FuncLine, call.FuncColumn = int(inPlace.Row)+1, int(inPlace.Column)
+		}
+		if args := n.Fields["arguments"]; args != nil {
+			argumentsOf[args] = len(out.Calls)
+		}
+		out.Calls = append(out.Calls, call)
+		sites = append(sites, callSite{index: len(out.Calls) - 1, scope: cur})
+	}
+	// markHolding marks the calls around a function without a record.
+	markHolding := func() {
+		for i := len(holding) - 1; i >= 0; i-- {
+			call := &out.Calls[argumentsOf[holding[i]]]
+			if call.ArgsLine > 0 {
+				return
+			}
+			call.ArgsLine, call.ArgsColumn = int(holding[i].Row)+1, int(holding[i].Column)
+		}
+	}
+	// unreadCalls counts the calls of code that no row reads (row CW-U).
+	var unreadCalls func(*parse.Node)
+	unreadCalls = func(n *parse.Node) {
+		if n == nil {
+			return
+		}
+		if n.Kind == "call_expression" && !awaitMisparse(n) || n.Kind == "new_expression" {
+			callerTag("CW-U")
+			out.CallsNotRead++
+		}
+		for _, c := range n.Children {
+			unreadCalls(c)
+		}
+	}
+	// plainCalls records the calls of a decorator or of a parameter's
+	// default value (rows CW-4 and CW-6). They are read for calls only: what
+	// a function or class in them calls is counted.
+	var plainCalls func(n *parse.Node, row, source, scope string)
+	plainCalls = func(n *parse.Node, row, source, scope string) {
+		if n == nil {
+			return
+		}
+		switch n.Kind {
+		case "arrow_function", "function_expression", "generator_function", "method_definition", "class":
+			unreadCalls(n)
+			return
+		case "type_annotation", "type_arguments":
+			return
+		case "call_expression", "new_expression":
+			if call := awaitedGenericCall(n); !awaitMisparse(call) {
+				callerTag(row)
+				record(call, source, scope)
+			}
+		}
+		for _, c := range n.Children {
+			plainCalls(c, row, source, scope)
+		}
+	}
+	// classExpressions are the class expressions with a record, by where
+	// they start: an export may hold one (row RQ-5).
+	classExpressions := map[int]string{}
+	// The decorators in front of an exported class, until it has a record.
+	var classDecorators []*parse.Node
 	var visit func(*parse.Node, string, string, string, bool, bool, []string)
 	objectMembers := map[*parse.Node]bool{}
 	// Only a declared variable establishes an object owner. Unbound literals
@@ -281,6 +396,9 @@ func Extract(file string, source []byte, root *parse.Node) Facts {
 				if class := staticBodies[n]; class != nil {
 					s.thisClass, s.thisSide = class, sideClass
 				}
+				if atOnce[n] {
+					bodyScopes[n] = s
+				}
 				defer enter(s)()
 			} else {
 				defer enter(newScope(cur, false))()
@@ -304,6 +422,13 @@ func Extract(file string, source []byte, root *parse.Node) Facts {
 			if !declares {
 				// `for (x of xs)` writes x (TSX-19).
 				write(n.Fields["left"])
+			}
+		case "public_field_definition", "field_definition":
+			if cur.classQ != "" {
+				s := newScope(cur, true)
+				s.this, s.class, s.classQ, s.static = thisField, cur.thisClass, cur.classQ, hasToken(n, "static")
+				s.thisClass, s.thisSide = cur.thisClass, cur.thisSide
+				defer enter(s)()
 			}
 		case "catch_clause":
 			s := newScope(cur, false)
@@ -364,6 +489,7 @@ func Extract(file string, source []byte, root *parse.Node) Facts {
 			for _, c := range n.Children {
 				if c.Kind == "decorator" {
 					decorators = append(decorators, c.Text)
+					classDecorators = append(classDecorators, c)
 				}
 			}
 			def := false
@@ -519,6 +645,7 @@ func Extract(file string, source []byte, root *parse.Node) Facts {
 			}
 			structureTag("D")
 			unread(&out, unreadNamespaceMember, 1)
+			unreadCalls(n)
 			return
 		case "ambient_declaration":
 			for _, c := range n.Children {
@@ -552,6 +679,7 @@ func Extract(file string, source []byte, root *parse.Node) Facts {
 			name := text(n.Fields["name"])
 			if name == "" {
 				if !defaultExport {
+					unreadCalls(n)
 					return
 				}
 				name = "default.class"
@@ -584,17 +712,24 @@ func Extract(file string, source []byte, root *parse.Node) Facts {
 			q = out.Nodes[len(out.Nodes)-1].QualifiedName
 			if kind == "enum" {
 				cur.bind(name, binding{kind: bindOpaque, decl: n, row: "TSX-12"})
+				unreadCalls(n)
+			}
+			if n.Kind == "class" {
+				classExpressions[int(n.Start)] = q
 			}
 			if kind == "class" {
 				ownMethods(n.Fields["body"], n, memberOf, methodOf)
 			}
 			if kind == "class" {
+				if parent := parentClass(n); parent != nil {
+					parents = append(parents, parentSite{node: len(out.Nodes) - 1, class: parent, scope: cur})
+				}
 				s := newScope(cur, false)
 				s.this = thisOther
 				// `this` in a field initializer is the instance (the class
 				// for a static field): member writes there reach the class
 				// on either side (TSX-25).
-				s.thisClass, s.thisSide = n, sideBoth
+				s.thisClass, s.thisSide, s.classQ = n, sideBoth, q
 				if name != "default.class" {
 					own := binding{kind: bindNamed, q: q, decl: n, row: "TSX-7"}
 					if n.Kind != "class" {
@@ -606,9 +741,21 @@ func Extract(file string, source []byte, root *parse.Node) Facts {
 					own.constant = true
 					s.bind(name, own)
 				}
+				source := caller
+				if source == "" {
+					source = identity
+				}
+				for _, c := range classDecorators {
+					plainCalls(c, "CW-4", source, owner)
+				}
+				classDecorators = nil
+				for _, c := range n.Children {
+					if c.Kind == "decorator" {
+						plainCalls(c, "CW-4", source, owner)
+					}
+				}
 				defer enter(s)()
-			}
-			if kind == "class" {
+				defer hold(identity, "CW-4")()
 				for _, c := range n.Children {
 					if c.Kind != "decorator" {
 						visit(c, q, identity, caller, false, false, nil)
@@ -634,10 +781,12 @@ func Extract(file string, source []byte, root *parse.Node) Facts {
 					if body := n.Fields["body"]; body != nil && body.Kind == "statement_block" {
 						bodies[body] = thisNone
 					}
-					restore := enter(s)
+					markHolding()
+					restore, leave := enter(s), inside(n)
 					for _, c := range n.Children {
 						visit(c, owner, ownerID, caller, false, false, nil)
 					}
+					leave()
 					restore()
 					bc.popFrame()
 					return
@@ -719,8 +868,10 @@ func Extract(file string, source []byte, root *parse.Node) Facts {
 			if body := n.Fields["body"]; body != nil && body.Kind == "statement_block" {
 				bodies[body] = thisNone
 			}
-			restore := enter(s)
+			restore, leave := enter(s), inside(nil)
+			plainCalls(n.Fields["parameters"], "CW-6", identity, q)
 			visit(n.Fields["body"], q, identity, identity, false, false, nil)
+			leave()
 			restore()
 			return
 		case "lexical_declaration", "variable_declaration":
@@ -755,6 +906,7 @@ func Extract(file string, source []byte, root *parse.Node) Facts {
 					// PS-S3-3: tree-sitter read `=> tag<T>`...`` as a call
 					// of the arrow function; the declarator claims nothing.
 					unread(&out, unreadMisparse, 1)
+					unreadCalls(value)
 					continue
 				}
 				if value != nil && (value.Kind == "arrow_function" || value.Kind == "function_expression" || value.Kind == "generator_function") {
@@ -775,12 +927,14 @@ func Extract(file string, source []byte, root *parse.Node) Facts {
 					visit(&clone, owner, ownerID, caller, exported, defaultExport, decorators)
 				} else {
 					variableID := ""
+					release := func() {}
 					if exported && c.Fields["name"] != nil && c.Fields["name"].Kind != "identifier" {
 						// PS-S3-9: a binding pattern names no variable.
 						unread(&out, unreadBindingPattern, 1)
 					} else if exported {
 						structureTag("TS-D11")
 						variableID = add(c, "variable", name, join(owner, name), ownerID, true, false, decorators)
+						release = hold(variableID, "CW-3")
 					}
 					if value != nil && value.Kind == "object" && c.Fields["name"].Kind == "identifier" {
 						q := join(owner, name)
@@ -795,9 +949,15 @@ func Extract(file string, source []byte, root *parse.Node) Facts {
 					} else {
 						visit(value, owner, ownerID, caller, false, false, nil)
 					}
+					release()
 				}
 			}
 			return
+		case "arguments":
+			if _, ok := argumentsOf[n]; ok {
+				holding = append(holding, n)
+				defer func() { holding = holding[:len(holding)-1] }()
+			}
 		case "call_expression":
 			// call is n, or the corrected call of `await f<T>(x)`; the
 			// tree's children are still visited below as they are.
@@ -806,6 +966,7 @@ func Extract(file string, source []byte, root *parse.Node) Facts {
 				switch {
 				case callee.Kind == "arrow_function":
 					unread(&out, unreadMisparse, 1)
+					unreadCalls(n)
 					return
 				case awaitMisparse(call):
 					// tree-sitter-javascript reads `await (x)` as a call of a
@@ -832,21 +993,11 @@ func Extract(file string, source []byte, root *parse.Node) Facts {
 			if !awaitMisparse(call) {
 				bc.call(n, owner, caller)
 			}
-			if caller != "" && !awaitMisparse(call) {
-				callee := call.Fields["function"]
-				name := text(callee)
-				staticName := ""
-				if callee != nil && callee.Kind == "member_expression" {
-					staticName = text(callee.Fields["property"])
-				}
-				if callee != nil && (callee.Kind == "identifier" || callee.Kind == "member_expression") {
-					name = strings.ReplaceAll(name, "?.", ".")
-				} else {
-					name = ""
-				}
-				out.Calls = append(out.Calls, Call{StaticName: staticName, Source: caller, Scope: owner, Name: name, Span: span(call)})
-				sites = append(sites, callSite{index: len(out.Calls) - 1, scope: cur})
+			if !awaitMisparse(call) {
+				record(call, sourceOf(caller), owner)
 			}
+		case "new_expression":
+			record(n, sourceOf(caller), owner)
 		}
 		var pendingDecorators []string
 		var firstDecorator *parse.Node
@@ -856,6 +1007,7 @@ func Extract(file string, source []byte, root *parse.Node) Facts {
 					firstDecorator = c
 				}
 				pendingDecorators = append(pendingDecorators, c.Text)
+				plainCalls(c, "CW-4", sourceOf(caller), owner)
 				continue
 			}
 			if c.Kind == "comment" && firstDecorator != nil {
@@ -913,11 +1065,17 @@ func Extract(file string, source []byte, root *parse.Node) Facts {
 		unread(&out, unreadRequireCall, len(reqSites))
 		reqSites = nil
 	}
-	requireRefs := bindRequires(reqSites, moduleScope)
+	requireRefs := bindRequires(reqSites, moduleScope, bodyScopes)
 	markWrites(writes, evals, constDecls)
 	written := resolveMemberWrites(propertyWrites, aliases)
 	checkCalls(out.Calls, sites, fileSymbols{symbols: symbols, methods: methods, repeated: repeated}, members, written)
 	out.MemberWrittenNames = written.names()
+	for _, p := range parents {
+		if name := p.name(); name != "" {
+			callerTag("NX-4")
+			out.Nodes[p.node].Attributes[facts.ParentConstructor] = name
+		}
+	}
 	for alias, identity := range out.Exports {
 		if strings.HasPrefix(identity, "local:") {
 			delete(out.Exports, alias)
@@ -936,6 +1094,13 @@ func Extract(file string, source []byte, root *parse.Node) Facts {
 		out.TypeScript.Bridges = syn
 	}
 	extractRoutes(file, source, root, &out)
+	// exportScope is the scope that the exports are written in.
+	exportScope := func() *lexScope {
+		if out.Routes.CommonJS == nil || out.Routes.CommonJS.Scope == 0 {
+			return moduleScope
+		}
+		return bodyScopes[startsAt[out.Routes.Scopes[out.Routes.CommonJS.Scope].Start]]
+	}
 	if len(reqSites) > 0 {
 		if out.TypeScript == nil {
 			out.TypeScript = &facts.TypeScriptFacts{}
@@ -949,10 +1114,10 @@ func Extract(file string, source []byte, root *parse.Node) Facts {
 			out.TypeScript.Requires = append(out.TypeScript.Requires, imp)
 		}
 		if out.Routes != nil {
-			out.TypeScript.CommonJS = commonJSBindings(out.Routes.CommonJS, moduleScope, requireRefs)
+			out.TypeScript.CommonJS = commonJSBindings(out.Routes.CommonJS, exportScope(), requireRefs, classExpressions)
 		}
 	} else if ext := path.Ext(file); out.Routes != nil && out.Routes.CommonJS != nil && (ext == ".js" || ext == ".cjs") {
-		if cj := commonJSBindings(out.Routes.CommonJS, moduleScope, nil); cj != nil {
+		if cj := commonJSBindings(out.Routes.CommonJS, exportScope(), nil, classExpressions); cj != nil {
 			if out.TypeScript == nil {
 				out.TypeScript = &facts.TypeScriptFacts{}
 			}
@@ -966,7 +1131,7 @@ func Extract(file string, source []byte, root *parse.Node) Facts {
 		out.TypeScript.ExportWrites, out.TypeScript.ExportLoads = writes, loads
 	}
 	if bytes.Contains(source, []byte("module-alias")) {
-		if regs := aliasRegistrations(file, root, reqSites, moduleScope); len(regs) > 0 {
+		if regs := aliasRegistrations(file, root, slices.DeleteFunc(slices.Clone(reqSites), func(s requireSite) bool { return s.body != nil }), moduleScope); len(regs) > 0 {
 			if out.TypeScript == nil {
 				out.TypeScript = &facts.TypeScriptFacts{}
 			}
@@ -1253,6 +1418,9 @@ func LinkWithResolver(files map[string]Facts, resolver *ModuleResolver) ([]contr
 				for local := range imp.Bindings {
 					externalBindings[local] = true
 				}
+			case resolution.Asset:
+				// Row TS-I8: on disk, and no node stands for it.
+				structureTag("TS-I8")
 			default:
 				// Row TS-I7.
 				structureTag("TS-I7")
@@ -1265,7 +1433,7 @@ func LinkWithResolver(files map[string]Facts, resolver *ModuleResolver) ([]contr
 			for _, imp := range f.TypeScript.Requires {
 				resolution := resolver.ResolveRequire(file, imp.Module, imp.Span.StartLine)
 				bound := resolver
-				if built := resolver.Built(); built != nil && (resolution.Refusal == unreadWorkspaceEntry || resolution.Refusal == unreadRequireUnscanned) {
+				if built := resolver.Built(); built != nil && (resolution.Refusal == unreadWorkspaceEntry || resolution.Refusal == unreadRequireUnscanned || resolution.NotFound()) {
 					if v := built.ResolveRequire(file, imp.Module, imp.Span.StartLine); v.Build != nil {
 						resolution, bound = v, built
 					} else {
@@ -1329,13 +1497,21 @@ func LinkWithResolver(files map[string]Facts, resolver *ModuleResolver) ([]contr
 		// includes await in the ordinary call span but not the client span.
 		usedSites := map[contract.Span]bool{}
 		var tree *symbolTree
+		var classes map[string]string
 		for _, call := range f.Calls {
 			site, hasSite := staticSites[callEnd{call.Span.EndLine, call.Span.EndColumn}]
 			if hasSite {
 				usedSites[site.Span] = true
 			}
 			target, through := "", ExportBinding{}
-			if !call.Shadowed && call.Lexical != "" {
+			if call.New {
+				if classes == nil {
+					classes = constructible(f)
+				}
+				if target, through = newTarget(call, classes, bindings, resolver, files); through.External {
+					externalBindings[strings.Split(call.Name, ".")[0]] = true
+				}
+			} else if !call.Shadowed && call.Lexical != "" {
 				// The call's lexical binding is this declaration, although
 				// the qualified-name lookup below would pick another one
 				// (row TSX-22).
@@ -1387,11 +1563,11 @@ func LinkWithResolver(files map[string]Facts, resolver *ModuleResolver) ([]contr
 			}
 			if target != "" {
 				kind, _, _, _ := contract.ParseIdentity(target)
-				if kind != "function" && kind != "method" {
+				if kind != "function" && kind != "method" && !(call.New && kind == "class") {
 					target = ""
 				}
 			}
-			if target == "" && site.Expression.Object != nil && !call.MemberWritten && !unknownWritten(f.MemberWrittenNames, *site.Expression.Object) {
+			if target == "" && !call.New && site.Expression.Object != nil && !call.MemberWritten && !unknownWritten(f.MemberWrittenNames, *site.Expression.Object) {
 				// A member the file writes stays unresolved (rows TSX-25,
 				// TSX-26), also when the binding model left the call to
 				// this resolver.
@@ -1403,7 +1579,7 @@ func LinkWithResolver(files map[string]Facts, resolver *ModuleResolver) ([]contr
 			}
 			if target == "" {
 				base := strings.Split(call.Name, ".")[0]
-				if !call.Shadowed && (externalBindings[base] || facts.Builtin(base, "console JSON Math Object Array Promise String Number Boolean Date RegExp Map Set WeakMap WeakSet Symbol BigInt Intl fetch parseInt parseFloat isNaN isFinite setTimeout setInterval clearTimeout clearInterval queueMicrotask")) {
+				if !call.Shadowed && (externalBindings[base] || call.New && facts.Builtin(call.Name, constructorGlobals) || facts.Builtin(base, "require console JSON Math Object Array Promise String Number Boolean Date RegExp Map Set WeakMap WeakSet Symbol BigInt Intl fetch parseInt parseFloat isNaN isFinite setTimeout setInterval clearTimeout clearInterval queueMicrotask")) {
 					external++
 				} else {
 					unknown++
@@ -1472,6 +1648,123 @@ func LinkWithResolver(files map[string]Facts, resolver *ModuleResolver) ([]contr
 	sort.Slice(nodes, func(i, j int) bool { return nodes[i].Identity < nodes[j].Identity })
 	return nodes, edges, diagnostics
 }
+
+// constructible maps the qualified names of the file's classes and functions
+// to their identities: what `new X()` may name (rows NX-1 and NX-3).
+func constructible(f Facts) map[string]string {
+	out := map[string]string{}
+	for _, n := range f.Nodes {
+		if n.Kind == "class" || n.Kind == "function" {
+			out[n.QualifiedName] = n.Identity
+		}
+	}
+	return out
+}
+
+// newTarget is the class, or the function used as a constructor, that
+// `new X()` or `new ns.X()` names: the declaration the file binds the name to
+// (rows NX-1 and NX-3), else what its import exports (row NX-2).
+func newTarget(call Call, classes map[string]string, bindings map[string]ExportBinding, resolver *ModuleResolver, files map[string]Facts) (string, ExportBinding) {
+	if call.Shadowed || call.Name == "" {
+		callerTag("NX-U")
+		return "", ExportBinding{}
+	}
+	if call.Lexical != "" {
+		target := classes[call.Lexical]
+		if kind, _, _, _ := contract.ParseIdentity(target); kind == "class" {
+			callerTag("NX-1")
+		} else if kind == "function" {
+			callerTag("NX-3")
+		}
+		return target, ExportBinding{}
+	}
+	base, member, _ := strings.Cut(call.Name, ".")
+	binding := bindings[base]
+	if member != "" {
+		members := resolver
+		if built := resolver.Built(); built != nil && binding.Aliased && binding.Namespace && !binding.CommonJS {
+			members = built
+		}
+		binding = members.Member(binding, member)
+	}
+	kind, file, q, _ := contract.ParseIdentity(binding.Identity)
+	if kind == "interface" || kind == "type_alias" {
+		// A class and an interface of one name merge: `new` reads the class.
+		binding.Identity = ""
+		for _, n := range files[file].Nodes {
+			if n.Kind == "class" && n.QualifiedName == q {
+				binding.Identity, kind = n.Identity, "class"
+			}
+		}
+	}
+	if kind != "class" && kind != "function" {
+		callerTag("NX-U")
+		return "", binding
+	}
+	callerTag("NX-2")
+	return binding.Identity, binding
+}
+
+// parentSite is the `extends` clause of a class: the class node's index, the
+// expression, and the scope it is read in.
+type parentSite struct {
+	node  int
+	class *parse.Node
+	scope *lexScope
+}
+
+// parentClass is the expression after `extends`, nil when a class has none.
+func parentClass(n *parse.Node) *parse.Node {
+	for _, h := range n.Children {
+		if h.Kind != "class_heritage" {
+			continue
+		}
+		clause := h
+		for _, c := range h.Children {
+			if c.Kind == "extends_clause" {
+				clause = c
+			}
+		}
+		if v := clause.Fields["value"]; v != nil {
+			return v
+		}
+		for _, c := range clause.Children {
+			if c.Kind != "comment" && c.Kind != "implements_clause" {
+				return c
+			}
+		}
+	}
+	return nil
+}
+
+// name is what the class extends, "" for a built-in class, whose constructor
+// is no code of the repository.
+func (p parentSite) name() string {
+	switch p.class.Kind {
+	case "identifier":
+		for s := p.scope; s != nil; s = s.parent {
+			if _, bound := s.names[p.class.Text]; bound {
+				return p.class.Text
+			}
+		}
+		if facts.Builtin(p.class.Text, constructorGlobals) || facts.Builtin(p.class.Text, constructorBuiltins) {
+			return ""
+		}
+		return p.class.Text
+	case "member_expression":
+		return strings.Join(strings.Fields(p.class.Text), "")
+	}
+	return "an expression"
+}
+
+// constructorBuiltins are the built-in classes that a call recognizes by the
+// name before its first dot.
+const constructorBuiltins = "Object Array Promise String Number Boolean Date RegExp Map Set WeakMap WeakSet"
+
+// constructorGlobals are the constructors that Node.js and browsers define
+// for every module: `new X()` of one that the file does not bind goes to code
+// outside the repository.
+const constructorGlobals = "AbortController AggregateError ArrayBuffer AudioContext BigInt64Array BigUint64Array Blob BroadcastChannel CompressionStream CustomEvent DOMException DOMParser DataTransfer DataView DecompressionStream Error EvalError Event EventSource EventTarget File FileReader FinalizationRegistry Float32Array Float64Array FormData Function Headers Image ImageData Int16Array Int32Array Int8Array IntersectionObserver KeyboardEvent MediaRecorder MediaStream MessageChannel MouseEvent MutationObserver Notification OffscreenCanvas Option Path2D PerformanceObserver PointerEvent Proxy RangeError ReadableStream ReferenceError Request ResizeObserver Response SharedArrayBuffer SharedWorker SyntaxError TextDecoder TextDecoderStream TextEncoder TextEncoderStream TransformStream TypeError URIError URL URLSearchParams Uint16Array Uint32Array Uint8Array Uint8ClampedArray WeakRef WebSocket Worker WritableStream XMLHttpRequest XMLSerializer"
 
 // boundNames returns the names a declarator's name binds: the identifier
 // itself, or every identifier of a destructuring pattern (array and object

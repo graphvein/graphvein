@@ -329,7 +329,7 @@
           ],
           "resolution": "literal",
           "route": "route:src/main/java/com/example/shop/OrderController.java#GET%20%2Forders",
-          "rule": "Spring MVC routes, SM rows (ADR 0118)",
+          "rule": "Spring MVC routes",
           "shape": {
             "depth_cap": [],
             "depth_limit": 6,
@@ -547,7 +547,7 @@
           ],
           "resolution": "literal",
           "route": "route:src/main/java/com/example/shop/OrderController.java#POST%20%2Forders",
-          "rule": "Spring MVC routes, SM rows (ADR 0118)",
+          "rule": "Spring MVC routes",
           "shape": {
             "depth_cap": [],
             "depth_limit": 6,
@@ -912,7 +912,7 @@
           ],
           "resolution": "literal",
           "route": "route:src/main/java/com/example/shop/OrderController.java#GET%20%2Forders%2Fany",
-          "rule": "Spring MVC routes, SM rows (ADR 0118)",
+          "rule": "Spring MVC routes",
           "shape": {
             "depth_cap": [],
             "depth_limit": 6,
@@ -1095,7 +1095,7 @@
           ],
           "resolution": "literal",
           "route": "route:src/main/java/com/example/shop/OrderController.java#POST%20%2Forders%2Fcreated",
-          "rule": "Spring MVC routes, SM rows (ADR 0118)",
+          "rule": "Spring MVC routes",
           "shape": {
             "depth_cap": [],
             "depth_limit": 6,
@@ -1312,7 +1312,7 @@
           ],
           "resolution": "literal",
           "route": "route:src/main/java/com/example/shop/OrderController.java#GET%20%2Forders%2Fcustom",
-          "rule": "Spring MVC routes, SM rows (ADR 0118)",
+          "rule": "Spring MVC routes",
           "shape": {
             "depth_cap": [],
             "depth_limit": 6,
@@ -1474,7 +1474,7 @@
           ],
           "resolution": "literal",
           "route": "route:src/main/java/com/example/shop/OrderController.java#POST%20%2Forders%2Fentity",
-          "rule": "Spring MVC routes, SM rows (ADR 0118)",
+          "rule": "Spring MVC routes",
           "shape": {
             "depth_cap": [],
             "depth_limit": 6,
@@ -1608,7 +1608,7 @@
           ],
           "resolution": "literal",
           "route": "route:src/main/java/com/example/shop/OrderController.java#GET%20%2Forders%2Fexport",
-          "rule": "Spring MVC routes, SM rows (ADR 0118)",
+          "rule": "Spring MVC routes",
           "shape": {
             "depth_cap": [],
             "depth_limit": 6,
@@ -1764,7 +1764,7 @@
           ],
           "resolution": "literal",
           "route": "route:src/main/java/com/example/shop/OrderController.java#POST%20%2Forders%2Ffile",
-          "rule": "Spring MVC routes, SM rows (ADR 0118)",
+          "rule": "Spring MVC routes",
           "shape": {
             "depth_cap": [],
             "depth_limit": 6,
@@ -1971,7 +1971,7 @@
           ],
           "resolution": "literal",
           "route": "route:src/main/java/com/example/shop/OrderController.java#POST%20%2Forders%2Fimplicit",
-          "rule": "Spring MVC routes, SM rows (ADR 0118)",
+          "rule": "Spring MVC routes",
           "shape": {
             "depth_cap": [],
             "depth_limit": 6,
@@ -2124,7 +2124,7 @@
           ],
           "resolution": "literal",
           "route": "route:src/main/java/com/example/shop/OrderController.java#GET%20%2Forders%2Finherited",
-          "rule": "Spring MVC routes, SM rows (ADR 0118)",
+          "rule": "Spring MVC routes",
           "shape": {
             "depth_cap": [],
             "depth_limit": 6,
@@ -2260,7 +2260,7 @@
           ],
           "resolution": "literal",
           "route": "route:src/main/java/com/example/shop/OrderController.java#GET%20%2Forders%2Flookup",
-          "rule": "Spring MVC routes, SM rows (ADR 0118)",
+          "rule": "Spring MVC routes",
           "shape": {
             "depth_cap": [],
             "depth_limit": 6,
@@ -2399,7 +2399,7 @@
           ],
           "resolution": "literal",
           "route": "route:src/main/java/com/example/shop/OrderController.java#GET%20%2Forders%2Fmaybe",
-          "rule": "Spring MVC routes, SM rows (ADR 0118)",
+          "rule": "Spring MVC routes",
           "shape": {
             "depth_cap": [],
             "depth_limit": 6,
@@ -2582,7 +2582,7 @@
           ],
           "resolution": "literal",
           "route": "route:src/main/java/com/example/shop/OrderController.java#POST%20%2Forders%2Fnew",
-          "rule": "Spring MVC routes, SM rows (ADR 0118)",
+          "rule": "Spring MVC routes",
           "shape": {
             "depth_cap": [],
             "depth_limit": 6,
@@ -2854,7 +2854,7 @@
           ],
           "resolution": "literal",
           "route": "route:src/main/java/com/example/shop/OrderController.java#POST%20%2Forders%2Fpoint",
-          "rule": "Spring MVC routes, SM rows (ADR 0118)",
+          "rule": "Spring MVC routes",
           "shape": {
             "depth_cap": [],
             "depth_limit": 6,
@@ -3003,7 +3003,7 @@
           ],
           "resolution": "literal",
           "route": "route:src/main/java/com/example/shop/OrderController.java#GET%20%2Forders%2Fprice",
-          "rule": "Spring MVC routes, SM rows (ADR 0118)",
+          "rule": "Spring MVC routes",
           "shape": {
             "depth_cap": [],
             "depth_limit": 6,
@@ -3153,7 +3153,7 @@
           ],
           "resolution": "literal",
           "route": "route:src/main/java/com/example/shop/OrderController.java#GET%20%2Forders%2Fprimitive",
-          "rule": "Spring MVC routes, SM rows (ADR 0118)",
+          "rule": "Spring MVC routes",
           "shape": {
             "depth_cap": [],
             "depth_limit": 6,
@@ -3302,7 +3302,7 @@
           ],
           "resolution": "literal",
           "route": "route:src/main/java/com/example/shop/OrderController.java#POST%20%2Forders%2Fraw",
-          "rule": "Spring MVC routes, SM rows (ADR 0118)",
+          "rule": "Spring MVC routes",
           "shape": {
             "depth_cap": [],
             "depth_limit": 6,
@@ -3558,7 +3558,7 @@
           ],
           "resolution": "literal",
           "route": "route:src/main/java/com/example/shop/OrderController.java#GET%20%2Forders%2Fsearch",
-          "rule": "Spring MVC routes, SM rows (ADR 0118)",
+          "rule": "Spring MVC routes",
           "shape": {
             "depth_cap": [],
             "depth_limit": 6,
@@ -3775,7 +3775,7 @@
           ],
           "resolution": "literal",
           "route": "route:src/main/java/com/example/shop/OrderController.java#GET%20%2Forders%2Fservlet",
-          "rule": "Spring MVC routes, SM rows (ADR 0118)",
+          "rule": "Spring MVC routes",
           "shape": {
             "depth_cap": [],
             "depth_limit": 6,
@@ -3940,7 +3940,7 @@
           ],
           "resolution": "literal",
           "route": "route:src/main/java/com/example/shop/OrderController.java#GET%20%2Forders%2Fstatus",
-          "rule": "Spring MVC routes, SM rows (ADR 0118)",
+          "rule": "Spring MVC routes",
           "shape": {
             "depth_cap": [],
             "depth_limit": 6,
@@ -4079,7 +4079,7 @@
           ],
           "resolution": "literal",
           "route": "route:src/main/java/com/example/shop/OrderController.java#GET%20%2Forders%2Fteams%2F%7Bteam%7D%2Fmembers",
-          "rule": "Spring MVC routes, SM rows (ADR 0118)",
+          "rule": "Spring MVC routes",
           "shape": {
             "depth_cap": [],
             "depth_limit": 6,
@@ -4224,7 +4224,7 @@
           ],
           "resolution": "literal",
           "route": "route:src/main/java/com/example/shop/OrderController.java#GET%20%2Forders%2Fwild",
-          "rule": "Spring MVC routes, SM rows (ADR 0118)",
+          "rule": "Spring MVC routes",
           "shape": {
             "depth_cap": [],
             "depth_limit": 6,
@@ -4397,7 +4397,7 @@
           ],
           "resolution": "literal",
           "route": "route:src/main/java/com/example/shop/OrderController.java#DELETE%20%2Forders%2F%7Bid%7D",
-          "rule": "Spring MVC routes, SM rows (ADR 0118)",
+          "rule": "Spring MVC routes",
           "shape": {
             "depth_cap": [],
             "depth_limit": 6,
@@ -4574,7 +4574,7 @@
           ],
           "resolution": "literal",
           "route": "route:src/main/java/com/example/shop/OrderController.java#GET%20%2Forders%2F%7Bid%7D",
-          "rule": "Spring MVC routes, SM rows (ADR 0118)",
+          "rule": "Spring MVC routes",
           "shape": {
             "depth_cap": [],
             "depth_limit": 6,
@@ -4874,7 +4874,7 @@
           ],
           "resolution": "literal",
           "route": "route:src/main/java/com/example/shop/OrderController.java#PUT%20%2Forders%2F%7Bid%7D",
-          "rule": "Spring MVC routes, SM rows (ADR 0118)",
+          "rule": "Spring MVC routes",
           "shape": {
             "depth_cap": [],
             "depth_limit": 6,

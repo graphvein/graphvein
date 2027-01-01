@@ -68,6 +68,11 @@ describe("FilePanel", () => {
     });
   });
 
+  it("says in its head that Graphvein hides passwords, when a line has one", async () => {
+    render(show({ ...target, line: 1, mark: null, found: false }, () => Promise.resolve(parseSource(sourceBody({ hidden: true })))));
+    expect((await screen.findByTestId("panel-hidden")).getAttribute("aria-label")).toBe("Graphvein hides passwords and tokens");
+  });
+
   it("says why it shows no file", async () => {
     const { rerender } = render(show(null, serve(1, [])));
     expect(screen.getByTestId("panel-message").textContent).toBe("Select a row to see its file.");

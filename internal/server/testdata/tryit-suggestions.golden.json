@@ -28,28 +28,20 @@
       "url": "http://127.0.0.1:8004"
     },
     {
-      "file": "docker-compose.yml",
-      "line": 2,
-      "reason": "Traefik router api of Compose service api matches Host(`api.example.test`)",
-      "row": "TI-32",
-      "source_kind": "traefik_router",
-      "url": "https://api.example.test"
-    },
-    {
-      "file": "openapi.yaml",
-      "line": 1,
-      "reason": "a server URL of the committed API spec openapi.yaml",
-      "row": "TI-33",
-      "source_kind": "openapi_server",
-      "url": "https://api.example.test/v1"
-    },
-    {
       "file": "server.ts",
       "line": 11,
       "reason": "listen(3000) in server.ts",
       "row": "TI-36",
       "source_kind": "listen_call",
       "url": "http://127.0.0.1:3000"
+    },
+    {
+      "file": "Procfile",
+      "line": 1,
+      "reason": "a Procfile process listens on port 5000",
+      "row": "TI-40",
+      "source_kind": "procfile",
+      "url": "http://127.0.0.1:5000"
     },
     {
       "file": "api/main.py",
@@ -68,6 +60,22 @@
       "url": "http://127.0.0.1:8080"
     },
     {
+      "file": "docker-compose.yml",
+      "line": 2,
+      "reason": "Traefik router api of Compose service api matches Host(`api.example.test`)",
+      "row": "TI-32",
+      "source_kind": "traefik_router",
+      "url": "https://api.example.test"
+    },
+    {
+      "file": "openapi.yaml",
+      "line": 1,
+      "reason": "a server URL of the committed API spec openapi.yaml",
+      "row": "TI-33",
+      "source_kind": "openapi_server",
+      "url": "https://api.example.test/v1"
+    },
+    {
       "file": "package.json",
       "line": 4,
       "reason": "package.json script \"dev\" passes port 4000",
@@ -76,35 +84,11 @@
       "url": "http://127.0.0.1:4000"
     },
     {
-      "file": "Procfile",
-      "line": 1,
-      "reason": "a Procfile process listens on port 5000",
-      "row": "TI-40",
-      "source_kind": "procfile",
-      "url": "http://127.0.0.1:5000"
-    },
-    {
       "file": "Dockerfile",
       "line": 1,
       "reason": "EXPOSE 8000 in the stage starting at this line: a container port, reachable from this machine only when it is published",
       "row": "TI-34",
       "source_kind": "dockerfile_expose",
-      "url": "http://127.0.0.1:8000"
-    },
-    {
-      "file": null,
-      "line": null,
-      "reason": "framework default, not read from your code: Express apps conventionally listen on 3000 (Express itself has no default)",
-      "row": "TI-41",
-      "source_kind": "framework_default",
-      "url": "http://127.0.0.1:3000"
-    },
-    {
-      "file": null,
-      "line": null,
-      "reason": "framework default, not read from your code: uvicorn and fastapi dev listen on 8000",
-      "row": "TI-41",
-      "source_kind": "framework_default",
       "url": "http://127.0.0.1:8000"
     }
   ]

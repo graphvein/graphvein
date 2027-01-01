@@ -10,7 +10,7 @@
           {
             "id": "passwords.by_name",
             "row": "MC-60",
-            "text": "Graphvein recognises passwords by their name and form, so a place may hold something else. (57 of 60 judged places held one)"
+            "text": "Graphvein recognises passwords by their name and form, so a place may hold something else. (46 of 60 judged places held one)"
           }
         ],
         "bounds": [],
@@ -23,11 +23,11 @@
           "index": {
             "commit": null,
             "contract_version": 1,
-            "extractor_current": "extractors-72",
+            "extractor_current": "extractors-73",
             "extractor_matches": true,
             "finished_at": "\u003cfinished_at\u003e",
             "indexer": "graphvein",
-            "indexer_version": "extractors-72"
+            "indexer_version": "extractors-73"
           },
           "state": "fresh"
         },
@@ -67,7 +67,7 @@
         "results": [
           {
             "assumption": "passwords.by_name",
-            "confidence": 0.9,
+            "confidence": 0.6,
             "detail": "`DB_PASSWORD` in app/deploy.sh:2, `password` in app/deploy.sh:4, `jwtSecret` in app/main.go:3, `dsn` in app/main.go:5 and 17 more",
             "id": "passwords.code",
             "key_count": 21,
@@ -84,7 +84,7 @@
           },
           {
             "assumption": "passwords.by_name",
-            "confidence": 0.9,
+            "confidence": 0.6,
             "detail": "`POSTGRES_PASSWORD` line 6, `DATABASE_URL` line 13, `SESSION_SECRET` line 18, `CACHE_URL` line 19 and 1 more",
             "id": "passwords.file:compose.yml",
             "keys": [
@@ -100,7 +100,7 @@
           },
           {
             "assumption": "passwords.by_name",
-            "confidence": 0.9,
+            "confidence": 0.6,
             "detail": "`TEST_UTILS_TOKEN` line 2, `MAIL_PASSWORD` line 3, `ADMIN_PASSWORD` line 4, `API_KEY_ACME` line 11",
             "id": "passwords.file:.env",
             "keys": [
@@ -274,7 +274,7 @@
           {
             "id": "passwords.by_name",
             "row": "MC-60",
-            "text": "Graphvein recognises passwords by their name and form, so a place may hold something else. (57 of 60 judged places held one)"
+            "text": "Graphvein recognises passwords by their name and form, so a place may hold something else. (46 of 60 judged places held one)"
           }
         ],
         "bounds": [],
@@ -287,11 +287,11 @@
           "index": {
             "commit": null,
             "contract_version": 1,
-            "extractor_current": "extractors-72",
+            "extractor_current": "extractors-73",
             "extractor_matches": true,
             "finished_at": "\u003cfinished_at\u003e",
             "indexer": "graphvein",
-            "indexer_version": "extractors-72"
+            "indexer_version": "extractors-73"
           },
           "reused": true,
           "state": "fresh",
@@ -336,7 +336,7 @@
           {
             "assumption": "passwords.by_name",
             "at": ".env:2",
-            "confidence": 0.9,
+            "confidence": 0.6,
             "form": "fixed_value",
             "group": "deployment",
             "name": "TEST_UTILS_TOKEN",
@@ -345,7 +345,7 @@
           {
             "assumption": "passwords.by_name",
             "at": ".env:3",
-            "confidence": 0.9,
+            "confidence": 0.6,
             "form": "fixed_value",
             "group": "deployment",
             "name": "MAIL_PASSWORD",
@@ -354,7 +354,7 @@
           {
             "assumption": "passwords.by_name",
             "at": ".env:4",
-            "confidence": 0.9,
+            "confidence": 0.6,
             "form": "fixed_value",
             "group": "deployment",
             "name": "ADMIN_PASSWORD",
@@ -363,7 +363,7 @@
           {
             "assumption": "passwords.by_name",
             "at": ".env:11",
-            "confidence": 0.9,
+            "confidence": 0.6,
             "form": "fixed_value",
             "group": "deployment",
             "name": "API_KEY_ACME",
@@ -372,7 +372,7 @@
           {
             "assumption": "passwords.by_name",
             "at": ".github/workflows/ci.yml:9",
-            "confidence": 0.9,
+            "confidence": 0.6,
             "form": "fixed_value",
             "group": "ci",
             "name": "ADMIN_PASSWORD",
@@ -443,7 +443,7 @@
           {
             "id": "passwords.by_name",
             "row": "MC-60",
-            "text": "Graphvein recognises passwords by their name and form, so a place may hold something else. (57 of 60 judged places held one)"
+            "text": "Graphvein recognises passwords by their name and form, so a place may hold something else. (46 of 60 judged places held one)"
           }
         ],
         "bounds": [],
@@ -456,11 +456,11 @@
           "index": {
             "commit": null,
             "contract_version": 1,
-            "extractor_current": "extractors-72",
+            "extractor_current": "extractors-73",
             "extractor_matches": true,
             "finished_at": "\u003cfinished_at\u003e",
             "indexer": "graphvein",
-            "indexer_version": "extractors-72"
+            "indexer_version": "extractors-73"
           },
           "reused": true,
           "state": "fresh",
@@ -492,7 +492,7 @@
         "results": [
           {
             "assumption": "passwords.by_name",
-            "confidence": 0.9,
+            "confidence": 0.6,
             "file": ".github/workflows/ci.yml",
             "form": "fixed_value",
             "group": "ci",
@@ -579,11 +579,11 @@
           "index": {
             "commit": null,
             "contract_version": 1,
-            "extractor_current": "extractors-72",
+            "extractor_current": "extractors-73",
             "extractor_matches": true,
             "finished_at": "\u003cfinished_at\u003e",
             "indexer": "graphvein",
-            "indexer_version": "extractors-72"
+            "indexer_version": "extractors-73"
           },
           "reused": true,
           "state": "fresh",
@@ -752,11 +752,11 @@
           "index": {
             "commit": null,
             "contract_version": 1,
-            "extractor_current": "extractors-72",
+            "extractor_current": "extractors-73",
             "extractor_matches": true,
             "finished_at": "\u003cfinished_at\u003e",
             "indexer": "graphvein",
-            "indexer_version": "extractors-72"
+            "indexer_version": "extractors-73"
           },
           "reused": true,
           "state": "fresh",
@@ -836,11 +836,11 @@
           "index": {
             "commit": null,
             "contract_version": 1,
-            "extractor_current": "extractors-72",
+            "extractor_current": "extractors-73",
             "extractor_matches": true,
             "finished_at": "\u003cfinished_at\u003e",
             "indexer": "graphvein",
-            "indexer_version": "extractors-72"
+            "indexer_version": "extractors-73"
           },
           "reused": true,
           "state": "fresh",
@@ -921,11 +921,11 @@
           "index": {
             "commit": null,
             "contract_version": 1,
-            "extractor_current": "extractors-72",
+            "extractor_current": "extractors-73",
             "extractor_matches": true,
             "finished_at": "\u003cfinished_at\u003e",
             "indexer": "graphvein",
-            "indexer_version": "extractors-72"
+            "indexer_version": "extractors-73"
           },
           "reused": true,
           "state": "fresh",
@@ -968,11 +968,11 @@
           "index": {
             "commit": null,
             "contract_version": 1,
-            "extractor_current": "extractors-72",
+            "extractor_current": "extractors-73",
             "extractor_matches": true,
             "finished_at": "\u003cfinished_at\u003e",
             "indexer": "graphvein",
-            "indexer_version": "extractors-72"
+            "indexer_version": "extractors-73"
           },
           "reused": true,
           "state": "fresh",
@@ -1016,11 +1016,11 @@
           "index": {
             "commit": null,
             "contract_version": 1,
-            "extractor_current": "extractors-72",
+            "extractor_current": "extractors-73",
             "extractor_matches": true,
             "finished_at": "\u003cfinished_at\u003e",
             "indexer": "graphvein",
-            "indexer_version": "extractors-72"
+            "indexer_version": "extractors-73"
           },
           "reused": true,
           "state": "fresh",
@@ -1092,11 +1092,11 @@
           "index": {
             "commit": null,
             "contract_version": 1,
-            "extractor_current": "extractors-72",
+            "extractor_current": "extractors-73",
             "extractor_matches": true,
             "finished_at": "\u003cfinished_at\u003e",
             "indexer": "graphvein",
-            "indexer_version": "extractors-72"
+            "indexer_version": "extractors-73"
           },
           "reused": true,
           "state": "fresh",
@@ -1580,7 +1580,7 @@
             "type": "string"
           },
           "transport": {
-            "description": "http (default), tauri_ipc, server_action, rpc (remote procedures such as tRPC; framework names the kind), cli (CLI commands) or mcp (MCP tools); cli and mcp are read in Go code (cobra, go-sdk, mcp-go) and in TypeScript and JavaScript code (commander, yargs, the MCP TypeScript SDK): for a repository without code in those languages they answer not_extracted, and beside code in other languages the answer names the languages not read",
+            "description": "http (default), tauri_ipc (Tauri commands and Electron messages; framework names which), server_action, rpc (remote procedures such as tRPC; framework names the kind), cli (CLI commands) or mcp (MCP tools); cli and mcp are read in Go code (cobra, go-sdk, mcp-go) and in TypeScript and JavaScript code (commander, yargs, the MCP TypeScript SDK): for a repository without code in those languages they answer not_extracted, and beside code in other languages the answer names the languages not read",
             "type": "string"
           },
           "uncalled": {
@@ -2244,7 +2244,7 @@
             "type": "string"
           },
           "transport": {
-            "description": "http (default), tauri_ipc, server_action, rpc (remote procedures such as tRPC), cli (CLI commands) or mcp (MCP tools)",
+            "description": "http (default), tauri_ipc (Tauri commands and Electron messages; framework names which), server_action, rpc (remote procedures such as tRPC), cli (CLI commands) or mcp (MCP tools)",
             "type": "string"
           }
         },

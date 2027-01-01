@@ -184,7 +184,7 @@ func securityRow(e *Envelope, what string, m map[string]any, full bool) map[stri
 	}
 	for _, k := range sortedKeys(m) {
 		switch {
-		case k == "ide":
+		case k == "ide", k == "source":
 			e.omit("ide")
 		case k == "places" && full:
 			out[k] = withoutEditor(e, listOf(m[k]))
@@ -235,7 +235,7 @@ func withoutEditor(e *Envelope, list []any) []any {
 		m, _ := raw.(map[string]any)
 		p := map[string]any{}
 		for k, v := range m {
-			if k == "ide" {
+			if k == "ide" || k == "source" {
 				e.omit("ide")
 				continue
 			}
@@ -271,7 +271,7 @@ func securityLogins(ctx context.Context, s *Server, in securityArgs, e *Envelope
 	for _, raw := range listOf(v["causes"]) {
 		m, _ := raw.(map[string]any)
 		reason, _ := m["reason"].(map[string]any)
-		reasons[str(m["id"])] = map[string]any{"text": reason["text"], "routes": m["routes"]}
+		reasons[str(m["id"])] = map[string]any{"text": placedReason(reason), "routes": m["routes"]}
 	}
 	named := map[string]any{}
 	listed := page(e, listOf(v["rows"]), offset, n)

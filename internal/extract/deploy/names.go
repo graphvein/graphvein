@@ -1,6 +1,7 @@
 package deploy
 
 import (
+	"bytes"
 	"path"
 	"regexp"
 	"sort"
@@ -46,7 +47,7 @@ func NamedComposeFiles(sources map[string][]byte) map[string]bool {
 	named := map[string]bool{}
 	for _, file := range files {
 		src := sources[file]
-		if !strings.Contains(string(src), "compose") {
+		if !bytes.Contains(src, []byte("compose")) {
 			continue
 		}
 		text := strings.ReplaceAll(string(src), "\r\n", "\n")

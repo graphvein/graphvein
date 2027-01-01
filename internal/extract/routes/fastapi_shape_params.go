@@ -158,7 +158,6 @@ func (r *routeBuild) parameter(sf *shapeFunc, p facts.PythonShapeParam, frame ro
 	}
 	site := routeshape.Step{File: sf.file, Line: p.Line, Function: p.Name}
 	if markerName == "Depends" || markerName == "Security" {
-		r.checkScopes(marker.expr)
 		target, ok := argumentOf(marker.expr, "dependency", 0)
 		tfile, tscope := marker.file, marker.scope
 		if !ok || target.Kind == "none" {

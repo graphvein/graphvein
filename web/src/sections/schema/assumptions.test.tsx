@@ -364,7 +364,7 @@ describe("source cards and unread tools", () => {
 
   it.each([
     [["python_unread"], "Some .py files were not read."],
-    [["python_scan_gap"], "Scan gaps may hide .py files."],
+    [["python_scan_gap"], "Some paths were not read."],
     [["python_scan_gap", "python_unread"], "Some .py files were not read."],
   ] as const)("the 'No model table claimed' card names %j", async (reasons, line) => {
     const sets: SchemaSets = { ...migOnly, model_list_reasons: [...reasons] };
@@ -442,7 +442,7 @@ describe("model groups", () => {
     await screen.findByTestId("model-order-key");
     expect(screen.queryAllByTestId("cell-position")).toHaveLength(0);
     expect(screen.getAllByTestId("py-chip").length).toBeGreaterThan(0);
-    expect(screen.getByTestId("source-chip").textContent).toBe("model · sqlmodel");
+    expect(screen.getByTestId("source-chip").textContent).toBe("model · SQLModel");
     expect(screen.getByTestId("tab-migrations").textContent).toContain("Model files");
     fireEvent.click(screen.getByTestId("tab-migrations"));
     const files = await screen.findAllByTestId("model-file");

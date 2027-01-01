@@ -202,7 +202,11 @@ func (t *table) readColumn(e entry) {
 		fallthrough
 	case nameArg == nil:
 		if !cfg.CasingKnown {
-			c.unknownColumn("DR-K2", "the column name is omitted and the config's casing is not literal, so the name is not known")
+			why := "the column name is omitted and the config's casing is not literal, so the name is not known"
+			if cfg.Package.Preview {
+				why = "the column name is omitted, and the project sets casing, which is not read for a preview of Drizzle 1.0"
+			}
+			c.unknownColumn("DR-K2", "%s", why)
 			return
 		}
 		c.builderName = e.key

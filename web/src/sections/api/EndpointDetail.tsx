@@ -13,7 +13,7 @@ import { serviceTitle, type ServiceOwner } from "@/api/services";
 import { NamePanel, PendingLinks, ServiceContradiction, ServiceNaming, useNamedFocus, usePendingLinks, type NamingState } from "@/components/NameService";
 import { NO_PATH_TITLE, NO_PATH_WORDS, declaredPath, entryAssumptions, isFullPathEntry, chosenPath, noPathKind, pathAssumptions, pathAssumptionTitle, prefixSentence, prefixUnknownPaths, servedPath, shadowedPaths } from "@/lib/routePath";
 import { AssumptionLine, AssumptionMark } from "@/components/Assumptions";
-import { frameworkName } from "@/lib/rpcFrameworks";
+import { frameworkName } from "@/lib/frameworks";
 import { MarkerIcon, Tip } from "@/components/markers/Markers";
 import { PeekPopover } from "@/components/PeekPopover";
 import { NamedInDecisions } from "@/components/NamedInDecisions";
@@ -42,12 +42,19 @@ import { useReport } from "@/shell/report";
 import { routeShapeViews, shapeSummary } from "@/sections/api/shapeView";
 import { callerFact, endpointFact, endpointText, whereOf } from "@/sections/api/wrongFact";
 import { useChangeMarkers } from "@/shell/markers";
+import { formatCount } from "@/lib/count";
 
 type Attrs = Record<string, unknown>;
 
 // The Request and response block (T029) shares the Explorer's section
 // pieces; it is its own chunk, loaded when an HTTP route's Overview opens.
 const RouteShapeBlock = lazy(() => import("@/sections/api/RouteShapeBlock"));
+
+/** frameworkOf is the name of a record's framework, null without one. */
+function frameworkOf(a: Attrs): string | null {
+  const f = s(a, "framework");
+  return f === null ? null : frameworkName(f);
+}
 
 function s(a: Attrs, key: string): string | null {
   const v = a[key];
@@ -181,14 +188,15 @@ function HttpHeader({ d }: { d: Detail }) {
   // Full composed paths only: a path whose prefix the code does not fix
   // is shown with "…" for the prefix and its reason (T033 row UP-29).
   const paths = list(a, "paths").filter((p): p is Attrs => typeof p === "object" && p !== null && isFullPathEntry(p));
-  // A route each of whose full paths rests on an assumption is no plain
-  // fact (D4); the line below the facts says what they rest on.
-  const restsOn = paths.length > 0 && paths.every((p) => pathAssumptions(p) !== null);
   // Unknown-prefix entries are shown beside full paths only in test scope
   // (UP-9 per scope: a route whose full paths are all test scope keeps
   // its production entries).
   const prefixed = paths.every((p) => p.scope === "test") ? prefixUnknownPaths(a) : [];
-  const assumed = [...new Map(paths.flatMap(entryAssumptions).map((x) => [x.id, x])).values()];
+  // A route each of whose paths rests on an assumption is no plain fact (D4);
+  // the line below the facts says what they rest on.
+  const restsOn = paths.length > 0 ? paths.every((p) => pathAssumptions(p) !== null) : prefixed.length > 0 && prefixed.every((p) => p.assumptions !== undefined);
+  const resting = [...paths.map(entryAssumptions), ...prefixed.map((p) => p.assumptions ?? [])];
+  const assumed = [...new Map(resting.flat().map((x) => [x.id, x])).values()];
   const shadowed = paths.length === 0 && prefixed.length === 0 ? shadowedPaths(a) : [];
   const method = s(a, "method");
   const first = paths[0];
@@ -269,7 +277,7 @@ function HttpHeader({ d }: { d: Detail }) {
         <span className="inline-flex items-center gap-1.5 text-muted-foreground" data-testid="route-facts-text">
           <span aria-hidden="true" className="size-[7px] rounded-[2px] bg-http-bar" />
           <span>
-            {[TRANSPORT_LABEL.http, s(a, "framework"), d.repository].filter((x): x is string => x !== null && x !== "").join(" · ")}
+            {[TRANSPORT_LABEL.http, frameworkOf(a), d.repository].filter((x): x is string => x !== null && x !== "").join(" · ")}
             {folded !== null && <span data-testid="composed-path-same"> · 1 composed path, same as above ·</span>}
           </span>
         </span>
@@ -301,7 +309,7 @@ function HttpHeader({ d }: { d: Detail }) {
             <span className="text-muted-foreground">from the route registration</span>
           </>
         ) : assumed.length > 0 && (
-          <span className={cn(BADGE, TONE_CLASS.dynamic)} title="Graphvein read this route from the code. Its full path also depends on what is listed below." data-testid="path-inferred">
+          <span className={cn(BADGE, TONE_CLASS.dynamic)} title="Graphvein read this route from the code. Its path also depends on what is listed below." data-testid="path-inferred">
             Inferred path
           </span>
         )}
@@ -324,6 +332,7 @@ function HttpHeader({ d }: { d: Detail }) {
                     <PathText path={p.path} />
                   </span>
                   <span className="text-muted-foreground">{prefixSentence(p.reason, p.text)}</span>
+                  {p.assumptions !== undefined && <AssumptionMark list={p.assumptions} />}
                   {p.scope === "test" && <span className={cn(BADGE, TONE_CLASS.other)}>test</span>}
                 </div>
               ))}
@@ -331,7 +340,7 @@ function HttpHeader({ d }: { d: Detail }) {
           )}
         </div>
       )}
-      <AssumptionLine place="paths" items={paths.map((p) => entryAssumptions(p).map((x) => x.id))} all={assumed} noun={{ one: "path", many: "paths" }} />
+      <AssumptionLine place="paths" items={resting.map((l) => l.map((x) => x.id))} all={assumed} noun={{ one: "path", many: "paths" }} />
     </>
   );
 }
@@ -349,8 +358,7 @@ function TauriHeader({ d }: { d: Detail }) {
         <EndpointMarker id={d.endpoint.identity} />
       </div>
       <div className="flex flex-wrap items-center gap-1.5 text-[12.5px]">
-        <TransportBadge transport="tauri_ipc" />
-        {s(a, "framework") !== null && <span className={SECONDARY}>{s(a, "framework")}</span>}
+        <TransportBadge transport="tauri_ipc" frameworks={["tauri"]} />
         <span className={SECONDARY}>{d.repository}</span>
         {registry !== null && <span className={OUTLINE}>registry: {registry}</span>}
         {a.cfg_gated === true && <span className={OUTLINE}>cfg-gated</span>}
@@ -360,6 +368,52 @@ function TauriHeader({ d }: { d: Detail }) {
         <FamilyChip transport="tauri_ipc" which="endpoints" label={d.precision} testId="detail-precision" />
         <FactBadge />
         <span className="text-muted-foreground">from the command registration</span>
+      </div>
+    </>
+  );
+}
+
+/** ElectronHeader is a handler or listener of an Electron channel (ADR
+ * 0155): what the code calls and, for a listener, that the message comes
+ * from the main process. */
+function ElectronHeader({ d }: { d: Detail }) {
+  const a = d.endpoint.attributes;
+  const channel = s(a, "command");
+  const method = s(a, "method");
+  const listens = s(a, "direction") === "to_window";
+  const assumed = list(a, "assumption_texts").map(text);
+  const call = method === null ? null : `${listens ? "ipcRenderer" : a.one_page === true ? "webContents.ipc" : "ipcMain"}.${method}`;
+  return (
+    <>
+      <div className="flex items-start gap-2.5">
+        <h2 className="m-0 font-mono text-[17px] leading-[1.35] font-semibold [overflow-wrap:anywhere]">{channel ?? d.endpoint.name}</h2>
+        {channel === null && <span className={cn(BADGE, TONE_CLASS.other, "mt-0.5")}>channel not read</span>}
+        <EndpointMarker id={d.endpoint.identity} />
+      </div>
+      <div className="flex flex-wrap items-center gap-1.5 text-[12.5px]">
+        <TransportBadge transport="tauri_ipc" frameworks={["electron"]} />
+        <span className={SECONDARY}>{d.repository}</span>
+        {s(a, "app") !== null && <span className={OUTLINE}>app {s(a, "app")}</span>}
+        {listens && (
+          <span className={OUTLINE} title="The main process sends this message to a window.">
+            to a window
+          </span>
+        )}
+        {a.one_page === true && (
+          <span className={OUTLINE} title="The handler answers the messages of one page only.">
+            one page
+          </span>
+        )}
+        {a.scope === "test" && <span className={cn(BADGE, TONE_CLASS.other)}>test scope</span>}
+        <FamilyChip transport="tauri_ipc" frameworks={["electron"]} which="endpoints" label={d.precision} testId="detail-precision" />
+        {assumed.length > 0 ? (
+          <span className={OUTLINE} title={assumed.join(" ")}>
+            inferred
+          </span>
+        ) : (
+          <FactBadge />
+        )}
+        {call !== null && <span className="text-muted-foreground">from {call}</span>}
       </div>
     </>
   );
@@ -385,7 +439,7 @@ function ActionHeader({ d }: { d: Detail }) {
       </div>
       <div className="flex flex-wrap items-center gap-1.5 text-[12.5px]">
         <TransportBadge transport="server_action" />
-        {s(a, "framework") !== null && <span className={SECONDARY}>{s(a, "framework")}</span>}
+        {frameworkOf(a) !== null && <span className={SECONDARY}>{frameworkOf(a)}</span>}
         <span className={SECONDARY}>{d.repository}</span>
         {scope !== null && <span className={OUTLINE}>{scope === "inline" ? "inline 'use server'" : "'use server' module"}</span>}
         {a.scope === "test" && <span className={cn(BADGE, TONE_CLASS.other)}>test scope</span>}
@@ -416,7 +470,7 @@ function ProcedureHeader({ d }: { d: Detail }) {
         {type !== null && <span className={OUTLINE}>{type}</span>}
         {others.length > 0 && (
           <span className={OUTLINE} title={`Also at ${others.join(", ")}`}>
-            {others.length === 1 ? "1 more path" : `${String(others.length)} more paths`}
+            {others.length === 1 ? "1 more path" : `${formatCount(others.length)} more paths`}
           </span>
         )}
         {s(a, "status") === "unrooted" && (
@@ -451,11 +505,11 @@ export function peekTargets(d: Detail): PeekTarget[] {
   const { linked, others } = splitCallers(d.callers);
   const callers = [...linked, ...others.flatMap((g) => g.callers)];
   callers.forEach((c, i) => {
-    out.push({ id: c.node.identity, title: callerName(c.owner, c.node), step: `caller ${String(i + 1)} of ${String(callers.length)}` });
+    out.push({ id: c.node.identity, title: callerName(c.owner, c.node), step: `caller ${formatCount(i + 1)} of ${formatCount(callers.length)}` });
   });
   const near = shownNearMisses(d.transport, d.near_misses);
   near.forEach((n, i) => {
-    out.push({ id: n.node.identity, title: callerName(n.owner, n.node), step: `near miss ${String(i + 1)} of ${String(near.length)}` });
+    out.push({ id: n.node.identity, title: callerName(n.owner, n.node), step: `near miss ${formatCount(i + 1)} of ${formatCount(near.length)}` });
   });
   return out;
 }
@@ -508,6 +562,7 @@ function HandlerSection({ d, peek, onPeek }: { d: Detail } & PeekProps) {
   const action = d.transport === "server_action";
   const procedure = d.transport === "rpc";
   const effect = procedure && d.endpoint.attributes.framework === "effect-rpc";
+  const electron = d.transport === "tauri_ipc" && d.endpoint.attributes.framework === "electron";
   const handlers = d.endpoint.attributes.handler_count;
   const assumptions = effect ? list(d.endpoint.attributes, "assumption_texts").map(text) : [];
   const name = h.node?.qualified_name ?? (h.state === "inline" ? "inline function" : null);
@@ -547,7 +602,7 @@ function HandlerSection({ d, peek, onPeek }: { d: Detail } & PeekProps) {
             <K>Registered</K>
             <V>
               <WrappedPath file={d.endpoint.file} line={line(d.endpoint)} />
-              <span className="text-muted-foreground">{action ? "'use server' action" : effect ? "procedure definition" : procedure ? "router entry" : "generate_handler! entry"}</span>
+              <span className="text-muted-foreground">{action ? "'use server' action" : effect ? "procedure definition" : procedure ? "router entry" : electron ? "channel registration" : "generate_handler! entry"}</span>
               <PeekPopover id={d.endpoint.identity} of={d.endpoint.name} />
               <IdeButton ide={d.endpoint.ide} status={d.ide} place={d.endpoint.identity} />
             </V>
@@ -560,7 +615,7 @@ function HandlerSection({ d, peek, onPeek }: { d: Detail } & PeekProps) {
           ) : h.state === "inline" && h.place ? (
             <WrappedPath file={h.place.file} line={h.place.line} />
           ) : h.state === "inline" ? (
-            <span className="text-muted-foreground">{procedure ? "Function written in the router" : "Inline handler in the route registration"}</span>
+            <span className="text-muted-foreground">{procedure ? "Function written in the router" : electron ? "Function written in the registration" : "Inline handler in the route registration"}</span>
           ) : h.state === "missing" ? (
             <span className="text-muted-foreground">The handler named by the {http ? "route" : action ? "action" : procedure ? "procedure" : "entry"} is not in the index</span>
           ) : http ? (
@@ -571,6 +626,8 @@ function HandlerSection({ d, peek, onPeek }: { d: Detail } & PeekProps) {
             <span className="text-muted-foreground">{String(handlers)} places handle this procedure</span>
           ) : procedure ? (
             <span className="text-muted-foreground">Graphvein did not find the function of this procedure</span>
+          ) : electron ? (
+            <span className="text-muted-foreground">Graphvein did not find the function that handles this channel</span>
           ) : (
             <span className="text-muted-foreground">Entry not resolved to a command function</span>
           )}
@@ -669,7 +726,7 @@ function OpenApiSection({ d }: { d: Detail }) {
   const at = line(first.node);
   const place = `${first.node.file}${at === null ? "" : `:${String(at)}`}`;
   const name = s(first.node.attributes, "operation_id") ?? first.node.name;
-  const more = o.operations.length > 1 ? ` and ${String(o.operations.length - 1)} more` : "";
+  const more = o.operations.length > 1 ? ` and ${formatCount(o.operations.length - 1)} more` : "";
   return (
     <SideSection
       fold="api:openapi"
@@ -822,6 +879,7 @@ export function EndpointDetailView({ detail: d, summary, openGap, peek = null, o
   const counts = summary !== undefined ? categoryCounts(d.transport, summary.calls.by_status) : undefined;
   const dynamicCount = counts?.get("dynamic")?.count ?? 0;
   const wrapperCount = counts?.get("wrapper")?.count ?? 0;
+  const ofElectron = s(d.endpoint.attributes, "framework") === "electron";
   const isFlow = tab === "flow";
   const headSticky = onTab !== undefined && peek !== null && !isFlow;
   // Project mode: calls of other members linked to this route. They are
@@ -845,7 +903,7 @@ export function EndpointDetailView({ detail: d, summary, openGap, peek = null, o
       <div data-detail-head="" className={headSticky ? "sticky top-0 z-[6] bg-card" : "contents"}>
         <div className={cn(flags && "group/fact", "grid gap-2.5 px-5 pt-3.5 pb-3", onTab === undefined && "border-b")}>
           <div className="flex items-start gap-1.5">
-            <div className="grid min-w-0 flex-1 gap-2.5">{d.transport === "http" ? <HttpHeader d={d} /> : d.transport === "server_action" ? <ActionHeader d={d} /> : d.transport === "rpc" ? <ProcedureHeader d={d} /> : <TauriHeader d={d} />}</div>
+            <div className="grid min-w-0 flex-1 gap-2.5">{d.transport === "http" ? <HttpHeader d={d} /> : d.transport === "server_action" ? <ActionHeader d={d} /> : d.transport === "rpc" ? <ProcedureHeader d={d} /> : s(d.endpoint.attributes, "framework") === "electron" ? <ElectronHeader d={d} /> : <TauriHeader d={d} />}</div>
             <WrongFactFlag fact={() => endpointFact(d)} />
           </div>
           <StaleNote nodes={[d.endpoint, d.handler.node]} />
@@ -872,7 +930,7 @@ export function EndpointDetailView({ detail: d, summary, openGap, peek = null, o
           <HandlerSection d={d} peek={peek} onPeek={onPeek} />
           <OutsideSection list={d.outside_systems ?? []} ide={d.ide} />
           <NamedInDecisions name={d.endpoint.identity} run={d.index?.finished_at ?? "none"} />
-          {shares}
+          <ChipLinksProvider value={{ status: d.ide, links: d.shape_links }}>{shares}</ChipLinksProvider>
           <ShapeSection d={d} />
           <OpenApiSection d={d} />
         </>
@@ -906,7 +964,7 @@ export function EndpointDetailView({ detail: d, summary, openGap, peek = null, o
           <p className="m-0 text-[12.5px] text-muted-foreground" data-testid="documentation-callers">
             {d.documentation_callers.count === 1
               ? "1 more caller is a code example in the documentation, not production code."
-              : `${String(d.documentation_callers.count)} more callers are code examples in the documentation, not production code.`}{" "}
+              : `${formatCount(d.documentation_callers.count)} more callers are code examples in the documentation, not production code.`}{" "}
             {onIncludeDocs !== undefined ? (
               <button type="button" className="font-medium text-brand-text underline underline-offset-2" onClick={onIncludeDocs} data-testid="include-docs">
                 Show them
@@ -928,6 +986,7 @@ export function EndpointDetailView({ detail: d, summary, openGap, peek = null, o
           </p>
         )}
         {neverInRepo && unreadUses(d) === 0 && (
+          <ChipLinksProvider value={{ status: d.ide, links: d.shape_links }}>
           <NeverCalled
             transport={d.transport}
             repository={d.repository}
@@ -938,6 +997,7 @@ export function EndpointDetailView({ detail: d, summary, openGap, peek = null, o
             documentationCallers={d.documentation_callers?.count ?? 0}
             project={d.project !== null}
             uncalled={d.uncalled}
+            framework={s(d.endpoint.attributes, "framework")}
             onReviewDynamic={() => {
               openGap("dynamic");
             }}
@@ -945,12 +1005,14 @@ export function EndpointDetailView({ detail: d, summary, openGap, peek = null, o
               openGap("never");
             }}
           />
+          </ChipLinksProvider>
         )}
         {(d.callers.length > 0 || near.length > 0 || d.near_misses_incomplete > 0) && (
           <div className={cn(d.callers.length === 0 && "mt-4")}>
             <ChipLinksProvider value={{ status: d.ide, links: d.shape_links }}>
             <CallersTable
               transport={d.transport}
+              framework={s(d.endpoint.attributes, "framework")}
               callers={d.callers}
               assumptions={d.caller_assumptions}
               nearMisses={d.near_misses}
@@ -969,8 +1031,14 @@ export function EndpointDetailView({ detail: d, summary, openGap, peek = null, o
         {d.transport === "tauri_ipc" && wrapperCount > 0 && (
           <p className="mt-2.5 text-[12.5px] leading-[1.7] text-muted-foreground">
             <span className={cn(BADGE, TONE_CLASS.wrapper, "mr-1.5 font-medium")}>{CATEGORY_LABEL.wrapper.toLowerCase()}</span>
-            {wrapperCount === 1 ? "The inner invoke site of a wrapper is" : `The ${String(wrapperCount)} inner invoke sites of wrappers are`} not
-            callers of this command; the wrapper's call sites are.{" "}
+            {ofElectron
+              ? wrapperCount === 1
+                ? "The message inside a wrapper is"
+                : `The ${formatCount(wrapperCount)} messages inside wrappers are`
+              : wrapperCount === 1
+                ? "The inner invoke site of a wrapper is"
+                : `The ${String(wrapperCount)} inner invoke sites of wrappers are`}{" "}
+            not callers of this {ofElectron ? "channel" : "command"}; the wrapper's call sites are.{" "}
             <button
               type="button"
               className="font-medium text-brand-text underline decoration-brand-text/35 underline-offset-[3px]"
@@ -978,7 +1046,7 @@ export function EndpointDetailView({ detail: d, summary, openGap, peek = null, o
                 openGap("wrapper");
               }}
             >
-              See {wrapperCount} wrapper {wrapperCount === 1 ? "site" : "sites"}
+              See {formatCount(wrapperCount)} wrapper {wrapperCount === 1 ? "site" : "sites"}
             </button>
           </p>
         )}

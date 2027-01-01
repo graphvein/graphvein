@@ -1,6 +1,7 @@
 package secretclass
 
 import (
+	"bytes"
 	"regexp"
 	"strings"
 	"unicode/utf16"
@@ -36,7 +37,7 @@ func shownValue(value string) bool {
 		}
 	}
 	plain := plainName(value)
-	if ordinaryValue.MatchString(value) || wordsOnly.MatchString(value) && SecretWord(value) || strings.Contains(plain, "abcdefghijk") || secretNames[plain] || plain == "bearer" || variableName.MatchString(value) {
+	if ordinaryValue.MatchString(value) || wordsOnly.MatchString(value) && NamesSecret(value) || strings.Contains(plain, "abcdefghijk") || secretNames[plain] || plain == "bearer" || variableName.MatchString(value) {
 		return true
 	}
 	for _, r := range secretRoots {
@@ -143,7 +144,25 @@ var checksum = regexp.MustCompile(`^(?:sha(?:1|256|384|512)-|h1:)`)
 // every column stays right.
 func HideLines(file string, lines []string, from, to int) []string {
 	out := []string{}
-	hideLines(file, lines, to, func(i int) bool { return i >= from }, func(_ int, text string) { out = append(out, text) })
+	hideLines(file, lines, to, func(i int) bool { return i >= from }, func(_ int, text string) { out = append(out, text) }, nil)
+	return out
+}
+
+// CleanLines remembers lines that hold nothing to hide: most lines of a
+// repository stand in it many times. The zero value is ready.
+type CleanLines struct{ known map[string]bool }
+
+// maxClean bounds the lines remembered.
+const maxClean = 1 << 16
+
+// HideLines is HideLines for all lines of a file. It is not safe for two callers at
+// once.
+func (c *CleanLines) HideLines(file string, lines []string) []string {
+	if c.known == nil || len(c.known) >= maxClean {
+		c.known = map[string]bool{}
+	}
+	out := make([]string, 0, len(lines))
+	hideLines(file, lines, len(lines), func(int) bool { return true }, func(_ int, text string) { out = append(out, text) }, c.known)
 	return out
 }
 
@@ -155,13 +174,13 @@ func HideLinesAt(file string, lines []string, at []int) []string {
 	if len(at) == 0 {
 		return out
 	}
-	hideLines(file, lines, at[len(at)-1], func(i int) bool { return len(out) < len(at) && at[len(out)] == i }, func(_ int, text string) { out = append(out, text) })
+	hideLines(file, lines, at[len(at)-1], func(i int) bool { return len(out) < len(at) && at[len(out)] == i }, func(_ int, text string) { out = append(out, text) }, nil)
 	return out
 }
 
 // hideLines walks lines 1 to to, which it reads to know where the block of
 // a key starts and ends, and gives the masked text of each line wanted.
-func hideLines(file string, lines []string, to int, wanted func(i int) bool, give func(i int, text string)) {
+func hideLines(file string, lines []string, to int, wanted func(i int) bool, give func(i int, text string), clean map[string]bool) {
 	config, words := configFile.MatchString(file), translation(file)
 	pem, certificate := false, false
 	// A header alone, as code that writes or checks one holds it, starts no
@@ -179,7 +198,7 @@ func hideLines(file string, lines []string, to int, wanted func(i int) bool, giv
 		if (pem || certificate) && !blockLine.MatchString(line) {
 			pem, certificate = false, false
 		}
-		begins := pemBegin.MatchString(line)
+		begins := strings.Contains(line, "-----BEGIN ") && pemBegin.MatchString(line)
 		ends := strings.Contains(line, "-----END ")
 		if wanted(i) {
 			switch {
@@ -191,8 +210,14 @@ func hideLines(file string, lines []string, to int, wanted func(i int) bool, giv
 				give(i, hideLine(line, false))
 			case config:
 				give(i, HideLine(hideConfig(line)))
+			case clean[line]:
+				give(i, line)
 			default:
-				give(i, HideLine(line))
+				text := HideLine(line)
+				if clean != nil && text == line && len(clean) < maxClean {
+					clean[strings.Clone(line)] = true
+				}
+				give(i, text)
 			}
 		}
 		if strings.Contains(line, "-----BEGIN CERTIFICATE-----") || strings.Contains(line, "-----BEGIN PUBLIC KEY-----") {
@@ -272,6 +297,7 @@ func HideLine(line string) string { return hideLine(line, true) }
 // it. They rule out most expressions on most lines at a tenth of their cost:
 // the text search masks every line it may show.
 type signs struct {
+	parameter bool // an "=" and what starts a parameter of an address
 	// equals, comma, placeholder ("${") and userAt ("@" and "(") are characters of the line.
 	equals, comma, placeholder, userAt bool
 	// webhook and token say that the beginning of a webhook's address or of a
@@ -287,8 +313,8 @@ type signs struct {
 // webhookSigns and tokenSigns are texts of which every match of webhook and
 // of tokenText holds one.
 var (
-	webhookSigns = []string{"hooks.slack.com/", "/webhooks/", "/services/T", "/bot", "api.telegram.org/"}
-	tokenSigns   = []string{"sk-", "sk_", "pk_live_", "rk_live_", "whsec_", "gh", "github_pat_", "glpat-", "xox", "AKIA", "ASIA", "AIza", "ya29.", "eyJ"}
+	webhookSigns = []string{"hooks.slack.com/", "/webhooks/", "/services/", "/bot", "api.telegram.org/"}
+	tokenSigns   = []string{"sk-", "sk_", "pk_live_", "rk_live_", "whsec_", "ghp_", "gho_", "ghs_", "github_pat_", "glpat-", "xox", "AKIA", "ASIA", "AIza", "ya29.", "eyJ"}
 	// nameSigns hold a part of every name SecretWord takes: secretRoots,
 	// secretWords and the keys of keyQualifiers.
 	nameSigns = []string{"pass", "pwd", "secret", "token", "credential", "signature", "hmac", "jwt", "apikey", "accesskey", "private", "authkey", "appkey", "licensekey", "subscriptionkey",
@@ -304,30 +330,68 @@ func holdsOne(text string, of []string) bool {
 	return false
 }
 
+// signsByStart are nameSigns by their first letter.
+var signsByStart = func() (out [256][]string) {
+	for _, s := range nameSigns {
+		out[s[0]] = append(out[s[0]], s)
+	}
+	return out
+}()
+
+// holdsNameSign is holdsOne for nameSigns, in one pass.
+func holdsNameSign(text []byte) bool {
+	for i := 0; i+2 < len(text); i++ {
+		for _, s := range signsByStart[text[i]] {
+			if text[i+1] == s[1] && len(text)-i >= len(s) && string(text[i:i+len(s)]) == s {
+				return true
+			}
+		}
+	}
+	return false
+}
+
 func lineSigns(line string) signs {
 	if strings.Contains(line, "\u017f") || strings.Contains(line, "\u212a") {
 		// The two letters that case folding makes equal to s and k.
-		return signs{true, true, true, true, true, true, true, true, true}
+		return signs{true, true, true, true, true, true, true, true, true, true}
 	}
-	plain := plainText(line)
+	var room [256]byte
+	plain := plainText(room[:0], line)
 	return signs{
-		equals: strings.IndexByte(line, '=') >= 0, comma: strings.IndexByte(line, ',') >= 0, placeholder: strings.Contains(line, "${"),
+		equals: strings.IndexByte(line, '=') >= 0, parameter: strings.IndexByte(line, '=') >= 0 && strings.ContainsAny(line, "?&;#\\"), comma: strings.IndexByte(line, ',') >= 0, placeholder: strings.Contains(line, "${"),
 		userAt:  strings.IndexByte(line, '@') >= 0 && strings.IndexByte(line, '(') >= 0,
 		webhook: holdsOne(line, webhookSigns), token: holdsOne(line, tokenSigns),
-		password: strings.Contains(plain, "passw") || strings.Contains(plain, "pwd"), secretName: holdsOne(plain, nameSigns), auth: strings.Contains(plain, "auth"),
+		password: bytes.Contains(plain, []byte("passw")) || bytes.Contains(plain, []byte("pwd")), secretName: holdsNameSign(plain), auth: bytes.Contains(plain, []byte("auth")),
 	}
 }
 
+// CallCredentials are the byte ranges of the literals a line gives to a call
+// that takes a credential by its name: requireToken("x"), basicAuth(...).
+// Roles, rights and names are none.
+func CallCredentials(line string) [][2]int {
+	var out [][2]int
+	for _, s := range credentials(line, true, true) {
+		out = append(out, [2]int{s.start, s.end})
+	}
+	return out
+}
+
+// Wordlike reports a text of letters that follow each other as in words.
+func Wordlike(text string) bool { return words(text) }
+
+// NameSign reports a text that may hold a name SecretWord takes; every other
+// text holds none.
+func NameSign(text string) bool { return lineSigns(text).secretName }
+
 // plainText is plainName without the decoding: the letters and digits of a
 // line in lower case.
-func plainText(line string) string {
-	out := make([]byte, 0, len(line))
+func plainText(out []byte, line string) []byte {
 	for i := 0; i < len(line); i++ {
 		if c := line[i] | 0x20; c >= 'a' && c <= 'z' || line[i] >= '0' && line[i] <= '9' {
 			out = append(out, c)
 		}
 	}
-	return string(out)
+	return out
 }
 
 // all are the matches of a rule in a line, none when its sign is missing.
@@ -341,6 +405,9 @@ func (signs) all(sign bool, rule *regexp.Regexp, line string) [][]int {
 // hideLine hides the credentials of a line; names says whether a literal
 // counts because of the name it is given to.
 func hideLine(line string, names bool) string {
+	if len(line) < minToken && !strings.ContainsAny(line, "=:\"'`@/") {
+		return line // no name is given a value, and no token is this short
+	}
 	var hidden []bool
 	hide := func(start, end int) {
 		if start >= end {
@@ -399,7 +466,7 @@ func hideLine(line string, names bool) string {
 		hide(from, at)
 	}
 	has := lineSigns(line)
-	for _, m := range has.all(has.equals, parameterStart, line) {
+	for _, m := range has.all(has.parameter, parameterStart, line) {
 		if !parameterAt(line, m[0]) {
 			continue
 		}

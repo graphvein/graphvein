@@ -13,6 +13,7 @@ import (
 
 	"github.com/graphvein/graphvein/internal/contract"
 	"github.com/graphvein/graphvein/internal/decision"
+	"github.com/graphvein/graphvein/internal/extract/clients"
 	entrypoint "github.com/graphvein/graphvein/internal/extract/entry"
 	"github.com/graphvein/graphvein/internal/extract/routes"
 	"github.com/graphvein/graphvein/internal/extract/rpc"
@@ -588,6 +589,11 @@ func entryNull(name string, v any) bool { return name != "refinement" && isNull(
 // table's under the Schema rule, everything else an attribute.
 func (c *classifier) value(n *contract.Node, name string) any {
 	switch name {
+	case "status":
+		if n.Kind == "client_call" && n.Attributes[name] != nil {
+			// The group every other view counts the call in.
+			return clients.GroupStatus(n.Attributes)
+		}
 	case "content_hash":
 		return n.ContentHash
 	case "completeness":
@@ -842,6 +848,16 @@ func (c *classifier) ipc(r *nodeRec) {
 	names := fixed("command", "handler")
 	if r.any().Kind == "ipc_call" {
 		names = fixed("command", "status")
+	}
+	framework := "tauri"
+	if r.any().Attributes["framework"] == "electron" {
+		framework = "electron"
+	}
+	switch g := c.group(GroupIPC); g.ipc {
+	case "", framework:
+		g.ipc = framework
+	default:
+		g.ipc = "mixed"
 	}
 	c.add(c.classifyNode(r, nodeSpec{row: "C7", group: GroupIPC, names: names,
 		unknown: func(name string, v any) bool { return isNull(name, v) || name == "status" && v == "dynamic" }}))
@@ -1918,7 +1934,11 @@ func (c *classifier) finish() {
 		s.NotExtracted = []string{}
 	}
 	for _, name := range GroupOrder {
-		s.Groups = append(s.Groups, *c.group(name))
+		g := c.group(name)
+		if g.ipc != "tauri" {
+			g.Framework = g.ipc
+		}
+		s.Groups = append(s.Groups, *g)
 	}
 	b, h := cmp.set.Base.Run, cmp.set.Head.Run
 	if s.ExtractorChanged && b.Commit != "" && h.Commit != "" && b.Dirty != nil && !*b.Dirty && h.Dirty != nil && !*h.Dirty {

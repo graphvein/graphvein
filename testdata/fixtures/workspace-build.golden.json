@@ -1,6 +1,34 @@
 {
   "diagnostics": [
     {
+      "code": "unresolved_calls",
+      "file": "packages/api-client/tsup.config.ts",
+      "message": "1 calls could not be resolved without a type checker (external=1, unknown=0)",
+      "severity": "info",
+      "type": "diagnostic"
+    },
+    {
+      "code": "unresolved_calls",
+      "file": "packages/scripted/patch-dist.mjs",
+      "message": "1 calls could not be resolved without a type checker (external=1, unknown=0)",
+      "severity": "info",
+      "type": "diagnostic"
+    },
+    {
+      "code": "unresolved_calls",
+      "file": "packages/server-kit/tsdown.config.mjs",
+      "message": "3 calls could not be resolved without a type checker (external=2, unknown=1)",
+      "severity": "info",
+      "type": "diagnostic"
+    },
+    {
+      "code": "unresolved_calls",
+      "file": "packages/shared/tsdown.config.ts",
+      "message": "2 calls could not be resolved without a type checker (external=2, unknown=0)",
+      "severity": "info",
+      "type": "diagnostic"
+    },
+    {
       "code": "ts_structure_unread",
       "file": "server/index.js",
       "message": "3 TypeScript or JavaScript declarations or imports are not read (workspace_entry_missing=3)",
@@ -10,7 +38,7 @@
     {
       "code": "unresolved_calls",
       "file": "server/index.js",
-      "message": "1 calls could not be resolved without a type checker (external=0, unknown=1)",
+      "message": "10 calls could not be resolved without a type checker (external=9, unknown=1)",
       "severity": "info",
       "type": "diagnostic"
     },
@@ -914,6 +942,9 @@
     {
       "attributes": {
         "precision": "best_effort",
+        "role_signs": {
+          "lists_packages": true
+        },
         "unresolved_calls_external": 0,
         "unresolved_calls_unknown": 0,
         "unresolved_unknown_call_sites": []
@@ -980,7 +1011,7 @@
     {
       "attributes": {
         "precision": "precise",
-        "unresolved_calls_external": 0,
+        "unresolved_calls_external": 1,
         "unresolved_calls_unknown": 0,
         "unresolved_unknown_call_sites": []
       },
@@ -1156,7 +1187,7 @@
     {
       "attributes": {
         "precision": "precise",
-        "unresolved_calls_external": 0,
+        "unresolved_calls_external": 1,
         "unresolved_calls_unknown": 0,
         "unresolved_unknown_call_sites": []
       },
@@ -1332,9 +1363,20 @@
     {
       "attributes": {
         "precision": "precise",
-        "unresolved_calls_external": 0,
-        "unresolved_calls_unknown": 0,
-        "unresolved_unknown_call_sites": []
+        "unresolved_calls_external": 2,
+        "unresolved_calls_unknown": 1,
+        "unresolved_unknown_call_sites": [
+          {
+            "caller": null,
+            "name": "startsWith",
+            "span": {
+              "end_column": 50,
+              "end_line": 16,
+              "start_column": 32,
+              "start_line": 16
+            }
+          }
+        ]
       },
       "content_hash": "sha256:2d5dad86917131c0b055116c68651ab7fe23b34bcddd64371175807bf1ee1ce6",
       "file": "packages/server-kit/tsdown.config.mjs",
@@ -1442,7 +1484,7 @@
     {
       "attributes": {
         "precision": "precise",
-        "unresolved_calls_external": 0,
+        "unresolved_calls_external": 2,
         "unresolved_calls_unknown": 0,
         "unresolved_unknown_call_sites": []
       },
@@ -1508,7 +1550,8 @@
           }
         ],
         "precision": "precise",
-        "unresolved_calls_external": 0,
+        "unresolved_calls_external": 9,
+        "unresolved_calls_not_linked": 1,
         "unresolved_calls_unknown": 1,
         "unresolved_unknown_call_sites": [
           {
@@ -1847,6 +1890,7 @@
         "directory": ".",
         "ecosystem": "npm",
         "name": "workspace-build",
+        "private": true,
         "workspaces": [
           "packages/*",
           "server",
@@ -1873,9 +1917,18 @@
         "dependencies": [
           "tsup"
         ],
+        "dev_dependencies": [
+          "tsup"
+        ],
         "directory": "packages/api-client",
         "ecosystem": "npm",
-        "name": "@ws/api-client"
+        "entries": [
+          "./dist/index.js",
+          "./dist/index.mjs"
+        ],
+        "main": "./dist/index.js",
+        "name": "@ws/api-client",
+        "version": "1.0.0"
       },
       "content_hash": "sha256:9ae694eb2b997d812b3f68ce9e6ee79bae78317d307b3b60d0ee71d43dc4d2b1",
       "file": "packages/api-client/package.json",
@@ -1897,9 +1950,14 @@
         "dependencies": [
           "tsdown"
         ],
+        "dev_dependencies": [
+          "tsdown"
+        ],
         "directory": "packages/fixed",
         "ecosystem": "npm",
-        "name": "@ws/fixed"
+        "main": "dist/main.cjs",
+        "name": "@ws/fixed",
+        "version": "1.0.0"
       },
       "content_hash": "sha256:bab0e96a11ba15e7d169f45e76e05d316010b1aec8e1343977c286289b0320d6",
       "file": "packages/fixed/package.json",
@@ -1921,9 +1979,14 @@
         "dependencies": [
           "tsdown"
         ],
+        "dev_dependencies": [
+          "tsdown"
+        ],
         "directory": "packages/globbed",
         "ecosystem": "npm",
-        "name": "@ws/globbed"
+        "main": "dist/index.cjs",
+        "name": "@ws/globbed",
+        "version": "1.0.0"
       },
       "content_hash": "sha256:9d1c80502e4e730a3c90b5f2aa0d12b513956afee5af049fa93ed30686eedad9",
       "file": "packages/globbed/package.json",
@@ -1945,9 +2008,14 @@
         "dependencies": [
           "tsdown"
         ],
+        "dev_dependencies": [
+          "tsdown"
+        ],
         "directory": "packages/scripted",
         "ecosystem": "npm",
-        "name": "@ws/scripted"
+        "main": "dist/index.cjs",
+        "name": "@ws/scripted",
+        "version": "1.0.0"
       },
       "content_hash": "sha256:0078ff067e8490824fa02e2ab98a94631c2e0e251c31e6fa40d27739fa29365f",
       "file": "packages/scripted/package.json",
@@ -1969,9 +2037,22 @@
         "dependencies": [
           "tsdown"
         ],
+        "dev_dependencies": [
+          "tsdown"
+        ],
         "directory": "packages/server-kit",
         "ecosystem": "npm",
-        "name": "@ws/server-kit"
+        "entries": [
+          "./dist/index.cjs",
+          "./dist/index.d.cts",
+          "./dist/missing.cjs",
+          "./dist/missing.d.cts",
+          "./dist/sdk.cjs",
+          "./dist/sdk.d.cts"
+        ],
+        "main": "dist/index.cjs",
+        "name": "@ws/server-kit",
+        "version": "1.0.0"
       },
       "content_hash": "sha256:37a4e7c6e8b94e1d40261f87b151983af0c42eedec5ffa4fee1918ff87f5c69a",
       "file": "packages/server-kit/package.json",
@@ -1993,9 +2074,22 @@
         "dependencies": [
           "tsdown"
         ],
+        "dev_dependencies": [
+          "tsdown"
+        ],
         "directory": "packages/shared",
         "ecosystem": "npm",
-        "name": "@ws/shared"
+        "entries": [
+          "./dist/index.js",
+          "./dist/index.mjs",
+          "./dist/query/index.js",
+          "./dist/query/index.mjs",
+          "./dist/types/index.d.ts",
+          "dist/index.mjs"
+        ],
+        "main": "dist/index.js",
+        "name": "@ws/shared",
+        "version": "1.0.0"
       },
       "content_hash": "sha256:0bebcd86cc04078a8d23c662867dc07ccc7a084de5e75c3ad123e781e4558a15",
       "file": "packages/shared/package.json",
@@ -2024,7 +2118,18 @@
         ],
         "directory": "server",
         "ecosystem": "npm",
-        "name": "@ws/server"
+        "main": "index.js",
+        "name": "@ws/server",
+        "private": true,
+        "ranges": {
+          "@ws/api-client": "*",
+          "@ws/fixed": "*",
+          "@ws/globbed": "*",
+          "@ws/scripted": "*",
+          "@ws/server-kit": "*",
+          "@ws/shared": "*"
+        },
+        "version": "1.0.0"
       },
       "content_hash": "sha256:a8d14c3a025bb35182af485419dc793bd36733809deb973e053d4a7b6a32201e",
       "file": "server/package.json",
@@ -2050,7 +2155,14 @@
         ],
         "directory": "web",
         "ecosystem": "npm",
-        "name": "@ws/web"
+        "name": "@ws/web",
+        "private": true,
+        "ranges": {
+          "@ws/api-client": "*",
+          "@ws/globbed": "*",
+          "@ws/shared": "*"
+        },
+        "version": "1.0.0"
       },
       "content_hash": "sha256:4036ceef9a40a63d1bf815f6f912a4ed6addea5be7e6b28aee3351b8463a6d43",
       "file": "web/package.json",

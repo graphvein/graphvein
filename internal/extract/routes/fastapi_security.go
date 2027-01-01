@@ -1,6 +1,7 @@
 package routes
 
 import (
+	"slices"
 	"sort"
 	"strconv"
 	"strings"
@@ -87,6 +88,52 @@ type securityScheme struct {
 	AutoError  any            `json:"auto_error"`
 	Instance   string         `json:"instance"`
 	Chain      []securityStep `json:"chain"`
+	// scopes are what every Security() on the ways to the scheme asks for
+	// (row SH-F33); they are read by the route's shape, not stored here.
+	scopes scopeList
+}
+
+// scopeList is a list of security scopes; unread is set when one of them is
+// not written as text.
+type scopeList struct {
+	names  []string
+	unread bool
+}
+
+// with adds the scopes of more, each once, as FastAPI joins them.
+func (l scopeList) with(more scopeList) scopeList {
+	out := scopeList{names: append([]string{}, l.names...), unread: l.unread || more.unread}
+	for _, s := range more.names {
+		if !slices.Contains(out.names, s) {
+			out.names = append(out.names, s)
+		}
+	}
+	return out
+}
+
+// scopesOf are the scopes a Security() call writes: a list or tuple of
+// strings. A Depends() call has none.
+func scopesOf(call facts.RouteExpr) scopeList {
+	var out scopeList
+	for _, k := range call.Keywords() {
+		switch {
+		case k.Name == "":
+			// **options may hold scopes.
+			out.unread = true
+		case k.Name != "scopes" || k.Value.Kind == "none":
+		case k.Value.Kind != "list" && k.Value.Kind != "tuple":
+			out.unread = true
+		default:
+			for _, a := range k.Value.Args {
+				if a.Kind != "literal" {
+					out.unread = true
+					continue
+				}
+				out = out.with(scopeList{names: []string{a.Name}})
+			}
+		}
+	}
+	return out
 }
 
 // securityUnknown is one entry of security_dependencies_unknown: a step
@@ -335,14 +382,16 @@ func (r *securityResult) addUnknown(u securityUnknown, chain []securityStep) {
 }
 
 // follow resolves one declared dependency (a Depends/Security call) at
-// depth (1 for the route's own declarations).
-func (l *securityLinker) follow(ref dependencyRef, chain []securityStep, depth int, out *securityResult, active map[string]bool) {
+// depth (1 for the route's own declarations). scopes are those of the
+// Security() calls above it.
+func (l *securityLinker) follow(ref dependencyRef, chain []securityStep, depth int, scopes scopeList, out *securityResult, active map[string]bool) {
 	if ref.expr.Kind != "call" || l.marker(ref.file, ref.scope, ref.expr) != "depends" {
 		// A dependencies= item that is not a Depends/Security call.
 		tagAuth("DAD/item")
 		out.addUnknown(securityUnknown{Reason: "dependency item is not a Depends or Security call", Expression: ref.expr.Text}, chain)
 		return
 	}
+	scopes = scopes.with(scopesOf(ref.expr))
 	target, ok := argumentOf(ref.expr, "dependency", 0)
 	file, scope := ref.file, ref.scope
 	if !ok || target.Kind == "none" {
@@ -399,12 +448,12 @@ func (l *securityLinker) follow(ref dependencyRef, chain []securityStep, depth i
 		}
 		active[b.Identity] = true
 		defer delete(active, b.Identity)
-		l.parameters(b.Identity, next, depth+1, out, active)
+		l.parameters(b.Identity, next, depth+1, scopes, out, active)
 	case b.Syntax.Value.Kind == "class_definition":
 		tagAuth("DAD/class")
 		out.addUnknown(securityUnknown{Reason: "class dependency: its __init__ parameters are not read", Expression: target.Text}, chain)
 	case b.Scope == 0 && b.Syntax.Value.Kind == "call":
-		l.instance(b, target, step, chain, out)
+		l.instance(b, target, step, chain, scopes, out)
 	default:
 		tagAuth("DAD/value")
 		out.addUnknown(securityUnknown{Reason: "dependency value is not read", Expression: target.Text}, chain)
@@ -412,7 +461,7 @@ func (l *securityLinker) follow(ref dependencyRef, chain []securityStep, depth i
 }
 
 // parameters follows a dependency function's own parameters (DA-F2).
-func (l *securityLinker) parameters(identity string, chain []securityStep, depth int, out *securityResult, active map[string]bool) {
+func (l *securityLinker) parameters(identity string, chain []securityStep, depth int, scopes scopeList, out *securityResult, active map[string]bool) {
 	fs, ok := l.functions[identity]
 	if !ok {
 		tagAuth("DAD/scope")
@@ -440,13 +489,13 @@ func (l *securityLinker) parameters(identity string, chain []securityStep, depth
 			out.addUnknown(*unknown, append(append([]securityStep{}, chain...), securityStep{Via: "parameter " + param.Name, File: fs.file, Span: &span}))
 		}
 		if ref != nil {
-			l.follow(*ref, chain, depth, out, active)
+			l.follow(*ref, chain, depth, scopes, out, active)
 		}
 	}
 }
 
 // instance applies DA-F3 to a module-level instance binding.
-func (l *securityLinker) instance(b python.Binding, target facts.RouteExpr, step securityStep, chain []securityStep, out *securityResult) {
+func (l *securityLinker) instance(b python.Binding, target facts.RouteExpr, step securityStep, chain []securityStep, scopes scopeList, out *securityResult) {
 	call := b.Syntax.Value
 	if !b.Syntax.Stable || call.Object == nil {
 		tagAuth("DAD/instance")
@@ -471,9 +520,15 @@ func (l *securityLinker) instance(b python.Binding, target facts.RouteExpr, step
 	}
 	key := s.Instance
 	if out.seen[key] {
+		for i := range out.schemes {
+			if out.schemes[i].Instance == key {
+				out.schemes[i].scopes = out.schemes[i].scopes.with(scopes)
+			}
+		}
 		return
 	}
 	out.seen[key] = true
+	s.scopes = scopes
 	out.schemes = append(out.schemes, s)
 }
 
@@ -599,14 +654,14 @@ func (l *securityLinker) routeSecurity(chains []dependencyList, own dependencyLi
 			out.addUnknown(u, nil)
 		}
 		for _, ref := range list.refs {
-			l.follow(ref, nil, 1, out, map[string]bool{})
+			l.follow(ref, nil, 1, scopeList{}, out, map[string]bool{})
 		}
 	}
 	for _, u := range own.unknown {
 		out.addUnknown(u, nil)
 	}
 	for _, ref := range own.refs {
-		l.follow(ref, nil, 1, out, map[string]bool{})
+		l.follow(ref, nil, 1, scopeList{}, out, map[string]bool{})
 	}
 	if handler != "" {
 		if fs, ok := l.functions[handler]; ok {
@@ -622,7 +677,7 @@ func (l *securityLinker) routeSecurity(chains []dependencyList, own dependencyLi
 						out.addUnknown(*unknown, []securityStep{{Via: "parameter " + param.Name, File: fs.file, Span: &span}})
 					}
 					if ref != nil {
-						l.follow(*ref, nil, 1, out, map[string]bool{handler: true})
+						l.follow(*ref, nil, 1, scopeList{}, out, map[string]bool{handler: true})
 					}
 				}
 			}
@@ -639,47 +694,54 @@ func (l *securityLinker) routeSecurity(chains []dependencyList, own dependencyLi
 }
 
 // objectChains returns, per object key, the dependency lists of every
-// chain from an app root to it (root first; the object's own list last).
+// chain from an app root to it (root first; the object's own list last), and the
+// path each chain gives it.
 // An object no chain reaches has no entry.
-func objectChains(objects map[string]pythonObject, mounts []mount, extra []fastapiMountDeps) map[string][][]dependencyList {
+func objectChains(objects map[string]pythonObject, mounts []mount, extra []fastapiMountDeps, prefixes map[string]fastapiPrefix) (map[string][][]dependencyList, map[string][]string) {
 	type edge struct {
 		to   string
 		deps fastapiMountDeps
+		m    mount
 	}
 	adjacent := map[string][]edge{}
 	for i, m := range mounts {
-		adjacent[m.from] = append(adjacent[m.from], edge{m.to, extra[i]})
+		adjacent[m.from] = append(adjacent[m.from], edge{m.to, extra[i], m})
 	}
 	var keys []string
 	for key := range objects {
 		keys = append(keys, key)
 	}
 	sort.Strings(keys)
-	reached := map[string][][]dependencyList{}
-	var visit func(key string, prefix []dependencyList, seen map[string]bool)
-	visit = func(key string, prefix []dependencyList, seen map[string]bool) {
+	reached, at := map[string][][]dependencyList{}, map[string][]string{}
+	var visit func(key, base string, prefix []dependencyList, seen map[string]bool)
+	visit = func(key, base string, prefix []dependencyList, seen map[string]bool) {
 		if seen[key] {
 			return
 		}
 		seen[key] = true
 		defer delete(seen, key)
 		chain := append(append([]dependencyList{}, prefix...), objects[key].deps)
-		reached[key] = append(reached[key], chain)
+		here := base + prefixes[key].text
+		reached[key], at[key] = append(reached[key], chain), append(at[key], here)
 		for _, e := range adjacent[key] {
+			next := here + e.m.prefix
+			if e.m.fromBase {
+				next = base + e.m.prefix
+			}
 			if e.deps.starlette {
 				// A mounted app starts its own dependency chain.
-				visit(e.to, nil, seen)
+				visit(e.to, next, nil, seen)
 				continue
 			}
-			visit(e.to, append(append([]dependencyList{}, chain...), e.deps.list), seen)
+			visit(e.to, next, append(append([]dependencyList{}, chain...), e.deps.list), seen)
 		}
 	}
 	for _, key := range keys {
 		if objects[key].kind == "app" {
-			visit(key, nil, map[string]bool{})
+			visit(key, "", nil, map[string]bool{})
 		}
 	}
-	return reached
+	return reached, at
 }
 
 // agreeChains keeps the chains' dependencies when every chain declares

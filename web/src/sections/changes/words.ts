@@ -14,6 +14,7 @@ import type { MarkerHit } from "@/lib/markers";
 import { NO_PATH_TITLE, NO_PATH_WORDS, isFullPathEntry, noPathKind, prefixReasonText, prefixUnknownPaths, servedPath, shadowedPaths, type PrefixUnknownPath } from "@/lib/routePath";
 import { formatShortTime } from "@/lib/time";
 import { namesText } from "@/lib/words";
+import { formatCount } from "@/lib/count";
 
 /** PRINCIPLE is shown under the Changes section. */
 export const PRINCIPLE =
@@ -47,7 +48,8 @@ export const GROUP_LABEL: Record<string, string> = {
   unclassified: "Unclassified",
 };
 
-export function groupLabel(group: string): string {
+export function groupLabel(group: string, framework: string | null = null): string {
+  if (group === "ipc" && framework !== null) return framework === "electron" ? "IPC channels and messages" : "IPC";
   return GROUP_LABEL[group] ?? group;
 }
 
@@ -139,7 +141,7 @@ export function reasonText(reason: string): string {
     case "call_absent":
       return "call removed: the call is no longer in the index";
     case "gap":
-      return "knowledge gap: the file could not be read on one side";
+      return "the file could not be read on one side";
     case "table_not_complete":
       return "table not complete: a statement the extractor cannot read touches the table";
     case "table_list_not_complete":
@@ -170,11 +172,11 @@ export function wordingText(wording: string): string {
 /** sideMissingText is the location line of a side the item lacks. */
 export function sideMissingText(side: "base" | "head", item: Pick<ChangeItem, "change" | "wording">): string {
   if (side === "head") {
-    if (item.change === "unknown_now" || item.change === "link_unknown_now") return "state unknown in the head (knowledge gap): not removed";
+    if (item.change === "unknown_now" || item.change === "link_unknown_now") return "not known in the newer index, whose file could not be read: not removed";
     if (item.wording !== null) return wordingText(item.wording);
     return "not on the head side";
   }
-  if (item.change === "known_now") return "not known in the base (knowledge gap): not added";
+  if (item.change === "known_now") return "not known in the older index, whose file could not be read: not added";
   return "not in the base";
 }
 
@@ -300,7 +302,7 @@ export function routeTitle(name: string, paths: unknown, prefixed: readonly Pref
   if (first !== undefined && (fullEntries === null || fullEntries.map(templateOf).every((e) => e.template === null || (e.test && production)))) {
     const text = method0 !== null ? `${method0} ${first.path}` : first.path;
     const all = prefixed.map((p) => p.path + (p.scope === "test" ? " (test)" : "")).join(", ");
-    return { text, marker: "prefix unknown", more: prefixed.length > 1 ? `1 of ${String(prefixed.length)} paths` : null, title: `${text}\n${asWritten}\n${prefixReasonText(first.reason, first.text)}; “…” is not read from code, never a full path\npaths below the unknown prefix: ${all}` };
+    return { text, marker: "prefix unknown", more: prefixed.length > 1 ? `1 of ${formatCount(prefixed.length)} paths` : null, title: `${text}\n${asWritten}\n${prefixReasonText(first.reason, first.text)}; “…” is not read from code, never a full path\npaths below the unknown prefix: ${all}` };
   }
   if (fullEntries === null) {
     return { text: name, marker: "path as written", more: null, title: `${asWritten}; the full path with router prefixes is not known here` };
@@ -320,7 +322,7 @@ export function routeTitle(name: string, paths: unknown, prefixed: readonly Pref
   const space = name.indexOf(" ");
   const method = space > 0 ? name.slice(0, space) : null;
   const text = method !== null ? `${method} ${chosen?.template ?? ""}` : (chosen?.template ?? name);
-  const more = entries.length > 1 ? `1 of ${String(entries.length)} paths` : null;
+  const more = entries.length > 1 ? `1 of ${formatCount(entries.length)} paths` : null;
   const all = entries.map((e) => (e.template ?? "(no template)") + (e.test ? " (test)" : "")).join(", ");
   return { text, marker: null, more, title: `${text}\n${asWritten}\ncomposed paths: ${all}` };
 }
@@ -393,7 +395,7 @@ export function columnUseNote(paths: readonly ImpactPath[], changed: string | nu
   const kinds = new Set(users.map((p) => p.kind));
   const [only] = kinds;
   const noun = kinds.size === 1 && (only === "function" || only === "method") ? only : "place";
-  const subject = n === 1 ? `1 ${noun} uses` : n === paths.length ? `These ${noun}s use` : `${String(n)} ${noun}s use`;
+  const subject = n === 1 ? `1 ${noun} uses` : n === paths.length ? `These ${noun}s use` : `${formatCount(n)} ${noun}s use`;
   return { subject, pronoun: n === 1 ? "it uses" : "they use", column: columnName(changed) };
 }
 
@@ -494,7 +496,7 @@ export function partialReasonText(reason: string): string {
     case "gaps_truncated":
       return "the gap list was cut";
     case "gaps_fileless":
-      return "a knowledge gap names no file";
+      return "some of what it couldn't read names no file";
     case "gaps_unknown":
       return "the gaps of this run are not known";
     default:
@@ -517,7 +519,7 @@ export interface GroupEntry {
 export function groupEntries(groups: readonly GroupCount[], notExtracted: readonly string[]): GroupEntry[] {
   const out: GroupEntry[] = groups.map((g) => {
     const ne = notExtracted.includes(g.group);
-    return { id: g.group, label: groupLabel(g.group), count: ne ? null : g.items, text: ne ? "not compared" : g.items.toLocaleString("en-US") };
+    return { id: g.group, label: groupLabel(g.group, g.framework ?? null), count: ne ? null : g.items, text: ne ? "not compared" : g.items.toLocaleString("en-US") };
   });
   // A not-extracted group the API lists only there still appears.
   for (const id of notExtracted) {

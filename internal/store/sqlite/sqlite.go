@@ -63,6 +63,16 @@ func OpenRead(ctx context.Context, p string) (store.Store, error) {
 	return openRead(ctx, p, readBusyTimeout)
 }
 
+// OlderRuns reads the runs of repository from the store at p, which an
+// earlier version wrote.
+func OlderRuns(ctx context.Context, p, repository string) ([]store.Run, error) {
+	db, err := openPlainRead(p)
+	if err != nil {
+		return nil, err
+	}
+	return sqlstore.OlderRuns(ctx, db, repository)
+}
+
 // openRead is OpenRead with a chosen busy timeout, so tests can use a short
 // bound.
 func openRead(ctx context.Context, p string, busy time.Duration) (store.Store, error) {
@@ -79,7 +89,10 @@ func openRead(ctx context.Context, p string, busy time.Duration) (store.Store, e
 	if err != nil {
 		return nil, readOpenError(p, err)
 	}
-	return s, nil
+	if p == "" {
+		p = DefaultPath
+	}
+	return sqlstore.WithCache(s, &readerCache{index: p}), nil
 }
 
 // sqliteCoder is implemented by the driver's error type; Code returns
@@ -118,9 +131,9 @@ func readOpenError(p string, err error) error {
 	dir := filepath.Dir(p)
 	switch {
 	case coded.Code() == sqliteReadonlyDirectory:
-		return fmt.Errorf("the store directory %s is not writable: a WAL store needs to create index.db-shm next to index.db (ADR 0049); make the directory writable or copy index.db and its -wal/-shm files to a writable directory: %w", dir, err)
+		return fmt.Errorf("the store directory %s is not writable: a WAL store needs to create index.db-shm next to index.db; make the directory writable or copy index.db and its -wal/-shm files to a writable directory: %w", dir, err)
 	case coded.Code()&0xff == sqliteCantOpen && fileReadable(p) && fileExists(p+"-wal") && !fileExists(p+"-shm"):
-		return fmt.Errorf("cannot open the WAL store %s: index.db-shm is missing and SQLite could not create it, most likely because the directory %s is not writable (ADR 0049); make the directory writable or copy index.db and its -wal/-shm files to a writable directory: %w", p, dir, err)
+		return fmt.Errorf("cannot open the WAL store %s: index.db-shm is missing and SQLite could not create it, most likely because the directory %s is not writable; make the directory writable or copy index.db and its -wal/-shm files to a writable directory: %w", p, dir, err)
 	}
 	return err
 }
@@ -237,7 +250,7 @@ func Open(ctx context.Context, path string) (store.Store, error) {
 		}
 		wal = strings.EqualFold(mode, "wal")
 		if !wal {
-			slog.Warn("SQLite store is not in WAL mode; readers wait for a committing index as before (ADR 0043)", "path", path, "journal_mode", mode)
+			slog.Warn("SQLite store is not in WAL mode; readers wait for a committing index as before", "path", path, "journal_mode", mode)
 		}
 	}
 	fresh, err := emptyDatabase(ctx, db)
@@ -250,6 +263,20 @@ func Open(ctx context.Context, path string) (store.Store, error) {
 		return nil, err
 	}
 	cleanFreePages(ctx, db, path, fresh)
+	if !memory {
+		cache, err := openWriterCache(ctx, path)
+		if err != nil {
+			s.Close()
+			return nil, err
+		}
+		s = sqlstore.WithTidy(sqlstore.WithCache(s, cache), func(ctx context.Context) error {
+			if !cache.spare {
+				// Left by a run that was killed.
+				removeSpare(CachePath(path) + spareSuffix)
+			}
+			return removeOldCache(ctx, db, path)
+		})
+	}
 	if !wal {
 		return s, nil
 	}
@@ -284,15 +311,15 @@ func (s *walStore) Close() error {
 		slog.Warn("skipping SQLite WAL checkpoint: a transaction is still open", "path", s.path)
 		return s.Store.Close()
 	}
-	s.checkpoint(context.Background())
+	checkpoint(context.Background(), s.db, s.path)
 	return s.Store.Close()
 }
 
 // checkpoint runs the close-time TRUNCATE checkpoint and logs its outcome.
-func (s *walStore) checkpoint(ctx context.Context) {
-	conn, err := s.db.Conn(ctx)
+func checkpoint(ctx context.Context, db *sql.DB, path string) {
+	conn, err := db.Conn(ctx)
 	if err != nil {
-		slog.Warn("SQLite WAL checkpoint failed", "path", s.path, "error", err)
+		slog.Warn("SQLite WAL checkpoint failed", "path", path, "error", err)
 		return
 	}
 	defer conn.Close()
@@ -302,14 +329,14 @@ func (s *walStore) checkpoint(ctx context.Context) {
 
 	busy, logFrames, checkpointed, err := truncateCheckpoint(ctx, conn, 0)
 	if err == nil && busy != 0 {
-		slog.Info("waiting for readers to leave the SQLite WAL before closing", "path", s.path, "timeout", checkpointBusyTimeout)
+		slog.Info("waiting for readers to leave the SQLite WAL before closing", "path", path, "timeout", checkpointBusyTimeout)
 		busy, logFrames, checkpointed, err = truncateCheckpoint(ctx, conn, checkpointBusyTimeout)
 	}
 	switch {
 	case err != nil:
-		slog.Warn("SQLite WAL checkpoint failed", "path", s.path, "error", err)
+		slog.Warn("SQLite WAL checkpoint failed", "path", path, "error", err)
 	case busy != 0:
-		slog.Warn("SQLite WAL checkpoint did not complete; readers still use the WAL", "path", s.path, "busy", busy, "log_frames", logFrames, "checkpointed_frames", checkpointed)
+		slog.Warn("SQLite WAL checkpoint did not complete; readers still use the WAL", "path", path, "busy", busy, "log_frames", logFrames, "checkpointed_frames", checkpointed)
 	}
 }
 

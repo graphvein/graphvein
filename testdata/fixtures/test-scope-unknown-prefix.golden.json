@@ -126,6 +126,14 @@
           "conditional": false,
           "match": null,
           "origin": null,
+          "possible_route_count": 1,
+          "possible_route_unread": "route",
+          "possible_routes": [
+            {
+              "id": "route:server/router/api.go#GET%20%2Fabout",
+              "name": "GET …/api/about"
+            }
+          ],
           "resolution": "literal",
           "status": "unmatched",
           "template": "/api/about"

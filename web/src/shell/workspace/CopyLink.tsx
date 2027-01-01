@@ -10,7 +10,7 @@ import { useEffect, useRef, useState } from "react";
 
 import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip";
 import { parseHashQuery } from "@/router";
-import { readLocation, viewLink } from "@/shell/workspace/location";
+import { readLocation, viewLink, WHOLE_MEMBER } from "@/shell/workspace/location";
 
 export const COPY_LINK_LABEL = "Copy link to this view";
 
@@ -20,7 +20,7 @@ export const TOAST_MS = 4_000;
 /** viewDescription says what a link opens: the entry (and member), the
  * section, and whether a selection or filters come with it. */
 export function viewDescription(entry: string | null, member: string | null, section: string, hash: string): string {
-  const where = [entry, member].filter((x): x is string => x !== null && x !== "").join(" › ");
+  const where = [entry, member === WHOLE_MEMBER ? "All" : member].filter((x): x is string => x !== null && x !== "").join(" › ");
   const q = parseHashQuery(hash);
   const keys = [...q.keys()];
   const sel = keys.some((k) => k === "sel" || k === "table" || k === "node" || k === "id" || k === "op" || k === "item");

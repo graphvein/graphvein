@@ -52,6 +52,18 @@ func (c computer) system() System {
 			}
 			return false
 		},
+		List: func(dir string) []string {
+			var names []string
+			for f := range c.files {
+				if rest, ok := strings.CutPrefix(f, dir+"/"); ok {
+					name, _, _ := strings.Cut(rest, "/")
+					if !slices.Contains(names, name) {
+						names = append(names, name)
+					}
+				}
+			}
+			return names
+		},
 		Resolve: func(p string) string {
 			for link, to := range c.links {
 				if p == link || strings.HasPrefix(p, link+"/") {
@@ -88,18 +100,22 @@ func TestTexts(t *testing.T) {
 		c      computer
 		target Target
 	}{
-		{"linux", computer{os: "linux", home: "/home/ada", exe: "/usr/local/bin/graphvein", programs: everything, openCode: "1.19.6"}, Target{Path: "/src/shop"}},
+		{"linux", computer{os: "linux", home: "/home/ada", exe: "/usr/local/bin/graphvein", programs: everything, openCode: "1.19.6", files: linuxEditor()}, Target{Path: "/src/shop"}},
 		{"macos-npm", computer{os: "darwin", home: "/Users/ada", exe: "/opt/homebrew/lib/node_modules/graphvein/node_modules/@graphvein/darwin-arm64/graphvein", programs: everything, openCode: "1.19.6",
-			env: map[string]string{"GRAPHVEIN_POSTGRES_URL": "postgres://ada:secret@db/graphvein"}}, Target{Path: "/Users/ada/my shop"}},
-		{"windows", computer{os: "windows", home: `C:\Users\Ada B`, exe: `C:\Tools\Graphvein 1\graphvein.exe`, programs: map[string]string{"claude": `C:\npm\claude.cmd`, "opencode": "x"}, openCode: "1.18.0"}, Target{Path: `D:\src\my shop`}},
+			env: map[string]string{"GRAPHVEIN_POSTGRES_URL": "postgres://ada:secret@db/graphvein"}, files: oldEditors()}, Target{Path: "/Users/ada/my shop"}},
+		{"windows", computer{os: "windows", home: `C:\Users\Ada B`, exe: `C:\Tools\Graphvein 1\graphvein.exe`, programs: map[string]string{"claude": `C:\npm\claude.cmd`, "opencode": "x"}, openCode: "1.18.0", files: onlyInsiders()}, Target{Path: `D:\src\my shop`}},
 		{"windows-npx", computer{os: "windows", home: `C:\Users\ada`, exe: `C:\Users\ada\AppData\Local\npm-cache\_npx\12ab\node_modules\@graphvein\win32-x64\graphvein.exe`, programs: map[string]string{"claude": `C:\bin\claude.exe`}}, Target{Path: `D:\src\shop`}},
-		{"project", computer{os: "linux", home: "/home/ada", exe: "/usr/local/bin/graphvein", programs: everything, openCode: "opencode 2.0.1"}, Target{Path: "/src/shop-all", Project: true}},
+		{"project", computer{os: "linux", home: "/home/ada", exe: "/usr/local/bin/graphvein", programs: everything, openCode: "opencode 2.0.1", files: linuxEditor()}, Target{Path: "/src/shop-all", Project: true}},
 	}
 	for _, sys := range systems {
 		t.Run(sys.name, func(t *testing.T) {
 			var out bytes.Buffer
 			s := sys.c.system()
+			var agents []Agent
 			for _, a := range Agents {
+				agents = append(agents, s.Variants(a)...)
+			}
+			for _, a := range agents {
 				fmt.Fprintf(&out, "=== %s\n", s.Command(a, sys.target))
 				p, err := s.Make(a, sys.target, false)
 				if err != nil {
@@ -142,6 +158,9 @@ func agent(t *testing.T, id string) Agent {
 	if !ok {
 		t.Fatalf("no agent %s", id)
 	}
+	if _, ok := extensions[a.ID]; ok {
+		return linux(linuxEditor()).system().Variants(a)[0]
+	}
 	return a
 }
 
@@ -174,12 +193,23 @@ func TestRoundTrip(t *testing.T) {
 			after: "{\"mcpServers\":{\"other\":{\"command\":\"a\"}\n}}"},
 		{name: "empty servers", agent: "t3-code", file: t3, before: "{\n\t\"a\": [1, {\"b\": null}],\n\t\"mcpServers\": {}\n}\n",
 			add: "{\n\t\"a\": [1, {\"b\": null}],\n\t\"mcpServers\": {\n\t\t\"graphvein\": {\n\t\t\t\"command\": \"/bin/graphvein\",\n\t\t\t\"args\": [\"mcp\", \"/src/shop\"]\n\t\t}\n\t}\n}\n"},
+		{name: "Cline", agent: "cline", file: linuxHome + "/.cline/data/settings/cline_mcp_settings.json", before: "{\n  \"mcpServers\": {\n    \"z\": {\n      \"transport\": {\"type\": \"sse\", \"url\": \"https://a/b\"},\n      \"oauth\": {\"tokens\": {}}\n    }\n  }\n}\n"},
+		{name: "Kilo Code", agent: "kilo", file: linuxHome + "/.config/kilo/kilo.jsonc",
+			before: "{\n  \"$schema\": \"https://app.kilo.ai/config.json\",\n  // mine\n  \"permission\": {\"bash\": \"ask\"}, // keep\n}\n",
+			add:    "{\n  \"$schema\": \"https://app.kilo.ai/config.json\",\n  // mine\n  \"permission\": {\"bash\": \"ask\"}, // keep\n  \"mcp\": {\n    \"graphvein\": {\n      \"type\": \"local\",\n      \"command\": [\"/bin/graphvein\", \"mcp\", \"/src/shop\"]\n    }\n  },\n}\n",
+			after:  "{\n  \"$schema\": \"https://app.kilo.ai/config.json\",\n  // mine\n  \"permission\": {\"bash\": \"ask\"}, // keep\n  \"mcp\": {},\n}\n"},
+		{name: "VS Code", agent: "vscode", file: linuxHome + "/.copilot/mcp-config.json", before: "{\r\n\t\"mcpServers\": {\r\n\t\t\"z\": {\"type\": \"http\", \"url\": \"https://a/b\", \"tools\": [\"*\"]}\r\n\t}\r\n}\r\n"},
 		{name: "Windows line ends and a mark at the start", agent: "t3-code", file: t3, before: "\xef\xbb\xbf{\r\n  \"mcpServers\": {\r\n    \"z\": {\"command\": \"q\"}\r\n  }\r\n}\r\n"},
 	}
 	for _, c := range cases {
 		t.Run(c.name, func(t *testing.T) {
 			target := Target{Path: "/src/shop"}
-			p, err := linux(map[string]string{c.file: c.before}).system().Make(agent(t, c.agent), target, false)
+			with := func(text string) map[string]string {
+				files := linuxEditor()
+				files[c.file] = text
+				return files
+			}
+			p, err := linux(with(c.before)).system().Make(agent(t, c.agent), target, false)
 			if err != nil || p.Manual != "" || p.State != Add || p.File != c.file {
 				t.Fatalf("plan %+v, error %v", p, err)
 			}
@@ -190,7 +220,7 @@ func TestRoundTrip(t *testing.T) {
 			if strings.Contains(c.before, "\r\n") && strings.Count(added, "\n") != strings.Count(added, "\r\n") {
 				t.Errorf("mixed line ends: %q", added)
 			}
-			files := map[string]string{c.file: added}
+			files := with(added)
 			if p, err = linux(files).system().Make(agent(t, c.agent), target, false); err != nil || p.State != Connected {
 				t.Fatalf("after adding: %+v, %v", p, err)
 			}
@@ -218,11 +248,17 @@ func TestNotTouched(t *testing.T) {
 		"opencode":    {"{", "[]", "{\"mcp\": []}", "{\"mcp\": 1}", "{\"a\":1,\"a\":2}", "{\"a\":1} x", "{/* open", "{\"a\" 1}", "{,}"},
 		"t3-code":     {"{ // comment\n}", "{\"a\": 1,}", "{'a': 1}", "{\"mcpServers\": null}", "nope"},
 		"antigravity": {"{\"mcpServers\": {\"a\": {}, }}", "{\"a\": tru}"},
+		"vscode":      {"{ // comment\n}", "{\"mcpServers\": []}", "\xff\xfe{\x00}\x00"},
+		"cline":       {"{ // comment\n}", "{\"mcpServers\": {\"a\": {}, }}", "{\"mcpServers\": 1}"},
+		"kilo-code":   {"{", "{\"mcp\": []}", "{\"mcp\": {}, \"mcp\": {}}"},
 	}
 	for id, texts := range files {
-		file := map[string]string{"codex": "/.codex/config.toml", "opencode": "/.config/opencode/opencode.json", "t3-code": "/.t3/userdata/settings.json", "antigravity": "/.gemini/config/mcp_config.json"}[id]
+		file := map[string]string{"codex": "/.codex/config.toml", "opencode": "/.config/opencode/opencode.json", "t3-code": "/.t3/userdata/settings.json", "antigravity": "/.gemini/config/mcp_config.json",
+			"vscode": "/.copilot/mcp-config.json", "cline": "/.cline/data/settings/cline_mcp_settings.json", "kilo-code": "/.config/kilo/kilo.jsonc"}[id]
 		for _, text := range texts {
-			p, err := linux(map[string]string{linuxHome + file: text}).system().Make(agent(t, id), Target{Path: "/src/shop"}, false)
+			with := linuxEditor()
+			with[linuxHome+file] = text
+			p, err := linux(with).system().Make(agent(t, id), Target{Path: "/src/shop"}, false)
 			if err != nil {
 				t.Fatal(err)
 			}

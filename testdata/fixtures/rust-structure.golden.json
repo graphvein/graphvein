@@ -73,7 +73,7 @@
     {
       "code": "syntax_error",
       "file": "app/src/broken.rs",
-      "message": "tree-sitter recovered from invalid syntax",
+      "message": "Graphvein can't read some of this file's syntax yet",
       "severity": "warning",
       "type": "diagnostic"
     },
@@ -213,7 +213,7 @@
     {
       "code": "syntax_error",
       "file": "app/src/patbroken.rs",
-      "message": "tree-sitter recovered from invalid syntax",
+      "message": "Graphvein can't read some of this file's syntax yet",
       "severity": "warning",
       "type": "diagnostic"
     },
@@ -5520,6 +5520,9 @@
     {
       "attributes": {
         "precision": "best_effort",
+        "role_signs": {
+          "lists_packages": true
+        },
         "unresolved_calls_external": 0,
         "unresolved_calls_unknown": 0,
         "unresolved_unknown_call_sites": []
@@ -6291,6 +6294,7 @@
       "attributes": {
         "precision": "precise",
         "unresolved_calls_external": 0,
+        "unresolved_calls_not_linked": 1,
         "unresolved_calls_unknown": 2,
         "unresolved_unknown_call_sites": [
           {
@@ -6332,8 +6336,10 @@
     },
     {
       "attributes": {
+        "calls_not_read": 2,
         "precision": "precise",
         "unresolved_calls_external": 0,
+        "unresolved_calls_not_linked": 3,
         "unresolved_calls_unknown": 3,
         "unresolved_unknown_call_sites": [
           {
@@ -6783,6 +6789,7 @@
       "attributes": {
         "precision": "precise",
         "unresolved_calls_external": 0,
+        "unresolved_calls_not_linked": 1,
         "unresolved_calls_unknown": 1,
         "unresolved_unknown_call_sites": [
           {
@@ -10383,6 +10390,32 @@
       "qualified_name": "Widget",
       "span": {
         "end_column": 18,
+        "end_line": 1,
+        "start_column": 0,
+        "start_line": 1
+      },
+      "type": "node"
+    },
+    {
+      "attributes": {
+        "files": [
+          {
+            "because": "cfg_test",
+            "from": "app/src/lib.rs",
+            "line": 13,
+            "path": "app/src/tests.rs"
+          }
+        ]
+      },
+      "content_hash": "sha256:dbd937091c00d89a37331e3105b55b1138d94fcf46b3e4b5e4a9438ef17f38c1",
+      "file": "app/src/tests.rs",
+      "identity": "test_code:app/src/tests.rs#test%20code",
+      "kind": "test_code",
+      "level": 3,
+      "name": "test code",
+      "qualified_name": "test code",
+      "span": {
+        "end_column": 0,
         "end_line": 1,
         "start_column": 0,
         "start_line": 1

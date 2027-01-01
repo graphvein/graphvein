@@ -1,0 +1,21 @@
+A function of the page that sends for some arguments only.
+-- main.js --
+const { ipcMain } = require("electron");
+ipcMain.handle("locale", () => "en");
+ipcMain.handle("theme", () => "dark");
+-- preload.js --
+const { contextBridge, ipcRenderer } = require("electron");
+const config = { NAME: "app" };
+contextBridge.exposeInMainWorld("config", {
+  get: (key) => (key === "LOCALE" ? ipcRenderer.invoke("locale") : config[key]),
+  any: (kind) => {
+    if (kind === "locale") return ipcRenderer.invoke("locale");
+    return ipcRenderer.invoke("theme");
+  },
+});
+-- page.js --
+function callLocale() { return window.config.get("LOCALE"); }
+function callName() { return window.config.get("NAME"); }
+function callEither() { return window.config.get(["LO", "CALE"].join("")); }
+function callAnyLocale() { return window.config.any("locale"); }
+function callAnyTheme() { return window.config.any("theme"); }

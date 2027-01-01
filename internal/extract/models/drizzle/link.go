@@ -62,6 +62,9 @@ func Link(in Input) ([]contract.Node, []contract.Edge, []contract.Diagnostic) {
 			verification = models.VerificationMapped
 			assumptions = append(assumptions, "DR-V6")
 		}
+		if g.c.otherPreview() {
+			assumptions = append(assumptions, "DR-V7")
+		}
 		mg := models.Group{Tool: Tool, Root: g.c.Root, Pins: g.c.Package.Pins, Assumptions: assumptions, Dialect: g.c.Dialect, Verification: verification}
 		n, e := models.Link(tables, models.LinkInput{Group: mg, Rows: rows, Tag: in.Tag, Steps: steps, Sources: in.Sources, Migrations: in.Migrations, Edges: in.Edges})
 		nodes = append(nodes, n...)

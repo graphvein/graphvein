@@ -97,8 +97,7 @@ var follows = []traverse.Rule{
 	rule("I23", []string{"storage_bucket"}, "writes_bucket", store.Incoming, nil),
 	rule("I24", []string{"function", "method"}, "runs_function", store.Incoming, []string{"edge_function"}),
 	rule("I24", []string{"file"}, "runs_module", store.Incoming, []string{"edge_function"}),
-	// I10: imports are followed one hop only: a file reached through an
-	// import does not follow imports again.
+	// I10: imports are followed from a changed file only, one hop.
 	rule("I10", []string{"file"}, "imports", store.Incoming, []string{"file"}),
 }
 
@@ -148,9 +147,10 @@ func inList(list []string, s string) bool {
 }
 
 // match finds the relation that follows edge e from a node of kind, or nil.
-// Imports are followed one hop only (I10).
-func match(kind string, e contract.Edge, dir store.Direction, viaImport bool) *traverse.Rule {
-	return traverse.Match(follows, kind, e, dir, func(r *traverse.Rule) bool { return r.ID == "I10" && viaImport })
+// Imports are followed from a changed file only (I10): a file that another
+// step reached did not change.
+func match(kind string, e contract.Edge, dir store.Direction, seed bool) *traverse.Rule {
+	return traverse.Match(follows, kind, e, dir, func(r *traverse.Rule) bool { return r.ID == "I10" && !seed })
 }
 
 // ImpactRequest asks for the traversal from one item (ID) or from every
@@ -328,8 +328,7 @@ type ImpactResult struct {
 }
 
 type reached struct {
-	path      Path
-	viaImport bool
+	path Path
 }
 
 // Impact traverses outward from the requested item or group's seeds. A
@@ -418,12 +417,15 @@ func Impact(ctx context.Context, s store.Store, c *Comparison, req ImpactRequest
 }
 
 type traversal struct {
-	ctx          context.Context
-	s            store.Store
-	c            *Comparison
-	depth        int
-	visited      map[string]*reached
-	untraversed  map[string]int
+	ctx         context.Context
+	s           store.Store
+	c           *Comparison
+	depth       int
+	visited     map[string]*reached
+	untraversed map[string]int
+	// byCall are the classes reached through a call (row WK-1 of
+	// docs/lang/callers.md).
+	byCall       traverse.Created
 	notExtracted map[string]map[string]bool
 	// graphs records which graph each reached node was read from.
 	graphs map[string]string
@@ -585,8 +587,8 @@ func (t *traversal) candidates(frontier []string, graph string, fromChangeSet bo
 	columnOf := map[string]string{}
 	add := func(from string, e contract.Edge, dir store.Direction, via *string) {
 		r := t.visited[from]
-		f := match(identityKind(from), e, dir, r != nil && r.viaImport)
-		if f == nil {
+		f := match(identityKind(from), e, dir, r == nil || len(r.path.Steps) == 0)
+		if f == nil || !t.byCall.Follows(from, e) {
 			// ID: an edge toward a possible dependent that no relation
 			// follows. Outgoing edges count only for the kinds some
 			// relation follows outgoing (exposes_*): other outgoing edges
@@ -639,7 +641,53 @@ func (t *traversal) candidates(frontier []string, graph string, fromChangeSet bo
 	if err != nil {
 		return nil, err
 	}
-	return append(out, users...), nil
+	out = append(out, users...)
+	created, err := t.creations(frontier, graph, fromChangeSet)
+	if err != nil {
+		return nil, err
+	}
+	out = append(out, created...)
+	steps := make([]traverse.Step, 0, len(out))
+	for i := range out {
+		steps = append(steps, traverse.Step{To: out[i].other(), Edge: out[i].edge})
+	}
+	reopened := t.byCall.Reach(steps, func(id string) bool { return t.visited[id] != nil })
+	if len(reopened) == 0 {
+		return out, nil
+	}
+	more, err := t.candidates(reopened, graph, fromChangeSet)
+	return append(out, more...), err
+}
+
+// creations are the calls of the class of each constructor in the frontier:
+// `new X()` is stored as a call of X, and runs its constructor (I1).
+func (t *traversal) creations(frontier []string, graph string, fromChangeSet bool) ([]candidate, error) {
+	own := map[string]string{}
+	var classes []string
+	for _, id := range frontier {
+		if class := traverse.ConstructedClass(id); class != "" {
+			own[class] = id
+			classes = append(classes, class)
+		}
+	}
+	if len(classes) == 0 {
+		return nil, nil
+	}
+	edges, err := t.edgesOf(classes, graph, fromChangeSet, store.Incoming)
+	if err != nil {
+		return nil, fmt.Errorf("reading what creates the classes: %w", err)
+	}
+	f, err := followOf("I1", "calls")
+	if err != nil {
+		return nil, err
+	}
+	var out []candidate
+	for _, e := range edges {
+		if id, ok := own[e.Target]; ok && e.Kind == "calls" {
+			out = append(out, candidate{from: id, edge: e, dir: store.Incoming, f: f})
+		}
+	}
+	return out, nil
 }
 
 // probe lists the candidates of a frontier past the depth cap, so that the
@@ -687,7 +735,7 @@ func (t *traversal) reach(cd *candidate, graph string, fromChangeSet bool, d int
 	step.SourceRepository, step.TargetRepository = t.label, t.label
 	p := Path{Node: other, Kind: identityKind(other), Seed: parent.Seed, Distance: d, Relation: cd.f.ID,
 		Steps: append(append([]Step{}, parent.Steps...), step)}
-	t.visited[other] = &reached{path: p, viaImport: cd.f.ID == "I10"}
+	t.visited[other] = &reached{path: p}
 	t.graphs[other] = graph
 }
 
@@ -970,7 +1018,7 @@ func (t *traversal) linkAssumptions(out *ImpactResult) error {
 	byGraph := map[string][]string{}
 	for _, p := range out.Paths {
 		for _, s := range p.Steps {
-			if (s.Kind == "calls_route" || s.Kind == rpc.EdgeCalls) && s.Assumption == "" {
+			if (s.Kind == "calls_route" || s.Kind == rpc.EdgeCalls || s.Kind == "invokes_command") && s.Assumption == "" {
 				byGraph[graphOf(s)] = append(byGraph[graphOf(s)], s.Source)
 			}
 		}
@@ -988,7 +1036,7 @@ func (t *traversal) linkAssumptions(out *ImpactResult) error {
 	for i := range out.Paths {
 		for j := range out.Paths[i].Steps {
 			s := &out.Paths[i].Steps[j]
-			if s.Kind != "calls_route" && s.Kind != rpc.EdgeCalls || s.Assumption != "" {
+			if s.Kind != "calls_route" && s.Kind != rpc.EdgeCalls && s.Kind != "invokes_command" || s.Assumption != "" {
 				continue
 			}
 			if attrs, ok := calls[[2]string{graphOf(*s), s.Source}]; ok {

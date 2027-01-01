@@ -17,6 +17,7 @@ import {
   parseRefinement,
   parseReleases,
   parseScopeLabel,
+  parseShapeLinks,
   parseSharesCode,
   str,
   strOrNull,
@@ -27,6 +28,7 @@ import {
   type EntryTier,
   type EntryTransport,
   type HandlerInfo,
+  type IdeLink,
   type IdeStatus,
   type IndexRun,
   type PresentedNode,
@@ -69,6 +71,8 @@ export interface EntryDetail {
    * null when it adds none. handler stays the fact record's. */
   inferred_handler: HandlerInfo | null;
   shares_code: SharesCode | null;
+  /** The editor links of the entries of shares_code, by "file:line". */
+  shape_links?: Record<string, IdeLink>;
   precision: ScopeLabel | null;
 }
 
@@ -126,6 +130,7 @@ export function parseEntryDetail(value: unknown): EntryDetail {
             edge: ih.edge === null ? null : parseEdge(ih.edge, `${p}.inferred_handler.edge`),
           },
     shares_code: parseSharesCode(obj.shares_code, `${p}.shares_code`),
+    shape_links: parseShapeLinks(obj.shape_links, `${p}.shape_links`),
     precision: parseScopeLabel(obj.precision, `${p}.precision`),
   };
 }

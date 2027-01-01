@@ -27,6 +27,8 @@ var commonJSContract = []struct {
 	{"CJ-E3", []string{"`exports.name = E`", "`module.exports.name = E`"}, []string{"C4", "C5"}},
 	{"CJ-E4", []string{"inside a function, branch or loop", "`exports = E`", "`Object.assign`", "ESM `export`"}, []string{"R3", "R4", "R6", "R10", "M3", "M4"}},
 	{"CJ-E5", []string{"`module.exports = E`", "`module.exports.name = E`", "router", "`handle`", "`set`"}, []string{"M1", "M2"}},
+	{"CJ-E6", []string{"function expression or arrow function", "`module.exports = function f() {...}`", "`module.exports.Router = () => {...}`"}, nil},
+	{"CJ-E7", []string{"runs at once", "`(function () { ... }())`", "`(() => { ... })()`", "`!function () { ... }()`", "the module's own object", "`await`", "`.call(this)`"}, nil},
 	{"D", []string{"every other form"}, nil},
 }
 

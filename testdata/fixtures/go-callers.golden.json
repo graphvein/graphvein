@@ -1,0 +1,425 @@
+{
+  "HandedOver": {
+    "main.go": [
+      {
+        "column": 47,
+        "line": 17,
+        "to": "web.Command.Action"
+      },
+      {
+        "column": 94,
+        "line": 17,
+        "to": "Action"
+      },
+      {
+        "column": 33,
+        "line": 18,
+        "to": "web.Command.Action"
+      },
+      {
+        "column": 20,
+        "line": 45,
+        "to": "server.hook"
+      },
+      {
+        "column": 12,
+        "line": 46,
+        "to": "r.Get"
+      },
+      {
+        "column": 24,
+        "line": 46,
+        "to": "guard"
+      },
+      {
+        "column": 16,
+        "line": 47,
+        "to": "r.Get"
+      },
+      {
+        "column": 24,
+        "line": 47,
+        "to": "r.Get"
+      },
+      {
+        "column": 16,
+        "line": 48,
+        "to": "r.Get"
+      },
+      {
+        "column": 31,
+        "line": 49,
+        "to": "web.Handler"
+      },
+      {
+        "column": 41,
+        "line": 50,
+        "to": ""
+      },
+      {
+        "column": 62,
+        "line": 50,
+        "to": ""
+      },
+      {
+        "column": 7,
+        "line": 51,
+        "to": "apply"
+      },
+      {
+        "column": 33,
+        "line": 53,
+        "to": ""
+      },
+      {
+        "column": 20,
+        "line": 54,
+        "to": ""
+      },
+      {
+        "column": 28,
+        "line": 55,
+        "to": "Handle"
+      },
+      {
+        "column": 67,
+        "line": 55,
+        "to": ""
+      },
+      {
+        "column": 27,
+        "line": 64,
+        "to": "apply"
+      }
+    ],
+    "once/once.go": [
+      {
+        "column": 28,
+        "line": 20,
+        "to": "sync.OnceValue"
+      },
+      {
+        "column": 37,
+        "line": 21,
+        "to": "lazy.OnceValue"
+      },
+      {
+        "column": 27,
+        "line": 22,
+        "to": "sync.OnceValues"
+      },
+      {
+        "column": 25,
+        "line": 38,
+        "to": "sync.OnceValue"
+      },
+      {
+        "column": 22,
+        "line": 42,
+        "to": "sync.OnceValue"
+      }
+    ]
+  },
+  "Sites": [
+    {
+      "Kind": "calls",
+      "Site": "main.go:10:32-10:39",
+      "Source": "variable:main.go#Later",
+      "Target": "function:main.go#start"
+    },
+    {
+      "Kind": "passes_function",
+      "Site": "main.go:17:47-17:50",
+      "Source": "variable:main.go#CmdRun",
+      "Target": "function:main.go#run"
+    },
+    {
+      "Kind": "passes_function",
+      "Site": "main.go:17:94-17:99",
+      "Source": "variable:main.go#CmdRun",
+      "Target": "function:main.go#sub"
+    },
+    {
+      "Kind": "passes_function",
+      "Site": "main.go:18:33-18:45",
+      "Source": "file:main.go#main.go",
+      "Target": "function:main.go#hiddenAction"
+    },
+    {
+      "Kind": "passes_function",
+      "Site": "main.go:45:20-45:24",
+      "Source": "function:main.go#register",
+      "Target": "function:main.go#home"
+    },
+    {
+      "Kind": "calls",
+      "Site": "main.go:46:1-46:30",
+      "Source": "function:main.go#register",
+      "Target": "method:web/web.go#Router.Get"
+    },
+    {
+      "Kind": "passes_function",
+      "Site": "main.go:46:12-46:16",
+      "Source": "function:main.go#register",
+      "Target": "function:main.go#home"
+    },
+    {
+      "Kind": "calls",
+      "Site": "main.go:46:18-46:29",
+      "Source": "function:main.go#register",
+      "Target": "function:main.go#guard"
+    },
+    {
+      "Kind": "passes_function",
+      "Site": "main.go:46:24-46:28",
+      "Source": "function:main.go#register",
+      "Target": "function:main.go#show"
+    },
+    {
+      "Kind": "calls",
+      "Site": "main.go:47:1-47:31",
+      "Source": "function:main.go#register",
+      "Target": "method:web/web.go#Router.Get"
+    },
+    {
+      "Kind": "passes_function",
+      "Site": "main.go:47:16-47:22",
+      "Source": "function:main.go#register",
+      "Target": "method:main.go#server.list"
+    },
+    {
+      "Kind": "passes_function",
+      "Site": "main.go:47:24-47:30",
+      "Source": "function:main.go#register",
+      "Target": "method:main.go#base.edit"
+    },
+    {
+      "Kind": "calls",
+      "Site": "main.go:48:1-48:25",
+      "Source": "function:main.go#register",
+      "Target": "method:web/web.go#Router.Get"
+    },
+    {
+      "Kind": "passes_function",
+      "Site": "main.go:48:16-48:24",
+      "Source": "function:main.go#register",
+      "Target": "function:web/web.go#Ping"
+    },
+    {
+      "Kind": "calls",
+      "Site": "main.go:49:1-49:37",
+      "Source": "function:main.go#register",
+      "Target": "method:web/web.go#Router.Get"
+    },
+    {
+      "Kind": "passes_function",
+      "Site": "main.go:49:31-49:35",
+      "Source": "function:main.go#register",
+      "Target": "function:main.go#home"
+    },
+    {
+      "Kind": "calls",
+      "Site": "main.go:50:1-50:68",
+      "Source": "function:main.go#register",
+      "Target": "method:web/web.go#Router.Methods"
+    },
+    {
+      "Kind": "passes_function",
+      "Site": "main.go:50:41-50:45",
+      "Source": "function:main.go#register",
+      "Target": "function:main.go#home"
+    },
+    {
+      "Kind": "passes_function",
+      "Site": "main.go:50:62-50:66",
+      "Source": "function:main.go#register",
+      "Target": "function:main.go#show"
+    },
+    {
+      "Kind": "calls",
+      "Site": "main.go:51:1-51:25",
+      "Source": "function:main.go#register",
+      "Target": "function:main.go#apply"
+    },
+    {
+      "Kind": "passes_function",
+      "Site": "main.go:51:7-51:19",
+      "Source": "function:main.go#register",
+      "Target": "function:main.go#generic"
+    },
+    {
+      "Kind": "passes_function",
+      "Site": "main.go:53:33-53:37",
+      "Source": "function:main.go#register",
+      "Target": "function:main.go#home"
+    },
+    {
+      "Kind": "passes_function",
+      "Site": "main.go:54:20-54:24",
+      "Source": "function:main.go#register",
+      "Target": "function:main.go#show"
+    },
+    {
+      "Kind": "passes_function",
+      "Site": "main.go:55:28-55:32",
+      "Source": "function:main.go#register",
+      "Target": "function:main.go#home"
+    },
+    {
+      "Kind": "passes_function",
+      "Site": "main.go:55:67-55:71",
+      "Source": "function:main.go#register",
+      "Target": "function:main.go#show"
+    },
+    {
+      "Kind": "calls",
+      "Site": "main.go:57:1-57:23",
+      "Source": "function:main.go#register",
+      "Target": "method:web/web.go#Router.Get"
+    },
+    {
+      "Kind": "calls",
+      "Site": "main.go:58:1-58:23",
+      "Source": "function:main.go#register",
+      "Target": "method:web/web.go#Router.Get"
+    },
+    {
+      "Kind": "calls",
+      "Site": "main.go:60:1-60:23",
+      "Source": "function:main.go#register",
+      "Target": "method:web/web.go#Router.Get"
+    },
+    {
+      "Kind": "calls",
+      "Site": "main.go:62:1-62:23",
+      "Source": "function:main.go#register",
+      "Target": "method:web/web.go#Router.Get"
+    },
+    {
+      "Kind": "calls",
+      "Site": "main.go:63:1-63:27",
+      "Source": "function:main.go#register",
+      "Target": "function:main.go#apply"
+    },
+    {
+      "Kind": "calls",
+      "Site": "main.go:64:16-64:33",
+      "Source": "function:main.go#register",
+      "Target": "function:main.go#apply"
+    },
+    {
+      "Kind": "passes_function",
+      "Site": "main.go:64:27-64:32",
+      "Source": "function:main.go#register",
+      "Target": "function:main.go#start"
+    },
+    {
+      "Kind": "calls",
+      "Site": "main.go:68:1-68:29",
+      "Source": "function:main.go#main",
+      "Target": "function:main.go#register"
+    },
+    {
+      "Kind": "calls",
+      "Site": "main.go:7:14-7:21",
+      "Source": "variable:main.go#Started",
+      "Target": "function:main.go#start"
+    },
+    {
+      "Kind": "calls",
+      "Site": "main.go:8:12-8:19",
+      "Source": "file:main.go#main.go",
+      "Target": "function:main.go#start"
+    },
+    {
+      "Kind": "calls",
+      "Site": "main.go:9:20-9:27",
+      "Source": "variable:main.go#First",
+      "Target": "function:main.go#start"
+    },
+    {
+      "Kind": "calls",
+      "Site": "main.go:9:29-9:36",
+      "Source": "file:main.go#main.go",
+      "Target": "function:main.go#other"
+    },
+    {
+      "Kind": "calls",
+      "Site": "once/once.go:19:57-19:69",
+      "Source": "variable:once/once.go#GetManager",
+      "Target": "function:once/once.go#newManager"
+    },
+    {
+      "Kind": "passes_function",
+      "Site": "once/once.go:20:28-20:38",
+      "Source": "file:once/once.go#once%2Fonce.go",
+      "Target": "function:once/once.go#newManager"
+    },
+    {
+      "Kind": "passes_function",
+      "Site": "once/once.go:21:37-21:47",
+      "Source": "file:once/once.go#once%2Fonce.go",
+      "Target": "function:once/once.go#newManager"
+    },
+    {
+      "Kind": "passes_function",
+      "Site": "once/once.go:22:27-22:31",
+      "Source": "file:once/once.go#once%2Fonce.go",
+      "Target": "function:once/once.go#pair"
+    },
+    {
+      "Kind": "calls",
+      "Site": "once/once.go:33:1-33:20",
+      "Source": "function:once/once.go#Use",
+      "Target": "method:once/once.go#Manager.Stop"
+    },
+    {
+      "Kind": "calls",
+      "Site": "once/once.go:34:1-34:17",
+      "Source": "function:once/once.go#Use",
+      "Target": "method:once/once.go#Manager.Start"
+    },
+    {
+      "Kind": "calls",
+      "Site": "once/once.go:35:1-35:15",
+      "Source": "function:once/once.go#Use",
+      "Target": "method:once/once.go#Manager.Stop"
+    },
+    {
+      "Kind": "calls",
+      "Site": "once/once.go:37:1-37:10",
+      "Source": "function:once/once.go#Use",
+      "Target": "method:once/once.go#Manager.Start"
+    },
+    {
+      "Kind": "passes_function",
+      "Site": "once/once.go:38:25-38:35",
+      "Source": "function:once/once.go#Use",
+      "Target": "function:once/once.go#newManager"
+    },
+    {
+      "Kind": "calls",
+      "Site": "once/once.go:39:1-39:15",
+      "Source": "function:once/once.go#Use",
+      "Target": "method:once/once.go#Manager.Stop"
+    },
+    {
+      "Kind": "passes_function",
+      "Site": "once/once.go:42:22-42:32",
+      "Source": "function:once/once.go#Use",
+      "Target": "function:once/once.go#newManager"
+    },
+    {
+      "Kind": "calls",
+      "Site": "once/once.go:42:7-42:33",
+      "Source": "function:once/once.go#Use",
+      "Target": "method:once/once.go#fake.OnceValue"
+    },
+    {
+      "Kind": "calls",
+      "Site": "once/once.go:43:2-43:12",
+      "Source": "function:once/once.go#Use",
+      "Target": "method:once/once.go#other.Stop"
+    }
+  ]
+}

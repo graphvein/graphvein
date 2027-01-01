@@ -110,16 +110,10 @@ func stagingEmit(t *testing.T, root string, s store.Store, opt Options, staging 
 		}
 		// A file's facts and its payload row are stored together.
 		path := store.EntryCachePath(f.Record.Path)
-		var row struct{ Python *struct{ Entry any } }
-		if text := out.cached[f.Record.Path]; text != "" && f.Record.Language == "python" {
-			if err := json.Unmarshal([]byte(text), &row); err != nil {
-				t.Fatal(err)
-			}
-			if held := row.Python != nil && row.Python.Entry == true; held != (out.cached[path] != "") {
-				t.Fatalf("%s says %v of its payload row, which is there: %v", f.Record.Path, held, !held)
-			}
-		} else if out.cached[path] != "" || out.staged[path] != out.staged[f.Record.Path] && out.staged[path] {
-			t.Fatalf("a payload row of %s without its facts", f.Record.Path)
+		// The masked row is no JSON everywhere (secretmask).
+		held := strings.Contains(out.cached[f.Record.Path], `"Entry":true`)
+		if held != (out.cached[path] != "") || out.staged[path] && !out.staged[f.Record.Path] {
+			t.Fatalf("%s says %v of its payload row, which is there: %v", f.Record.Path, held, out.cached[path] != "")
 		}
 	}
 	return out
@@ -267,14 +261,14 @@ func (s failingStore) PromoteFactCache(ctx context.Context, repository, from, to
 }
 
 func (s failingStore) SaveFactCache(ctx context.Context, repository, path, hash, version string, data []byte) error {
-	if s.stage && strings.HasSuffix(version, "+staged") {
+	if s.stage && strings.HasPrefix(version, "+") {
 		return errInjected
 	}
 	return s.Store.SaveFactCache(ctx, repository, path, hash, version, data)
 }
 
 func (s failingStore) SaveFactCacheRows(ctx context.Context, repository, hash, version string, rows []store.FactCacheRow) error {
-	if s.stage && strings.HasSuffix(version, "+staged") {
+	if s.stage && strings.HasPrefix(version, "+") {
 		return errInjected
 	}
 	return s.Store.SaveFactCacheRows(ctx, repository, hash, version, rows)
@@ -611,24 +605,24 @@ func TestInlinePythonPayloadIsAMiss(t *testing.T) {
 }
 
 // TestDecodeStagedRustPayload: a staged Rust file's entry point payload
-// is left in its staged row (entryMark), as a replayed one's is, so the
+// is left in its own staged row (splitMark), as a replayed one's is, so the
 // first index does not hold it from validation to the end of linking;
 // entryCache.restore reads it back when the Rust pass runs.
 func TestDecodeStagedRustPayload(t *testing.T) {
 	rs := facts.Facts{Exports: map[string]string{}, Rust: &facts.RustFacts{EntryVersion: facts.RsEntryVersion, Entry: &facts.RsEntry{Gate: facts.RsGateBin, Bin: true}}}
-	data, err := json.Marshal(rs)
-	if err != nil {
-		t.Fatal(err)
+	rows, err := encodeFacts("src/main.rs", rs, nil)
+	if err != nil || len(rows) != 2 {
+		t.Fatal(rows, err)
 	}
-	got := decodeStaged(scan.File{Record: contract.File{Path: "src/main.rs", Language: "rust"}}, data)
+	got := decodeStaged(scan.File{Record: contract.File{Path: "src/main.rs", Language: "rust"}}, rows[0].Payload)
 	if got.invalid != nil || got.facts == nil || !got.deferred || got.facts.Rust == nil || got.facts.Rust.Entry != nil || got.facts.Rust.EntryVersion != facts.RsEntryVersion {
 		t.Fatalf("the staged Rust payload was decoded or not marked: %+v", got)
 	}
 	rs.Rust.Entry = nil
-	if data, err = json.Marshal(rs); err != nil {
-		t.Fatal(err)
+	if rows, err = encodeFacts("src/lib.rs", rs, nil); err != nil || len(rows) != 1 {
+		t.Fatal(rows, err)
 	}
-	if got := decodeStaged(scan.File{Record: contract.File{Path: "src/lib.rs", Language: "rust"}}, data); got.facts == nil || got.deferred {
+	if got := decodeStaged(scan.File{Record: contract.File{Path: "src/lib.rs", Language: "rust"}}, rows[0].Payload); got.facts == nil || got.deferred {
 		t.Fatalf("a staged Rust file without a payload was marked: %+v", got)
 	}
 }
@@ -688,4 +682,13 @@ func TestRelinkReadsRouteSyntaxAgain(t *testing.T) {
 			t.Fatalf("re-index: %+v", again.summary)
 		}
 	})
+}
+
+// TestStagedVersionLength: a staged row is promoted in place only when both
+// versions are of one length (stagedVersion).
+func TestStagedVersionLength(t *testing.T) {
+	v := fmt.Sprintf("%s/max=%d", Version, 2<<20)
+	if s := stagedVersion(v); len(s) != len(v) || s == v {
+		t.Errorf("%q is staged as %q", v, s)
+	}
 }

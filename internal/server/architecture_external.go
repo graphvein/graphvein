@@ -3,6 +3,9 @@ package server
 import (
 	"fmt"
 	"sort"
+
+	"github.com/graphvein/graphvein/internal/contract"
+	"github.com/graphvein/graphvein/internal/extract/secretplaces"
 )
 
 // External systems (row CE9, ADR 0107): one card per external host the
@@ -70,6 +73,10 @@ func externalSystems(rd *reader, m *archModel, scope string, testSource func(str
 	}
 	cards := map[string]*archExternal{}
 	callers := map[string]map[string]*archExternalCaller{}
+	calls := map[string]contract.Node{}
+	for _, n := range m.nodesByKind["client_call"] {
+		calls[n.Identity] = n
+	}
 	for _, e := range edges {
 		host, ok := hosts[e.Target]
 		component := m.componentOf(e.Source)
@@ -78,6 +85,10 @@ func externalSystems(rd *reader, m *archModel, scope string, testSource func(str
 		}
 		if scope == scopeProduction && testSource(e.Source) {
 			g.testEdges["external"]++
+			continue
+		}
+		if n, ok := calls[e.Source]; ok && scope == scopeProduction && (n.Attributes["scope"] == "documentation" || secretplaces.Group(n.File, m.tests, m.docs) == secretplaces.GroupDocumentation) {
+			// Security counts no example either: one number on both pages.
 			continue
 		}
 		tagRow("CE9")
@@ -108,6 +119,56 @@ func externalSystems(rd *reader, m *archModel, scope string, testSource func(str
 		c.Inferred++
 		if c.Weakest == 0 || e.Confidence < c.Weakest {
 			c.Weakest = e.Confidence
+		}
+	}
+	// The other calls to a host outside, as Security lists them: an address
+	// of a client that was not proven or that a page may call, a client that
+	// is not read, and what a class hands to its base class.
+	rows, err := outsideOfMap(rd, m)
+	if err != nil {
+		return nil, err
+	}
+	linked := map[string]bool{}
+	for _, e := range edges {
+		linked[e.Source] = true
+	}
+	for _, r := range rows {
+		for _, p := range r.Places {
+			component := m.componentOfFile(p.File)
+			if p.ID != "" && linked[p.ID] || component == "" {
+				continue
+			}
+			tagRow("CE9/listed")
+			card := cards[r.Host]
+			if card == nil {
+				card = &archExternal{ID: externalCardPrefix + r.Host, Host: r.Host, Row: "CE9", Callers: []archExternalCaller{}}
+				cards[r.Host] = card
+				callers[r.Host] = map[string]*archExternalCaller{}
+			}
+			c := callers[r.Host][component]
+			if c == nil {
+				c = &archExternalCaller{Component: component}
+				callers[r.Host][component] = c
+			}
+			card.Calls++
+			c.Calls++
+			confidence := 0.0
+			switch {
+			case p.securityInferred != nil:
+				confidence = p.Confidence
+			case clientNotProven(calls[p.ID]):
+				confidence = clientNotProvenConfidence
+			}
+			if confidence == 0 {
+				card.Facts++
+				c.Facts++
+				continue
+			}
+			card.Inferred++
+			c.Inferred++
+			if c.Weakest == 0 || confidence < c.Weakest {
+				c.Weakest = confidence
+			}
 		}
 	}
 	var out []*archExternal

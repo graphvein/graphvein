@@ -5,6 +5,7 @@
 
 import type { ElkNode } from "elkjs/lib/elk-api";
 
+import { ElkTimeoutError } from "@/sections/api/flow/elk";
 import { CANDIDATES, DEFAULT_TEXT, mapText, score, TEXT_SIZES, type MapText } from "@/sections/architecture/large";
 import { elkGraph, overlaps, readLayout, type Box, type Placed } from "@/sections/architecture/layout";
 import type { MapEdge, MapModel } from "@/sections/architecture/model";
@@ -20,6 +21,12 @@ export interface View {
   width: number;
   height: number;
 }
+
+/** The options tried, then the same without ELK's compaction step: that step
+ * throws on some graphs ("Invalid hitboxes for scanline constraint
+ * calculation"), and without it the map is only a little looser. */
+const OPTIONS: readonly Record<string, string>[] = [...CANDIDATES, { ...CANDIDATES[0], "elk.layered.compaction.postCompaction.strategy": "NONE" }];
+const UNCOMPACTED = CANDIDATES.length;
 
 const KEY = "graphvein.map-layouts.v1";
 const KEPT = 24;
@@ -76,38 +83,68 @@ function clashes(m: MapModel, placed: Placed): number {
   return chips.reduce((n, c, i) => n + [...chips.slice(i + 1), ...cards].filter((o) => overlaps(c, o)).length, 0);
 }
 
+/** One layout tried for a large map. */
+interface Attempt extends Omit<Choice, "key"> {
+  placed: Placed;
+  score: number;
+}
+
+/** bestOf is the attempt with the highest score, the first of equal ones. */
+function bestOf(found: readonly Attempt[]): Attempt | null {
+  return found.reduce<Attempt | null>((best, a) => (best === null || a.score > best.score ? a : best), null);
+}
+
 /** chooseLayout lays a model out. */
 export async function chooseLayout(m: MapModel, runner: LayoutRunner, view: View, expandedRows: number | null, familyText: (f: string) => string, chainText: (e: MapEdge) => string): Promise<Placed> {
   if (m.large !== true) return readLayout(m, await runner.layout(elkGraph(m, expandedRows, familyText)), chainText);
 
   const lay = async (text: MapText, options: number): Promise<Placed> => {
-    const graph = elkGraph(m, expandedRows, familyText, { text, options: CANDIDATES[options] ?? {} });
+    const graph = elkGraph(m, expandedRows, familyText, { text, options: OPTIONS[options] ?? {} });
     return readLayout(m, await runner.layout(graph), chainText, { text, view });
   };
+  /** laySafely lays the whole map out, without compaction when the options fail. */
+  const laySafely = async (text: MapText, options: number): Promise<Placed> => {
+    if (options === UNCOMPACTED) return lay(text, options);
+    try {
+      return await lay(text, options);
+    } catch {
+      return lay(text, UNCOMPACTED);
+    }
+  };
   // A chain drawn in place or an opened card is fitted itself, not the map.
-  if (m.nodes.some((n) => n.type === "container" || (n.type === "component" && n.expanded))) return lay(DEFAULT_TEXT, 0);
+  if (m.nodes.some((n) => n.type === "container" || (n.type === "component" && n.expanded))) return laySafely(DEFAULT_TEXT, 0);
 
   // The band is placed below the cards, so it is no part of the choice:
   // opening it moves no card.
   const cards: MapModel = { ...m, nodes: m.nodes.filter((n) => n.type !== "band" && n.type !== "library" && n.type !== "more"), edges: m.edges.filter((e) => e.band === undefined) };
   const key = `${hash(JSON.stringify(elkGraph(cards, expandedRows, familyText, { text: DEFAULT_TEXT, options: {} })))}:${String(view.width)}x${String(view.height)}`;
   const known = choices().find((c) => c.key === key);
-  if (known !== undefined && known.options < CANDIDATES.length) return lay(mapText(known.name), known.options);
+  if (known !== undefined && known.options < OPTIONS.length) return laySafely(mapText(known.name), known.options);
 
-  let best: { placed: Placed | null; name: number; options: number; score: number } = { placed: null, name: DEFAULT_TEXT.name, options: 0, score: -Infinity };
-  const attempt = async (name: number, options: number) => {
+  // One attempt that fails is one layout less to choose from, never a map
+  // that is not drawn. After a timeout no further one is tried once a
+  // layout is there: each could take as long again.
+  const found: Attempt[] = [];
+  let timedOut = false;
+  const attempt = async (name: number, options: number): Promise<void> => {
+    if (timedOut && found.length > 0) return;
     const text = mapText(name);
-    const graph = elkGraph(cards, expandedRows, familyText, { text, options: CANDIDATES[options] ?? {} });
-    const placed = readLayout(cards, await runner.layout(graph), chainText, { text, view });
-    const b = mapBounds(placed);
-    const s = score(Math.min(1, view.width / b.width, view.height / b.height), text, clashes(cards, placed));
-    if (s > best.score) best = { placed, name, options, score: s };
+    try {
+      const graph = elkGraph(cards, expandedRows, familyText, { text, options: OPTIONS[options] ?? {} });
+      const placed = readLayout(cards, await runner.layout(graph), chainText, { text, view });
+      const b = mapBounds(placed);
+      found.push({ placed, name, options, score: score(Math.min(1, view.width / b.width, view.height / b.height), text, clashes(cards, placed)) });
+    } catch (err) {
+      timedOut ||= err instanceof ElkTimeoutError;
+    }
   };
   // First the options at the middle size, then the other sizes with the
   // best of them.
   for (let i = 0; i < CANDIDATES.length; i++) await attempt(TEXT_SIZES[0], i);
-  const { options } = best;
-  for (const name of TEXT_SIZES.slice(1)) await attempt(name, options);
+  const options = bestOf(found)?.options;
+  if (options !== undefined) for (const name of TEXT_SIZES.slice(1)) await attempt(name, options);
+  const best = bestOf(found);
+  if (best === null) return lay(DEFAULT_TEXT, UNCOMPACTED);
   remember({ key, name: best.name, options: best.options });
-  return best.placed !== null && cards.nodes.length === m.nodes.length ? best.placed : lay(mapText(best.name), best.options);
+  return cards.nodes.length === m.nodes.length ? best.placed : laySafely(mapText(best.name), best.options);
 }

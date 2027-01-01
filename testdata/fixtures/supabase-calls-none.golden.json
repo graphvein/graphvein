@@ -3,7 +3,7 @@
     {
       "code": "unresolved_calls",
       "file": "src/calls.ts",
-      "message": "4 calls could not be resolved without a type checker (external=0, unknown=4)",
+      "message": "5 calls could not be resolved without a type checker (external=1, unknown=4)",
       "severity": "info",
       "type": "diagnostic"
     }
@@ -89,7 +89,7 @@
     {
       "attributes": {
         "precision": "precise",
-        "unresolved_calls_external": 0,
+        "unresolved_calls_external": 1,
         "unresolved_calls_unknown": 4,
         "unresolved_unknown_call_sites": [
           {
@@ -235,7 +235,8 @@
         ],
         "directory": ".",
         "ecosystem": "npm",
-        "name": "supabase-calls-none"
+        "name": "supabase-calls-none",
+        "private": true
       },
       "content_hash": "sha256:939e2481c9480bf0614d5625633e50b74014fb7d3c9b8a789ebebc6f9a1cbf4e",
       "file": "package.json",

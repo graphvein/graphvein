@@ -4,8 +4,6 @@ package scan
 import (
 	"bytes"
 	"context"
-	"crypto/sha1"
-	"crypto/sha256"
 	"fmt"
 	"io/fs"
 	"os"
@@ -17,7 +15,6 @@ import (
 	"unicode/utf8"
 
 	"github.com/graphvein/graphvein/internal/contract"
-	"github.com/graphvein/graphvein/internal/precision"
 )
 
 // File retains normalized source so parser spans and hashes describe the same bytes.
@@ -383,7 +380,28 @@ func Language(p string, source []byte) string {
 }
 
 // Walk isolates unreadable files and applies nested Git ignores before project overrides.
-func Walk(ctx context.Context, root string) (Result, error) {
+func Walk(ctx context.Context, root string) (Result, error) { return walkTree(ctx, root, nil) }
+
+// Name is a file that Walk reads, as its folder lists it.
+type Name struct {
+	Path string
+	// Full is the path to open.
+	Full string
+	// Size is -1 when the folder doesn't tell.
+	Size int64
+}
+
+// Names is Walk without the contents: the files that Walk would read, in the
+// order of the walk, and what it says of everything else. Files that Walk
+// leaves out for their content are among them.
+func Names(ctx context.Context, root string) ([]Name, []contract.Diagnostic, error) {
+	names := []Name{}
+	out, err := walkTree(ctx, root, func(n Name) { names = append(names, n) })
+	return names, out.Diagnostics, err
+}
+
+// walkTree is Walk; with listed set, it gives the files to it and reads none.
+func walkTree(ctx context.Context, root string, listed func(Name)) (Result, error) {
 	var out Result
 	absolute, err := filepath.Abs(root)
 	if err != nil {
@@ -393,13 +411,22 @@ func Walk(ctx context.Context, root string) (Result, error) {
 	if err != nil || !info.IsDir() {
 		return out, fmt.Errorf("repository directory %s is unavailable", root)
 	}
-	gitFormat := strings.TrimSpace(string(func() []byte {
-		b, _ := GitCommand(ctx, absolute, "rev-parse", "--show-object-format").Output()
-		return b
-	}()))
 	overrides, err := readRules(absolute, "", ".graphveinignore")
 	if err != nil {
 		out.Diagnostics = append(out.Diagnostics, diagnostic(".graphveinignore", "ignore_read", err))
+	}
+	var reads *fileReads
+	if listed == nil {
+		format, _ := GitCommand(ctx, absolute, "rev-parse", "--show-object-format").Output()
+		reads = startReads(strings.TrimSpace(string(format)))
+		defer reads.stop()
+	}
+	// diagnostics are in the order of the walk, those of a file in the place
+	// where the walk met it.
+	var diagnostics []func() *contract.Diagnostic
+	links := newLinks(absolute)
+	diagnose := func(d contract.Diagnostic) {
+		diagnostics = append(diagnostics, func() *contract.Diagnostic { return &d })
 	}
 	names := &folderNames{git: gitTracked{ctx: ctx, root: absolute}, notChecked: map[string]bool{}}
 	// trackedOnly: inside a folder read although its name is on the list,
@@ -412,14 +439,14 @@ func Walk(ctx context.Context, root string) (Result, error) {
 		}
 		local, e := readRules(absolute, base, ".gitignore")
 		if e != nil {
-			out.Diagnostics = append(out.Diagnostics, diagnostic(path.Join(base, ".gitignore"), "ignore_read", e))
+			diagnose(diagnostic(path.Join(base, ".gitignore"), "ignore_read", e))
 		}
 		rules := append(append([]rule{}, inherited...), local...)
 		// Project overrides follow every Git rule so they take precedence.
 		effective := append(append([]rule{}, rules...), overrides...)
 		entries, e := os.ReadDir(filepath.Join(absolute, filepath.FromSlash(base)))
 		if e != nil {
-			out.Diagnostics = append(out.Diagnostics, diagnostic(base, "scan_read", e))
+			diagnose(diagnostic(base, "scan_read", e))
 			return nil
 		}
 		for _, entry := range entries {
@@ -452,12 +479,18 @@ func Walk(ctx context.Context, root string) (Result, error) {
 			}
 			if !contract.ValidPath(p, false) {
 				skip()
-				out.Diagnostics = append(out.Diagnostics, diagnostic("", "invalid_path", fmt.Errorf("unsupported repository path %q", p)))
+				diagnose(diagnostic("", "invalid_path", fmt.Errorf("unsupported repository path %q", p)))
 				continue
 			}
 			if entry.Type()&fs.ModeSymlink != 0 {
 				skip()
-				out.Diagnostics = append(out.Diagnostics, diagnostic(p, "symlink", fmt.Errorf("symbolic link: not followed")))
+				diagnostics = append(diagnostics, func() *contract.Diagnostic {
+					if links.read(p) {
+						return nil
+					}
+					d := diagnostic(p, "symlink", fmt.Errorf("symbolic link: not followed"))
+					return &d
+				})
 				continue
 			}
 			full := filepath.Join(absolute, filepath.FromSlash(p))
@@ -472,48 +505,47 @@ func Walk(ctx context.Context, root string) (Result, error) {
 					continue
 				}
 				out.Dirs = append(out.Dirs, p)
+				links.met[p] = true
 				if e := walk(p, rules, trackedOnly || tracked); e != nil {
 					return e
 				}
 				continue
 			}
+			links.met[p] = true
 			if !entry.Type().IsRegular() {
 				skip()
-				out.Diagnostics = append(out.Diagnostics, notice(p, "file_not_regular", fmt.Errorf("not a regular file (%s); not read", entry.Type())))
+				diagnose(notice(p, "file_not_regular", fmt.Errorf("not a regular file (%s); not read", entry.Type())))
 				continue
 			}
-			raw, e := os.ReadFile(full)
-			if e != nil {
-				skip()
-				out.Diagnostics = append(out.Diagnostics, diagnostic(p, "file_read", e))
+			if listed != nil {
+				n := Name{Path: p, Full: full, Size: -1}
+				if info, e := entry.Info(); e == nil {
+					n.Size = info.Size()
+				}
+				listed(n)
 				continue
 			}
-			// Ignored and default names never reach this point, so only a
-			// file the rules keep gets a record (row CR-35).
-			if bytes.Contains(raw, []byte{0}) && !SourceWithNUL(p, raw) {
-				skip()
-				out.Diagnostics = append(out.Diagnostics, notice(p, "file_binary", fmt.Errorf("binary file: not read")))
-				continue
-			}
-			if !utf8.Valid(raw) {
-				skip()
-				out.Diagnostics = append(out.Diagnostics, diagnostic(p, "file_not_utf8", fmt.Errorf("the file is not valid UTF-8, so it is not read")))
-				continue
-			}
-			source := bytes.ReplaceAll(bytes.ReplaceAll(raw, []byte("\r\n"), []byte("\n")), []byte("\r"), []byte("\n"))
-			language := Language(p, source)
-			f := contract.File{Type: "file", Path: p, Language: language, Precision: precision.FileLabel(language), Size: int64(len(raw)), ContentHash: contract.ContentHash(source)}
-			blob := append([]byte(fmt.Sprintf("blob %d%c", len(raw), 0)), raw...)
-			if gitFormat == "sha1" {
-				f.GitBlobOID = fmt.Sprintf("%x", sha1.Sum(blob))
-			} else if gitFormat == "sha256" {
-				f.GitBlobOID = fmt.Sprintf("%x", sha256.Sum256(blob))
-			}
-			out.Files = append(out.Files, File{Record: f, Source: source, LoneCR: bytes.Count(raw, []byte("\r")) != bytes.Count(raw, []byte("\r\n"))})
+			read := reads.file(full, p)
+			diagnostics = append(diagnostics, func() *contract.Diagnostic {
+				<-read.done
+				if read.skipped != nil {
+					out.Skipped = append(out.Skipped, p)
+					return read.skipped
+				}
+				out.Files = append(out.Files, read.file)
+				return nil
+			})
 		}
 		return nil
 	}
-	err = walk("", nil, false)
+	if err = walk("", nil, false); err != nil {
+		return out, err
+	}
+	for _, d := range diagnostics {
+		if d := d(); d != nil {
+			out.Diagnostics = append(out.Diagnostics, *d)
+		}
+	}
 	names.checkIncluded(overrides)
 	SortLeftOut(names.leftOut)
 	out.LeftOut, out.AddsNothing = names.leftOut, names.addsNothing
@@ -525,5 +557,5 @@ func Walk(ctx context.Context, root string) (Result, error) {
 	sort.Slice(out.Files, func(i, j int) bool { return out.Files[i].Record.Path < out.Files[j].Record.Path })
 	sort.Strings(out.Skipped)
 	sort.Strings(out.Dirs)
-	return out, err
+	return out, nil
 }

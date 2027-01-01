@@ -38,6 +38,8 @@ import { MAX_DEPTH } from "@/lib/depthChoice";
 import { confidenceNumber } from "@/lib/labels";
 import { countWords, markerColumns, type MarkerHit, type MarkerKind } from "@/lib/markers";
 import { cn } from "@/lib/utils";
+import { ChipLinksProvider } from "@/sections/explorer/chipLinks";
+import { unreadHash } from "@/sections/unread/model";
 import {
   assumptionsOf,
   assumptionTitle,
@@ -59,6 +61,8 @@ import { PathTail } from "@/components/PathTail";
 import { PeekPopover } from "@/components/PeekPopover";
 import { EntryBadge, IdeButton } from "@/sections/api/parts";
 import { SharesCodeSection } from "@/sections/api/SharesCode";
+import { frameworkName } from "@/lib/frameworks";
+import { formatCount } from "@/lib/count";
 
 type Row = CliEndpointRow | McpEndpointRow;
 
@@ -98,7 +102,7 @@ export function factFrameworks(rows: readonly Row[]): string[] {
   for (const r of rows) {
     if (r.tier !== "fact") continue;
     const f = r.transport === "cli" ? r.framework : r.library;
-    if (f !== null) out.add(f === "declared" ? "declared dispatch" : f);
+    if (f !== null) out.add(frameworkName(f));
   }
   return [...out].sort();
 }
@@ -182,7 +186,7 @@ export const PART_TITLE = {
 const PART_NOTE = {
   refined:
     "The command or tool is a fact (in Facts); what is shown here is added only under the assumption named.",
-  only: "The fact tier does not claim these at all: each holds only under its assumptions.",
+  only: "Each of these holds only under its assumptions.",
 } as const;
 
 /** NO_FACT_TIER_NOTE is the "Inferred only" note for the records of a
@@ -190,7 +194,7 @@ const PART_NOTE = {
  * developer decision 2026-12-10): they are not records the fact tier left
  * out, so the note says how they are shown instead. */
 export const NO_FACT_TIER_NOTE =
-  "TypeScript, JavaScript and Python have no fact tier: their commands and tools are shown with the assumptions they rest on.";
+  "Commands and tools in TypeScript, JavaScript and Python are shown with the assumptions they rest on.";
 
 /** partNote is a part's note: for "Inferred only", the note of a
  * language without a fact tier when every record of the part is one of
@@ -243,7 +247,7 @@ function bandCount(b: ReturnType<typeof inferredBands>[number]): number {
 export function factsNote(refined: number, inferred: number): string {
   const parts: string[] = [];
   if (refined > 0) parts.push(`${String(refined)} ${refined === 1 ? "has" : "have"} inferred details`);
-  if (inferred > 0) parts.push(`${String(inferred)} more hold only under assumptions`);
+  if (inferred > 0) parts.push(`${formatCount(inferred)} more hold only under assumptions`);
   if (parts.length === 0) return "Every record here is proven from the code.";
   return `${parts.join("; ")}: see Inferred.`;
 }
@@ -329,7 +333,7 @@ export function EntryView(props: EntryViewProps) {
                 >
                   Facts{" "}
                   <span className="text-muted-foreground tabular-nums">
-                    {summary.fact_count}
+                    {formatCount(summary.fact_count)}
                   </span>
                 </SubTab>
                 <SubTab
@@ -394,7 +398,7 @@ export function EntryView(props: EntryViewProps) {
             {showFacts && (
               <FactGroups
                 t={t}
-                notRead={summary.registrations_not_read !== null}
+                notRead={summary.not_read !== null}
                 rows={facts}
                 selected={props.selected}
                 onSelect={props.onSelect}
@@ -487,7 +491,7 @@ export function EntryView(props: EntryViewProps) {
             className="flex h-[30px] items-center gap-2 border-t px-3 text-[12px] text-muted-foreground"
             data-testid="entry-footer"
           >
-            {summary.fact_count} {entryNoun(t, summary.fact_count)}
+            {formatCount(summary.fact_count)} {entryNoun(t, summary.fact_count)}
             {summary.refined_count > 0 &&
               ` · ${String(summary.refined_count)} with inferred details`}
             {summary.inferred_count > 0 &&
@@ -609,7 +613,7 @@ function EntryStrip({ summary, premise }: { summary: EntrySummary; premise: Entr
   // Row EF-129: with nothing listed, the sentence on what was found and not
   // read says it all.
   const onlyNotRead =
-    summary.registrations_not_read !== null &&
+    summary.not_read !== null &&
     summary.fact_count === 0 &&
     summary.inferred_count === 0;
   return (
@@ -657,7 +661,7 @@ function EntryStrip({ summary, premise }: { summary: EntrySummary; premise: Entr
             title="Fact records with inferred details: the fact is counted here; what holds only under named assumptions is shown apart, in Inferred"
             data-testid={`strip-refined-${t}`}
           >
-            {summary.refined_count} with inferred details
+            {formatCount(summary.refined_count)} with inferred details
           </span>
         )}
         {summary.inferred_count > 0 && (
@@ -690,7 +694,7 @@ function EntryStrip({ summary, premise }: { summary: EntrySummary; premise: Entr
             {summary.partial}.
           </span>
         )}
-        {summary.registrations_not_read !== null && (
+        {summary.not_read !== null && (
           <span
             className={cn(
               "text-muted-foreground",
@@ -698,8 +702,8 @@ function EntryStrip({ summary, premise }: { summary: EntrySummary; premise: Entr
             )}
             data-testid={`strip-not-read-${t}`}
           >
-            {summary.registrations_not_read}.{" "}
-            <a href="#/unread?cause=source_in_part&all=1" className="text-primary hover:underline">
+            {summary.not_read.text}{" "}
+            <a href={unreadHash({ cause: summary.not_read.cause, all: true })} className="text-primary hover:underline">
               Show the files
             </a>
           </span>
@@ -906,7 +910,7 @@ function InferredHeader({
       <div className="flex items-center gap-2">
         <span className="font-semibold">Inferred: holds if …</span>
         <span className="ml-auto tabular-nums">
-          <b className="font-semibold">{count}</b>{" "}
+          <b className="font-semibold">{formatCount(count)}</b>{" "}
           <span className="text-muted-foreground">{noun}</span>
         </span>
       </div>
@@ -938,7 +942,7 @@ function BandHeader({
           {band === null ? "Evidence not recorded" : BAND_TITLE[band]}
         </span>
         <span className="ml-auto tabular-nums">
-          <b className="font-semibold">{count}</b>{" "}
+          <b className="font-semibold">{formatCount(count)}</b>{" "}
           <span className="text-muted-foreground">{noun}</span>
         </span>
       </div>
@@ -970,7 +974,7 @@ function PartHeader({
       <div className="flex items-center gap-2">
         <span className="font-semibold">{PART_TITLE[part]}</span>
         <span className="ml-auto tabular-nums">
-          <b className="font-semibold">{count}</b>{" "}
+          <b className="font-semibold">{formatCount(count)}</b>{" "}
           <span className="text-muted-foreground">{noun}</span>
         </span>
       </div>
@@ -1031,7 +1035,7 @@ function InferredGroup({
           {id}
         </span>
         <span className="ml-auto flex-none tabular-nums">
-          <b className="font-semibold">{items.length}</b>{" "}
+          <b className="font-semibold">{formatCount(items.length)}</b>{" "}
           <span className="text-muted-foreground">{noun}</span>
         </span>
       </MarkerColumnHeader>
@@ -1458,7 +1462,7 @@ export function EntryDetailView({
               </Fact>
               <Fact term="Framework">
                 {typeof a.framework === "string" ? (
-                  a.framework
+                  frameworkName(a.framework)
                 ) : (
                   <Quiet>not known</Quiet>
                 )}
@@ -1546,6 +1550,7 @@ export function EntryDetailView({
         </dl>
         {d.refinement !== null && <RefinementBox d={d} refinement={d.refinement} />}
       </div>
+      <ChipLinksProvider value={{ status: d.ide, links: d.shape_links ?? {} }}>
       <SharesCodeSection
         shares={d.shares_code}
         self={d.transport === "cli" ? "command" : "tool"}
@@ -1555,6 +1560,7 @@ export function EntryDetailView({
         onMore={onMore}
         onOpen={onOpen}
       />
+      </ChipLinksProvider>
       <div
         className="mx-5 mb-4 rounded-lg border p-3 text-[13px]"
         data-testid="entry-callers"

@@ -173,6 +173,12 @@ func (g *group) tableBuilder(file string, e typescript.ModelExpr) (builderInfo, 
 	}
 	callee := base.Callee
 	if callee.Kind == typescript.ModelMember && callee.Name == "table" && callee.Object.Kind == typescript.ModelIdentifier {
+		if x := g.in.calleeRef(file, callee.Object); x.Export == "snakeCase" || x.Export == "camelCase" {
+			if d, ok := coreDialect[x.Module]; ok {
+				// The builders of 1.0 that convert the names of a table.
+				return builderInfo{form: x.Export + ".table", dialect: d, why: x.Export + ".table is not read (row D)"}, links, true
+			}
+		}
 		r := g.in.lookup(file, callee.Object.Name)
 		if r.Decl == nil {
 			return builderInfo{}, nil, false
@@ -669,6 +675,9 @@ func (t *table) finish() {
 	assumptions = append(assumptions, "DR-V4", "DR-V5")
 	if g.dialect == "mysql" {
 		assumptions = append(assumptions, "DR-V6")
+	}
+	if g.c.otherPreview() {
+		assumptions = append(assumptions, "DR-V7")
 	}
 	t.rec.Attributes["assumptions"] = assumptions
 }

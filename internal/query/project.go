@@ -13,6 +13,7 @@ import (
 	"github.com/graphvein/graphvein/internal/index"
 	"github.com/graphvein/graphvein/internal/projectlink"
 	"github.com/graphvein/graphvein/internal/store"
+	"github.com/graphvein/graphvein/internal/testscope"
 	"github.com/graphvein/graphvein/internal/traverse"
 	"github.com/graphvein/graphvein/internal/uncalled"
 )
@@ -133,7 +134,11 @@ type ProjectResponse struct {
 	// production call of any member is linked to and no project outcome
 	// names as possible (ADR 0114); absent when there is none.
 	Uncalled *UncalledRoutes `json:"uncalled_routes,omitempty"`
-	Error    string          `json:"error,omitempty"`
+	// HandedOver and CallsNotRead are as in Response; the calls that are
+	// not read are those of every member the walk reached.
+	HandedOver   []HandedOver  `json:"handed_over,omitempty"`
+	CallsNotRead *CallsNotRead `json:"calls_not_read,omitempty"`
+	Error        string        `json:"error,omitempty"`
 }
 
 // ProjectEnd is an End in one member.
@@ -178,6 +183,7 @@ func ExecuteProject(ctx context.Context, s store.Store, opt ProjectOptions) (Pro
 
 	members := map[string]bool{}
 	presenters := map[string]*Presenter{}
+	testRules := map[string]testscope.Rules{}
 	hashes := map[string]map[string]string{}
 	for _, m := range opt.Project.Members {
 		members[m.Repository] = true
@@ -196,6 +202,7 @@ func ExecuteProject(ctx context.Context, s store.Store, opt ProjectOptions) (Pro
 			if err != nil {
 				return out, fmt.Errorf("resolving member %s: %w", m.Repository, err)
 			}
+			testRules[m.Repository] = cfg.Tests
 			presenters[m.Repository] = NewPresenter(abs, cfg.IDE)
 			hashes[m.Repository] = h
 		}
@@ -230,6 +237,9 @@ func ExecuteProject(ctx context.Context, s store.Store, opt ProjectOptions) (Pro
 		if err != nil {
 			return out, err
 		}
+		if nodes, err = WithProcedures(ctx, s, m.Repository, opt.Term, nodes); err != nil {
+			return out, err
+		}
 		for _, n := range nodes {
 			targets = append(targets, found{m.Repository, n})
 		}
@@ -239,7 +249,7 @@ func ExecuteProject(ctx context.Context, s store.Store, opt ProjectOptions) (Pro
 	var resolving, partial []found
 	for _, t := range targets {
 		switch MatchOf(t.node, opt.Term) {
-		case MatchIdentity, MatchName, MatchQualifiedSuffix:
+		case MatchIdentity, MatchName, MatchQualifiedSuffix, MatchPath:
 			resolving = append(resolving, t)
 		case MatchPartial:
 			partial = append(partial, t)
@@ -309,7 +319,7 @@ func ExecuteProject(ctx context.Context, s store.Store, opt ProjectOptions) (Pro
 	kinds := walkKinds(opt.Command)
 	files := map[projectKey]bool{{target.repo, target.node.File}: true}
 	depth := opt.Depth
-	if opt.Command == "callers" && target.node.Kind == "route" && depth < 2 {
+	if opt.Command == "callers" && CalledThroughCalls(target.node.Kind) && depth < 2 {
 		depth = 2
 	}
 	order := map[string]int{}
@@ -329,7 +339,8 @@ func ExecuteProject(ctx context.Context, s store.Store, opt ProjectOptions) (Pro
 	for _, k := range seeds {
 		byWalkKey[keyOf(k)] = k
 	}
-	ended := map[projectKey]bool{}
+	ended := endTexts[projectKey]{}
+	byCall := map[string]traverse.Created{}
 	walk := &traverse.Walk{
 		Depth:   depth,
 		Visited: func(id string) bool { return visited[byWalkKey[id]] },
@@ -350,11 +361,16 @@ func ExecuteProject(ctx context.Context, s store.Store, opt ProjectOptions) (Pro
 			}
 			sort.Slice(repos, func(i, j int) bool { return order[repos[i]] < order[repos[j]] })
 			var level []ProjectStep
+			created := map[string]constructors{}
 			for _, repo := range repos {
-				edges, err := levelEdges(ctx, s, repo, opt.Command, byRepo[repo], kinds, func(id string) string { return byKey[projectKey{repo, id}].Kind })
+				if byCall[repo] == nil {
+					byCall[repo] = traverse.Created{}
+				}
+				edges, classes, err := levelEdges(ctx, s, repo, opt.Command, byRepo[repo], kinds, func(id string) string { return byKey[projectKey{repo, id}].Kind }, byCall[repo], func(id string) bool { return visited[projectKey{repo, id}] })
 				if err != nil {
 					return nil, err
 				}
+				created[repo] = classes
 				for _, e := range edges {
 					level = append(level, ProjectStep{Edge: e, SourceRepository: repo, TargetRepository: repo})
 				}
@@ -390,6 +406,13 @@ func ExecuteProject(ctx context.Context, s store.Store, opt ProjectOptions) (Pro
 				return a.Target < b.Target
 			})
 			level = append(level, links...)
+			ends := func(st ProjectStep) (next, previous projectKey) {
+				next, previous = ends(st)
+				if own, ok := created[previous.repository][previous.identity]; ok && st.Kind == "calls" {
+					previous.identity = own
+				}
+				return next, previous
+			}
 			var reached []projectKey
 			led := map[projectKey]bool{}
 			for _, st := range level {
@@ -399,11 +422,7 @@ func ExecuteProject(ctx context.Context, s store.Store, opt ProjectOptions) (Pro
 					reached = append(reached, next)
 				}
 			}
-			for _, k := range frontier {
-				if kind := byKey[k].Kind; (kind == "function" || kind == "method") && !led[k] {
-					ended[k] = true
-				}
-			}
+			ended.mark(opt.Command, frontier, led, func(k projectKey) (string, string) { return k.identity, byKey[k].Kind }, func(k projectKey) bool { return byCall[k.repository][k.identity] })
 			if err := fetch(reached); err != nil {
 				return nil, err
 			}
@@ -480,13 +499,22 @@ func ExecuteProject(ctx context.Context, s store.Store, opt ProjectOptions) (Pro
 		}
 		return a.Node.Identity < b.Node.Identity
 	})
-	text := CallersEndText
-	if opt.Command == "impact" {
-		text = ImpactEndText
-	}
 	for _, n := range append([]ProjectNode{presented}, resultNodes(out.Results)...) {
-		if ended[projectKey{n.Repository, n.Identity}] {
+		if text, ok := ended[projectKey{n.Repository, n.Identity}]; ok {
 			out.Ends = append(out.Ends, ProjectEnd{Repository: n.Repository, End: End{Node: n.Identity, Text: text}})
+		}
+	}
+	byRepo := map[string][]string{}
+	for _, n := range append([]ProjectNode{presented}, resultNodes(out.Results)...) {
+		byRepo[n.Repository] = append(byRepo[n.Repository], n.Identity)
+	}
+	for _, m := range opt.Project.Members {
+		inherited, err := inheritedEnds(ctx, s, m.Repository, byRepo[m.Repository])
+		if err != nil {
+			return out, err
+		}
+		for _, e := range inherited {
+			out.Ends = append(out.Ends, ProjectEnd{Repository: m.Repository, End: e})
 		}
 	}
 	// Possible callers of every reached route (the target first, then the
@@ -536,10 +564,23 @@ func ExecuteProject(ctx context.Context, s store.Store, opt ProjectOptions) (Pro
 	}); err != nil {
 		return out, err
 	}
-	if opt.Command == "impact" {
-		if err := projectUnknowns(ctx, s, opt.Project, files, &out); err != nil {
-			return out, err
-		}
+	if out.HandedOver, err = handedOver(ctx, s, target.repo, target.node); err != nil {
+		return out, err
+	}
+	for i := range out.HandedOver {
+		out.HandedOver[i].Repository = target.repo
+	}
+	// What callers may miss is said of the target itself.
+	unknowns := &out
+	if opt.Command == "callers" {
+		unknowns = &ProjectResponse{Target: out.Target, PossiblyMissingCallSites: []ProjectMissingSite{}}
+		files = map[projectKey]bool{}
+	}
+	if err := projectUnknowns(ctx, s, opt.Project, files, testRules, unknowns); err != nil {
+		return out, err
+	}
+	if opt.Command == "callers" {
+		out.PossiblyMissingCallers, out.PossiblyMissingCallSites, out.BlindSpotData, out.CallsNotRead = unknowns.PossiblyMissingCallers, unknowns.PossiblyMissingCallSites, unknowns.BlindSpotData, unknowns.CallsNotRead
 	}
 	return out, nil
 }
@@ -574,7 +615,7 @@ func projectResult(n ProjectNode, distance int, p []ProjectStep) ProjectResult {
 // the result files and blind spots matched by name within the member whose
 // nodes the traversal reached (a name in one repository says nothing about
 // call sites in another).
-func projectUnknowns(ctx context.Context, s store.Store, project config.Project, files map[projectKey]bool, out *ProjectResponse) error {
+func projectUnknowns(ctx context.Context, s store.Store, project config.Project, files map[projectKey]bool, tests map[string]testscope.Rules, out *ProjectResponse) error {
 	nodesOf := map[string][]Node{}
 	if out.Target != nil {
 		nodesOf[out.Target.Repository] = append(nodesOf[out.Target.Repository], out.Target.Node)
@@ -616,6 +657,14 @@ func projectUnknowns(ctx context.Context, s store.Store, project config.Project,
 		}
 		if err := blindSpots(ctx, s, m.Repository, all, &member); err != nil {
 			return fmt.Errorf("member %s: %w", m.Repository, err)
+		}
+		if n := callsNotRead(all, out.Target.File, tests[m.Repository]); n != nil {
+			if out.CallsNotRead == nil {
+				out.CallsNotRead = &CallsNotRead{}
+			}
+			out.CallsNotRead.Calls += n.Calls
+			out.CallsNotRead.Files += n.Files
+			out.CallsNotRead.Tests += n.Tests
 		}
 		out.BlindSpotData = out.BlindSpotData || member.BlindSpotData
 		out.PossiblyMissingCallers += member.PossiblyMissingCallers

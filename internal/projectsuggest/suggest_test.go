@@ -18,6 +18,7 @@ import (
 	"github.com/graphvein/graphvein/internal/ingest"
 	"github.com/graphvein/graphvein/internal/parse"
 	"github.com/graphvein/graphvein/internal/parse/parsetest"
+	"github.com/graphvein/graphvein/internal/projectlink"
 	"github.com/graphvein/graphvein/internal/store/sqlite"
 )
 
@@ -35,7 +36,8 @@ func copyFixture(t *testing.T, name string) string {
 	return root
 }
 
-// RestoreEnvNames renames every `_env*` file under root to `.env*`.
+// RestoreEnvNames renames every `_env*` file under root to `.env*`, and every
+// `*.fixture` to its name without that ending.
 func RestoreEnvNames(t *testing.T, root string) {
 	t.Helper()
 	var renames [][2]string
@@ -45,6 +47,9 @@ func RestoreEnvNames(t *testing.T, root string) {
 		}
 		if !d.IsDir() && strings.HasPrefix(d.Name(), "_env") {
 			renames = append(renames, [2]string{path, filepath.Join(filepath.Dir(path), "."+strings.TrimPrefix(d.Name(), "_"))})
+		}
+		if !d.IsDir() && strings.HasSuffix(d.Name(), ".fixture") {
+			renames = append(renames, [2]string{path, strings.TrimSuffix(path, ".fixture")})
 		}
 		return nil
 	})
@@ -60,7 +65,7 @@ func RestoreEnvNames(t *testing.T, root string) {
 
 // fixtureCases are the suggestion fixtures, one per reader family (B6)
 // plus the define, service-name and stored-call checks (B6b).
-var fixtureCases = []string{"env", "compose", "devserver", "define"}
+var fixtureCases = []string{"env", "compose", "devserver", "define", "descriptions"}
 
 // TestFixtureProposals is B6's reader gate: one fixture per reader family
 // with a golden of every proposal, unmatched address and unread form.
@@ -126,6 +131,11 @@ func indexProject(t *testing.T, p config.Project) Calls {
 			t.Fatal(err)
 		}
 		if _, err := ingest.StreamWithWrites(ctx, bytes.NewReader(stream.Bytes()), s); err != nil {
+			t.Fatal(err)
+		}
+	}
+	if p.Name != "" {
+		if _, _, err := projectlink.Run(ctx, s, p, projectlink.ManifestHash(p)); err != nil {
 			t.Fatal(err)
 		}
 	}

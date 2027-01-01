@@ -24,11 +24,11 @@
         "index": {
           "commit": null,
           "contract_version": 1,
-          "extractor_current": "extractors-72",
+          "extractor_current": "extractors-73",
           "extractor_matches": true,
           "finished_at": "\u003cfinished_at\u003e",
           "indexer": "graphvein",
-          "indexer_version": "extractors-72"
+          "indexer_version": "extractors-73"
         },
         "state": "fresh"
       },
@@ -37,7 +37,7 @@
         "file_state:unchanged": "the file still has the indexed content",
         "freshness:fresh": "no file added, changed or deleted since the last index (same scan and ignore rules as indexing), as of checked_at",
         "handler:unresolved": "no handler was resolved",
-        "login_check:none_seen": "Graphvein read the handler and everything that runs before it and found no login check",
+        "login_check:none_seen": "Graphvein read all code of the repository on the way to this route and found no login check",
         "match:exact": "the call's composed URL path equals the route path",
         "precision:best_effort": "no precision rule covers this scope (row D or a refusal): facts are still facts, absence is not proven",
         "provenance:inferred": "the path has an inferred edge: confidence is the weakest edge of the path",
@@ -303,11 +303,11 @@
         "index": {
           "commit": null,
           "contract_version": 1,
-          "extractor_current": "extractors-72",
+          "extractor_current": "extractors-73",
           "extractor_matches": true,
           "finished_at": "\u003cfinished_at\u003e",
           "indexer": "graphvein",
-          "indexer_version": "extractors-72"
+          "indexer_version": "extractors-73"
         },
         "reused": true,
         "state": "fresh",
@@ -359,7 +359,7 @@
       "request": {
         "cursor": "",
         "depth": 2,
-        "depth_note": "a route's callers are its client calls (step 1) and the code that makes them (step 2): depth raised to 2",
+        "depth_note": "Callers of a route are its calls (step 1) and the code that makes them (step 2)",
         "limit": 50,
         "match": "identity",
         "resolved": "route:api/main.py#GET%20%2Fhealth%2Flive",
@@ -498,11 +498,11 @@
         "index": {
           "commit": null,
           "contract_version": 1,
-          "extractor_current": "extractors-72",
+          "extractor_current": "extractors-73",
           "extractor_matches": true,
           "finished_at": "\u003cfinished_at\u003e",
           "indexer": "graphvein",
-          "indexer_version": "extractors-72"
+          "indexer_version": "extractors-73"
         },
         "reused": true,
         "state": "fresh",
@@ -554,7 +554,7 @@
       "request": {
         "cursor": "",
         "depth": 2,
-        "depth_note": "a route's callers are its client calls (step 1) and the code that makes them (step 2): depth raised to 2",
+        "depth_note": "Callers of a route are its calls (step 1) and the code that makes them (step 2)",
         "limit": 50,
         "match": "identity",
         "resolved": "route:server/main.go#GET%20%2Fgp%2Forders%2Flist",
@@ -694,11 +694,11 @@
         "index": {
           "commit": null,
           "contract_version": 1,
-          "extractor_current": "extractors-72",
+          "extractor_current": "extractors-73",
           "extractor_matches": true,
           "finished_at": "\u003cfinished_at\u003e",
           "indexer": "graphvein",
-          "indexer_version": "extractors-72"
+          "indexer_version": "extractors-73"
         },
         "reused": true,
         "state": "fresh",
@@ -750,7 +750,7 @@
       "request": {
         "cursor": "",
         "depth": 2,
-        "depth_note": "a route's callers are its client calls (step 1) and the code that makes them (step 2): depth raised to 2",
+        "depth_note": "Callers of a route are its calls (step 1) and the code that makes them (step 2)",
         "limit": 50,
         "match": "identity",
         "resolved": "route:server/main.go#GET%20%2Fgb%2Fitems%2Fall",
@@ -917,11 +917,11 @@
         "index": {
           "commit": null,
           "contract_version": 1,
-          "extractor_current": "extractors-72",
+          "extractor_current": "extractors-73",
           "extractor_matches": true,
           "finished_at": "\u003cfinished_at\u003e",
           "indexer": "graphvein",
-          "indexer_version": "extractors-72"
+          "indexer_version": "extractors-73"
         },
         "reused": true,
         "state": "fresh",
@@ -1031,7 +1031,7 @@
         {
           "kind": "unknown_calls_in_result_files",
           "row": "MC-16",
-          "text": "3 unresolved call sites in the files of these results; none names a reached function"
+          "text": "13 unresolved call sites in the files of these results; none names a reached function"
         },
         {
           "data": {
@@ -1086,11 +1086,11 @@
         "index": {
           "commit": null,
           "contract_version": 1,
-          "extractor_current": "extractors-72",
+          "extractor_current": "extractors-73",
           "extractor_matches": true,
           "finished_at": "\u003cfinished_at\u003e",
           "indexer": "graphvein",
-          "indexer_version": "extractors-72"
+          "indexer_version": "extractors-73"
         },
         "reused": true,
         "state": "fresh",

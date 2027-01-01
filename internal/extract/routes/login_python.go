@@ -109,6 +109,10 @@ const (
 	pyModule   = "mod:"
 )
 
+// returnsAnswer implements answering: FastAPI answers with what a handler
+// returns.
+func (l *pyLogin) returnsAnswer() bool { return true }
+
 // Nothing implements logincheck.Exact.
 func (l *pyLogin) Nothing() logincheck.Value {
 	return logincheck.Value{K: logincheck.Missing, Nil: logincheck.NilNone}
@@ -309,7 +313,8 @@ func pyStatusOf(c *logincheck.Call, at int) string {
 // session mapping.
 func credentialGet(from string, key logincheck.Value) logincheck.Value {
 	if key.K != logincheck.Text {
-		return logincheck.Value{}
+		// Which header or cookie it reads is not known.
+		return logincheck.Value{Held: from != pyQuery}
 	}
 	if from == pySession {
 		if logincheck.UserName(key.S) || logincheck.CredentialName(key.S) {
@@ -1039,6 +1044,9 @@ func (l *pyLogin) add(way *logincheck.Way, d pyDep, file string, line int, place
 	case logincheck.Undecided:
 		if len(d.judged.Unread) > 0 && d.judged.Cause == logincheck.CauseFunction {
 			way.AddStep(s)
+			if d.judged.Refuses {
+				way.AddReason(logincheck.CauseSomeCases, s, "")
+			}
 			for _, u := range d.judged.Unread {
 				way.AddReason(u.Cause, logincheck.Step{Name: u.Name, Function: u.Function, File: u.File, Line: u.Line, Place: logincheck.PlaceDependency}, u.Detail)
 			}
@@ -1121,10 +1129,93 @@ func (l *pyLogin) way(reg pyLoginRoute) logincheck.Result {
 			}
 		}
 	}
+	for _, name := range fn.Fn.Decorators {
+		if s, may := l.wrappedBy(fn, name); may {
+			// What a function of the repository makes of the handler runs in
+			// its place.
+			way.AddReason(logincheck.CauseFunction, s, "")
+			unread = true
+		}
+	}
 	ends, ok := logincheck.Follow(l, fn, args, l.state, logincheck.Depth)
 	addHandler(way, l, fn, args, l.state, askJudged(l, fn, args, l.state, ends, ok, logincheck.Handler), unread)
 	return way.Result()
 }
+
+// wrappedBy reports a decorator of the repository that may refuse a request before
+// the handler runs, by its code: it raises, or calls more than the handler, a
+// logger or a clock.
+func (l *pyLogin) wrappedBy(fn *logincheck.Function, name string) (logincheck.Step, bool) {
+	t := l.modules.Callable(fn.File, 0, name)
+	if t.External || t.File == "" || t.Identity == "" {
+		return logincheck.Step{}, false
+	}
+	s := logincheck.Step{Name: name, Function: t.Identity, File: fn.File, Line: fn.Fn.Line, Place: logincheck.PlaceDependency}
+	fs, ok := l.security.functions[t.Identity]
+	if !ok {
+		return s, true
+	}
+	dec := l.ofScope(fs.file, fs.scope, t.Identity)
+	if dec == nil {
+		return s, true
+	}
+	params := map[string]bool{}
+	return s, l.mayRefuse(dec, dec.Fn, params, 0)
+}
+
+// mayRefuse looks through a function and those written in it.
+func (l *pyLogin) mayRefuse(in *logincheck.Function, fn *facts.LoginFunction, params map[string]bool, depth int) bool {
+	if depth > 6 {
+		return true
+	}
+	for _, p := range fn.Params {
+		params[p.Name] = true
+	}
+	var expr func(x *facts.LoginExpr) bool
+	expr = func(x *facts.LoginExpr) bool {
+		if x == nil {
+			return false
+		}
+		if x.K == facts.LoginAny {
+			return true
+		}
+		if x.K == facts.LoginFunc {
+			f := l.Literal(in, x.F)
+			return f == nil || l.mayRefuse(in, f, params, depth+1)
+		}
+		if x.K == facts.LoginCall || x.K == facts.LoginNew {
+			callee := x.O.Dotted()
+			if !params[callee] && !logincheck.Logs(callee) && !pyQuietCall.MatchString(callee) {
+				return true
+			}
+		}
+		for i := range x.A {
+			if expr(&x.A[i]) {
+				return true
+			}
+		}
+		return expr(x.O)
+	}
+	var walk func(list []facts.LoginStmt) bool
+	walk = func(list []facts.LoginStmt) bool {
+		for i := range list {
+			s := &list[i]
+			if s.K == facts.LoginThrow && s.X != nil || expr(s.X) || walk(s.A) || walk(s.B) || walk(s.C) {
+				return true
+			}
+			for j := range s.Xs {
+				if expr(&s.Xs[j]) {
+					return true
+				}
+			}
+		}
+		return false
+	}
+	return fn.Cut || walk(fn.Body)
+}
+
+// pyQuietCall matches calls that refuse nothing.
+var pyQuietCall = regexp.MustCompile(`^(?:functools\.)?(?:wraps|partial)$|^(?:time|datetime|inspect|asyncio\.iscoroutinefunction|len|str|repr|int|print|dict|list|round)(?:\.\w+)*$`)
 
 // pyQuietMiddleware are the middleware classes that ask for no login.
 var pyQuietMiddleware = map[string]bool{"CORSMiddleware": true, "GZipMiddleware": true, "TrustedHostMiddleware": true, "HTTPSRedirectMiddleware": true, "SessionMiddleware": true,

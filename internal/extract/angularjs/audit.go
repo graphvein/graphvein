@@ -1,6 +1,7 @@
 package angularjs
 
 import (
+	"bytes"
 	"path"
 	"regexp"
 	"strconv"
@@ -57,7 +58,7 @@ func audit(file string, src []byte, changes []facts.AngularJSChange) (string, st
 	if m := written.FindIndex(src); m != nil {
 		return at("AJ-R2", m)
 	}
-	if strings.Contains(string(src), "angular") {
+	if bytes.Contains(src, []byte("angular")) {
 		if m := computed.FindIndex(src); m != nil {
 			return at("AJ-R2", m)
 		}

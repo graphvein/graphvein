@@ -1,0 +1,280 @@
+{
+  "api_version": 0,
+  "calls": [
+    {
+      "node": {
+        "attributes": {
+          "command": null,
+          "conditional": false,
+          "direction": "to_window",
+          "form": "direct",
+          "framework": "electron",
+          "method": "send",
+          "status": "dynamic",
+          "transport": "electron_ipc"
+        },
+        "content_hash": "sha256:65309d04932ccdc75b00df7d87bb1b80fb827d3bb145c708c6d6695436dac22e",
+        "file": "src/main.ts",
+        "file_state": "unchanged",
+        "ide": {
+          "column": 3,
+          "exact": true,
+          "line": 19,
+          "link": "vscode://file/{ROOT}/src/main.ts:19:3"
+        },
+        "identity": "ipc_call:src/main.ts#SEND%20process.env.CHANNEL%3F%3F%22%22",
+        "kind": "ipc_call",
+        "level": 4,
+        "name": "SEND process.env.CHANNEL??\"\"",
+        "qualified_name": "SEND process.env.CHANNEL??\"\"",
+        "source_root": ".",
+        "span": {
+          "end_column": 55,
+          "end_line": 19,
+          "start_column": 2,
+          "start_line": 19
+        },
+        "type": "node"
+      },
+      "owner": {
+        "id": "file:src/main.ts#src%2Fmain.ts",
+        "kind": "file",
+        "qualified_name": "src/main.ts"
+      },
+      "reasons": [
+        {
+          "code": "channel_dynamic",
+          "detail": null,
+          "text": "The channel is built when the code runs"
+        }
+      ],
+      "targets": []
+    },
+    {
+      "node": {
+        "attributes": {
+          "candidates": [
+            "ipc_command:src/main.ts#HANDLE%20page%3Atitle"
+          ],
+          "command": "page:title",
+          "conditional": false,
+          "direction": "to_main",
+          "form": "direct",
+          "framework": "electron",
+          "method": "invoke",
+          "status": "page_handler",
+          "transport": "electron_ipc"
+        },
+        "content_hash": "sha256:8b166c3d8f758718d1c2c2aca1f564e2e53d4fcba19a11b7bfcca40d6efe719c",
+        "file": "src/preload.ts",
+        "file_state": "unchanged",
+        "ide": {
+          "column": 16,
+          "exact": true,
+          "line": 6,
+          "link": "vscode://file/{ROOT}/src/preload.ts:6:16"
+        },
+        "identity": "ipc_call:src/preload.ts#INVOKE%20page%3Atitle",
+        "kind": "ipc_call",
+        "level": 4,
+        "name": "INVOKE page:title",
+        "qualified_name": "INVOKE page:title",
+        "source_root": ".",
+        "span": {
+          "end_column": 47,
+          "end_line": 6,
+          "start_column": 15,
+          "start_line": 6
+        },
+        "type": "node"
+      },
+      "owner": {
+        "id": "file:src/preload.ts#src%2Fpreload.ts",
+        "kind": "file",
+        "qualified_name": "src/preload.ts"
+      },
+      "reasons": [
+        {
+          "code": "channel_page_handler",
+          "detail": "page:title",
+          "text": "The handler of this channel answers one page only, and Graphvein did not read which page sends this message"
+        }
+      ],
+      "targets": []
+    },
+    {
+      "node": {
+        "attributes": {
+          "command": "files:other",
+          "conditional": false,
+          "direction": "to_main",
+          "form": "direct",
+          "framework": "electron",
+          "method": "invoke",
+          "status": "handler_unread",
+          "transport": "electron_ipc",
+          "unread_at": "src/service.ts:14"
+        },
+        "content_hash": "sha256:18c27430244910a4f97daa12b9a4f2c9777dd9e5ec387a8c39275af2f93eb490",
+        "file": "src/preload.ts",
+        "file_state": "unchanged",
+        "ide": {
+          "column": 16,
+          "exact": true,
+          "line": 7,
+          "link": "vscode://file/{ROOT}/src/preload.ts:7:16"
+        },
+        "identity": "ipc_call:src/preload.ts#INVOKE%20files%3Aother",
+        "kind": "ipc_call",
+        "level": 4,
+        "name": "INVOKE files:other",
+        "qualified_name": "INVOKE files:other",
+        "source_root": ".",
+        "span": {
+          "end_column": 48,
+          "end_line": 7,
+          "start_column": 15,
+          "start_line": 7
+        },
+        "type": "node"
+      },
+      "owner": {
+        "id": "file:src/preload.ts#src%2Fpreload.ts",
+        "kind": "file",
+        "qualified_name": "src/preload.ts"
+      },
+      "reasons": [
+        {
+          "code": "channel_handler_unread",
+          "detail": "files:other",
+          "text": "A handler may be registered at src/service.ts:14, which Graphvein can't follow"
+        }
+      ],
+      "targets": []
+    },
+    {
+      "node": {
+        "attributes": {
+          "command": "session:closed",
+          "conditional": false,
+          "direction": "to_main",
+          "form": "direct",
+          "framework": "electron",
+          "method": "send",
+          "status": "handler_unread",
+          "transport": "electron_ipc",
+          "unread_at": "src/main.ts:11"
+        },
+        "content_hash": "sha256:3c7c489ff4ed19123ca5679e4cfbef88c1d0e0b56ff58c46074195cadf0bd562",
+        "file": "src/preload.ts",
+        "file_state": "unchanged",
+        "ide": {
+          "column": 17,
+          "exact": true,
+          "line": 9,
+          "link": "vscode://file/{ROOT}/src/preload.ts:9:17"
+        },
+        "identity": "ipc_call:src/preload.ts#SEND%20session%3Aclosed",
+        "kind": "ipc_call",
+        "level": 4,
+        "name": "SEND session:closed",
+        "qualified_name": "SEND session:closed",
+        "source_root": ".",
+        "span": {
+          "end_column": 50,
+          "end_line": 9,
+          "start_column": 16,
+          "start_line": 9
+        },
+        "type": "node"
+      },
+      "owner": {
+        "id": "file:src/preload.ts#src%2Fpreload.ts",
+        "kind": "file",
+        "qualified_name": "src/preload.ts"
+      },
+      "reasons": [
+        {
+          "code": "channel_handler_unread",
+          "detail": "session:closed",
+          "text": "A handler may be registered at src/main.ts:11, which Graphvein can't follow"
+        }
+      ],
+      "targets": []
+    },
+    {
+      "node": {
+        "attributes": {
+          "command": null,
+          "conditional": false,
+          "direction": "to_main",
+          "form": "direct",
+          "framework": "electron",
+          "method": "invoke",
+          "status": "dynamic",
+          "transport": "electron_ipc"
+        },
+        "content_hash": "sha256:e67bd455fb9fd9a0d302bc15a63836e3933f346164c22b36db76acc40326f441",
+        "file": "src/preload.ts",
+        "file_state": "unchanged",
+        "ide": {
+          "column": 89,
+          "exact": true,
+          "line": 13,
+          "link": "vscode://file/{ROOT}/src/preload.ts:13:89"
+        },
+        "identity": "ipc_call:src/preload.ts#INVOKE%20String%28name%29",
+        "kind": "ipc_call",
+        "level": 4,
+        "name": "INVOKE String(name)",
+        "qualified_name": "INVOKE String(name)",
+        "source_root": ".",
+        "span": {
+          "end_column": 120,
+          "end_line": 13,
+          "start_column": 88,
+          "start_line": 13
+        },
+        "type": "node"
+      },
+      "owner": {
+        "id": "file:src/preload.ts#src%2Fpreload.ts",
+        "kind": "file",
+        "qualified_name": "src/preload.ts"
+      },
+      "reasons": [
+        {
+          "code": "channel_dynamic",
+          "detail": null,
+          "text": "The channel is built when the code runs"
+        }
+      ],
+      "targets": []
+    }
+  ],
+  "ide": {
+    "available": true,
+    "editor": "vscode",
+    "error": null,
+    "label": "Open in VS Code",
+    "source": "builtin"
+  },
+  "index": {
+    "contract_version": 1,
+    "finished_at": "2026-11-03T14:32:05.123Z",
+    "indexer": {
+      "name": "graphvein",
+      "version": "extractors-73"
+    }
+  },
+  "repository": "electron-unread",
+  "root": null,
+  "scope": "production",
+  "statuses": [
+    "dynamic",
+    "handler_unread",
+    "page_handler"
+  ],
+  "total": 5,
+  "transport": "tauri_ipc"
+}

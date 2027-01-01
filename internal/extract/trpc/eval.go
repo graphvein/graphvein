@@ -140,7 +140,7 @@ func (l *linker) eval(file string, scope int, e facts.RouteExpr) value {
 
 // either reads a conditional expression whose two arms are procedure
 // builders of one tRPC instance (row TR-K2). Which one runs is not known, so
-// their middleware is certain only when both run the same.
+// the procedure keeps the middleware of both.
 func (l *linker) either(file string, scope int, e facts.RouteExpr) value {
 	if len(e.Args) != 2 {
 		return value{}
@@ -150,8 +150,7 @@ func (l *linker) either(file string, scope int, e facts.RouteExpr) value {
 		return value{}
 	}
 	tag("TR-K2")
-	b.unsure = a.unsure || b.unsure || !sameSteps(a.steps, b.steps)
-	return b
+	return a.also(b)
 }
 
 // entryFunction reads a function written as an entry of a const object, as
@@ -346,6 +345,10 @@ func (l *linker) bound(file string, at int, name string, b facts.RouteBinding) v
 	}
 	if v.kind == builder || v.kind == middlewareValue {
 		v.steps = named(v.steps, name)
+		v.others = slices.Clone(v.others)
+		for i := range v.others {
+			v.others[i] = named(v.others[i], name)
+		}
 	}
 	if v.kind == client && (b.Value.Kind != "call_expression" || v.form == formUtils) {
 		tag("TR-C3")
@@ -565,7 +568,7 @@ func (l *linker) member(v value, name string) value {
 			return value{kind: rootMember, name: name, root: v.root}
 		}
 	case builder:
-		return value{kind: builderMember, name: name, root: v.root, steps: v.steps, unsure: v.unsure}
+		return value{kind: builderMember, name: name, root: v.root, steps: v.steps, others: v.others, unsure: v.unsure}
 	case middlewareValue:
 		if name == "unstable_pipe" {
 			return value{kind: middlewareMember, name: name, root: v.root, steps: v.steps}
@@ -669,29 +672,31 @@ func (l *linker) result(v value, file string, scope int, e facts.RouteExpr) valu
 		}
 	case builderMember:
 		if builderSteps[v.name] {
-			out := value{kind: builder, root: v.root, steps: slices.Clone(v.steps), unsure: v.unsure}
+			out := value{kind: builder, root: v.root, steps: v.steps, others: v.others, unsure: v.unsure}
 			switch v.name {
 			case "use":
 				for _, a := range e.Args {
-					out.steps = append(out.steps, l.step(file, scope, a)...)
+					out = out.then(value{steps: l.step(file, scope, a)})
 				}
 			case "concat", "unstable_concat":
 				for _, a := range e.Args {
 					if o := l.eval(file, scope, a); o.kind == builder && !o.promise {
-						out.steps, out.unsure = append(out.steps, o.steps...), out.unsure || o.unsure
+						out = out.then(o)
 						continue
 					}
-					out.steps = append(out.steps, logincheck.ProcedureStep{Name: stepName(a), File: file, Line: l.spanAt(file, a.Offset, end(a)).StartLine, Expression: a, Scope: scope, Unread: true})
+					out = out.then(value{steps: []logincheck.ProcedureStep{{Name: stepName(a), File: file, Line: l.spanAt(file, a.Offset, end(a)).StartLine, Expression: a, Scope: scope, Unread: true}}})
 				}
 			}
 			return out
 		}
 		if procedureKinds[v.name] {
-			p := &procedure{file: file, end: end(e), kind: v.name, root: v.root, scope: scope, steps: v.steps, unsure: v.unsure}
+			p := &procedure{file: file, end: end(e), kind: v.name, root: v.root, scope: scope, steps: v.steps, others: v.others, unsure: v.unsure}
 			if len(e.Args) > 0 {
 				p.resolver = &e.Args[0]
 			}
-			return value{kind: procedureValue, procedure: l.place(p), made: l.frameID()}
+			// The value keeps the steps of this call's builder: place may give
+			// the procedure that an earlier call made.
+			return value{kind: procedureValue, procedure: l.place(p), made: l.frameID(), steps: p.steps, others: p.others, unsure: p.unsure}
 		}
 	case middlewareMember:
 		steps := slices.Clone(v.steps)
@@ -741,10 +746,9 @@ func (l *linker) returned(f *functionValue, file string, scope int, e facts.Rout
 		if v.kind == unknown || v.promise && len(f.returns) > 1 || i > 0 && (v.kind != builder || out.kind != builder) {
 			return value{}
 		}
-		if i > 0 && !sameSteps(v.steps, out.steps) {
-			v.unsure = true
+		if i > 0 {
+			v = out.also(v)
 		}
-		v.unsure = v.unsure || out.unsure
 		out = v
 	}
 	switch out.kind {
@@ -753,7 +757,8 @@ func (l *linker) returned(f *functionValue, file string, scope int, e facts.Rout
 	case procedureValue:
 		tag("TR-K6")
 		p := *out.procedure
-		p.resolver = l.passedResolver(f, out.procedure, e.Args)
+		p.steps, p.others, p.unsure = out.steps, out.others, out.unsure
+		p.resolver, p.within = l.passedResolver(f, out.procedure, e.Args), l.withinHelper(f, out.procedure, file, scope, e.Args)
 		p.file, p.end, p.scope = file, end(e), scope
 		p.identity, p.key, p.paths = "", "", nil
 		out.procedure, out.made = l.place(&p), l.frameID()
@@ -772,11 +777,43 @@ func (l *linker) place(p *procedure) *procedure {
 	key := fmt.Sprintf("%s:%d %s", p.file, p.end, p.kind)
 	if known := l.places[key]; known != nil {
 		// Two calls of a function may give the procedure another builder.
-		known.unsure = known.unsure || p.unsure || !sameSteps(known.steps, p.steps)
+		more := false
+		known.steps, known.others, more = distinct(slices.Concat([][]logincheck.ProcedureStep{known.steps}, known.others, [][]logincheck.ProcedureStep{p.steps}, p.others))
+		known.unsure = known.unsure || p.unsure || more
 		return known
 	}
 	l.places[key] = p
 	return p
+}
+
+// withinHelper is the function that the procedure p of the helper f runs,
+// written in f, with what this call of f gives the names it reads. nil when p
+// runs one of the arguments itself.
+func (l *linker) withinHelper(f *functionValue, p *procedure, file string, scope int, args []facts.RouteExpr) *logincheck.Within {
+	given := map[string]logincheck.Argument{}
+	for i, param := range l.in.TypeScript[f.file].Routes.Scopes[f.scope].Params {
+		if param.Name != "" && !param.Default && !param.Rest && i < len(args) {
+			given[param.Name] = logincheck.Argument{File: file, Scope: scope, Expression: args[i]}
+		}
+	}
+	if p.within != nil {
+		// f hands its own parameters on to another helper.
+		w := *p.within
+		w.Arguments = map[string]logincheck.Argument{}
+		for name, a := range p.within.Arguments {
+			if e := a.Expression; e.Kind == "identifier" && a.File == f.file {
+				if _, at, ok := clients.Binding(l.in.TypeScript, a.File, a.Scope, e.Name); ok && at == f.scope {
+					a = given[e.Name]
+				}
+			}
+			w.Arguments[name] = a
+		}
+		return &w
+	}
+	if r := p.resolver; r != nil && isFunction(*r) && p.file == f.file {
+		return &logincheck.Within{File: f.file, Scope: p.scope, Expression: *r, Arguments: given}
+	}
+	return nil
 }
 
 // passedResolver is the argument that the procedure p of the function f runs:
@@ -1209,16 +1246,16 @@ func (l *linker) flatten(r *router) *flat {
 		return &flat{unread: []string{""}}
 	}
 	l.flattening[r] = true
-	out := &flat{procedures: map[string]*procedure{}, mounted: map[*router]bool{}}
+	out := &flat{procedures: map[string]*procedure{}, builders: map[string]logincheck.Builders{}, mounted: map[*router]bool{}}
 	broken := false
-	set := func(path string, p *procedure, at entry) {
+	set := func(path string, p *procedure, b logincheck.Builders, at entry) {
 		if _, again := out.procedures[path]; again {
 			tag("TR-P1")
 			broken = true
 			l.diagnose(at.file, "trpc_duplicate_key", "warning", at.span, fmt.Sprintf("Two procedures have the path %s, so tRPC stops when the server starts.", path))
 			return
 		}
-		out.procedures[path] = p
+		out.procedures[path], out.builders[path] = p, b
 	}
 	var add func(prefix string, entries []entry)
 	add = func(prefix string, entries []entry) {
@@ -1237,7 +1274,7 @@ func (l *linker) flatten(r *router) *flat {
 			}
 			switch v := l.entryValue(e); {
 			case v.kind == procedureValue && !v.promise:
-				set(path, v.procedure, e)
+				set(path, v.procedure, logincheck.Builders{Steps: v.steps, Others: v.others, Unsure: v.unsure}, e)
 			case v.kind == routerValue && !v.promise:
 				tag("TR-K4")
 				child := l.mountable(v.router)
@@ -1257,7 +1294,7 @@ func (l *linker) flatten(r *router) *flat {
 					out.mounted[m] = true
 				}
 				for _, k := range sortedPaths(child.procedures) {
-					set(path+"."+k, child.procedures[k], e)
+					set(path+"."+k, child.procedures[k], child.builders[k], e)
 				}
 				for _, u := range child.unread {
 					if u == "" {

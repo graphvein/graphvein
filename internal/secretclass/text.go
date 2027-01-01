@@ -332,6 +332,59 @@ func SecretWord(name string) bool {
 	return false
 }
 
+// nameParts are the words that stand before or behind a secret word in a name
+// written without a break: dbpassword, accesstoken.
+var nameParts = []string{"access", "account", "admin", "api", "app", "auth", "aws", "bearer", "bot", "client", "csrf", "database", "db", "default", "github", "id",
+	"key", "login", "master", "mysql", "new", "oauth", "old", "password", "postgres", "private", "public", "redis", "refresh", "root", "service", "session",
+	"shared", "signing", "smtp", "user", "webhook", "xsrf", "your"}
+
+// NamesSecret reports a value that is the name of a secret and not one: a
+// secret word is a word of its own in it (jwt-secret, accessToken, dbpassword).
+// Letters that only hold one say nothing (summertokenrain, gojwtcfjq): that is
+// how a password can look.
+func NamesSecret(value string) bool {
+	if !SecretWord(value) {
+		return false
+	}
+	words := KeyWords(value)
+	for i, w := range words {
+		if secretWords[w] || w == "KEY" || w == "KEYS" || namesAlone(strings.ToLower(w)) || i > 0 && namesAlone(strings.ToLower(words[i-1]+w)) {
+			return true
+		}
+	}
+	return false
+}
+
+// namesAlone reports letters that are secret words and nameParts from the first
+// to the last, one secret word at least.
+func namesAlone(word string) bool {
+	if len(word) > 40 {
+		return false
+	}
+	// at[i] is 1 where word[:i] is made of such parts, 2 with a secret word.
+	at := make([]int, len(word)+1)
+	at[0] = 1
+	for i := range word {
+		if at[i] == 0 {
+			continue
+		}
+		for _, r := range secretRoots {
+			if strings.HasPrefix(word[i:], r) {
+				at[i+len(r)] = 2
+				if strings.HasPrefix(word[i+len(r):], "s") {
+					at[i+len(r)+1] = 2
+				}
+			}
+		}
+		for _, n := range nameParts {
+			if strings.HasPrefix(word[i:], n) {
+				at[i+len(n)] = max(at[i+len(n)], at[i])
+			}
+		}
+	}
+	return at[len(word)] == 2
+}
+
 // plainName is a name in lower case without separators and brackets.
 func plainName(name string) string {
 	if strings.IndexByte(name, '%') >= 0 {
@@ -594,10 +647,10 @@ func MaskSegments(text string, mask func(string) bool) string {
 
 // webhook finds the address of a service whose last path segment is the
 // credential, whatever it looks like.
-var webhook = regexp.MustCompile(`(hooks\.slack\.com/(?:services|workflows|triggers)/(?:[A-Za-z0-9]+/)*|discord(?:app)?\.com/api/(?:v[0-9]+/)?webhooks/[0-9]+/|api\.telegram\.org/(?:file/)?bot|/services/T[A-Z0-9]{6,}/B[A-Z0-9]{6,}/|/webhooks/[0-9]{6,}/|/bot[0-9]{6,}:)([A-Za-z0-9:_-]{8,})`)
+var webhook = regexp.MustCompile(`(hooks\.slack\.com/(?:services|workflows|triggers)/(?:[A-Za-z0-9${}._]+/)*|discord(?:app)?\.com/api/(?:v[0-9]+/)?webhooks/[0-9]+/|api\.telegram\.org/(?:file/)?bot|/services/(?:T[A-Z0-9]{2,}/(?:B[A-Z0-9]{2,}|\$?\{[^/{}]*\})|\$?\{[^/{}]*\}/B[A-Z0-9]{2,})/|/webhooks/[0-9]{6,}/|/bot[0-9]{6,}:)([A-Za-z0-9:_-]{8,})`)
 
 func maskWebhooks(text string, keep map[string]bool) string {
-	if !strings.Contains(text, "hooks.slack.com/") && !strings.Contains(text, "/services/T") && !strings.Contains(text, "/webhooks/") && !strings.Contains(text, "/bot") {
+	if !strings.Contains(text, "hooks.slack.com/") && !strings.Contains(text, "/services/") && !strings.Contains(text, "/webhooks/") && !strings.Contains(text, "/bot") {
 		return text
 	}
 	var b strings.Builder

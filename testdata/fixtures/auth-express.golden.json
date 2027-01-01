@@ -905,16 +905,24 @@
   {
     "identity": "route:chained.js#GET%20%2F%3Aid",
     "middleware": [],
-    "mounted_middleware_unknown": [
+    "mounted_middleware": [
       {
-        "reason": "not mounted from a proven app: middleware of the routers above is not read"
+        "file": "chained.js",
+        "name": "audit",
+        "prefix": "/",
+        "span": {
+          "end_column": 46,
+          "end_line": 6,
+          "start_column": 26,
+          "start_line": 6
+        }
       },
       {
-        "expression": "chainedApp.use(requireAuth).use",
         "file": "chained.js",
-        "reason": "passed to chainedApp.use(requireAuth).use, which may register middleware",
+        "name": "requireAuth",
+        "prefix": "/",
         "span": {
-          "end_column": 48,
+          "end_column": 27,
           "end_line": 10,
           "start_column": 0,
           "start_line": 10
@@ -944,21 +952,31 @@
         }
       }
     ],
-    "paths": []
+    "paths": [
+      "/items/{id}"
+    ]
   },
   {
     "identity": "route:chained.js#GET%20%2F%3Aid%2F%3Apart",
     "middleware": [],
-    "mounted_middleware_unknown": [
+    "mounted_middleware": [
       {
-        "reason": "not mounted from a proven app: middleware of the routers above is not read"
+        "file": "chained.js",
+        "name": "audit",
+        "prefix": "/",
+        "span": {
+          "end_column": 46,
+          "end_line": 6,
+          "start_column": 26,
+          "start_line": 6
+        }
       },
       {
-        "expression": "chainedApp.use(requireAuth).use",
         "file": "chained.js",
-        "reason": "passed to chainedApp.use(requireAuth).use, which may register middleware",
+        "name": "requireAuth",
+        "prefix": "/",
         "span": {
-          "end_column": 48,
+          "end_column": 27,
           "end_line": 10,
           "start_column": 0,
           "start_line": 10
@@ -998,15 +1016,38 @@
         }
       }
     ],
-    "paths": []
+    "paths": [
+      "/items/{id}/{part}"
+    ]
   },
   {
     "identity": "route:chained.js#GET%20%2Flist",
     "middleware": [],
-    "mounted_middleware_unknown": [
+    "mounted_middleware": [
       {
-        "reason": "not mounted from a proven app: middleware of the routers above is not read"
+        "file": "chained.js",
+        "name": "audit",
+        "prefix": "/",
+        "span": {
+          "end_column": 46,
+          "end_line": 6,
+          "start_column": 26,
+          "start_line": 6
+        }
       },
+      {
+        "file": "chained.js",
+        "name": "requireAuth",
+        "prefix": "/",
+        "span": {
+          "end_column": 27,
+          "end_line": 10,
+          "start_column": 0,
+          "start_line": 10
+        }
+      }
+    ],
+    "mounted_middleware_unknown": [
       {
         "expression": "(req,res)=\u003e{res.json({});}",
         "file": "chained.js",
@@ -1017,20 +1058,11 @@
           "start_column": 0,
           "start_line": 14
         }
-      },
-      {
-        "expression": "chainedApp.use(requireAuth).use",
-        "file": "chained.js",
-        "reason": "passed to chainedApp.use(requireAuth).use, which may register middleware",
-        "span": {
-          "end_column": 48,
-          "end_line": 10,
-          "start_column": 0,
-          "start_line": 10
-        }
       }
     ],
-    "paths": []
+    "paths": [
+      "/items/list"
+    ]
   },
   {
     "identity": "route:cjs.cjs#GET%20%2Fcjs",

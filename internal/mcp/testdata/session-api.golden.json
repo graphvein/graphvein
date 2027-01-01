@@ -17,11 +17,11 @@
           "index": {
             "commit": null,
             "contract_version": 1,
-            "extractor_current": "extractors-72",
+            "extractor_current": "extractors-73",
             "extractor_matches": true,
             "finished_at": "\u003cfinished_at\u003e",
             "indexer": "graphvein",
-            "indexer_version": "extractors-72"
+            "indexer_version": "extractors-73"
           },
           "state": "fresh"
         },
@@ -44,11 +44,11 @@
             "index": {
               "commit": null,
               "contract_version": 1,
-              "extractor_current": "extractors-72",
+              "extractor_current": "extractors-73",
               "extractor_matches": true,
               "finished_at": "\u003cfinished_at\u003e",
               "indexer": "graphvein",
-              "indexer_version": "extractors-72"
+              "indexer_version": "extractors-73"
             },
             "indexed": true,
             "kind": "index",
@@ -91,11 +91,11 @@
           "index": {
             "commit": null,
             "contract_version": 1,
-            "extractor_current": "extractors-72",
+            "extractor_current": "extractors-73",
             "extractor_matches": true,
             "finished_at": "\u003cfinished_at\u003e",
             "indexer": "graphvein",
-            "indexer_version": "extractors-72"
+            "indexer_version": "extractors-73"
           },
           "reused": true,
           "state": "fresh",
@@ -178,11 +178,11 @@
           "index": {
             "commit": null,
             "contract_version": 1,
-            "extractor_current": "extractors-72",
+            "extractor_current": "extractors-73",
             "extractor_matches": true,
             "finished_at": "\u003cfinished_at\u003e",
             "indexer": "graphvein",
-            "indexer_version": "extractors-72"
+            "indexer_version": "extractors-73"
           },
           "reused": true,
           "state": "fresh",
@@ -266,11 +266,11 @@
           "index": {
             "commit": null,
             "contract_version": 1,
-            "extractor_current": "extractors-72",
+            "extractor_current": "extractors-73",
             "extractor_matches": true,
             "finished_at": "\u003cfinished_at\u003e",
             "indexer": "graphvein",
-            "indexer_version": "extractors-72"
+            "indexer_version": "extractors-73"
           },
           "reused": true,
           "state": "fresh",
@@ -331,11 +331,11 @@
           "index": {
             "commit": null,
             "contract_version": 1,
-            "extractor_current": "extractors-72",
+            "extractor_current": "extractors-73",
             "extractor_matches": true,
             "finished_at": "\u003cfinished_at\u003e",
             "indexer": "graphvein",
-            "indexer_version": "extractors-72"
+            "indexer_version": "extractors-73"
           },
           "reused": true,
           "state": "fresh",
@@ -346,7 +346,7 @@
           "flag:handler_inline": "the handler is an inline function",
           "flag:unmounted": "no composed path: the path is not known (the route may be unmounted, or a mount or prefix above it is not resolved); never proof that the route is unreachable",
           "freshness:fresh": "no file added, changed or deleted since the last index (same scan and ignore rules as indexing), as of checked_at",
-          "login_check:none_seen": "Graphvein read the handler and everything that runs before it and found no login check",
+          "login_check:none_seen": "Graphvein read all code of the repository on the way to this route and found no login check",
           "login_check:not_known": "some code on the way was not read or not decided: reasons says which. Never read it as no login check",
           "precision:best_effort": "no precision rule covers this scope (row D or a refusal): facts are still facts, absence is not proven",
           "uncalled:address_not_known": "no caller among the calls whose path is known; other calls have an address that is not known at all",
@@ -587,11 +587,11 @@
           "index": {
             "commit": null,
             "contract_version": 1,
-            "extractor_current": "extractors-72",
+            "extractor_current": "extractors-73",
             "extractor_matches": true,
             "finished_at": "\u003cfinished_at\u003e",
             "indexer": "graphvein",
-            "indexer_version": "extractors-72"
+            "indexer_version": "extractors-73"
           },
           "reused": true,
           "state": "fresh",
@@ -602,7 +602,7 @@
           "flag:handler_inline": "the handler is an inline function",
           "flag:unmounted": "no composed path: the path is not known (the route may be unmounted, or a mount or prefix above it is not resolved); never proof that the route is unreachable",
           "freshness:fresh": "no file added, changed or deleted since the last index (same scan and ignore rules as indexing), as of checked_at",
-          "login_check:none_seen": "Graphvein read the handler and everything that runs before it and found no login check",
+          "login_check:none_seen": "Graphvein read all code of the repository on the way to this route and found no login check",
           "login_check:not_known": "some code on the way was not read or not decided: reasons says which. Never read it as no login check",
           "precision:best_effort": "no precision rule covers this scope (row D or a refusal): facts are still facts, absence is not proven",
           "uncalled:address_not_known": "no caller among the calls whose path is known; other calls have an address that is not known at all",
@@ -842,11 +842,11 @@
           "index": {
             "commit": null,
             "contract_version": 1,
-            "extractor_current": "extractors-72",
+            "extractor_current": "extractors-73",
             "extractor_matches": true,
             "finished_at": "\u003cfinished_at\u003e",
             "indexer": "graphvein",
-            "indexer_version": "extractors-72"
+            "indexer_version": "extractors-73"
           },
           "reused": true,
           "state": "fresh",
@@ -1066,11 +1066,11 @@
           "index": {
             "commit": null,
             "contract_version": 1,
-            "extractor_current": "extractors-72",
+            "extractor_current": "extractors-73",
             "extractor_matches": true,
             "finished_at": "\u003cfinished_at\u003e",
             "indexer": "graphvein",
-            "indexer_version": "extractors-72"
+            "indexer_version": "extractors-73"
           },
           "reused": true,
           "state": "fresh",
@@ -1115,11 +1115,11 @@
           "index": {
             "commit": null,
             "contract_version": 1,
-            "extractor_current": "extractors-72",
+            "extractor_current": "extractors-73",
             "extractor_matches": true,
             "finished_at": "\u003cfinished_at\u003e",
             "indexer": "graphvein",
-            "indexer_version": "extractors-72"
+            "indexer_version": "extractors-73"
           },
           "reused": true,
           "state": "fresh",
@@ -1502,11 +1502,11 @@
           "index": {
             "commit": null,
             "contract_version": 1,
-            "extractor_current": "extractors-72",
+            "extractor_current": "extractors-73",
             "extractor_matches": true,
             "finished_at": "\u003cfinished_at\u003e",
             "indexer": "graphvein",
-            "indexer_version": "extractors-72"
+            "indexer_version": "extractors-73"
           },
           "reused": true,
           "state": "fresh",
@@ -1805,11 +1805,11 @@
           "index": {
             "commit": null,
             "contract_version": 1,
-            "extractor_current": "extractors-72",
+            "extractor_current": "extractors-73",
             "extractor_matches": true,
             "finished_at": "\u003cfinished_at\u003e",
             "indexer": "graphvein",
-            "indexer_version": "extractors-72"
+            "indexer_version": "extractors-73"
           },
           "reused": true,
           "state": "fresh",
@@ -1932,11 +1932,11 @@
           "index": {
             "commit": null,
             "contract_version": 1,
-            "extractor_current": "extractors-72",
+            "extractor_current": "extractors-73",
             "extractor_matches": true,
             "finished_at": "\u003cfinished_at\u003e",
             "indexer": "graphvein",
-            "indexer_version": "extractors-72"
+            "indexer_version": "extractors-73"
           },
           "reused": true,
           "state": "fresh",
@@ -1979,7 +1979,7 @@
         "request": {
           "cursor": "",
           "depth": 2,
-          "depth_note": "a route's callers are its client calls (step 1) and the code that makes them (step 2): depth raised to 2",
+          "depth_note": "Callers of a route are its calls (step 1) and the code that makes them (step 2)",
           "limit": 50,
           "match": "identity",
           "resolved": "route:server/app.ts#GET%20%2Ft016d-tie",
@@ -2113,11 +2113,11 @@
           "index": {
             "commit": null,
             "contract_version": 1,
-            "extractor_current": "extractors-72",
+            "extractor_current": "extractors-73",
             "extractor_matches": true,
             "finished_at": "\u003cfinished_at\u003e",
             "indexer": "graphvein",
-            "indexer_version": "extractors-72"
+            "indexer_version": "extractors-73"
           },
           "reused": true,
           "state": "fresh",
@@ -2169,7 +2169,7 @@
         "request": {
           "cursor": "",
           "depth": 2,
-          "depth_note": "a route's callers are its client calls (step 1) and the code that makes them (step 2): depth raised to 2",
+          "depth_note": "Callers of a route are its calls (step 1) and the code that makes them (step 2)",
           "limit": 50,
           "match": "served_path",
           "resolved": "route:server/app.ts#GET%20%2Ft016d-items",
@@ -2487,11 +2487,11 @@
           "index": {
             "commit": null,
             "contract_version": 1,
-            "extractor_current": "extractors-72",
+            "extractor_current": "extractors-73",
             "extractor_matches": true,
             "finished_at": "\u003cfinished_at\u003e",
             "indexer": "graphvein",
-            "indexer_version": "extractors-72"
+            "indexer_version": "extractors-73"
           },
           "reused": true,
           "state": "fresh",
@@ -2601,11 +2601,11 @@
           "index": {
             "commit": null,
             "contract_version": 1,
-            "extractor_current": "extractors-72",
+            "extractor_current": "extractors-73",
             "extractor_matches": true,
             "finished_at": "\u003cfinished_at\u003e",
             "indexer": "graphvein",
-            "indexer_version": "extractors-72"
+            "indexer_version": "extractors-73"
           },
           "reused": true,
           "state": "fresh",
@@ -2647,11 +2647,11 @@
           "index": {
             "commit": null,
             "contract_version": 1,
-            "extractor_current": "extractors-72",
+            "extractor_current": "extractors-73",
             "extractor_matches": true,
             "finished_at": "\u003cfinished_at\u003e",
             "indexer": "graphvein",
-            "indexer_version": "extractors-72"
+            "indexer_version": "extractors-73"
           },
           "reused": true,
           "state": "fresh",
@@ -2724,11 +2724,11 @@
           "index": {
             "commit": null,
             "contract_version": 1,
-            "extractor_current": "extractors-72",
+            "extractor_current": "extractors-73",
             "extractor_matches": true,
             "finished_at": "\u003cfinished_at\u003e",
             "indexer": "graphvein",
-            "indexer_version": "extractors-72"
+            "indexer_version": "extractors-73"
           },
           "reused": true,
           "state": "fresh",
@@ -2819,6 +2819,23 @@
         "unknowns": [
           {
             "data": {
+              "items": [
+                {
+                  "file": "server/app.ts",
+                  "in": "file:server/app.ts#server%2Fapp.ts",
+                  "line": 13,
+                  "text": "handed to app.get, server/app.ts:13",
+                  "to": "app.get"
+                }
+              ],
+              "total": 1
+            },
+            "kind": "handed_over",
+            "row": "MC-16",
+            "text": "passed as a callback at 1 place; calls through it are not followed"
+          },
+          {
+            "data": {
               "call_sites": {
                 "items": [],
                 "total": 0
@@ -2828,6 +2845,11 @@
             "kind": "possibly_missing_callers",
             "row": "MC-16",
             "text": "no unresolved call site names a reached function (name-matched blind spots; calls the indexer did not record are not covered)"
+          },
+          {
+            "kind": "unknown_calls_in_result_files",
+            "row": "MC-16",
+            "text": "10 unresolved call sites in the files of these results; none names a reached function"
           },
           {
             "data": {
@@ -2865,11 +2887,11 @@
           "index": {
             "commit": null,
             "contract_version": 1,
-            "extractor_current": "extractors-72",
+            "extractor_current": "extractors-73",
             "extractor_matches": true,
             "finished_at": "\u003cfinished_at\u003e",
             "indexer": "graphvein",
-            "indexer_version": "extractors-72"
+            "indexer_version": "extractors-73"
           },
           "reused": true,
           "state": "fresh",
@@ -3278,6 +3300,23 @@
         "unknowns": [
           {
             "data": {
+              "items": [
+                {
+                  "file": "server/app.ts",
+                  "in": "file:server/app.ts#server%2Fapp.ts",
+                  "line": 13,
+                  "text": "handed to app.get, server/app.ts:13",
+                  "to": "app.get"
+                }
+              ],
+              "total": 1
+            },
+            "kind": "handed_over",
+            "row": "MC-16",
+            "text": "passed as a callback at 1 place; calls through it are not followed"
+          },
+          {
+            "data": {
               "call_sites": {
                 "items": [],
                 "total": 0
@@ -3291,7 +3330,7 @@
           {
             "kind": "unknown_calls_in_result_files",
             "row": "MC-16",
-            "text": "3 unresolved call sites in the files of these results; none names a reached function"
+            "text": "13 unresolved call sites in the files of these results; none names a reached function"
           },
           {
             "data": {
@@ -3354,11 +3393,11 @@
           "index": {
             "commit": null,
             "contract_version": 1,
-            "extractor_current": "extractors-72",
+            "extractor_current": "extractors-73",
             "extractor_matches": true,
             "finished_at": "\u003cfinished_at\u003e",
             "indexer": "graphvein",
-            "indexer_version": "extractors-72"
+            "indexer_version": "extractors-73"
           },
           "reused": true,
           "state": "fresh",
@@ -3412,7 +3451,7 @@
         "request": {
           "cursor": "",
           "depth": 2,
-          "depth_note": "a route's callers are its client calls (step 1) and the code that makes them (step 2): depth raised to 2",
+          "depth_note": "Callers of a route are its calls (step 1) and the code that makes them (step 2)",
           "limit": 50,
           "match": "served_path",
           "resolved": "route:server/app.ts#GET%20%2Ft016d-items",
@@ -3774,11 +3813,11 @@
           "index": {
             "commit": null,
             "contract_version": 1,
-            "extractor_current": "extractors-72",
+            "extractor_current": "extractors-73",
             "extractor_matches": true,
             "finished_at": "\u003cfinished_at\u003e",
             "indexer": "graphvein",
-            "indexer_version": "extractors-72"
+            "indexer_version": "extractors-73"
           },
           "reused": true,
           "state": "fresh",
@@ -3945,6 +3984,23 @@
         "unknowns": [
           {
             "data": {
+              "items": [
+                {
+                  "file": "server/app.ts",
+                  "in": "file:server/app.ts#server%2Fapp.ts",
+                  "line": 13,
+                  "text": "handed to app.get, server/app.ts:13",
+                  "to": "app.get"
+                }
+              ],
+              "total": 1
+            },
+            "kind": "handed_over",
+            "row": "MC-16",
+            "text": "passed as a callback at 1 place; calls through it are not followed"
+          },
+          {
+            "data": {
               "call_sites": {
                 "items": [],
                 "total": 0
@@ -3958,7 +4014,7 @@
           {
             "kind": "unknown_calls_in_result_files",
             "row": "MC-16",
-            "text": "3 unresolved call sites in the files of these results; none names a reached function"
+            "text": "13 unresolved call sites in the files of these results; none names a reached function"
           },
           {
             "data": {
@@ -3998,11 +4054,11 @@
           "index": {
             "commit": null,
             "contract_version": 1,
-            "extractor_current": "extractors-72",
+            "extractor_current": "extractors-73",
             "extractor_matches": true,
             "finished_at": "\u003cfinished_at\u003e",
             "indexer": "graphvein",
-            "indexer_version": "extractors-72"
+            "indexer_version": "extractors-73"
           },
           "reused": true,
           "state": "fresh",
@@ -4050,11 +4106,11 @@
           "index": {
             "commit": null,
             "contract_version": 1,
-            "extractor_current": "extractors-72",
+            "extractor_current": "extractors-73",
             "extractor_matches": true,
             "finished_at": "\u003cfinished_at\u003e",
             "indexer": "graphvein",
-            "indexer_version": "extractors-72"
+            "indexer_version": "extractors-73"
           },
           "reused": true,
           "state": "fresh",
@@ -4542,7 +4598,7 @@
             "type": "string"
           },
           "transport": {
-            "description": "http (default), tauri_ipc, server_action, rpc (remote procedures such as tRPC; framework names the kind), cli (CLI commands) or mcp (MCP tools); cli and mcp are read in Go code (cobra, go-sdk, mcp-go) and in TypeScript and JavaScript code (commander, yargs, the MCP TypeScript SDK): for a repository without code in those languages they answer not_extracted, and beside code in other languages the answer names the languages not read",
+            "description": "http (default), tauri_ipc (Tauri commands and Electron messages; framework names which), server_action, rpc (remote procedures such as tRPC; framework names the kind), cli (CLI commands) or mcp (MCP tools); cli and mcp are read in Go code (cobra, go-sdk, mcp-go) and in TypeScript and JavaScript code (commander, yargs, the MCP TypeScript SDK): for a repository without code in those languages they answer not_extracted, and beside code in other languages the answer names the languages not read",
             "type": "string"
           },
           "uncalled": {
@@ -5206,7 +5262,7 @@
             "type": "string"
           },
           "transport": {
-            "description": "http (default), tauri_ipc, server_action, rpc (remote procedures such as tRPC), cli (CLI commands) or mcp (MCP tools)",
+            "description": "http (default), tauri_ipc (Tauri commands and Electron messages; framework names which), server_action, rpc (remote procedures such as tRPC), cli (CLI commands) or mcp (MCP tools)",
             "type": "string"
           }
         },

@@ -36,6 +36,7 @@ var assumptionTexts = map[string]string{
 	"DI-V3": "No column has a type that was defined in the database itself (a domain).",
 
 	"DR-V1": assumeVersions, "DR-V2": assumeCreated, "DR-V4": assumeKind, "DR-V5": assumeSettings, "DR-V6": assumeSource,
+	"DR-V7": "This preview of Drizzle creates the same tables and columns as the preview that Graphvein checked.",
 	"DR-V3": "The program writes column names in the same way (casing) as the settings of the database tool say.",
 
 	"GO-V1": assumeVersions, "GO-V2": assumeCreated, "GO-V3": assumeKind, "GO-V4": assumeNoChange, "GO-V5": assumeSource, "GO-V6": assumeNoChange, "GO-V7": assumeLoads,
@@ -66,6 +67,7 @@ var assumptionTexts = map[string]string{
 	"TA-V3c": "The object that the function calls is a SQLAlchemy session or connection, as its name suggests.",
 	"TA-V4":  "Names in the program's SQL follow PostgreSQL's defaults: the schema public, and lower case unless quoted.",
 	"TA-V5":  "The function that the object comes from returns an object of the class that its return annotation names.",
+	"TA-V6":  "The object that the function calls is the Prisma client that other code of the same package imports from the package that makes it.",
 }
 
 // assumptionTitles are the short names of assumptions whose contract title is
@@ -75,7 +77,7 @@ var assumptionTitles = map[string]string{
 	"AL-V1": "Library versions", "DI-V1": "Library versions", "DR-V1": "Library versions", "GO-V1": "Library versions", "PR-V1": "Library versions", "SA-V1": "Library versions", "SQ-V1": "Library versions", "TO-V1": "Library versions",
 	"AL-V3": "Kind of database", "DI-V4": "Kind of database", "DR-V4": "Kind of database", "GO-V3": "Kind of database", "PR-V3": "Kind of database", "SA-V6": "Kind of database", "SQ-V4": "Kind of database", "TO-V4": "Kind of database",
 	"DR-V6": "Rules from the source code", "GO-V5": "Rules from the source code", "PR-V6": "Rules from the source code", "SQ-V6": "Rules from the source code", "TO-V6": "Rules from the source code",
-	"DI-V6": "Versions checked", "DI-V8": "Versions checked", "DI-V9": "Versions checked", "TO-V9": "Versions checked", "TO-V10": "Versions checked",
+	"DI-V6": "Versions checked", "DI-V8": "Versions checked", "DI-V9": "Versions checked", "DR-V7": "Versions checked", "TO-V9": "Versions checked", "TO-V10": "Versions checked",
 	"V6": "No change while running", "TO-V8": "Settings are loaded", "V7": "Import succeeds",
 }
 

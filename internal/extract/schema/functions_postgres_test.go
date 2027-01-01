@@ -91,12 +91,14 @@ func TestSupabaseFunctionsPostgres(t *testing.T) {
 
 var qualifiedType = regexp.MustCompile(`"?[\w$]+"?\.`)
 
-// compareHeld compares supabaseHeld's list with the catalog.
+// compareHeld compares supabaseHeld's list with the catalog. Functions of a
+// temporary schema are left out: the session that made them is closed, and the
+// server takes a moment to remove them.
 func compareHeld(ctx context.Context, t *testing.T, db *sql.DB, name, held string) {
 	t.Helper()
 	rows, err := db.QueryContext(ctx, `select n.nspname || '.' || p.proname || '(' || coalesce((select string_agg(format_type(a.t, null), ',' order by a.i) from unnest(p.proargtypes) with ordinality a(t, i)), '') || ')'
 from pg_proc p join pg_namespace n on n.oid = p.pronamespace
-where p.prokind = 'f' and n.nspname not in ('pg_catalog', 'information_schema', 'auth', 'storage', 'extensions') and not exists (select from pg_depend d where d.objid = p.oid and d.deptype = 'e')
+where p.prokind = 'f' and n.nspname not in ('pg_catalog', 'information_schema', 'auth', 'storage', 'extensions') and n.nspname not like 'pg\_temp\_%' and not exists (select from pg_depend d where d.objid = p.oid and d.deptype = 'e')
 union all select 'bucket ' || id from storage.buckets`)
 	if err != nil {
 		t.Fatal(err)

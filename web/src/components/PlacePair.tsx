@@ -9,6 +9,7 @@ import type { SourceClient } from "@/api/source";
 import { CodeButton } from "@/components/CodeButton";
 import { CodePeek } from "@/components/CodePeek";
 import { PeekPopover } from "@/components/PeekPopover";
+import { cn } from "@/lib/utils";
 import { IdeButton } from "@/sections/api/parts";
 
 /** CodePlace is a place in the code as the server names it. */
@@ -23,7 +24,7 @@ export interface CodePlace {
   ide?: IdeLink | null;
 }
 
-const NOT_INDEXED = "This file is not in the index: open it in your editor";
+export const NOT_INDEXED = "This file is not in the index: open it in your editor";
 
 export function placeName(p: { file: string; line: number | null }): string {
   return p.line === null ? p.file : `${p.file}:${String(p.line)}`;
@@ -56,16 +57,21 @@ export function usePeek(panelId: string): Peek {
   };
 }
 
+/** ROW_ACTIONS is the class of the pair in a row of a list (class
+ * group/mrow): it appears with the pointer, the focus or the open code, in room
+ * that is always kept. A chosen row adds opacity-100. */
+export const ROW_ACTIONS = "opacity-0 group-hover/mrow:opacity-100 focus-within:opacity-100 has-[[aria-expanded=true]]:opacity-100 has-[[aria-pressed=true]]:opacity-100";
+
 /** PlacePair is the code icon and the editor's logo of one place. The code
  * opens over the page, or with peek in the panel the view has for it; with
  * peek null only the logo stands here, because the code itself is shown. of
  * names what stands at the place; without it the place names itself. */
-export function PlacePair({ place, ide, peek, of }: { place: CodePlace; ide: IdeStatus; peek?: Peek | null | undefined; of?: string | undefined }) {
+export function PlacePair({ place, ide, peek, of, inRow = false }: { place: CodePlace; ide: IdeStatus; peek?: Peek | null | undefined; of?: string | undefined; /** The pair stands in a row of a list (class group/mrow). */ inRow?: boolean }) {
   const name = placeName(place);
   const source = place.source ?? "";
   const pressed = peek?.place != null && placeName(peek.place) === name;
   return (
-    <span className="inline-flex flex-none items-center gap-0.5" data-testid="place-pair">
+    <span className={cn("inline-flex flex-none items-center gap-0.5", inRow && ROW_ACTIONS)} data-testid="place-pair">
       {peek === undefined && source !== "" && <PeekPopover id={source} line={place.ownLines === true ? undefined : place.line} of={of ?? name} />}
       {peek === undefined && source === "" && <CodeButton of={of ?? name} open={false} unavailable={NOT_INDEXED} />}
       {peek != null && (

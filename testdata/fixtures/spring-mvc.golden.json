@@ -227,7 +227,7 @@
     {
       "code": "syntax_error",
       "file": "syntax/src/main/java/com/example/syntax/Broken.java",
-      "message": "tree-sitter recovered from invalid syntax",
+      "message": "Graphvein can't read some of this file's syntax yet",
       "severity": "warning",
       "type": "diagnostic"
     }
@@ -2883,6 +2883,14 @@
             "conditional": false,
             "match": null,
             "origin": null,
+            "possible_route_count": 1,
+            "possible_route_unread": "route",
+            "possible_routes": [
+              {
+                "id": "route:shop/src/main/java/com/example/shop/refused/Values.java#GET%20%2Fbelow%2F%7Bid%7D",
+                "name": "GET …/below/{id}"
+              }
+            ],
             "resolution": "literal",
             "status": "unmatched",
             "template": "/configured/below/{id}"

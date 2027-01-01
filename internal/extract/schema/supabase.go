@@ -41,9 +41,7 @@ import (
 	"errors"
 	"fmt"
 	"io/fs"
-	"os"
 	"path"
-	"path/filepath"
 	"regexp"
 	"slices"
 	"sort"
@@ -51,6 +49,7 @@ import (
 	"strings"
 
 	"github.com/graphvein/graphvein/internal/contract"
+	"github.com/graphvein/graphvein/internal/outside"
 )
 
 const (
@@ -475,13 +474,12 @@ func supabaseBare(in Input, migDir string, diagnostics *[]contract.Diagnostic) *
 func supabaseEntries(in Input, migDir string) (entries []string, regular map[string]bool, unlisted string) {
 	regular = map[string]bool{}
 	if in.Root != "" {
-		dir := filepath.Join(in.Root, filepath.FromSlash(migDir))
-		list, err := readDir(dir)
+		list, err := readDir(in.Root, migDir)
 		switch {
 		case err == nil:
 			for _, e := range list {
 				entries = append(entries, e.Name())
-				if info, err := os.Stat(filepath.Join(dir, e.Name())); err == nil && info.Mode().IsRegular() {
+				if info, err := outside.Stat(in.Root, path.Join(migDir, e.Name())); err == nil && info.Mode().IsRegular() {
 					regular[e.Name()] = true
 				}
 			}

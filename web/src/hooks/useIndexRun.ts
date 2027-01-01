@@ -20,7 +20,7 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 
 import { ApiError } from "@/api/client";
-import { httpIndexRunClient, type IndexRun, type IndexRunClient } from "@/api/indexRun";
+import { httpIndexRunClient, type IndexRun, type IndexRunClient, type Job } from "@/api/indexRun";
 import { POLL_INTERVAL_MS, type StatusView } from "@/hooks/useStatus";
 import { compareRuns } from "@/sections/api/ApiSection";
 import { unsettled, type PostError, type RunView } from "@/shell/reindexModel";
@@ -39,6 +39,11 @@ export interface IndexRunResult {
   dismissedJobId: string | null;
   /** start POSTs a new run (ignored while one is pending). */
   start: () => void;
+  /** force is start for a folder in which nothing has changed. */
+  force: () => void;
+  /** The job this tab started that found nothing changed, until dismissed or
+   * the next run. */
+  unchanged: Job | null;
   /** dismiss hides a failed or cancelled job, a POST refusal, or the
    * "outcome unknown" of a job a restarted server forgot. */
   dismiss: () => void;
@@ -172,7 +177,7 @@ export function useIndexRun(status: StatusView, check: () => void, client: Index
   }, [status, run]);
 
   const pendingRef = useRef(false);
-  const start = useCallback(() => {
+  const post = useCallback((force: boolean) => {
     if (pendingRef.current) return;
     pendingRef.current = true;
     setPending(true);
@@ -182,7 +187,7 @@ export function useIndexRun(status: StatusView, check: () => void, client: Index
     const current = lastDoc.current?.job;
     if (current) setDismissedJobId(current.id);
     client
-      .start()
+      .start(force)
       .then(
         (doc) => {
           if (doc.job !== null) setStartedJobId(doc.job.id);
@@ -205,6 +210,13 @@ export function useIndexRun(status: StatusView, check: () => void, client: Index
       });
   }, [client, accept]);
 
+  const start = useCallback(() => {
+    post(false);
+  }, [post]);
+  const force = useCallback(() => {
+    post(true);
+  }, [post]);
+
   const dismiss = useCallback(() => {
     refusedWith.current = undefined;
     setPostError(null);
@@ -217,5 +229,7 @@ export function useIndexRun(status: StatusView, check: () => void, client: Index
     pollNow.current();
   }, []);
 
-  return { run, pending, postError, startedJobId, dismissedJobId, start, dismiss, poll };
+  const job = run.kind === "ok" ? run.doc.job : null;
+  const unchanged = job?.unchanged === true && job.ended_at !== null && job.id === startedJobId && job.id !== dismissedJobId ? job : null;
+  return { run, pending, postError, startedJobId, dismissedJobId, start, force, unchanged, dismiss, poll };
 }

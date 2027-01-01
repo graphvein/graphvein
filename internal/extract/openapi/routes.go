@@ -24,6 +24,10 @@ type LinkOptions struct {
 	// Programs decides which program an open route belongs to (row LF-4 of
 	// docs/extract/clients.md); nil applies no such rule.
 	Programs *clients.OpenRoutes
+	// Files are the repository's files and Listeners those of the ports its
+	// programs listen on: they tell which folder is a server of its own (row
+	// OA-R2).
+	Files, Listeners []string
 }
 
 // openOperation is an operation an open route of another program takes or
@@ -61,8 +65,8 @@ func (p *pass) placeOpen(linked int) {
 		if e.Kind != "documents_route" || e.Confidence < originFree {
 			continue
 		}
-		if program, ok := p.options.Programs.Names(e.Target); ok {
-			documented[program] = true
+		for _, key := range p.options.Programs.Names(e.Target) {
+			documented[key] = true
 		}
 	}
 	for _, o := range p.open {
@@ -113,6 +117,11 @@ func (p *pass) linkOperation(n contract.Node, matcher clients.RouteMatcher) []co
 				confidence := originFree
 				if len(entry["origins"].([]string)) > 0 {
 					confidence = 0.7
+				}
+				if result.Server != "" {
+					// Row LF-4: the route takes any address.
+					confidence = min(confidence, result.ServerConfidence)
+					entry["assumes"], entry["server_assumption"] = result.Assumes, result.Server
 				}
 				target := result.Candidates[0]
 				if old, exists := byTarget[target]; !exists || confidence > old.Confidence {

@@ -10,6 +10,8 @@
 // "nullable", "none", "no key", 0 or "Complete".
 
 import { attrBool3, attrInt, attrObjects, attrString, attrStringList, rawText, type SchemaGroup } from "@/api/schema";
+import { modelFiles } from "@/sections/schema/tools";
+import { formatCount } from "@/lib/count";
 
 /** A rendered value: its text, the rule row that produced it, whether it
  * is shown in the unknown style, and an optional tooltip and second line. */
@@ -472,7 +474,7 @@ export function completenessBadge(completeness: string, attrs: Attrs): Completen
     case "partial": {
       const r = attrs.reasons;
       const n = Array.isArray(r) ? r.length : null;
-      const tail = n === null ? " · reasons unknown" : ` · ${String(n)} ${n === 1 ? "reason" : "reasons"}`;
+      const tail = n === null ? " · reasons unknown" : ` · ${formatCount(n)} ${n === 1 ? "reason" : "reasons"}`;
       return { ...cell("completeness.partial", `Partial${tail}`, false), tone: "partial", short: "partial" };
     }
     default:
@@ -644,7 +646,7 @@ export function tableListReason(reason: string, opaqueTotal: unknown, tool: stri
     case "python_unread":
       return cell("tl_reason.python_unread", "Some .py files were not read (too large, not parsed or not readable); they may define model tables.", false);
     case "python_scan_gap":
-      return cell("tl_reason.python_scan_gap", "The scan skipped a directory, link or path, or could not read an ignore file; .py files there may define model tables.", false);
+      return cell("tl_reason.python_scan_gap", `Some paths were not read; ${modelFiles(tool)} there may define tables.`, false);
     default:
       return cell("tl_reason.unknown", `Reason "${reason}" (not known to this UI).`, true);
   }

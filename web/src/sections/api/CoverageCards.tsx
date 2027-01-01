@@ -10,7 +10,6 @@ import { ArrowRight } from "lucide-react";
 import {
   CATEGORY_LABEL,
   CATEGORY_TONE,
-  TRANSPORT_LABEL,
   callNoun,
   coverageCells,
   endpointNoun,
@@ -21,11 +20,12 @@ import {
   neverScoped,
   POSSIBLY_CALLED,
   rawLabel,
+  transportLabel,
   type Category,
   type CoverageCell,
 } from "@/api/categories";
 import type { TransportSummary } from "@/api/endpoints";
-import { frameworkName } from "@/lib/rpcFrameworks";
+import { frameworksBeside } from "@/lib/frameworks";
 import { cn } from "@/lib/utils";
 import {
   barParts,
@@ -38,6 +38,7 @@ import {
 import { BADGE, BAR_CLASS, CATEGORY_ICON, StackedBar, TransportBadge } from "@/sections/api/parts";
 import { FamilyChip } from "@/sections/api/precision";
 import { RootChip, RootsToggle, groupLabel, useRootsFold } from "@/sections/api/RootsFold";
+import { formatCount } from "@/lib/count";
 
 const TOP: Record<string, string> = { http: "border-t-http-bar", tauri_ipc: "border-t-ipc-bar", server_action: "border-t-action-bar", rpc: "border-t-action-bar" };
 
@@ -63,7 +64,7 @@ function StatCell({ t, cell, scope, actions }: { t: TransportSummary; cell: Cove
       disabled={!clickable}
       title={cellTitle(cell)}
       data-cell={category}
-      aria-label={`${String(cell.count)} ${label}${clickable ? ", show the list" : ""}`}
+      aria-label={`${formatCount(cell.count)} ${label}${clickable ? ", show the list" : ""}`}
       className={cn(
         "grid min-w-0 grid-cols-[minmax(0,1fr)] content-between border-r px-2.5 py-1.5 text-left last:border-r-0",
         clickable ? "cursor-pointer hover:bg-accent" : "cursor-default",
@@ -77,7 +78,7 @@ function StatCell({ t, cell, scope, actions }: { t: TransportSummary; cell: Cove
     >
       <span className={cn("flex items-center gap-1.5 text-lg font-semibold tracking-tight tabular-nums", cell.count === 0 && "text-muted-foreground")}>
         <i aria-hidden="true" className={cn("size-2 rounded-[2px]", BAR_CLASS[tone])} />
-        {cell.count}
+        {formatCount(cell.count)}
       </span>
       <span className="flex min-w-0 items-center justify-between gap-1 text-xs text-muted-foreground">
         {/* The label wraps instead of overflowing into the next cell: with
@@ -108,7 +109,7 @@ function RepositoryCounts({ t, repository }: { t: TransportSummary; repository: 
   const pct = linkedPercent(own.linked ?? 0, t.calls.total);
   const parts = coverageCells(t.transport, own, 0)
     .filter((c): c is Extract<CoverageCell, { kind: "category" }> => c.kind === "category" && c.count > 0)
-    .map((c) => `${String(c.count)} ${CATEGORY_LABEL[c.category].toLowerCase()}`);
+    .map((c) => `${formatCount(c.count)} ${CATEGORY_LABEL[c.category].toLowerCase()}`);
   return (
     <p className="m-0 text-[12.5px] text-muted-foreground" data-testid={`repository-counts-${t.transport}`}>
       Inside {repository} alone: {pct === null ? "-" : `${String(pct)}%`} linked{parts.length > 0 ? ` · ${parts.join(" · ")}` : ""}. The counts above are the project&apos;s: a call linked to a route of another repository counts as linked across repositories.{" "}
@@ -149,7 +150,7 @@ function RootRows({ t, actions }: { t: TransportSummary; actions: CoverageAction
               <b className="font-semibold">{pct === null ? "-" : `${String(pct)}%`}</b>
             </span>
             <span className="flex flex-wrap items-center gap-x-2 gap-y-0.5">
-              <span className="text-muted-foreground tabular-nums">{r.total} total</span>
+              <span className="text-muted-foreground tabular-nums">{formatCount(r.total)} total</span>
               {rootCategoryCounts(t.transport, r).map((c) => {
                 const tone = CATEGORY_TONE[c.category];
                 const click = c.category !== "linked";
@@ -157,7 +158,7 @@ function RootRows({ t, actions }: { t: TransportSummary; actions: CoverageAction
                 const body = (
                   <>
                     <i aria-hidden="true" className={cn("size-[7px] rounded-[2px]", BAR_CLASS[tone])} />
-                    <b className="font-semibold text-foreground tabular-nums">{c.count}</b>
+                    <b className="font-semibold text-foreground tabular-nums">{formatCount(c.count)}</b>
                     {name}
                   </>
                 );
@@ -225,28 +226,28 @@ function Card({ t, repository, scope, actions }: { t: TransportSummary; reposito
   const cells = coverageCells(t.transport, t.calls.by_status, neverScoped(t).count, project);
   return (
     <section
-      aria-label={`${TRANSPORT_LABEL[t.transport]} coverage`}
+      aria-label={`${transportLabel(t.transport, t.frameworks)} coverage`}
       data-testid={`card-${t.transport}`}
       className={cn("grid content-start gap-2.5 rounded-xl border border-t-[3px] bg-card px-3.5 pt-3 pb-3.5 shadow-[0_1px_2px_rgba(0,0,0,.04)]", TOP[t.transport])}
     >
       <div className="flex min-w-0 flex-wrap items-center gap-2">
-        <TransportBadge transport={t.transport} />
+        <TransportBadge transport={t.transport} frameworks={t.frameworks} />
         <span className={cn(BADGE, "bg-muted font-medium")}>
-          {t.endpoint_count} {endpointNoun(t.transport, t.endpoint_count)}
+          {formatCount(t.endpoint_count)} {endpointNoun(t.transport, t.endpoint_count, t.frameworks)}
         </span>
         <span className={cn(BADGE, "border-border font-medium")}>{repository}</span>
-        {t.frameworks.map((f) => (
+        {frameworksBeside(t.transport, t.frameworks).map((f) => (
           <span key={f} className={cn(BADGE, "border-border font-medium")}>
-            {frameworkName(f)}
+            {f}
           </span>
         ))}
-        <FamilyChip transport={t.transport} which="endpoints" label={t.precision} />
-        <FamilyChip transport={t.transport} which="calls" label={t.callers_precision} />
+        <FamilyChip transport={t.transport} which="endpoints" frameworks={t.frameworks} label={t.precision} />
+        <FamilyChip transport={t.transport} which="calls" frameworks={t.frameworks} label={t.callers_precision} />
         <span className="ml-auto text-[13px] whitespace-nowrap text-muted-foreground">
           <b className="text-[15px] text-foreground tabular-nums" data-testid={`pct-${t.transport}`}>
             {pct === null ? "-" : `${String(pct)}%`}
           </b>{" "}
-          linked{project ? " in the project" : ""} · {t.calls.total} {callNoun(t.transport, t.calls.total)}
+          linked{project ? " in the project" : ""} · {formatCount(t.calls.total)} {callNoun(t.transport, t.calls.total, t.frameworks)}
         </span>
       </div>
       <StackedBar parts={barParts(t.transport, t.calls.by_status)} />

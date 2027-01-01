@@ -4,6 +4,7 @@
 
 import type { DecisionList, DecisionRecord, DecisionsClient } from "@/api/decisions";
 import { PeekPopover } from "@/components/PeekPopover";
+import { RowActions } from "@/components/RowPair";
 import { MarkerIcon, MarkerLegend } from "@/components/markers/Markers";
 import { useApiRequest } from "@/hooks/useApiRequest";
 import { useEditor } from "@/hooks/useEditor";
@@ -51,7 +52,7 @@ function MostNamed({ client, run }: { client: DecisionsClient; run: string }) {
     <section aria-label="Code named by most records" className="grid max-w-[620px] min-w-0 content-start gap-0.5" data-testid="most-named">
       <div className="flex flex-wrap items-center gap-x-3 pb-1">
         <h2 className={heading}>Code named by most records</h2>
-        {inferred > 0 && <MarkerLegend items={[{ kind: "assumption", count: "", text: `${String(inferred)} of ${String(named.length)} partly inferred`, title: "Some records name this code without its full path or address. Graphvein found one match in this repository and assumes that the record means it." }]} />}
+        {inferred > 0 && <MarkerLegend items={[{ kind: "assumption", count: "", text: `${formatCount(inferred)} of ${formatCount(named.length)} partly inferred`, title: "Some records name this code without its full path or address. Graphvein found one match in this repository and assumes that the record means it." }]} />}
       </div>
       {named.map((n) => (
         <div key={n.id} className="group/mrow flex min-w-0 items-center gap-2 py-0.5 text-[13px]">
@@ -62,8 +63,10 @@ function MostNamed({ client, run }: { client: DecisionsClient; run: string }) {
           )}
           <span className="flex w-[18px] flex-none">{n.inferred > 0 && <MarkerIcon focusable hit={{ kind: "assumption", text: `Inferred for ${formatCount(n.inferred)} of these ${formatCount(n.records)} records: ${n.inferred === 1 ? "it names" : "they name"} this code without its full path or address.` }} />}</span>
           <span className="flex-none text-xs text-muted-foreground tabular-nums">{formatCount(n.records)} records</span>
-          <PeekPopover id={n.id} of={n.label} />
-          <IdeButton ide={n.ide} status={ide} place={`${n.file}:${String(n.line ?? "")}`} />
+          <RowActions>
+            <PeekPopover id={n.id} of={n.label} />
+            <IdeButton ide={n.ide} status={ide} place={`${n.file}:${String(n.line ?? "")}`} />
+          </RowActions>
         </div>
       ))}
     </section>

@@ -1,6 +1,6 @@
 # ADR 0059 - Drizzle models and the TypeScript model payload
 
-**Status:** Accepted (delegated review, 2026-11-10)
+**Status:** Accepted (delegated review, 2026-11-10); Revision 1 accepted (delegated review, 2027-01-01)
 
 Drizzle model schemas (`docs/contract/claims/drizzle-models.md`, plan
 the T018 task record (internal) "ORMs in the other first-tier
@@ -380,3 +380,36 @@ DR-C3, DR-P1 and D are reworded in both tables and the catalogue):
 - **Independent review:** no wrong stored fact on probes (Auth.js/T3, casing, globs, pgSchema, SQLite); class A in UI prose (ORM-relation text claimed no database foreign keys) fixed with per-tool text; B1 payload-less schema modules now marked and the group `may_be_incomplete` (the server reads `schema_` diagnostics of every file); B2 configs agreeing on dialect/casing/filter claim a shared table once; B3 MySQL types in catalog form and narrower unknowns; FK to a non-unique target is DR-P1 on postgresql.
 - **Developer decisions (2026-11-09):** drizzle-orm 0.x only (1.0-only forms D); postgresql and sqlite `oracle`, mysql `mapped` from drizzle-kit's source; only the config's schema is read; `relations()` ORM-level only; dokploy as second corpus. Decisions under the session delegation: conservative `push` schemaFilter rule (DR-T1); customType literals on postgresql claimed only for oracle-compared literals (DR-C3); shared-table rule (B2, option a).
 - **Known gaps / follow-ups (labelled, no confident wrong fact):** builders imported only through a local re-export are not captured (marked `schema_model_unread`, list `may_be_incomplete`); widening the payload gate needs an aggregate version bump; MySQL defaults presence only; CommonJS configs not captured; dev.mysql.com was blocked (MySQL forms cited from drizzle-kit source); the Drizzle fixture packages reuse prisma-models package names (`duplicate_workspace_package` on self-index); dokploy `/sets` about 1 MB (paging later if it grows).
+
+## Revision 1: previews of Drizzle 1.0, and Alchemy
+
+**Context.** Projects already run a preview of 1.0 (`1.0.0-rc.5`). Run on one
+schema, drizzle-kit 0.31 and that preview create the same tables, columns, types,
+defaults and keys. They differ in the names drizzle-kit makes up: a foreign key ends
+in `_fkey`, a primary key is `<table>_pkey`, a unique column `<table>_<column>_key`. The preview's
+drizzle-kit ignores `casing`. Some projects have no drizzle-kit config: Alchemy
+runs it for a resource, `Drizzle.Schema("<name>", { schema, out, dialect })`.
+
+**Options.** (1) Keep refusing every 1.x. (2) Read the previews with name rules of
+their own: the rules may change until 1.0. (3) Read what does not depend on a made up
+name, and leave the names open (chosen).
+
+**Decision.**
+
+- A preview of 1.0.0 (`1.0.0-*`) of drizzle-orm that the lockfile pins, with a
+  preview of drizzle-kit, is read on postgresql and sqlite. Every other 1.x and
+  later is refused as before, and so is MySQL.
+- Tables, columns, types, keys and actions follow the rows for 0.x. The name of
+  an index, a primary key, a unique constraint or a foreign key is claimed only when
+  the code writes it (row DR-K4).
+- `casing` in the config, or in the client of a file of the package, leaves the
+  columns without a written name not known.
+- A preview other than `1.0.0-rc.5` rests on DR-V7.
+- A `Drizzle.Schema` resource is a config. Its paths are relative to the package.
+
+**Evidence.** `scripts/oracle/drizzle_preview.sh` runs the real preview on
+`testdata/fixtures/drizzle-preview` and keeps the catalog of Postgres 17 and of
+SQLite beside it. `TestPreview` compares every claimed column, type, default and name.
+
+**Known gaps.** `defineRelations` of 1.0, the table builders `snakeCase` and
+`camelCase`, and a `schemaFilter` with a pattern are not read.

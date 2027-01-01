@@ -7,6 +7,7 @@
 
 import { useCallback, useRef, useState, type KeyboardEvent as ReactKeyboardEvent, type ReactNode } from "react";
 
+import { electronChannel, shownKind } from "@/api/categories";
 import type { ChangeItem, ItemSide } from "@/api/changes";
 import { useApiRequest } from "@/hooks/useApiRequest";
 import { useEditor } from "@/hooks/useEditor";
@@ -173,7 +174,7 @@ function ChangeTab({ item, onOpen }: { item: ChangeItem; onOpen: (id: string) =>
       </div>
       {item.change === "unknown_now" && (
         <Banner tone="warn" testId="unknown-now">
-          <b>Can't be read any more.</b> The newer index couldn't read {item.after?.file ?? item.before?.file ?? "the file"} (a knowledge gap): the fact may still exist. It is not removed.
+          <b>Can't be read any more.</b> The newer index couldn't read {item.after?.file ?? item.before?.file ?? "the file"}: the fact may still exist. It is not removed.
         </Banner>
       )}
       {item.change === "known_now" && (
@@ -316,7 +317,7 @@ export function ItemDetail({ item, tab, depth, onTab, onDepth, onOpen, back }: I
         </div>
         <div className="flex flex-wrap items-center gap-1.5 text-xs text-muted-foreground">
           <span title={row.title} data-row={item.row}>
-            {kind.text} · {groupLabel(item.group)}
+            {shownKind(kind.text, item.identity)} · {groupLabel(item.group, electronChannel(item.identity) ? "electron" : null)}
           </span>
           {/* T020: the scope and file labels come first, then the item's own fact labels; never merged. */}
           <ItemPrecisionChips item={item} />

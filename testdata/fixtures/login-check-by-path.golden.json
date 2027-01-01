@@ -1,0 +1,14 @@
+{
+  "axum /none/items/{id}": "none_seen",
+  "axum /seen/items/{id}": "seen",
+  "chi /none/items/{id}": "none_seen",
+  "chi /seen/items/{id}": "seen",
+  "express /none/items/{id}": "none_seen",
+  "express /seen/items/{id}": "seen",
+  "fastapi /none/items/{item_id}": "none_seen",
+  "fastapi /seen/items/{item_id}": "seen",
+  "trpc none.list": "none_seen",
+  "trpc none.remove": "none_seen",
+  "trpc seen.list": "seen",
+  "trpc seen.remove": "seen"
+}

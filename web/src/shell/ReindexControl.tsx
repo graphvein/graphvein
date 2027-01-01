@@ -132,7 +132,8 @@ export function shownIndex(status: StatusView, job: Job | null): string {
   return "the last committed index";
 }
 
-function PhaseList({ job }: { job: Job }) {
+/** PhaseList is a job's stages, the current one with its counts. */
+export function PhaseList({ job }: { job: Job }) {
   const listed = PHASES.filter((p) => p !== "starting" && p !== "finishing");
   const phase = job.phase;
   const known = phase !== null && (PHASES as readonly string[]).includes(phase);
@@ -140,7 +141,7 @@ function PhaseList({ job }: { job: Job }) {
   const at = known ? PHASES.indexOf(phase as (typeof PHASES)[number]) : -1;
   return (
     <>
-      {phase !== null && !known && <p data-testid="reindex-raw-phase">Current phase: {phase}</p>}
+      {phase !== null && !known && <p data-testid="reindex-raw-phase">Current phase: {PHASE_LABELS[phase] ?? phase}</p>}
       <ul className="grid gap-1" data-testid="reindex-phases">
         {listed.map((p) => {
           const i = PHASES.indexOf(p);

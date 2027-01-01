@@ -8,6 +8,13 @@
       "type": "diagnostic"
     },
     {
+      "code": "unresolved_calls",
+      "file": "cjs/index.js",
+      "message": "2 calls could not be resolved without a type checker (external=2, unknown=0)",
+      "severity": "info",
+      "type": "diagnostic"
+    },
+    {
       "code": "unresolved_import",
       "file": "esm/src/main.ts",
       "message": "relative import ./helper is unavailable",
@@ -52,7 +59,7 @@
     {
       "code": "syntax_error",
       "file": "src/amp.tsx",
-      "message": "tree-sitter recovered from invalid syntax",
+      "message": "Graphvein can't read some of this file's syntax yet",
       "severity": "warning",
       "type": "diagnostic"
     },
@@ -80,7 +87,7 @@
     {
       "code": "syntax_error",
       "file": "src/broken.ts",
-      "message": "tree-sitter recovered from invalid syntax",
+      "message": "Graphvein can't read some of this file's syntax yet",
       "severity": "warning",
       "type": "diagnostic"
     },
@@ -101,7 +108,7 @@
     {
       "code": "syntax_error",
       "file": "src/comp.js",
-      "message": "tree-sitter recovered from invalid syntax",
+      "message": "Graphvein can't read some of this file's syntax yet",
       "severity": "warning",
       "type": "diagnostic"
     },
@@ -115,7 +122,21 @@
     {
       "code": "ts_structure_unread",
       "file": "src/decls.ts",
-      "message": "7 TypeScript or JavaScript declarations or imports are not read (binding_pattern=2, misparse=1, namespace_member=4)",
+      "message": "6 TypeScript or JavaScript declarations or imports are not read (binding_pattern=2, namespace_member=4)",
+      "severity": "info",
+      "type": "diagnostic"
+    },
+    {
+      "code": "unresolved_calls",
+      "file": "src/decls.ts",
+      "message": "6 calls could not be resolved without a type checker (external=0, unknown=6)",
+      "severity": "info",
+      "type": "diagnostic"
+    },
+    {
+      "code": "unresolved_calls",
+      "file": "src/defaults.ts",
+      "message": "1 calls could not be resolved without a type checker (external=0, unknown=1)",
       "severity": "info",
       "type": "diagnostic"
     },
@@ -130,6 +151,13 @@
       "code": "ts_structure_unread",
       "file": "src/imports.ts",
       "message": "20 TypeScript or JavaScript declarations or imports are not read (declaration_or_implementation=4, dynamic_import=2, import_attributes=1, import_equals=2, namespace_member=1, not_a_package=2, paths_target_missing=1, require_call=2, unlinked_package=2, unsupported_package=1, workspace_entry_missing=2)",
+      "severity": "info",
+      "type": "diagnostic"
+    },
+    {
+      "code": "unresolved_calls",
+      "file": "src/imports.ts",
+      "message": "4 calls could not be resolved without a type checker (external=2, unknown=2)",
       "severity": "info",
       "type": "diagnostic"
     },
@@ -155,9 +183,37 @@
       "type": "diagnostic"
     },
     {
+      "code": "syntax_error",
+      "file": "src/mappedkey.ts",
+      "message": "Graphvein can't read some of this file's syntax yet",
+      "severity": "warning",
+      "type": "diagnostic"
+    },
+    {
+      "code": "ts_structure_unread",
+      "file": "src/mappedkey.ts",
+      "message": "2 TypeScript or JavaScript declarations or imports are not read (syntax_error=2)",
+      "severity": "info",
+      "type": "diagnostic"
+    },
+    {
       "code": "unresolved_calls",
       "file": "src/recovered/keyword-attrs.jsx",
       "message": "1 calls could not be resolved without a type checker (external=0, unknown=1)",
+      "severity": "info",
+      "type": "diagnostic"
+    },
+    {
+      "code": "unresolved_calls",
+      "file": "src/recovered/type-forms.ts",
+      "message": "1 calls could not be resolved without a type checker (external=0, unknown=1)",
+      "severity": "info",
+      "type": "diagnostic"
+    },
+    {
+      "code": "unresolved_calls",
+      "file": "src/recovered/typed-templates.ts",
+      "message": "1 calls could not be resolved without a type checker (external=1, unknown=0)",
       "severity": "info",
       "type": "diagnostic"
     },
@@ -171,28 +227,21 @@
     {
       "code": "syntax_error",
       "file": "src/rejected-client.tsx",
-      "message": "tree-sitter recovered from invalid syntax",
+      "message": "Graphvein can't read some of this file's syntax yet",
       "severity": "warning",
       "type": "diagnostic"
     },
     {
       "code": "ts_structure_unread",
       "file": "src/rejected-client.tsx",
-      "message": "4 TypeScript or JavaScript declarations or imports are not read (syntax_error=4)",
+      "message": "3 TypeScript or JavaScript declarations or imports are not read (syntax_error=3)",
       "severity": "info",
       "type": "diagnostic"
     },
     {
-      "code": "syntax_error",
-      "file": "src/typeofimport.ts",
-      "message": "tree-sitter recovered from invalid syntax",
-      "severity": "warning",
-      "type": "diagnostic"
-    },
-    {
-      "code": "ts_structure_unread",
-      "file": "src/typeofimport.ts",
-      "message": "3 TypeScript or JavaScript declarations or imports are not read (syntax_error=3)",
+      "code": "unresolved_calls",
+      "file": "src/side-effect.ts",
+      "message": "1 calls could not be resolved without a type checker (external=1, unknown=0)",
       "severity": "info",
       "type": "diagnostic"
     },
@@ -228,6 +277,272 @@
       "confidence": 1,
       "evidence": [
         {
+          "file": "src/recovered/type-forms.ts",
+          "span": {
+            "end_column": 42,
+            "end_line": 19,
+            "start_column": 38,
+            "start_line": 19
+          }
+        }
+      ],
+      "kind": "calls",
+      "provenance": "fact",
+      "source": "function:src/recovered/type-forms.ts#afterForms",
+      "target": "function:src/recovered/typed-templates.ts#id",
+      "type": "edge"
+    },
+    {
+      "confidence": 1,
+      "evidence": [
+        {
+          "file": "src/recovered/typed-templates.ts",
+          "span": {
+            "end_column": 40,
+            "end_line": 25,
+            "start_column": 36,
+            "start_line": 25
+          }
+        }
+      ],
+      "kind": "calls",
+      "provenance": "fact",
+      "source": "function:src/recovered/typed-templates.ts#afterRaw",
+      "target": "function:src/recovered/typed-templates.ts#id",
+      "type": "edge"
+    },
+    {
+      "confidence": 1,
+      "evidence": [
+        {
+          "file": "src/recovered/typed-templates.ts",
+          "span": {
+            "end_column": 65,
+            "end_line": 9,
+            "start_column": 47,
+            "start_line": 9
+          }
+        }
+      ],
+      "kind": "calls",
+      "provenance": "fact",
+      "source": "function:src/recovered/typed-templates.ts#awaited",
+      "target": "function:src/recovered/typed-templates.ts#sql",
+      "type": "edge"
+    },
+    {
+      "confidence": 1,
+      "evidence": [
+        {
+          "file": "src/recovered/typed-templates.ts",
+          "span": {
+            "end_column": 49,
+            "end_line": 21,
+            "start_column": 42,
+            "start_line": 21
+          }
+        }
+      ],
+      "kind": "calls",
+      "provenance": "fact",
+      "source": "function:src/recovered/typed-templates.ts#compared",
+      "target": "function:src/recovered/typed-templates.ts#pick",
+      "type": "edge"
+    },
+    {
+      "confidence": 1,
+      "evidence": [
+        {
+          "file": "src/recovered/typed-templates.ts",
+          "span": {
+            "end_column": 62,
+            "end_line": 18,
+            "start_column": 47,
+            "start_line": 18
+          }
+        }
+      ],
+      "kind": "calls",
+      "provenance": "fact",
+      "source": "function:src/recovered/typed-templates.ts#joined",
+      "target": "function:src/recovered/typed-templates.ts#pick",
+      "type": "edge"
+    },
+    {
+      "confidence": 1,
+      "evidence": [
+        {
+          "file": "src/recovered/typed-templates.ts",
+          "span": {
+            "end_column": 59,
+            "end_line": 7,
+            "start_column": 55,
+            "start_line": 7
+          }
+        }
+      ],
+      "kind": "calls",
+      "provenance": "fact",
+      "source": "function:src/recovered/typed-templates.ts#long",
+      "target": "function:src/recovered/typed-templates.ts#id",
+      "type": "edge"
+    },
+    {
+      "confidence": 1,
+      "evidence": [
+        {
+          "file": "src/recovered/typed-templates.ts",
+          "span": {
+            "end_column": 61,
+            "end_line": 7,
+            "start_column": 26,
+            "start_line": 7
+          }
+        }
+      ],
+      "kind": "calls",
+      "provenance": "fact",
+      "source": "function:src/recovered/typed-templates.ts#long",
+      "target": "function:src/recovered/typed-templates.ts#sql",
+      "type": "edge"
+    },
+    {
+      "confidence": 1,
+      "evidence": [
+        {
+          "file": "src/recovered/typed-templates.ts",
+          "span": {
+            "end_column": 53,
+            "end_line": 17,
+            "start_column": 49,
+            "start_line": 17
+          }
+        }
+      ],
+      "kind": "calls",
+      "provenance": "fact",
+      "source": "function:src/recovered/typed-templates.ts#negated",
+      "target": "function:src/recovered/typed-templates.ts#id",
+      "type": "edge"
+    },
+    {
+      "confidence": 1,
+      "evidence": [
+        {
+          "file": "src/recovered/typed-templates.ts",
+          "span": {
+            "end_column": 54,
+            "end_line": 17,
+            "start_column": 36,
+            "start_line": 17
+          }
+        }
+      ],
+      "kind": "calls",
+      "provenance": "fact",
+      "source": "function:src/recovered/typed-templates.ts#negated",
+      "target": "function:src/recovered/typed-templates.ts#pick",
+      "type": "edge"
+    },
+    {
+      "confidence": 1,
+      "evidence": [
+        {
+          "file": "src/recovered/typed-templates.ts",
+          "span": {
+            "end_column": 14,
+            "end_line": 13,
+            "start_column": 9,
+            "start_line": 12
+          }
+        }
+      ],
+      "kind": "calls",
+      "provenance": "fact",
+      "source": "function:src/recovered/typed-templates.ts#next",
+      "target": "function:src/recovered/typed-templates.ts#sql",
+      "type": "edge"
+    },
+    {
+      "confidence": 1,
+      "evidence": [
+        {
+          "file": "src/recovered/typed-templates.ts",
+          "span": {
+            "end_column": 49,
+            "end_line": 8,
+            "start_column": 45,
+            "start_line": 8
+          }
+        }
+      ],
+      "kind": "calls",
+      "provenance": "fact",
+      "source": "function:src/recovered/typed-templates.ts#short",
+      "target": "function:src/recovered/typed-templates.ts#id",
+      "type": "edge"
+    },
+    {
+      "confidence": 1,
+      "evidence": [
+        {
+          "file": "src/recovered/typed-templates.ts",
+          "span": {
+            "end_column": 51,
+            "end_line": 8,
+            "start_column": 27,
+            "start_line": 8
+          }
+        }
+      ],
+      "kind": "calls",
+      "provenance": "fact",
+      "source": "function:src/recovered/typed-templates.ts#short",
+      "target": "function:src/recovered/typed-templates.ts#sql",
+      "type": "edge"
+    },
+    {
+      "confidence": 1,
+      "evidence": [
+        {
+          "file": "src/recovered/typed-templates.ts",
+          "span": {
+            "end_column": 60,
+            "end_line": 10,
+            "start_column": 56,
+            "start_line": 10
+          }
+        }
+      ],
+      "kind": "calls",
+      "provenance": "fact",
+      "source": "function:src/recovered/typed-templates.ts#yielded",
+      "target": "function:src/recovered/typed-templates.ts#id",
+      "type": "edge"
+    },
+    {
+      "confidence": 1,
+      "evidence": [
+        {
+          "file": "src/recovered/typed-templates.ts",
+          "span": {
+            "end_column": 54,
+            "end_line": 10,
+            "start_column": 36,
+            "start_line": 10
+          }
+        }
+      ],
+      "kind": "calls",
+      "provenance": "fact",
+      "source": "function:src/recovered/typed-templates.ts#yielded",
+      "target": "function:src/recovered/typed-templates.ts#sql",
+      "type": "edge"
+    },
+    {
+      "confidence": 1,
+      "evidence": [
+        {
           "file": "src/recovered/use-hub.ts",
           "span": {
             "end_column": 20,
@@ -241,6 +556,25 @@
       "provenance": "fact",
       "source": "function:src/recovered/use-hub.ts#useHub",
       "target": "function:src/recovered/types-e.ts#onlyValue",
+      "type": "edge"
+    },
+    {
+      "confidence": 1,
+      "evidence": [
+        {
+          "file": "legacy/app.js",
+          "span": {
+            "end_column": 30,
+            "end_line": 3,
+            "start_column": 19,
+            "start_line": 3
+          }
+        }
+      ],
+      "kind": "calls",
+      "provenance": "fact",
+      "source": "variable:legacy/app.js#app",
+      "target": "function:legacy/lib/util.js#util",
       "type": "edge"
     },
     {
@@ -545,6 +879,25 @@
       "provenance": "fact",
       "source": "class:src/decls.ts#outer.InFn",
       "target": "method:src/decls.ts#outer.InFn.m",
+      "type": "edge"
+    },
+    {
+      "confidence": 1,
+      "evidence": [
+        {
+          "file": "src/recovered/type-forms.ts",
+          "span": {
+            "end_column": 59,
+            "end_line": 8,
+            "start_column": 26,
+            "start_line": 8
+          }
+        }
+      ],
+      "kind": "contains",
+      "provenance": "fact",
+      "source": "class:src/recovered/type-forms.ts#Box",
+      "target": "method:src/recovered/type-forms.ts#Box.constructor",
       "type": "edge"
     },
     {
@@ -1712,6 +2065,25 @@
         {
           "file": "src/decls.ts",
           "span": {
+            "end_column": 69,
+            "end_line": 52,
+            "start_column": 0,
+            "start_line": 52
+          }
+        }
+      ],
+      "kind": "contains",
+      "provenance": "fact",
+      "source": "file:src/decls.ts#src%2Fdecls.ts",
+      "target": "function:src/decls.ts#tagged",
+      "type": "edge"
+    },
+    {
+      "confidence": 1,
+      "evidence": [
+        {
+          "file": "src/decls.ts",
+          "span": {
             "end_column": 30,
             "end_line": 33,
             "start_column": 0,
@@ -2274,6 +2646,481 @@
       "provenance": "fact",
       "source": "file:src/recovered/keyword-attrs.jsx#src%2Frecovered%2Fkeyword-attrs.jsx",
       "target": "function:src/recovered/keyword-attrs.jsx#Label",
+      "type": "edge"
+    },
+    {
+      "confidence": 1,
+      "evidence": [
+        {
+          "file": "src/recovered/type-forms.ts",
+          "span": {
+            "end_column": 61,
+            "end_line": 8,
+            "start_column": 0,
+            "start_line": 8
+          }
+        }
+      ],
+      "kind": "contains",
+      "provenance": "fact",
+      "source": "file:src/recovered/type-forms.ts#src%2Frecovered%2Ftype-forms.ts",
+      "target": "class:src/recovered/type-forms.ts#Box",
+      "type": "edge"
+    },
+    {
+      "confidence": 1,
+      "evidence": [
+        {
+          "file": "src/recovered/type-forms.ts",
+          "span": {
+            "end_column": 45,
+            "end_line": 19,
+            "start_column": 0,
+            "start_line": 19
+          }
+        }
+      ],
+      "kind": "contains",
+      "provenance": "fact",
+      "source": "file:src/recovered/type-forms.ts#src%2Frecovered%2Ftype-forms.ts",
+      "target": "function:src/recovered/type-forms.ts#afterForms",
+      "type": "edge"
+    },
+    {
+      "confidence": 1,
+      "evidence": [
+        {
+          "file": "src/recovered/type-forms.ts",
+          "span": {
+            "end_column": 1,
+            "end_line": 5,
+            "start_column": 0,
+            "start_line": 3
+          }
+        }
+      ],
+      "kind": "contains",
+      "provenance": "fact",
+      "source": "file:src/recovered/type-forms.ts#src%2Frecovered%2Ftype-forms.ts",
+      "target": "function:src/recovered/type-forms.ts#mocked",
+      "type": "edge"
+    },
+    {
+      "confidence": 1,
+      "evidence": [
+        {
+          "file": "src/recovered/type-forms.ts",
+          "span": {
+            "end_column": 1,
+            "end_line": 17,
+            "start_column": 0,
+            "start_line": 13
+          }
+        }
+      ],
+      "kind": "contains",
+      "provenance": "fact",
+      "source": "file:src/recovered/type-forms.ts#src%2Frecovered%2Ftype-forms.ts",
+      "target": "interface:src/recovered/type-forms.ts#Matcher",
+      "type": "edge"
+    },
+    {
+      "confidence": 1,
+      "evidence": [
+        {
+          "file": "src/recovered/type-forms.ts",
+          "span": {
+            "end_column": 70,
+            "end_line": 9,
+            "start_column": 0,
+            "start_line": 9
+          }
+        }
+      ],
+      "kind": "contains",
+      "provenance": "fact",
+      "source": "file:src/recovered/type-forms.ts#src%2Frecovered%2Ftype-forms.ts",
+      "target": "interface:src/recovered/type-forms.ts#Store",
+      "type": "edge"
+    },
+    {
+      "confidence": 1,
+      "evidence": [
+        {
+          "file": "src/recovered/type-forms.ts",
+          "span": {
+            "end_column": 47,
+            "end_line": 18,
+            "start_column": 0,
+            "start_line": 18
+          }
+        }
+      ],
+      "kind": "contains",
+      "provenance": "fact",
+      "source": "file:src/recovered/type-forms.ts#src%2Frecovered%2Ftype-forms.ts",
+      "target": "type_alias:src/recovered/type-forms.ts#Escaped",
+      "type": "edge"
+    },
+    {
+      "confidence": 1,
+      "evidence": [
+        {
+          "file": "src/recovered/type-forms.ts",
+          "span": {
+            "end_column": 38,
+            "end_line": 12,
+            "start_column": 0,
+            "start_line": 12
+          }
+        }
+      ],
+      "kind": "contains",
+      "provenance": "fact",
+      "source": "file:src/recovered/type-forms.ts#src%2Frecovered%2Ftype-forms.ts",
+      "target": "type_alias:src/recovered/type-forms.ts#Guess",
+      "type": "edge"
+    },
+    {
+      "confidence": 1,
+      "evidence": [
+        {
+          "file": "src/recovered/type-forms.ts",
+          "span": {
+            "end_column": 40,
+            "end_line": 11,
+            "start_column": 0,
+            "start_line": 11
+          }
+        }
+      ],
+      "kind": "contains",
+      "provenance": "fact",
+      "source": "file:src/recovered/type-forms.ts#src%2Frecovered%2Ftype-forms.ts",
+      "target": "type_alias:src/recovered/type-forms.ts#Listener",
+      "type": "edge"
+    },
+    {
+      "confidence": 1,
+      "evidence": [
+        {
+          "file": "src/recovered/type-forms.ts",
+          "span": {
+            "end_column": 58,
+            "end_line": 7,
+            "start_column": 0,
+            "start_line": 7
+          }
+        }
+      ],
+      "kind": "contains",
+      "provenance": "fact",
+      "source": "file:src/recovered/type-forms.ts#src%2Frecovered%2Ftype-forms.ts",
+      "target": "type_alias:src/recovered/type-forms.ts#Named",
+      "type": "edge"
+    },
+    {
+      "confidence": 1,
+      "evidence": [
+        {
+          "file": "src/recovered/type-forms.ts",
+          "span": {
+            "end_column": 29,
+            "end_line": 10,
+            "start_column": 0,
+            "start_line": 10
+          }
+        }
+      ],
+      "kind": "contains",
+      "provenance": "fact",
+      "source": "file:src/recovered/type-forms.ts#src%2Frecovered%2Ftype-forms.ts",
+      "target": "type_alias:src/recovered/type-forms.ts#Plain",
+      "type": "edge"
+    },
+    {
+      "confidence": 1,
+      "evidence": [
+        {
+          "file": "src/recovered/type-forms.ts",
+          "span": {
+            "end_column": 53,
+            "end_line": 6,
+            "start_column": 0,
+            "start_line": 6
+          }
+        }
+      ],
+      "kind": "contains",
+      "provenance": "fact",
+      "source": "file:src/recovered/type-forms.ts#src%2Frecovered%2Ftype-forms.ts",
+      "target": "type_alias:src/recovered/type-forms.ts#Rows",
+      "type": "edge"
+    },
+    {
+      "confidence": 1,
+      "evidence": [
+        {
+          "file": "src/recovered/typed-templates.ts",
+          "span": {
+            "end_column": 43,
+            "end_line": 25,
+            "start_column": 0,
+            "start_line": 25
+          }
+        }
+      ],
+      "kind": "contains",
+      "provenance": "fact",
+      "source": "file:src/recovered/typed-templates.ts#src%2Frecovered%2Ftyped-templates.ts",
+      "target": "function:src/recovered/typed-templates.ts#afterRaw",
+      "type": "edge"
+    },
+    {
+      "confidence": 1,
+      "evidence": [
+        {
+          "file": "src/recovered/typed-templates.ts",
+          "span": {
+            "end_column": 68,
+            "end_line": 9,
+            "start_column": 0,
+            "start_line": 9
+          }
+        }
+      ],
+      "kind": "contains",
+      "provenance": "fact",
+      "source": "file:src/recovered/typed-templates.ts#src%2Frecovered%2Ftyped-templates.ts",
+      "target": "function:src/recovered/typed-templates.ts#awaited",
+      "type": "edge"
+    },
+    {
+      "confidence": 1,
+      "evidence": [
+        {
+          "file": "src/recovered/typed-templates.ts",
+          "span": {
+            "end_column": 1,
+            "end_line": 22,
+            "start_column": 0,
+            "start_line": 20
+          }
+        }
+      ],
+      "kind": "contains",
+      "provenance": "fact",
+      "source": "file:src/recovered/typed-templates.ts#src%2Frecovered%2Ftyped-templates.ts",
+      "target": "function:src/recovered/typed-templates.ts#compared",
+      "type": "edge"
+    },
+    {
+      "confidence": 1,
+      "evidence": [
+        {
+          "file": "src/recovered/typed-templates.ts",
+          "span": {
+            "end_column": 36,
+            "end_line": 6,
+            "start_column": 0,
+            "start_line": 6
+          }
+        }
+      ],
+      "kind": "contains",
+      "provenance": "fact",
+      "source": "file:src/recovered/typed-templates.ts#src%2Frecovered%2Ftyped-templates.ts",
+      "target": "function:src/recovered/typed-templates.ts#id",
+      "type": "edge"
+    },
+    {
+      "confidence": 1,
+      "evidence": [
+        {
+          "file": "src/recovered/typed-templates.ts",
+          "span": {
+            "end_column": 65,
+            "end_line": 18,
+            "start_column": 0,
+            "start_line": 18
+          }
+        }
+      ],
+      "kind": "contains",
+      "provenance": "fact",
+      "source": "file:src/recovered/typed-templates.ts#src%2Frecovered%2Ftyped-templates.ts",
+      "target": "function:src/recovered/typed-templates.ts#joined",
+      "type": "edge"
+    },
+    {
+      "confidence": 1,
+      "evidence": [
+        {
+          "file": "src/recovered/typed-templates.ts",
+          "span": {
+            "end_column": 61,
+            "end_line": 7,
+            "start_column": 0,
+            "start_line": 7
+          }
+        }
+      ],
+      "kind": "contains",
+      "provenance": "fact",
+      "source": "file:src/recovered/typed-templates.ts#src%2Frecovered%2Ftyped-templates.ts",
+      "target": "function:src/recovered/typed-templates.ts#long",
+      "type": "edge"
+    },
+    {
+      "confidence": 1,
+      "evidence": [
+        {
+          "file": "src/recovered/typed-templates.ts",
+          "span": {
+            "end_column": 57,
+            "end_line": 17,
+            "start_column": 0,
+            "start_line": 17
+          }
+        }
+      ],
+      "kind": "contains",
+      "provenance": "fact",
+      "source": "file:src/recovered/typed-templates.ts#src%2Frecovered%2Ftyped-templates.ts",
+      "target": "function:src/recovered/typed-templates.ts#negated",
+      "type": "edge"
+    },
+    {
+      "confidence": 1,
+      "evidence": [
+        {
+          "file": "src/recovered/typed-templates.ts",
+          "span": {
+            "end_column": 1,
+            "end_line": 14,
+            "start_column": 0,
+            "start_line": 11
+          }
+        }
+      ],
+      "kind": "contains",
+      "provenance": "fact",
+      "source": "file:src/recovered/typed-templates.ts#src%2Frecovered%2Ftyped-templates.ts",
+      "target": "function:src/recovered/typed-templates.ts#next",
+      "type": "edge"
+    },
+    {
+      "confidence": 1,
+      "evidence": [
+        {
+          "file": "src/recovered/typed-templates.ts",
+          "span": {
+            "end_column": 48,
+            "end_line": 24,
+            "start_column": 0,
+            "start_line": 24
+          }
+        }
+      ],
+      "kind": "contains",
+      "provenance": "fact",
+      "source": "file:src/recovered/typed-templates.ts#src%2Frecovered%2Ftyped-templates.ts",
+      "target": "function:src/recovered/typed-templates.ts#path",
+      "type": "edge"
+    },
+    {
+      "confidence": 1,
+      "evidence": [
+        {
+          "file": "src/recovered/typed-templates.ts",
+          "span": {
+            "end_column": 51,
+            "end_line": 16,
+            "start_column": 0,
+            "start_line": 16
+          }
+        }
+      ],
+      "kind": "contains",
+      "provenance": "fact",
+      "source": "file:src/recovered/typed-templates.ts#src%2Frecovered%2Ftyped-templates.ts",
+      "target": "function:src/recovered/typed-templates.ts#pick",
+      "type": "edge"
+    },
+    {
+      "confidence": 1,
+      "evidence": [
+        {
+          "file": "src/recovered/typed-templates.ts",
+          "span": {
+            "end_column": 51,
+            "end_line": 8,
+            "start_column": 0,
+            "start_line": 8
+          }
+        }
+      ],
+      "kind": "contains",
+      "provenance": "fact",
+      "source": "file:src/recovered/typed-templates.ts#src%2Frecovered%2Ftyped-templates.ts",
+      "target": "function:src/recovered/typed-templates.ts#short",
+      "type": "edge"
+    },
+    {
+      "confidence": 1,
+      "evidence": [
+        {
+          "file": "src/recovered/typed-templates.ts",
+          "span": {
+            "end_column": 93,
+            "end_line": 5,
+            "start_column": 0,
+            "start_line": 5
+          }
+        }
+      ],
+      "kind": "contains",
+      "provenance": "fact",
+      "source": "file:src/recovered/typed-templates.ts#src%2Frecovered%2Ftyped-templates.ts",
+      "target": "function:src/recovered/typed-templates.ts#sql",
+      "type": "edge"
+    },
+    {
+      "confidence": 1,
+      "evidence": [
+        {
+          "file": "src/recovered/typed-templates.ts",
+          "span": {
+            "end_column": 63,
+            "end_line": 10,
+            "start_column": 0,
+            "start_line": 10
+          }
+        }
+      ],
+      "kind": "contains",
+      "provenance": "fact",
+      "source": "file:src/recovered/typed-templates.ts#src%2Frecovered%2Ftyped-templates.ts",
+      "target": "function:src/recovered/typed-templates.ts#yielded",
+      "type": "edge"
+    },
+    {
+      "confidence": 1,
+      "evidence": [
+        {
+          "file": "src/recovered/typed-templates.ts",
+          "span": {
+            "end_column": 35,
+            "end_line": 4,
+            "start_column": 0,
+            "start_line": 4
+          }
+        }
+      ],
+      "kind": "contains",
+      "provenance": "fact",
+      "source": "file:src/recovered/typed-templates.ts#src%2Frecovered%2Ftyped-templates.ts",
+      "target": "interface:src/recovered/typed-templates.ts#Row",
       "type": "edge"
     },
     {
@@ -3071,9 +3918,9 @@
           "file": "src/imports.ts",
           "span": {
             "end_column": 25,
-            "end_line": 27,
+            "end_line": 28,
             "start_column": 0,
-            "start_line": 27
+            "start_line": 28
           }
         }
       ],
@@ -3090,9 +3937,9 @@
           "file": "src/imports.ts",
           "span": {
             "end_column": 26,
-            "end_line": 24,
+            "end_line": 25,
             "start_column": 0,
-            "start_line": 24
+            "start_line": 25
           }
         }
       ],
@@ -3109,9 +3956,9 @@
           "file": "src/imports.ts",
           "span": {
             "end_column": 29,
-            "end_line": 10,
+            "end_line": 11,
             "start_column": 0,
-            "start_line": 10
+            "start_line": 11
           }
         }
       ],
@@ -3128,9 +3975,9 @@
           "file": "src/imports.ts",
           "span": {
             "end_column": 46,
-            "end_line": 13,
+            "end_line": 14,
             "start_column": 0,
-            "start_line": 13
+            "start_line": 14
           }
         }
       ],
@@ -3147,9 +3994,9 @@
           "file": "src/imports.ts",
           "span": {
             "end_column": 35,
-            "end_line": 11,
+            "end_line": 12,
             "start_column": 0,
-            "start_line": 11
+            "start_line": 12
           }
         }
       ],
@@ -3166,9 +4013,9 @@
           "file": "src/imports.ts",
           "span": {
             "end_column": 29,
-            "end_line": 14,
+            "end_line": 15,
             "start_column": 0,
-            "start_line": 14
+            "start_line": 15
           }
         }
       ],
@@ -3185,9 +4032,9 @@
           "file": "src/imports.ts",
           "span": {
             "end_column": 29,
-            "end_line": 17,
+            "end_line": 18,
             "start_column": 0,
-            "start_line": 17
+            "start_line": 18
           }
         }
       ],
@@ -3207,6 +4054,15 @@
             "end_line": 7,
             "start_column": 0,
             "start_line": 7
+          }
+        },
+        {
+          "file": "src/imports.ts",
+          "span": {
+            "end_column": 43,
+            "end_line": 8,
+            "start_column": 0,
+            "start_line": 8
           }
         }
       ],
@@ -3242,9 +4098,9 @@
           "file": "src/imports.ts",
           "span": {
             "end_column": 36,
-            "end_line": 34,
+            "end_line": 35,
             "start_column": 0,
-            "start_line": 34
+            "start_line": 35
           }
         }
       ],
@@ -3261,9 +4117,9 @@
           "file": "src/imports.ts",
           "span": {
             "end_column": 32,
-            "end_line": 31,
+            "end_line": 32,
             "start_column": 0,
-            "start_line": 31
+            "start_line": 32
           }
         }
       ],
@@ -3289,24 +4145,15 @@
           "file": "src/imports.ts",
           "span": {
             "end_column": 34,
-            "end_line": 8,
+            "end_line": 9,
             "start_column": 0,
-            "start_line": 8
+            "start_line": 9
           }
         },
         {
           "file": "src/imports.ts",
           "span": {
             "end_column": 28,
-            "end_line": 36,
-            "start_column": 0,
-            "start_line": 36
-          }
-        },
-        {
-          "file": "src/imports.ts",
-          "span": {
-            "end_column": 37,
             "end_line": 37,
             "start_column": 0,
             "start_line": 37
@@ -3315,10 +4162,19 @@
         {
           "file": "src/imports.ts",
           "span": {
-            "end_column": 47,
+            "end_column": 37,
             "end_line": 38,
             "start_column": 0,
             "start_line": 38
+          }
+        },
+        {
+          "file": "src/imports.ts",
+          "span": {
+            "end_column": 47,
+            "end_line": 39,
+            "start_column": 0,
+            "start_line": 39
           }
         }
       ],
@@ -3335,9 +4191,9 @@
           "file": "src/imports.ts",
           "span": {
             "end_column": 36,
-            "end_line": 9,
+            "end_line": 10,
             "start_column": 0,
-            "start_line": 9
+            "start_line": 10
           }
         }
       ],
@@ -3363,9 +4219,9 @@
           "file": "src/imports.ts",
           "span": {
             "end_column": 43,
-            "end_line": 39,
+            "end_line": 40,
             "start_column": 0,
-            "start_line": 39
+            "start_line": 40
           }
         }
       ],
@@ -3382,9 +4238,9 @@
           "file": "src/imports.ts",
           "span": {
             "end_column": 36,
-            "end_line": 35,
+            "end_line": 36,
             "start_column": 0,
-            "start_line": 35
+            "start_line": 36
           }
         }
       ],
@@ -3458,6 +4314,25 @@
       "provenance": "fact",
       "source": "file:src/recovered/star-hub.ts#src%2Frecovered%2Fstar-hub.ts",
       "target": "file:src/recovered/types-e.ts#src%2Frecovered%2Ftypes-e.ts",
+      "type": "edge"
+    },
+    {
+      "confidence": 1,
+      "evidence": [
+        {
+          "file": "src/recovered/type-forms.ts",
+          "span": {
+            "end_column": 39,
+            "end_line": 2,
+            "start_column": 0,
+            "start_line": 2
+          }
+        }
+      ],
+      "kind": "imports",
+      "provenance": "fact",
+      "source": "file:src/recovered/type-forms.ts#src%2Frecovered%2Ftype-forms.ts",
+      "target": "file:src/recovered/typed-templates.ts#src%2Frecovered%2Ftyped-templates.ts",
       "type": "edge"
     },
     {
@@ -3619,6 +4494,25 @@
         "end_line": 47,
         "start_column": 39,
         "start_line": 47
+      },
+      "type": "node"
+    },
+    {
+      "attributes": {
+        "exported": true
+      },
+      "content_hash": "sha256:a66e6e81044262df7ddd2d9e13cbddebce44763b61d38a8c6da8d2b7f3deac21",
+      "file": "src/recovered/type-forms.ts",
+      "identity": "class:src/recovered/type-forms.ts#Box",
+      "kind": "class",
+      "level": 4,
+      "name": "Box",
+      "qualified_name": "Box",
+      "span": {
+        "end_column": 61,
+        "end_line": 8,
+        "start_column": 0,
+        "start_line": 8
       },
       "type": "node"
     },
@@ -3838,7 +4732,7 @@
         "unresolved_calls_unknown": 0,
         "unresolved_unknown_call_sites": []
       },
-      "content_hash": "sha256:666ebbbb9ec9a7865a336cb0e60c0ef075e6c02ab7fcca41f333ebaef095abf2",
+      "content_hash": "sha256:cb401c85805c1d942cb35387251dff613e52ceb90ab0bfb322d189ef62c0f1de",
       "file": "README.md",
       "identity": "file:README.md#README.md",
       "kind": "file",
@@ -3847,7 +4741,7 @@
       "qualified_name": "README.md",
       "span": {
         "end_column": 0,
-        "end_line": 62,
+        "end_line": 63,
         "start_column": 0,
         "start_line": 1
       },
@@ -4054,7 +4948,7 @@
     {
       "attributes": {
         "precision": "precise",
-        "unresolved_calls_external": 0,
+        "unresolved_calls_external": 2,
         "unresolved_calls_unknown": 0,
         "unresolved_unknown_call_sites": []
       },
@@ -4362,6 +5256,9 @@
     {
       "attributes": {
         "precision": "best_effort",
+        "role_signs": {
+          "lists_packages": true
+        },
         "unresolved_calls_external": 0,
         "unresolved_calls_unknown": 0,
         "unresolved_unknown_call_sites": []
@@ -5092,7 +5989,7 @@
         "unresolved_calls_unknown": 0,
         "unresolved_unknown_call_sites": []
       },
-      "content_hash": "sha256:a6d0b443685e1bf9318212055bee764ed86ae11e4cefc634d3b44da507a560b9",
+      "content_hash": "sha256:abc132a78d8fc075e4f127660a7527fa1610b4e5932b3def3fab7dcb0bc63608",
       "file": "src/amp.tsx",
       "identity": "file:src/amp.tsx#src%2Famp.tsx",
       "kind": "file",
@@ -5242,6 +6139,7 @@
       "attributes": {
         "precision": "precise",
         "unresolved_calls_external": 0,
+        "unresolved_calls_not_linked": 1,
         "unresolved_calls_unknown": 1,
         "unresolved_unknown_call_sites": [
           {
@@ -5341,8 +6239,70 @@
       "attributes": {
         "precision": "precise",
         "unresolved_calls_external": 0,
-        "unresolved_calls_unknown": 0,
-        "unresolved_unknown_call_sites": []
+        "unresolved_calls_not_linked": 3,
+        "unresolved_calls_unknown": 6,
+        "unresolved_unknown_call_sites": [
+          {
+            "caller": "class:src/decls.ts#Decorated",
+            "name": "prop",
+            "span": {
+              "end_column": 9,
+              "end_line": 16,
+              "start_column": 3,
+              "start_line": 16
+            }
+          },
+          {
+            "caller": "class:src/decls.ts#Decorated",
+            "name": "method",
+            "span": {
+              "end_column": 11,
+              "end_line": 17,
+              "start_column": 3,
+              "start_line": 17
+            }
+          },
+          {
+            "caller": "class:src/decls.ts#Decorated",
+            "name": "method",
+            "span": {
+              "end_column": 11,
+              "end_line": 20,
+              "start_column": 3,
+              "start_line": 20
+            }
+          },
+          {
+            "caller": null,
+            "name": "call",
+            "span": {
+              "end_column": 22,
+              "end_line": 50,
+              "start_column": 0,
+              "start_line": 50
+            }
+          },
+          {
+            "caller": null,
+            "name": "call",
+            "span": {
+              "end_column": 26,
+              "end_line": 51,
+              "start_column": 0,
+              "start_line": 51
+            }
+          },
+          {
+            "caller": "function:src/decls.ts#tagged",
+            "name": "sql",
+            "span": {
+              "end_column": 69,
+              "end_line": 52,
+              "start_column": 45,
+              "start_line": 52
+            }
+          }
+        ]
       },
       "content_hash": "sha256:e0a0c860c4a1ef198b4d8ad818ecc8ea621b0c12c5f352c29934be23e3ce27be",
       "file": "src/decls.ts",
@@ -5385,8 +6345,19 @@
       "attributes": {
         "precision": "precise",
         "unresolved_calls_external": 0,
-        "unresolved_calls_unknown": 0,
-        "unresolved_unknown_call_sites": []
+        "unresolved_calls_unknown": 1,
+        "unresolved_unknown_call_sites": [
+          {
+            "caller": null,
+            "name": "defineConfig",
+            "span": {
+              "end_column": 74,
+              "end_line": 1,
+              "start_column": 15,
+              "start_line": 1
+            }
+          }
+        ]
       },
       "content_hash": "sha256:0df60175160ab357de81b8fce65aa9cd7c8ad313b42d80654a29efa159d9f6c1",
       "file": "src/defaults.ts",
@@ -5428,11 +6399,33 @@
     {
       "attributes": {
         "precision": "precise",
-        "unresolved_calls_external": 0,
-        "unresolved_calls_unknown": 0,
-        "unresolved_unknown_call_sites": []
+        "unresolved_calls_external": 2,
+        "unresolved_calls_not_linked": 2,
+        "unresolved_calls_unknown": 2,
+        "unresolved_unknown_call_sites": [
+          {
+            "caller": null,
+            "name": null,
+            "span": {
+              "end_column": 33,
+              "end_line": 41,
+              "start_column": 13,
+              "start_line": 41
+            }
+          },
+          {
+            "caller": null,
+            "name": null,
+            "span": {
+              "end_column": 32,
+              "end_line": 42,
+              "start_column": 12,
+              "start_line": 42
+            }
+          }
+        ]
       },
-      "content_hash": "sha256:230def088e0019de9a2c5d8797e5c5fd8f466598a97e0830ce7cc92bfef9660a",
+      "content_hash": "sha256:8d31fc9536482c5376e9e5b23cee92c72099e9f57ea176f944a5ff18ab33f7b5",
       "file": "src/imports.ts",
       "identity": "file:src/imports.ts#src%2Fimports.ts",
       "kind": "file",
@@ -5441,7 +6434,7 @@
       "qualified_name": "src/imports.ts",
       "span": {
         "end_column": 0,
-        "end_line": 49,
+        "end_line": 50,
         "start_column": 0,
         "start_line": 1
       },
@@ -5872,6 +6865,28 @@
     },
     {
       "attributes": {
+        "precision": "best_effort",
+        "unresolved_calls_external": 0,
+        "unresolved_calls_unknown": 0,
+        "unresolved_unknown_call_sites": []
+      },
+      "content_hash": "sha256:d52400db4951beaf5a66d1021ffc6c0a396404d64c884573ff4a8d2a0487696b",
+      "file": "src/mappedkey.ts",
+      "identity": "file:src/mappedkey.ts#src%2Fmappedkey.ts",
+      "kind": "file",
+      "level": 3,
+      "name": "mappedkey.ts",
+      "qualified_name": "src/mappedkey.ts",
+      "span": {
+        "end_column": 0,
+        "end_line": 3,
+        "start_column": 0,
+        "start_line": 1
+      },
+      "type": "node"
+    },
+    {
+      "attributes": {
         "precision": "precise",
         "unresolved_calls_external": 0,
         "unresolved_calls_unknown": 0,
@@ -5896,6 +6911,7 @@
       "attributes": {
         "precision": "precise",
         "unresolved_calls_external": 0,
+        "unresolved_calls_not_linked": 1,
         "unresolved_calls_unknown": 1,
         "unresolved_unknown_call_sites": [
           {
@@ -5951,6 +6967,61 @@
       "attributes": {
         "precision": "precise",
         "unresolved_calls_external": 0,
+        "unresolved_calls_unknown": 1,
+        "unresolved_unknown_call_sites": [
+          {
+            "caller": "function:src/recovered/type-forms.ts#mocked",
+            "name": "original",
+            "span": {
+              "end_column": 61,
+              "end_line": 4,
+              "start_column": 15,
+              "start_line": 4
+            }
+          }
+        ]
+      },
+      "content_hash": "sha256:2c275f10d03801dfcafe9874c7d06856e43b87b17ea391f464aef38dd1343f09",
+      "file": "src/recovered/type-forms.ts",
+      "identity": "file:src/recovered/type-forms.ts#src%2Frecovered%2Ftype-forms.ts",
+      "kind": "file",
+      "level": 3,
+      "name": "type-forms.ts",
+      "qualified_name": "src/recovered/type-forms.ts",
+      "span": {
+        "end_column": 0,
+        "end_line": 20,
+        "start_column": 0,
+        "start_line": 1
+      },
+      "type": "node"
+    },
+    {
+      "attributes": {
+        "precision": "precise",
+        "unresolved_calls_external": 1,
+        "unresolved_calls_unknown": 0,
+        "unresolved_unknown_call_sites": []
+      },
+      "content_hash": "sha256:5b11b872c3ae597c13e94b92a19efd03554bd1acafef03f815e775d847fc75d1",
+      "file": "src/recovered/typed-templates.ts",
+      "identity": "file:src/recovered/typed-templates.ts#src%2Frecovered%2Ftyped-templates.ts",
+      "kind": "file",
+      "level": 3,
+      "name": "typed-templates.ts",
+      "qualified_name": "src/recovered/typed-templates.ts",
+      "span": {
+        "end_column": 0,
+        "end_line": 26,
+        "start_column": 0,
+        "start_line": 1
+      },
+      "type": "node"
+    },
+    {
+      "attributes": {
+        "precision": "precise",
+        "unresolved_calls_external": 0,
         "unresolved_calls_unknown": 0,
         "unresolved_unknown_call_sites": []
       },
@@ -5995,6 +7066,7 @@
       "attributes": {
         "precision": "precise",
         "unresolved_calls_external": 0,
+        "unresolved_calls_not_linked": 1,
         "unresolved_calls_unknown": 1,
         "unresolved_unknown_call_sites": [
           {
@@ -6026,12 +7098,13 @@
     },
     {
       "attributes": {
+        "calls_not_read": 2,
         "precision": "best_effort",
         "unresolved_calls_external": 0,
         "unresolved_calls_unknown": 0,
         "unresolved_unknown_call_sites": []
       },
-      "content_hash": "sha256:d82fb21f2d152802799eb706189bfabba57cd12f55ad8edf9f1b2fe872517fc1",
+      "content_hash": "sha256:f6ce9155391e60184c29ad71ce8a58d376a3fb25d74de4ae084b10a13e47a4f2",
       "file": "src/rejected-client.tsx",
       "identity": "file:src/rejected-client.tsx#src%2Frejected-client.tsx",
       "kind": "file",
@@ -6049,7 +7122,7 @@
     {
       "attributes": {
         "precision": "precise",
-        "unresolved_calls_external": 0,
+        "unresolved_calls_external": 1,
         "unresolved_calls_unknown": 0,
         "unresolved_unknown_call_sites": []
       },
@@ -6085,28 +7158,6 @@
       "span": {
         "end_column": 0,
         "end_line": 13,
-        "start_column": 0,
-        "start_line": 1
-      },
-      "type": "node"
-    },
-    {
-      "attributes": {
-        "precision": "best_effort",
-        "unresolved_calls_external": 0,
-        "unresolved_calls_unknown": 0,
-        "unresolved_unknown_call_sites": []
-      },
-      "content_hash": "sha256:e38f5f73889f3714d67d4ef3a7d311842e78a1ec2c687a945483ea4d4567807b",
-      "file": "src/typeofimport.ts",
-      "identity": "file:src/typeofimport.ts#src%2Ftypeofimport.ts",
-      "kind": "file",
-      "level": 3,
-      "name": "typeofimport.ts",
-      "qualified_name": "src/typeofimport.ts",
-      "span": {
-        "end_column": 0,
-        "end_line": 3,
         "start_column": 0,
         "start_line": 1
       },
@@ -6728,6 +7779,25 @@
     },
     {
       "attributes": {
+        "exported": true
+      },
+      "content_hash": "sha256:c32551a25b3da16117f1ab0d7d7ff1280b083351970f9f26a897719488cf4f05",
+      "file": "src/decls.ts",
+      "identity": "function:src/decls.ts#tagged",
+      "kind": "function",
+      "level": 4,
+      "name": "tagged",
+      "qualified_name": "tagged",
+      "span": {
+        "end_column": 69,
+        "end_line": 52,
+        "start_column": 0,
+        "start_line": 52
+      },
+      "type": "node"
+    },
+    {
+      "attributes": {
         "default_export": true,
         "exported": true
       },
@@ -6883,6 +7953,291 @@
       "attributes": {
         "exported": true
       },
+      "content_hash": "sha256:8b4259876aa3491d94c497d3aeb996587323820781ef202a2f3f2412bece239d",
+      "file": "src/recovered/type-forms.ts",
+      "identity": "function:src/recovered/type-forms.ts#afterForms",
+      "kind": "function",
+      "level": 4,
+      "name": "afterForms",
+      "qualified_name": "afterForms",
+      "span": {
+        "end_column": 45,
+        "end_line": 19,
+        "start_column": 0,
+        "start_line": 19
+      },
+      "type": "node"
+    },
+    {
+      "attributes": {
+        "exported": true
+      },
+      "content_hash": "sha256:81ff54eae37c9e6443bcc54cc18cfeef48882df79b749c89d632d1f82865eb57",
+      "file": "src/recovered/type-forms.ts",
+      "identity": "function:src/recovered/type-forms.ts#mocked",
+      "kind": "function",
+      "level": 4,
+      "name": "mocked",
+      "qualified_name": "mocked",
+      "span": {
+        "end_column": 1,
+        "end_line": 5,
+        "start_column": 0,
+        "start_line": 3
+      },
+      "type": "node"
+    },
+    {
+      "attributes": {
+        "exported": true
+      },
+      "content_hash": "sha256:b041e69a1d9cfc2067956f38c2614802ca044d1c6a34af606aa970eead41a491",
+      "file": "src/recovered/typed-templates.ts",
+      "identity": "function:src/recovered/typed-templates.ts#afterRaw",
+      "kind": "function",
+      "level": 4,
+      "name": "afterRaw",
+      "qualified_name": "afterRaw",
+      "span": {
+        "end_column": 43,
+        "end_line": 25,
+        "start_column": 0,
+        "start_line": 25
+      },
+      "type": "node"
+    },
+    {
+      "attributes": {
+        "exported": true
+      },
+      "content_hash": "sha256:e148a8649b073d2cd34b488cec972bb9fd599dd7fe5be874e5625b87fa5e5e16",
+      "file": "src/recovered/typed-templates.ts",
+      "identity": "function:src/recovered/typed-templates.ts#awaited",
+      "kind": "function",
+      "level": 4,
+      "name": "awaited",
+      "qualified_name": "awaited",
+      "span": {
+        "end_column": 68,
+        "end_line": 9,
+        "start_column": 0,
+        "start_line": 9
+      },
+      "type": "node"
+    },
+    {
+      "attributes": {
+        "exported": true
+      },
+      "content_hash": "sha256:308129640b22cad5a4d25515308cde2f7ea7d9010367e3de8b559a6087d53013",
+      "file": "src/recovered/typed-templates.ts",
+      "identity": "function:src/recovered/typed-templates.ts#compared",
+      "kind": "function",
+      "level": 4,
+      "name": "compared",
+      "qualified_name": "compared",
+      "span": {
+        "end_column": 1,
+        "end_line": 22,
+        "start_column": 0,
+        "start_line": 20
+      },
+      "type": "node"
+    },
+    {
+      "attributes": {
+        "exported": true
+      },
+      "content_hash": "sha256:550993b0caf18ac790ad1e6dbb5d32144466bffcb623448853d958e7c5338b7d",
+      "file": "src/recovered/typed-templates.ts",
+      "identity": "function:src/recovered/typed-templates.ts#id",
+      "kind": "function",
+      "level": 4,
+      "name": "id",
+      "qualified_name": "id",
+      "span": {
+        "end_column": 36,
+        "end_line": 6,
+        "start_column": 0,
+        "start_line": 6
+      },
+      "type": "node"
+    },
+    {
+      "attributes": {
+        "exported": true
+      },
+      "content_hash": "sha256:632dce4b97d98d46a0ef5446c133305e040275cd48694365ca314b922b61938d",
+      "file": "src/recovered/typed-templates.ts",
+      "identity": "function:src/recovered/typed-templates.ts#joined",
+      "kind": "function",
+      "level": 4,
+      "name": "joined",
+      "qualified_name": "joined",
+      "span": {
+        "end_column": 65,
+        "end_line": 18,
+        "start_column": 0,
+        "start_line": 18
+      },
+      "type": "node"
+    },
+    {
+      "attributes": {
+        "exported": true
+      },
+      "content_hash": "sha256:38b8257f23a0a3b794b6aae5e044838a26b8449d81bd8c84a89bc58253514ba5",
+      "file": "src/recovered/typed-templates.ts",
+      "identity": "function:src/recovered/typed-templates.ts#long",
+      "kind": "function",
+      "level": 4,
+      "name": "long",
+      "qualified_name": "long",
+      "span": {
+        "end_column": 61,
+        "end_line": 7,
+        "start_column": 0,
+        "start_line": 7
+      },
+      "type": "node"
+    },
+    {
+      "attributes": {
+        "exported": true
+      },
+      "content_hash": "sha256:c0ca17b6dda8a96015ffe0c49954850ebc8ac7c99267e23fbb6c1fd1eadc1671",
+      "file": "src/recovered/typed-templates.ts",
+      "identity": "function:src/recovered/typed-templates.ts#negated",
+      "kind": "function",
+      "level": 4,
+      "name": "negated",
+      "qualified_name": "negated",
+      "span": {
+        "end_column": 57,
+        "end_line": 17,
+        "start_column": 0,
+        "start_line": 17
+      },
+      "type": "node"
+    },
+    {
+      "attributes": {
+        "exported": true
+      },
+      "content_hash": "sha256:d78ef2a17c4f858103d4397f18d747c82b6a9719ede0294c519d90c19ef6ea04",
+      "file": "src/recovered/typed-templates.ts",
+      "identity": "function:src/recovered/typed-templates.ts#next",
+      "kind": "function",
+      "level": 4,
+      "name": "next",
+      "qualified_name": "next",
+      "span": {
+        "end_column": 1,
+        "end_line": 14,
+        "start_column": 0,
+        "start_line": 11
+      },
+      "type": "node"
+    },
+    {
+      "attributes": {
+        "exported": true
+      },
+      "content_hash": "sha256:5a070fb64fe1a1e25ca24120daa5ad822d4e27fb5ae8249fb7365bcdba04a93d",
+      "file": "src/recovered/typed-templates.ts",
+      "identity": "function:src/recovered/typed-templates.ts#path",
+      "kind": "function",
+      "level": 4,
+      "name": "path",
+      "qualified_name": "path",
+      "span": {
+        "end_column": 48,
+        "end_line": 24,
+        "start_column": 0,
+        "start_line": 24
+      },
+      "type": "node"
+    },
+    {
+      "attributes": {
+        "exported": true
+      },
+      "content_hash": "sha256:6bb6ca48b440aacba7e293b916b841d383379c3ddbd96330d5d2dc55d9306929",
+      "file": "src/recovered/typed-templates.ts",
+      "identity": "function:src/recovered/typed-templates.ts#pick",
+      "kind": "function",
+      "level": 4,
+      "name": "pick",
+      "qualified_name": "pick",
+      "span": {
+        "end_column": 51,
+        "end_line": 16,
+        "start_column": 0,
+        "start_line": 16
+      },
+      "type": "node"
+    },
+    {
+      "attributes": {
+        "exported": true
+      },
+      "content_hash": "sha256:8e1ecee30d5fe3cb4ef6f6630403686ba4475cff234b25c9d61e167c2830f2f3",
+      "file": "src/recovered/typed-templates.ts",
+      "identity": "function:src/recovered/typed-templates.ts#short",
+      "kind": "function",
+      "level": 4,
+      "name": "short",
+      "qualified_name": "short",
+      "span": {
+        "end_column": 51,
+        "end_line": 8,
+        "start_column": 0,
+        "start_line": 8
+      },
+      "type": "node"
+    },
+    {
+      "attributes": {
+        "exported": true
+      },
+      "content_hash": "sha256:0e4427281379e2bffda408505babefba1319562069fb7330c96f5bc114ab931e",
+      "file": "src/recovered/typed-templates.ts",
+      "identity": "function:src/recovered/typed-templates.ts#sql",
+      "kind": "function",
+      "level": 4,
+      "name": "sql",
+      "qualified_name": "sql",
+      "span": {
+        "end_column": 93,
+        "end_line": 5,
+        "start_column": 0,
+        "start_line": 5
+      },
+      "type": "node"
+    },
+    {
+      "attributes": {
+        "exported": true
+      },
+      "content_hash": "sha256:2c9ed5cb0de7fb0d508e74cf5ab051b603b049f1243218076d809b9c945df8d2",
+      "file": "src/recovered/typed-templates.ts",
+      "identity": "function:src/recovered/typed-templates.ts#yielded",
+      "kind": "function",
+      "level": 4,
+      "name": "yielded",
+      "qualified_name": "yielded",
+      "span": {
+        "end_column": 63,
+        "end_line": 10,
+        "start_column": 0,
+        "start_line": 10
+      },
+      "type": "node"
+    },
+    {
+      "attributes": {
+        "exported": true
+      },
       "content_hash": "sha256:3d125bfbf97e061fa50562c22357b1be98da4eca3d6b0a9c9e1616e9ec451708",
       "file": "src/recovered/types-a.ts",
       "identity": "function:src/recovered/types-a.ts#dup",
@@ -7022,6 +8377,63 @@
         "end_line": 34,
         "start_column": 0,
         "start_line": 34
+      },
+      "type": "node"
+    },
+    {
+      "attributes": {
+        "exported": true
+      },
+      "content_hash": "sha256:c0fbd2ca358612ea60f05e83105c5e36e73c2227be14212f39e10bef7d777503",
+      "file": "src/recovered/type-forms.ts",
+      "identity": "interface:src/recovered/type-forms.ts#Matcher",
+      "kind": "interface",
+      "level": 4,
+      "name": "Matcher",
+      "qualified_name": "Matcher",
+      "span": {
+        "end_column": 1,
+        "end_line": 17,
+        "start_column": 0,
+        "start_line": 13
+      },
+      "type": "node"
+    },
+    {
+      "attributes": {
+        "exported": true
+      },
+      "content_hash": "sha256:66f567a474ac36a03f42812721d435a97b15e3181a6d592e281e2f87fac94ce8",
+      "file": "src/recovered/type-forms.ts",
+      "identity": "interface:src/recovered/type-forms.ts#Store",
+      "kind": "interface",
+      "level": 4,
+      "name": "Store",
+      "qualified_name": "Store",
+      "span": {
+        "end_column": 70,
+        "end_line": 9,
+        "start_column": 0,
+        "start_line": 9
+      },
+      "type": "node"
+    },
+    {
+      "attributes": {
+        "exported": true
+      },
+      "content_hash": "sha256:2b6a154cd6fc7ea27867aaad45d11cd9a4bb1e0948f5104486b3777207cf0850",
+      "file": "src/recovered/typed-templates.ts",
+      "identity": "interface:src/recovered/typed-templates.ts#Row",
+      "kind": "interface",
+      "level": 4,
+      "name": "Row",
+      "qualified_name": "Row",
+      "span": {
+        "end_column": 35,
+        "end_line": 4,
+        "start_column": 0,
+        "start_line": 4
       },
       "type": "node"
     },
@@ -7466,6 +8878,23 @@
     },
     {
       "attributes": {},
+      "content_hash": "sha256:de7fe6a627425b68c8f1f4c8bafbce9197762a5b72f97a05b0bcd9ac0dd65006",
+      "file": "src/recovered/type-forms.ts",
+      "identity": "method:src/recovered/type-forms.ts#Box.constructor",
+      "kind": "method",
+      "level": 4,
+      "name": "constructor",
+      "qualified_name": "Box.constructor",
+      "span": {
+        "end_column": 59,
+        "end_line": 8,
+        "start_column": 26,
+        "start_line": 8
+      },
+      "type": "node"
+    },
+    {
+      "attributes": {},
       "content_hash": "sha256:b822d9c1ce6ec3b84b59f06abc4b0ef2481e058eff17098b16bb7f048ef97c18",
       "file": "src/spans.ts",
       "identity": "method:src/spans.ts#AmbientClass.m%40overload%28%29%3Avoid",
@@ -7567,9 +8996,13 @@
           "@scope/dev-tool",
           "left-pad"
         ],
+        "dev_dependencies": [
+          "@scope/dev-tool"
+        ],
         "directory": ".",
         "ecosystem": "npm",
         "name": "probe-root",
+        "private": true,
         "workspaces": [
           "packages/*",
           "!packages/nonmember"
@@ -7595,6 +9028,7 @@
         "dependencies": [],
         "directory": "packages/nonmember",
         "ecosystem": "npm",
+        "main": "src/index.js",
         "name": "lodash"
       },
       "content_hash": "sha256:263de19edd0e83f95da9900acc18d3b6401ee7e1296c8ddab90942546a62e21c",
@@ -7617,6 +9051,11 @@
         "dependencies": [],
         "directory": "packages/pkg-a",
         "ecosystem": "npm",
+        "entries": [
+          "./src/index.ts",
+          "./src/internal/*.ts",
+          "./src/sub.ts"
+        ],
         "name": "@probe/a"
       },
       "content_hash": "sha256:591cc31c3fc3f11f9fbe9e8e13352a2f4af50d265f771379ee204449fb6b0d69",
@@ -7639,6 +9078,10 @@
         "dependencies": [],
         "directory": "packages/pkg-b",
         "ecosystem": "npm",
+        "entries": [
+          "./dist/index.d.ts"
+        ],
+        "main": "./dist/index.js",
         "name": "@probe/b"
       },
       "content_hash": "sha256:8cfc4fd1e33535e353a1db40eb91d542e1364554974f1195651a24a6dafe5289",
@@ -7661,6 +9104,7 @@
         "dependencies": [],
         "directory": "packages/pkg-c",
         "ecosystem": "npm",
+        "main": "./lib/main.js",
         "name": "@probe/c"
       },
       "content_hash": "sha256:142ce1eb72d524eb5ed526bc891411d8d3e5094f0697be8dae24f32d959e081d",
@@ -7683,6 +9127,10 @@
         "dependencies": [],
         "directory": "packages/pkg-d",
         "ecosystem": "npm",
+        "entries": [
+          "./dist/index.d.ts"
+        ],
+        "main": "./dist/index.js",
         "name": "@probe/d"
       },
       "content_hash": "sha256:2365630e6bae411d8c7bf8d53be8f772d8a1b200f468b247b45ae44f9bb631b7",
@@ -7705,6 +9153,7 @@
         "dependencies": [],
         "directory": "packages/pkg-e",
         "ecosystem": "npm",
+        "main": "./dist/index.js",
         "name": "@probe/e"
       },
       "content_hash": "sha256:0ef8de5e2fca561d681f8c353aef155ffcd7ed71854c26e9e0184cd97bce0898",
@@ -7727,6 +9176,7 @@
         "dependencies": [],
         "directory": "packages/pkg-t",
         "ecosystem": "npm",
+        "main": "index.js",
         "name": "@probe/t"
       },
       "content_hash": "sha256:54e6646b29e59c617866bf605156263c919990e3a887079b46683c1988137aa1",
@@ -7749,6 +9199,7 @@
         "dependencies": [],
         "directory": "packages/pkg-x",
         "ecosystem": "npm",
+        "main": "index.ts",
         "name": "@probe/dup"
       },
       "content_hash": "sha256:b166a4ab59de363a68ba8cce7def3c4006701f82c6a5ddc3ba222e9da971e180",
@@ -7771,6 +9222,7 @@
         "dependencies": [],
         "directory": "packages/pkg-y",
         "ecosystem": "npm",
+        "main": "index.ts",
         "name": "@probe/dup"
       },
       "content_hash": "sha256:b166a4ab59de363a68ba8cce7def3c4006701f82c6a5ddc3ba222e9da971e180",
@@ -7878,6 +9330,120 @@
         "end_line": 1,
         "start_column": 0,
         "start_line": 1
+      },
+      "type": "node"
+    },
+    {
+      "attributes": {
+        "exported": true
+      },
+      "content_hash": "sha256:82ab8e7d63d22bd7deab1e5752ac479177a6d297c434f8d359905c9a067edef2",
+      "file": "src/recovered/type-forms.ts",
+      "identity": "type_alias:src/recovered/type-forms.ts#Escaped",
+      "kind": "type_alias",
+      "level": 4,
+      "name": "Escaped",
+      "qualified_name": "Escaped",
+      "span": {
+        "end_column": 47,
+        "end_line": 18,
+        "start_column": 0,
+        "start_line": 18
+      },
+      "type": "node"
+    },
+    {
+      "attributes": {
+        "exported": true
+      },
+      "content_hash": "sha256:c89e841570ddbd7e8c4a9bfbc68ef23e5421532a4715382d4cdb9ae80410ffd8",
+      "file": "src/recovered/type-forms.ts",
+      "identity": "type_alias:src/recovered/type-forms.ts#Guess",
+      "kind": "type_alias",
+      "level": 4,
+      "name": "Guess",
+      "qualified_name": "Guess",
+      "span": {
+        "end_column": 38,
+        "end_line": 12,
+        "start_column": 0,
+        "start_line": 12
+      },
+      "type": "node"
+    },
+    {
+      "attributes": {
+        "exported": true
+      },
+      "content_hash": "sha256:c692947d96361041317003c78364762a50f85b4b993c0120216e802c38ff39da",
+      "file": "src/recovered/type-forms.ts",
+      "identity": "type_alias:src/recovered/type-forms.ts#Listener",
+      "kind": "type_alias",
+      "level": 4,
+      "name": "Listener",
+      "qualified_name": "Listener",
+      "span": {
+        "end_column": 40,
+        "end_line": 11,
+        "start_column": 0,
+        "start_line": 11
+      },
+      "type": "node"
+    },
+    {
+      "attributes": {
+        "exported": true
+      },
+      "content_hash": "sha256:641facadc76e9a38dac77beca343873a6d4d2d09cb3e2eb11b6b25084fa304a9",
+      "file": "src/recovered/type-forms.ts",
+      "identity": "type_alias:src/recovered/type-forms.ts#Named",
+      "kind": "type_alias",
+      "level": 4,
+      "name": "Named",
+      "qualified_name": "Named",
+      "span": {
+        "end_column": 58,
+        "end_line": 7,
+        "start_column": 0,
+        "start_line": 7
+      },
+      "type": "node"
+    },
+    {
+      "attributes": {
+        "exported": true
+      },
+      "content_hash": "sha256:ac09a7d9810cb7182c4b73db09d356984d2173e8e6b51a3e4c23495edca4a58d",
+      "file": "src/recovered/type-forms.ts",
+      "identity": "type_alias:src/recovered/type-forms.ts#Plain",
+      "kind": "type_alias",
+      "level": 4,
+      "name": "Plain",
+      "qualified_name": "Plain",
+      "span": {
+        "end_column": 29,
+        "end_line": 10,
+        "start_column": 0,
+        "start_line": 10
+      },
+      "type": "node"
+    },
+    {
+      "attributes": {
+        "exported": true
+      },
+      "content_hash": "sha256:dac19fa34bcaca85c4a89a44cb01ea3a4241c8d543baf9454902c36c63d9ab52",
+      "file": "src/recovered/type-forms.ts",
+      "identity": "type_alias:src/recovered/type-forms.ts#Rows",
+      "kind": "type_alias",
+      "level": 4,
+      "name": "Rows",
+      "qualified_name": "Rows",
+      "span": {
+        "end_column": 53,
+        "end_line": 6,
+        "start_column": 0,
+        "start_line": 6
       },
       "type": "node"
     },

@@ -993,6 +993,8 @@ func TestTryItSuggestions(t *testing.T) {
 		f := serveTryFixture(t, root, s, "")
 		var out suggestionsDoc
 		decodeStrict(t, f.do(http.MethodGet, tryItSuggestionsPath, nil), http.StatusOK, &out)
+		// The links hold the folder of the test: TestListedPlacesHaveLinks checks them.
+		out.IDE, out.PlaceLinks = nil, nil
 		golden.Check(t, filepath.Join("testdata", "tryit-suggestions.golden.json"), out)
 		rows := map[string]bool{}
 		for _, sg := range out.Suggestions {
@@ -1007,6 +1009,22 @@ func TestTryItSuggestions(t *testing.T) {
 			}
 		}
 	})
+}
+
+// TestTryItListeners checks row TI-62: the ports the services listen on come
+// first with their place, and a framework's default only for a service whose
+// port is not known.
+func TestTryItListeners(t *testing.T) {
+	root := t.TempDir()
+	if err := os.CopyFS(root, os.DirFS("../../testdata/fixtures/tryit-listeners")); err != nil {
+		t.Fatal(err)
+	}
+	s := openTempStore(t)
+	indexRoot(t, root, s)
+	f := serveTryFixture(t, root, s, "")
+	var out suggestionsDoc
+	decodeStrict(t, f.do(http.MethodGet, tryItSuggestionsPath, nil), http.StatusOK, &out)
+	golden.Check(t, filepath.Join("testdata", "tryit-listeners.golden.json"), out.Suggestions)
 }
 
 // TestTryItProject checks rows TI-22 and TI-35: in project mode a member's

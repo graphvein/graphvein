@@ -1,0 +1,14 @@
+ipcMain given to a package.
+-- main.js --
+const { ipcMain } = require("electron");
+const { wrap } = require("typed-ipc-package");
+const ipc = wrap(ipcMain);
+ipc.handle("x", () => 1);
+-- preload.js --
+const { ipcRenderer } = require("electron");
+exports.call1 = () => ipcRenderer.invoke("x");
+exports.call2 = () => ipcRenderer.invoke("y");
+-- typed-ipc-package/package.json --
+{ "name": "typed-ipc-package", "main": "index.js" }
+-- typed-ipc-package/index.js --
+exports.wrap = (main) => ({ handle: (channel, run) => main.handle(channel, run) });

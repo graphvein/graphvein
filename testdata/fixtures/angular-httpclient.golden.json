@@ -30,71 +30,78 @@
     },
     {
       "code": "unresolved_calls",
+      "file": "backend.ts",
+      "message": "25 calls could not be resolved without a type checker (external=3, unknown=22)",
+      "severity": "info",
+      "type": "diagnostic"
+    },
+    {
+      "code": "unresolved_calls",
       "file": "classic-di/app.ts",
-      "message": "3 calls could not be resolved without a type checker (external=0, unknown=3)",
-      "severity": "info",
-      "type": "diagnostic"
-    },
-    {
-      "code": "unresolved_calls",
-      "file": "classic/app.ts",
-      "message": "3 calls could not be resolved without a type checker (external=0, unknown=3)",
-      "severity": "info",
-      "type": "diagnostic"
-    },
-    {
-      "code": "unresolved_calls",
-      "file": "conditional/app.ts",
-      "message": "3 calls could not be resolved without a type checker (external=0, unknown=3)",
-      "severity": "info",
-      "type": "diagnostic"
-    },
-    {
-      "code": "unresolved_calls",
-      "file": "double/app.ts",
-      "message": "5 calls could not be resolved without a type checker (external=0, unknown=5)",
-      "severity": "info",
-      "type": "diagnostic"
-    },
-    {
-      "code": "unresolved_calls",
-      "file": "functional/app.ts",
-      "message": "27 calls could not be resolved without a type checker (external=1, unknown=26)",
-      "severity": "info",
-      "type": "diagnostic"
-    },
-    {
-      "code": "unresolved_calls",
-      "file": "functional/barrel-local.ts",
       "message": "5 calls could not be resolved without a type checker (external=2, unknown=3)",
       "severity": "info",
       "type": "diagnostic"
     },
     {
       "code": "unresolved_calls",
+      "file": "classic/app.ts",
+      "message": "4 calls could not be resolved without a type checker (external=1, unknown=3)",
+      "severity": "info",
+      "type": "diagnostic"
+    },
+    {
+      "code": "unresolved_calls",
+      "file": "conditional/app.ts",
+      "message": "5 calls could not be resolved without a type checker (external=2, unknown=3)",
+      "severity": "info",
+      "type": "diagnostic"
+    },
+    {
+      "code": "unresolved_calls",
+      "file": "double/app.ts",
+      "message": "7 calls could not be resolved without a type checker (external=2, unknown=5)",
+      "severity": "info",
+      "type": "diagnostic"
+    },
+    {
+      "code": "unresolved_calls",
+      "file": "functional/app.ts",
+      "message": "36 calls could not be resolved without a type checker (external=10, unknown=26)",
+      "severity": "info",
+      "type": "diagnostic"
+    },
+    {
+      "code": "unresolved_calls",
+      "file": "functional/barrel-local.ts",
+      "message": "6 calls could not be resolved without a type checker (external=3, unknown=3)",
+      "severity": "info",
+      "type": "diagnostic"
+    },
+    {
+      "code": "unresolved_calls",
       "file": "ignored/app.spec.ts",
-      "message": "2 calls could not be resolved without a type checker (external=0, unknown=2)",
+      "message": "4 calls could not be resolved without a type checker (external=2, unknown=2)",
       "severity": "info",
       "type": "diagnostic"
     },
     {
       "code": "unresolved_calls",
       "file": "ignored/app.ts",
-      "message": "3 calls could not be resolved without a type checker (external=0, unknown=3)",
+      "message": "4 calls could not be resolved without a type checker (external=1, unknown=3)",
       "severity": "info",
       "type": "diagnostic"
     },
     {
       "code": "unresolved_calls",
       "file": "loose/app.ts",
-      "message": "3 calls could not be resolved without a type checker (external=0, unknown=3)",
+      "message": "5 calls could not be resolved without a type checker (external=2, unknown=3)",
       "severity": "info",
       "type": "diagnostic"
     },
     {
       "code": "unresolved_calls",
       "file": "overridden/app.ts",
-      "message": "2 calls could not be resolved without a type checker (external=0, unknown=2)",
+      "message": "4 calls could not be resolved without a type checker (external=2, unknown=2)",
       "severity": "info",
       "type": "diagnostic"
     },
@@ -102,6 +109,13 @@
       "code": "unresolved_calls",
       "file": "shadow/app.ts",
       "message": "1 calls could not be resolved without a type checker (external=0, unknown=1)",
+      "severity": "info",
+      "type": "diagnostic"
+    },
+    {
+      "code": "unresolved_calls",
+      "file": "transports.ts",
+      "message": "9 calls could not be resolved without a type checker (external=9, unknown=0)",
       "severity": "info",
       "type": "diagnostic"
     }
@@ -6582,10 +6596,349 @@
     },
     {
       "attributes": {
+        "handed_over": [
+          {
+            "column": 34,
+            "line": 6,
+            "to": "app.get"
+          },
+          {
+            "column": 38,
+            "line": 7,
+            "to": "app.get"
+          },
+          {
+            "column": 37,
+            "line": 8,
+            "to": "app.delete"
+          },
+          {
+            "column": 35,
+            "line": 9,
+            "to": "app.head"
+          },
+          {
+            "column": 38,
+            "line": 10,
+            "to": "app.options"
+          },
+          {
+            "column": 35,
+            "line": 11,
+            "to": "app.post"
+          },
+          {
+            "column": 34,
+            "line": 12,
+            "to": "app.put"
+          },
+          {
+            "column": 36,
+            "line": 13,
+            "to": "app.patch"
+          },
+          {
+            "column": 23,
+            "line": 14,
+            "to": "app.get"
+          },
+          {
+            "column": 29,
+            "line": 14,
+            "to": "app.get"
+          },
+          {
+            "column": 23,
+            "line": 15,
+            "to": "app.get"
+          },
+          {
+            "column": 29,
+            "line": 15,
+            "to": "app.get"
+          },
+          {
+            "column": 27,
+            "line": 16,
+            "to": "app.get"
+          },
+          {
+            "column": 27,
+            "line": 17,
+            "to": "app.get"
+          },
+          {
+            "column": 29,
+            "line": 18,
+            "to": "app.get"
+          },
+          {
+            "column": 29,
+            "line": 19,
+            "to": "app.get"
+          },
+          {
+            "column": 35,
+            "line": 19,
+            "to": "app.get"
+          },
+          {
+            "column": 26,
+            "line": 24,
+            "to": "one.get"
+          },
+          {
+            "column": 26,
+            "line": 25,
+            "to": "two.get"
+          },
+          {
+            "column": 26,
+            "line": 26,
+            "to": "app.all"
+          },
+          {
+            "column": 26,
+            "line": 27,
+            "to": "app.all"
+          },
+          {
+            "column": 25,
+            "line": 28,
+            "to": "app.get"
+          },
+          {
+            "column": 25,
+            "line": 29,
+            "to": "app.all"
+          }
+        ],
         "precision": "precise",
-        "unresolved_calls_external": 0,
-        "unresolved_calls_unknown": 0,
-        "unresolved_unknown_call_sites": []
+        "unresolved_calls_external": 3,
+        "unresolved_calls_not_linked": 14,
+        "unresolved_calls_unknown": 22,
+        "unresolved_unknown_call_sites": [
+          {
+            "caller": null,
+            "name": "get",
+            "span": {
+              "end_column": 42,
+              "end_line": 6,
+              "start_column": 0,
+              "start_line": 6
+            }
+          },
+          {
+            "caller": null,
+            "name": "get",
+            "span": {
+              "end_column": 46,
+              "end_line": 7,
+              "start_column": 0,
+              "start_line": 7
+            }
+          },
+          {
+            "caller": null,
+            "name": "delete",
+            "span": {
+              "end_column": 45,
+              "end_line": 8,
+              "start_column": 0,
+              "start_line": 8
+            }
+          },
+          {
+            "caller": null,
+            "name": "head",
+            "span": {
+              "end_column": 43,
+              "end_line": 9,
+              "start_column": 0,
+              "start_line": 9
+            }
+          },
+          {
+            "caller": null,
+            "name": "options",
+            "span": {
+              "end_column": 46,
+              "end_line": 10,
+              "start_column": 0,
+              "start_line": 10
+            }
+          },
+          {
+            "caller": null,
+            "name": "post",
+            "span": {
+              "end_column": 43,
+              "end_line": 11,
+              "start_column": 0,
+              "start_line": 11
+            }
+          },
+          {
+            "caller": null,
+            "name": "put",
+            "span": {
+              "end_column": 42,
+              "end_line": 12,
+              "start_column": 0,
+              "start_line": 12
+            }
+          },
+          {
+            "caller": null,
+            "name": "patch",
+            "span": {
+              "end_column": 44,
+              "end_line": 13,
+              "start_column": 0,
+              "start_line": 13
+            }
+          },
+          {
+            "caller": null,
+            "name": "get",
+            "span": {
+              "end_column": 37,
+              "end_line": 14,
+              "start_column": 0,
+              "start_line": 14
+            }
+          },
+          {
+            "caller": null,
+            "name": "get",
+            "span": {
+              "end_column": 37,
+              "end_line": 15,
+              "start_column": 0,
+              "start_line": 15
+            }
+          },
+          {
+            "caller": null,
+            "name": "get",
+            "span": {
+              "end_column": 35,
+              "end_line": 16,
+              "start_column": 0,
+              "start_line": 16
+            }
+          },
+          {
+            "caller": null,
+            "name": "get",
+            "span": {
+              "end_column": 33,
+              "end_line": 17,
+              "start_column": 0,
+              "start_line": 17
+            }
+          },
+          {
+            "caller": null,
+            "name": "get",
+            "span": {
+              "end_column": 37,
+              "end_line": 18,
+              "start_column": 0,
+              "start_line": 18
+            }
+          },
+          {
+            "caller": null,
+            "name": "get",
+            "span": {
+              "end_column": 43,
+              "end_line": 19,
+              "start_column": 0,
+              "start_line": 19
+            }
+          },
+          {
+            "caller": null,
+            "name": "use",
+            "span": {
+              "end_column": 12,
+              "end_line": 22,
+              "start_column": 0,
+              "start_line": 22
+            }
+          },
+          {
+            "caller": null,
+            "name": "use",
+            "span": {
+              "end_column": 12,
+              "end_line": 23,
+              "start_column": 0,
+              "start_line": 23
+            }
+          },
+          {
+            "caller": null,
+            "name": "get",
+            "span": {
+              "end_column": 34,
+              "end_line": 24,
+              "start_column": 0,
+              "start_line": 24
+            }
+          },
+          {
+            "caller": null,
+            "name": "get",
+            "span": {
+              "end_column": 34,
+              "end_line": 25,
+              "start_column": 0,
+              "start_line": 25
+            }
+          },
+          {
+            "caller": null,
+            "name": "all",
+            "span": {
+              "end_column": 34,
+              "end_line": 26,
+              "start_column": 0,
+              "start_line": 26
+            }
+          },
+          {
+            "caller": null,
+            "name": "all",
+            "span": {
+              "end_column": 34,
+              "end_line": 27,
+              "start_column": 0,
+              "start_line": 27
+            }
+          },
+          {
+            "caller": null,
+            "name": "get",
+            "span": {
+              "end_column": 33,
+              "end_line": 28,
+              "start_column": 0,
+              "start_line": 28
+            }
+          },
+          {
+            "caller": null,
+            "name": "all",
+            "span": {
+              "end_column": 33,
+              "end_line": 29,
+              "start_column": 0,
+              "start_line": 29
+            }
+          }
+        ]
       },
       "content_hash": "sha256:d75409bdb89e0c6d57b290b78eec74fd92fb7df475b2e636bf1562d9776fee82",
       "file": "backend.ts",
@@ -6605,7 +6958,8 @@
     {
       "attributes": {
         "precision": "precise",
-        "unresolved_calls_external": 0,
+        "unresolved_calls_external": 2,
+        "unresolved_calls_not_linked": 1,
         "unresolved_calls_unknown": 3,
         "unresolved_unknown_call_sites": [
           {
@@ -6658,7 +7012,8 @@
     {
       "attributes": {
         "precision": "precise",
-        "unresolved_calls_external": 0,
+        "unresolved_calls_external": 1,
+        "unresolved_calls_not_linked": 1,
         "unresolved_calls_unknown": 3,
         "unresolved_unknown_call_sites": [
           {
@@ -6710,8 +7065,16 @@
     },
     {
       "attributes": {
+        "handed_over": [
+          {
+            "column": 51,
+            "line": 3,
+            "to": "withInterceptors"
+          }
+        ],
         "precision": "precise",
-        "unresolved_calls_external": 0,
+        "unresolved_calls_external": 2,
+        "unresolved_calls_not_linked": 1,
         "unresolved_calls_unknown": 3,
         "unresolved_unknown_call_sites": [
           {
@@ -6763,8 +7126,21 @@
     },
     {
       "attributes": {
+        "handed_over": [
+          {
+            "column": 36,
+            "line": 4,
+            "to": "withInterceptors"
+          },
+          {
+            "column": 41,
+            "line": 4,
+            "to": "withInterceptors"
+          }
+        ],
         "precision": "precise",
-        "unresolved_calls_external": 0,
+        "unresolved_calls_external": 2,
+        "unresolved_calls_not_linked": 1,
         "unresolved_calls_unknown": 5,
         "unresolved_unknown_call_sites": [
           {
@@ -6836,8 +7212,21 @@
     },
     {
       "attributes": {
+        "handed_over": [
+          {
+            "column": 71,
+            "line": 8,
+            "to": "withInterceptors"
+          },
+          {
+            "column": 80,
+            "line": 8,
+            "to": "withInterceptors"
+          }
+        ],
         "precision": "precise",
-        "unresolved_calls_external": 1,
+        "unresolved_calls_external": 10,
+        "unresolved_calls_not_linked": 11,
         "unresolved_calls_unknown": 26,
         "unresolved_unknown_call_sites": [
           {
@@ -7120,7 +7509,8 @@
     {
       "attributes": {
         "precision": "precise",
-        "unresolved_calls_external": 2,
+        "unresolved_calls_external": 3,
+        "unresolved_calls_not_linked": 3,
         "unresolved_calls_unknown": 3,
         "unresolved_unknown_call_sites": [
           {
@@ -7238,8 +7628,15 @@
     },
     {
       "attributes": {
+        "handed_over": [
+          {
+            "column": 36,
+            "line": 3,
+            "to": "withInterceptors"
+          }
+        ],
         "precision": "precise",
-        "unresolved_calls_external": 0,
+        "unresolved_calls_external": 2,
         "unresolved_calls_unknown": 2,
         "unresolved_unknown_call_sites": [
           {
@@ -7282,7 +7679,8 @@
     {
       "attributes": {
         "precision": "precise",
-        "unresolved_calls_external": 0,
+        "unresolved_calls_external": 1,
+        "unresolved_calls_not_linked": 1,
         "unresolved_calls_unknown": 3,
         "unresolved_unknown_call_sites": [
           {
@@ -7334,8 +7732,16 @@
     },
     {
       "attributes": {
+        "handed_over": [
+          {
+            "column": 36,
+            "line": 3,
+            "to": "withInterceptors"
+          }
+        ],
         "precision": "precise",
-        "unresolved_calls_external": 0,
+        "unresolved_calls_external": 2,
+        "unresolved_calls_not_linked": 1,
         "unresolved_calls_unknown": 3,
         "unresolved_unknown_call_sites": [
           {
@@ -7388,7 +7794,8 @@
     {
       "attributes": {
         "precision": "precise",
-        "unresolved_calls_external": 0,
+        "unresolved_calls_external": 2,
+        "unresolved_calls_not_linked": 2,
         "unresolved_calls_unknown": 2,
         "unresolved_unknown_call_sites": [
           {
@@ -7476,6 +7883,7 @@
       "attributes": {
         "precision": "precise",
         "unresolved_calls_external": 0,
+        "unresolved_calls_not_linked": 1,
         "unresolved_calls_unknown": 1,
         "unresolved_unknown_call_sites": [
           {
@@ -7530,7 +7938,7 @@
     {
       "attributes": {
         "precision": "precise",
-        "unresolved_calls_external": 0,
+        "unresolved_calls_external": 9,
         "unresolved_calls_unknown": 0,
         "unresolved_unknown_call_sites": []
       },
@@ -8400,8 +8808,9 @@
         "login_check": {
           "reasons": [
             {
-              "cause": "function",
+              "cause": "status",
               "file": "backend.ts",
+              "function": "function:backend.ts#handler",
               "line": 28,
               "name": "handler",
               "place": "router"
@@ -8410,7 +8819,10 @@
           "state": "not_known",
           "steps": [
             {
+              "defined_file": "backend.ts",
+              "defined_line": 3,
               "file": "backend.ts",
+              "function": "function:backend.ts#handler",
               "line": 28,
               "name": "handler",
               "place": "router"
@@ -8636,8 +9048,9 @@
         "login_check": {
           "reasons": [
             {
-              "cause": "function",
+              "cause": "status",
               "file": "backend.ts",
+              "function": "function:backend.ts#handler",
               "line": 26,
               "name": "handler",
               "place": "router"
@@ -8646,7 +9059,10 @@
           "state": "not_known",
           "steps": [
             {
+              "defined_file": "backend.ts",
+              "defined_line": 3,
               "file": "backend.ts",
+              "function": "function:backend.ts#handler",
               "line": 26,
               "name": "handler",
               "place": "router"
@@ -9277,8 +9693,9 @@
         "login_check": {
           "reasons": [
             {
-              "cause": "function",
+              "cause": "status",
               "file": "backend.ts",
+              "function": "function:backend.ts#handler",
               "line": 16,
               "name": "handler",
               "place": "router"
@@ -9290,7 +9707,10 @@
           "state": "not_known",
           "steps": [
             {
+              "defined_file": "backend.ts",
+              "defined_line": 3,
               "file": "backend.ts",
+              "function": "function:backend.ts#handler",
               "line": 16,
               "name": "handler",
               "place": "router"
@@ -9508,15 +9928,17 @@
         "login_check": {
           "reasons": [
             {
-              "cause": "function",
+              "cause": "status",
               "file": "backend.ts",
+              "function": "function:backend.ts#handler",
               "line": 18,
               "name": "handler",
               "place": "router"
             },
             {
-              "cause": "function",
+              "cause": "status",
               "file": "backend.ts",
+              "function": "function:backend.ts#auth",
               "line": 19,
               "name": "auth",
               "place": "route"
@@ -9525,13 +9947,19 @@
           "state": "not_known",
           "steps": [
             {
+              "defined_file": "backend.ts",
+              "defined_line": 3,
               "file": "backend.ts",
+              "function": "function:backend.ts#handler",
               "line": 18,
               "name": "handler",
               "place": "router"
             },
             {
+              "defined_file": "backend.ts",
+              "defined_line": 5,
               "file": "backend.ts",
+              "function": "function:backend.ts#auth",
               "line": 19,
               "name": "auth",
               "place": "route"
@@ -9751,8 +10179,9 @@
         "login_check": {
           "reasons": [
             {
-              "cause": "function",
+              "cause": "status",
               "file": "backend.ts",
+              "function": "function:backend.ts#handler",
               "line": 24,
               "name": "handler",
               "place": "router"
@@ -9761,7 +10190,10 @@
           "state": "not_known",
           "steps": [
             {
+              "defined_file": "backend.ts",
+              "defined_line": 3,
               "file": "backend.ts",
+              "function": "function:backend.ts#handler",
               "line": 24,
               "name": "handler",
               "place": "router"
@@ -9884,8 +10316,9 @@
         "login_check": {
           "reasons": [
             {
-              "cause": "function",
+              "cause": "status",
               "file": "backend.ts",
+              "function": "function:backend.ts#auth",
               "line": 14,
               "name": "auth",
               "place": "route"
@@ -9894,7 +10327,10 @@
           "state": "not_known",
           "steps": [
             {
+              "defined_file": "backend.ts",
+              "defined_line": 5,
               "file": "backend.ts",
+              "function": "function:backend.ts#auth",
               "line": 14,
               "name": "auth",
               "place": "route"
@@ -10006,22 +10442,25 @@
         "login_check": {
           "reasons": [
             {
-              "cause": "function",
+              "cause": "status",
               "file": "backend.ts",
+              "function": "function:backend.ts#auth",
               "line": 14,
               "name": "auth",
               "place": "router"
             },
             {
-              "cause": "function",
+              "cause": "status",
               "file": "backend.ts",
+              "function": "function:backend.ts#handler",
               "line": 14,
               "name": "handler",
               "place": "router"
             },
             {
-              "cause": "function",
+              "cause": "status",
               "file": "backend.ts",
+              "function": "function:backend.ts#auth",
               "line": 15,
               "name": "auth",
               "place": "route"
@@ -10030,19 +10469,28 @@
           "state": "not_known",
           "steps": [
             {
+              "defined_file": "backend.ts",
+              "defined_line": 5,
               "file": "backend.ts",
+              "function": "function:backend.ts#auth",
               "line": 14,
               "name": "auth",
               "place": "router"
             },
             {
+              "defined_file": "backend.ts",
+              "defined_line": 3,
               "file": "backend.ts",
+              "function": "function:backend.ts#handler",
               "line": 14,
               "name": "handler",
               "place": "router"
             },
             {
+              "defined_file": "backend.ts",
+              "defined_line": 5,
               "file": "backend.ts",
+              "function": "function:backend.ts#auth",
               "line": 15,
               "name": "auth",
               "place": "route"
@@ -10163,8 +10611,9 @@
         "login_check": {
           "reasons": [
             {
-              "cause": "function",
+              "cause": "status",
               "file": "backend.ts",
+              "function": "function:backend.ts#handler",
               "line": 6,
               "name": "handler",
               "place": "router"
@@ -10173,7 +10622,10 @@
           "state": "not_known",
           "steps": [
             {
+              "defined_file": "backend.ts",
+              "defined_line": 3,
               "file": "backend.ts",
+              "function": "function:backend.ts#handler",
               "line": 6,
               "name": "handler",
               "place": "router"

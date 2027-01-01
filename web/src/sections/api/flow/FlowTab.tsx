@@ -62,6 +62,7 @@ import {
 import { Legend } from "@/sections/api/flow/Legend";
 import { CAP_STEP, CARD_MIN_CAP, cardCap, cardSize, CHAIN_PAD, nameEnd } from "@/sections/api/flow/measure";
 import { TIER_LABEL, type FilterTier, type Tier } from "@/sections/api/flow/tiers";
+import { formatCount } from "@/lib/count";
 
 /** The part of the layout client the tab uses; tests pass their own. */
 export interface LayoutRunner {
@@ -210,7 +211,7 @@ function tierMix(callerTiers: Map<Tier, number>): string {
   const parts: string[] = [];
   for (const t of ["fact", "exact", "suffix", "other"] as const) {
     const n = callerTiers.get(t) ?? 0;
-    if (n > 0) parts.push(`${String(n)} ${TIER_LABEL[t].toLowerCase()}`);
+    if (n > 0) parts.push(`${formatCount(n)} ${TIER_LABEL[t].toLowerCase()}`);
   }
   return parts.join(", ");
 }
@@ -219,7 +220,7 @@ function tierMix(callerTiers: Map<Tier, number>): string {
 function Summary({ flow, graph, options, back }: { flow: FlowResponse; graph: FlowGraph; options: GraphOptions; back: string | null }) {
   const c = flow.counts;
   const mix = tierMix(graph.callerTiers);
-  const noun = endpointNoun(flow.transport, 1);
+  const noun = endpointNoun(flow.transport, 1, [flow.endpoint.attributes.framework === "electron" ? "electron" : null]);
   return (
     <div className="flex flex-wrap items-center gap-x-3.5 gap-y-1 border-b px-5 py-[7px] text-[12.5px] text-muted-foreground" data-testid="flow-summary" data-callers={c.callers} data-near-misses={c.near_misses}>
       {back !== null && (
@@ -237,7 +238,7 @@ function Summary({ flow, graph, options, back }: { flow: FlowResponse; graph: Fl
         <b className="font-medium text-foreground">
           {c.near_misses} {c.near_misses === 1 ? "near miss" : "near misses"}
         </b>
-        {c.near_misses_incomplete > 0 && ` (${String(c.near_misses_incomplete)} more could not be listed)`}
+        {c.near_misses_incomplete > 0 && ` (${formatCount(c.near_misses_incomplete)} more could not be listed)`}
         {!options.nearMisses && c.near_misses > 0 && " (hidden)"}
       </span>
       {options.hops === 2 && graph.upstreamHop2 > 0 && (
@@ -519,7 +520,7 @@ function Canvas(props: CanvasProps) {
     ? { text: "Endpoint + callers", title: "Back to the call sites, the endpoint and the handler (0)", go: fit }
     : {
         text: `${PILL_NAME[leftmost] ?? "More"} (${String(beyond.left.filter((c) => c.node.column === leftmost).length)})`,
-        title: `Pan left: ${String(beyond.left.length)} ${beyond.left.length === 1 ? "card lies" : "cards lie"} left of the view`,
+        title: `Pan left: ${formatCount(beyond.left.length)} ${beyond.left.length === 1 ? "card lies" : "cards lie"} left of the view`,
         go: () => {
           panTo(24 - columnX(() => true) * vp.zoom);
         },
@@ -535,14 +536,14 @@ function Canvas(props: CanvasProps) {
     : !atHandler && Number.isFinite(handlerX)
       ? {
           text: "Handler + downstream",
-          title: `Pan right: ${String(beyond.right.length)} ${beyond.right.length === 1 ? "card lies" : "cards lie"} right of the view`,
+          title: `Pan right: ${formatCount(beyond.right.length)} ${beyond.right.length === 1 ? "card lies" : "cards lie"} right of the view`,
           go: () => {
             panTo(24 - handlerX * vp.zoom);
           },
         }
       : {
           text: `Downstream (${String(beyond.right.length)})`,
-          title: `Pan right: ${String(beyond.right.length)} ${beyond.right.length === 1 ? "card lies" : "cards lie"} right of the view`,
+          title: `Pan right: ${formatCount(beyond.right.length)} ${beyond.right.length === 1 ? "card lies" : "cards lie"} right of the view`,
           go: () => {
             const end = Math.max(...placed.map((c) => c.box.x + c.box.width));
             panTo(size.width - 24 - end * vp.zoom);
@@ -936,7 +937,7 @@ function FlowTabBody(props: FlowTabProps) {
           <FlowSkeleton label="Laying out the graph" />
         )}
       </div>
-      <Legend transport={props.flow.transport} precision={props.flow.precision} callersPrecision={props.flow.callers_precision} codeCallsPrecision={props.flow.code_calls_precision} counts={graph.tierCounts} declared={graph.edges.filter((e) => e.declared === true).length} tiers={options.tiers} onToggle={toggle} onGap={props.onGap} />
+      <Legend transport={props.flow.transport} frameworks={[props.flow.endpoint.attributes.framework === "electron" ? "electron" : null]} precision={props.flow.precision} callersPrecision={props.flow.callers_precision} codeCallsPrecision={props.flow.code_calls_precision} counts={graph.tierCounts} declared={graph.edges.filter((e) => e.declared === true).length} tiers={options.tiers} onToggle={toggle} onGap={props.onGap} />
     </div>
   );
 }
@@ -965,7 +966,7 @@ function ProjectStrip({ project, onCallers }: { project: ProjectEndpoint | null;
   return (
     <div className="flex flex-wrap items-center gap-x-2 gap-y-1 border-b border-dashed border-brand/40 bg-brand-soft/40 px-5 py-[6px] text-[12.5px]" data-testid="flow-project">
       <b className="font-medium">
-        {project.callers.length} {project.callers.length === 1 ? "call" : "calls"} from other repositories
+        {formatCount(project.callers.length)} {project.callers.length === 1 ? "call" : "calls"} from other repositories
       </b>
       {[...byRepo.entries()].map(([repo, n]) => (
         <span key={repo} className="inline-flex items-center gap-1">

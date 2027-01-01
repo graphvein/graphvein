@@ -5,12 +5,14 @@
 // colour, icon and word the Help panel's rows and filters draw. One source: a list and this page cannot name
 // an icon differently.
 
+import type { LucideIcon } from "lucide-react";
 import type { ReactNode } from "react";
 
 import { ENTRY_CALLERS_TEXT } from "@/sections/api/entryParts";
 import { ABSENT_GLYPH, MARKER_ORDER, MARKERS, NOT_STATED, type MarkerDef } from "@/lib/markers";
 import { cn } from "@/lib/utils";
 import { CHANGE_GLYPHS } from "@/sections/changes/chips";
+import { MARK, ROLE_ICON } from "@/sections/architecture/layers/icons";
 import type { Block } from "@/sections/help/markdown";
 
 /** ICONS_SLUG is the section's anchor (#/help?at=icons). */
@@ -39,6 +41,16 @@ export function markerHelpRows(): MarkerHelpRow[] {
   rows.push({ key: "absent", glyph: <span className="font-mono">{ABSENT_GLYPH}</span>, plain: "none: the source states no value", term: "none", full: "A value the source states as none (a column without a default). Never drawn like an unknown value.", lists: "Schema columns" });
   for (const g of CHANGE_GLYPHS) rows.push({ key: `change:${g.change}`, glyph: <span className="font-mono font-bold">{g.sign}</span>, plain: g.word, term: g.change, full: `${g.word}: the item's change between the two indexes compared (diff colours; the word is in the tooltip).`, lists: "Changes" });
   return rows;
+}
+
+/** mapHelpRows are the icons of the architecture map: the roles, then the
+ * markers, each from the table the map draws. */
+export function mapHelpRows(): { key: string; Icon: LucideIcon; words: string; turned: boolean }[] {
+  const role = (id: string) => (id === "cli" ? "CLI" : id === "unknown" ? "Role not known" : id === "repository" ? "Other repository" : id.charAt(0).toUpperCase() + id.slice(1).replace(/_/g, " "));
+  return [
+    ...Object.entries(ROLE_ICON).map(([id, Icon]) => ({ key: `role:${id}`, Icon, words: role(id), turned: false })),
+    ...Object.entries(MARK).filter(([, m]) => m.words !== "Gateway").map(([id, m]) => ({ key: `mark:${id}`, Icon: m.Icon, words: m.words, turned: m.turned === true })),
+  ];
 }
 
 /** MarkerHelp is the section's text and table. */
@@ -76,6 +88,15 @@ export function MarkerHelp() {
           </tbody>
         </table>
       </div>
+      <p className="leading-relaxed">On the architecture map an icon says what a component is, and small icons below its counts say what it has:</p>
+      <ul className="flex flex-wrap gap-x-5 gap-y-1.5 text-[13.5px]" data-testid="help-map-icons">
+        {mapHelpRows().map((r) => (
+          <li key={r.key} className="inline-flex items-center gap-1.5">
+            <r.Icon aria-hidden="true" className={cn("size-4 text-muted-foreground", r.turned && "rotate-180")} />
+            {r.words}
+          </li>
+        ))}
+      </ul>
     </div>
   );
 }

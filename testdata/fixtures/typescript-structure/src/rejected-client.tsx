@@ -1,5 +1,5 @@
-// Row TS-F2: tree-sitter rejects this file (`typeof import`
-// as the only type argument of a call, form G3 of T020-TSG), so it claims no
+// Row TS-F2: tree-sitter rejects this file (a mapped type whose
+// key is named `type`), so it claims no
 // declaration, import or calls edge; the client-call family still reads it:
 // the fetch call's owner is the file node.
 import { helper } from "./lib/mixed";
@@ -7,4 +7,4 @@ export function load() {
   helper();
   return fetch("/api/rejected");
 }
-export async function View(io: any) { return io<typeof import("node:fs")>(); }
+export type View<T> = { [type in keyof T]: string };

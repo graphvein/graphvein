@@ -64,7 +64,7 @@ type Row struct {
 	Verification string
 }
 
-// Contract is the claim contract in the docs' order: 19 rows plus D.
+// Contract is the claim contract in the docs' order: 20 rows plus D.
 var Contract = []Row{
 	{ID: "CT-P1", Side: SideClaim, Tool: "sqlmodel", Assumptions: []string{"TA-V2"}, Forms: PythonSelectForms, Branch: "claimPythonSelect", Unit: "H-B4", Verification: VerificationOracle},
 	{ID: "CT-P2", Side: SideClaim, Tool: "sqlmodel", Assumptions: []string{"TA-V2"}, Forms: PythonWriteForms, Branch: "claimPythonWrite", Unit: "H-B4", Verification: VerificationOracle},
@@ -77,6 +77,7 @@ var Contract = []Row{
 	{ID: "CT-R1", Side: SideClaim, Tool: "prisma", Assumptions: []string{"TA-V2", "TA-V3a"}, Forms: PrismaDelegateForms, Branch: "claimPrismaDelegate", Unit: "H-B5", Verification: VerificationMapped},
 	{ID: "CT-R2", Side: SideClaim, Tool: "prisma", Assumptions: []string{"TA-V2", "TA-V3a"}, Forms: PrismaRelationForms, Branch: "claimPrismaRelations", Unit: "H-B5", Verification: VerificationMapped},
 	{ID: "CT-R3", Side: SideClaim, Tool: "sql", Assumptions: []string{"TA-V1", "TA-V3a", "TA-V4"}, Forms: PrismaRawForms, Branch: "claimPrismaRaw", Unit: "H-B5", Verification: VerificationOracle},
+	{ID: "CT-R4", Side: SideClaim, Tool: "prisma", Assumptions: []string{"TA-V2", "TA-V3a", "TA-V6"}, Forms: PrismaClientForms, Branch: "clientOfPackage", Unit: "T212", Verification: VerificationMapped},
 	{ID: "CT-Z1", Side: SideClaim, Tool: "drizzle", Assumptions: []string{"TA-V2", "TA-V3b"}, Forms: DrizzleSelectForms, Branch: "claimDrizzleSelect", Unit: "H-B6", Verification: VerificationOracle},
 	{ID: "CT-Z2", Side: SideClaim, Tool: "drizzle", Assumptions: []string{"TA-V2", "TA-V3b"}, Forms: DrizzleWriteForms, Branch: "claimDrizzleWrite", Unit: "H-B6", Verification: VerificationOracle},
 	{ID: "CT-Z3", Side: SideClaim, Tool: "drizzle", Assumptions: []string{"TA-V2", "TA-V3b"}, Forms: DrizzleQueryForms, Branch: "claimDrizzleQuery", Unit: "H-B6", Verification: VerificationMapped},
@@ -89,7 +90,7 @@ var Contract = []Row{
 }
 
 // Assumptions are the environment assumptions in the docs' order.
-var Assumptions = []string{"TA-V1", "TA-V2", "TA-V3a", "TA-V3b", "TA-V3c", "TA-V4", "TA-V5"}
+var Assumptions = []string{"TA-V1", "TA-V2", "TA-V3a", "TA-V3b", "TA-V3c", "TA-V4", "TA-V5", "TA-V6"}
 
 // PythonSelectForms are the CT-P1 entity and chain forms.
 var PythonSelectForms = []string{"model class", "M.c", "col(M.c)", "aliased(M)", "func(M.c)", ".label", ".select_from", ".join", ".outerjoin", ".join_from", "M.rel",
@@ -135,6 +136,10 @@ var PrismaRelationForms = []string{
 
 // PrismaRawForms are the CT-R3 methods and the fragment refusal.
 var PrismaRawForms = []string{"$queryRaw", "$executeRaw", "$queryRawUnsafe", "$executeRawUnsafe", "Prisma.sql"}
+
+// PrismaClientForms are the CT-R4 ways a client of another package gets to a
+// call.
+var PrismaClientForms = []string{"a name that is imported", "$transaction(async (tx)", "a parameter or an unpacked name", "ctx.prisma", "`tx` or `trx`", "a variable of the file"}
 
 // DrizzleSelectForms are the CT-Z1 builders, joins and table-position
 // refusals. CT-Z1 and CT-Z2 claims are oracle only for postgresql groups

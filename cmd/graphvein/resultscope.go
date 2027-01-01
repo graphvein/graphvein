@@ -6,6 +6,7 @@ import (
 
 	"github.com/graphvein/graphvein/internal/config"
 	"github.com/graphvein/graphvein/internal/contract"
+	"github.com/graphvein/graphvein/internal/extract/testcode"
 	"github.com/graphvein/graphvein/internal/server"
 	"github.com/graphvein/graphvein/internal/store"
 	"github.com/graphvein/graphvein/internal/testscope"
@@ -44,6 +45,10 @@ func (r *resultScopes) rules(repository string) (testscope.Rules, testscope.Rule
 		if cfg, err = config.Load(root); err != nil {
 			return testscope.Rules{}, testscope.Rules{}, fmt.Errorf("reading the scope rules of %s: %w", repository, err)
 		}
+	}
+	var err error
+	if cfg.Tests, err = testcode.WithStored(r.ctx, r.s, repository, cfg.Tests); err != nil {
+		return testscope.Rules{}, testscope.Rules{}, fmt.Errorf("reading the test code of %s: %w", repository, err)
 	}
 	r.tests[repository], r.docs[repository] = cfg.Tests, cfg.Docs
 	return cfg.Tests, cfg.Docs, nil

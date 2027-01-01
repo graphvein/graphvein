@@ -1,0 +1,11 @@
+[
+  "documents_route: api_operation:docs/openapi.yaml#GET%20%2Ft212s%2Finvoices -\u003e route:gateway/server.js#GET%20%2Ft212s%2Finvoices",
+  "documents_route: api_operation:docs/openapi.yaml#GET%20%2Ft212s%2Fusers -\u003e route:gateway/server.js#GET%20%2Ft212s%2Fusers",
+  "documents_route: api_operation:shop/api/openapi.yaml#GET%20%2Ft212s%2Forders -\u003e route:shop/server.js#GET%20%2Ft212s%2Forders",
+  "documents_route: api_operation:web/openapi.yaml#GET%20%2Ft212s%2Fusers -\u003e route:gateway/server.js#GET%20%2Ft212s%2Fusers",
+  "openapi_coverage: billing/api-spec/openapi.yaml: OpenAPI coverage: 1 operation; linked=0, ambiguous=0, unmatched=1, test_only=0, unresolved=0",
+  "openapi_coverage: docs/openapi.yaml: OpenAPI coverage: 2 operations; linked=2, ambiguous=0, unmatched=0, test_only=0, unresolved=0",
+  "openapi_coverage: shop/api/openapi.yaml: OpenAPI coverage: 2 operations; linked=1, ambiguous=0, unmatched=1, test_only=0, unresolved=0",
+  "openapi_coverage: user/apispec/openapi.yaml: OpenAPI coverage: 1 operation; linked=0, ambiguous=0, unmatched=1, test_only=0, unresolved=0",
+  "openapi_coverage: web/openapi.yaml: OpenAPI coverage: 1 operation; linked=1, ambiguous=0, unmatched=0, test_only=0, unresolved=0"
+]

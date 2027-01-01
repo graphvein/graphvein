@@ -1,6 +1,8 @@
 package typescript
 
 import (
+	"fmt"
+	"slices"
 	"sort"
 	"strings"
 
@@ -37,6 +39,7 @@ var bridgeRows = []bridgeRow{
 	{"RR3", "routes_to: a route's static Component or element tags"},
 	{"RR4", "passes_function: a route's static loader or action"},
 	{"RR5", "routes_to / passes_function: Component, loader or action supplied by the route's lazy function"},
+	{"RR6", "diagnostic: page routes that a router or a route gets and that are not read"},
 	{"D", "nothing"},
 }
 
@@ -65,6 +68,8 @@ type bridgeFile struct {
 	// when the import resolves to a package outside the repository.
 	packages map[string][2]string
 	lazy     map[string]facts.LazyComponent
+	// handed says what each linked value of rows PF1 to PF3 is handed to.
+	handed []facts.HandedOver
 }
 
 // bridgeLinker holds the shared state of one link.
@@ -75,13 +80,16 @@ type bridgeLinker struct {
 	withheld  map[string]string
 	edges     []contract.Edge
 	nodes     []contract.Node
+	// diagnostics are those of row RR6.
+	diagnostics []contract.Diagnostic
 }
 
 // LinkBridges applies the bridge rows to the current inventory. It
 // returns the react-router `ui_route` nodes and the `renders`,
 // `passes_function`, `routes_to` and `contains` edges; files row TS-F2
-// refuses are neither sources nor targets.
-func LinkBridges(files map[string]Facts, resolver *ModuleResolver) ([]contract.Node, []contract.Edge) {
+// refuses are neither sources nor targets. The diagnostics name the page
+// routes that are not read (row RR6).
+func LinkBridges(files map[string]Facts, resolver *ModuleResolver) ([]contract.Node, []contract.Edge, []contract.Diagnostic) {
 	l := &bridgeLinker{files: map[string]*bridgeFile{}, resolver: resolver, ambiguous: map[string]bool{}, withheld: RejectedOwners(files)}
 	for _, f := range files {
 		for _, identities := range f.Repeated {
@@ -108,6 +116,9 @@ func LinkBridges(files map[string]Facts, resolver *ModuleResolver) ([]contract.N
 		for _, s := range bf.syn.Sites {
 			l.site(bf, s)
 		}
+		f := files[p]
+		f.HandedOver = bf.handed
+		files[p] = f
 	}
 	l.routes(paths)
 	merged := map[string]contract.Edge{}
@@ -130,7 +141,7 @@ func LinkBridges(files map[string]Facts, resolver *ModuleResolver) ([]contract.N
 		edges = append(edges, merged[key])
 	}
 	sort.Slice(l.nodes, func(i, j int) bool { return l.nodes[i].Identity < l.nodes[j].Identity })
-	return l.nodes, edges
+	return l.nodes, edges, l.diagnostics
 }
 
 // context builds a file's declarations and import bindings.
@@ -334,6 +345,7 @@ func (l *bridgeLinker) site(bf *bridgeFile, s facts.BridgeSite) {
 		bridgeTag("PF3")
 	}
 	l.edges = append(l.edges, facts.Edge("passes_function", bf.source(s), target, bf.file, s.Span))
+	bf.handed = append(bf.handed, facts.HandedOver{Line: s.Span.StartLine, Column: s.Span.StartColumn, To: s.To})
 }
 
 // routeRef is a reached route candidate.
@@ -354,6 +366,8 @@ func (l *bridgeLinker) routes(paths []string) {
 			queue = append(queue, r)
 		}
 	}
+	// missed is set when a route position holds something that is not read.
+	missed := false
 	var value func(bf *bridgeFile, v facts.RouteValue, seen map[string]bool)
 	var item func(bf *bridgeFile, it facts.RouteItem, seen map[string]bool)
 	item = func(bf *bridgeFile, it facts.RouteItem, seen map[string]bool) {
@@ -363,6 +377,7 @@ func (l *bridgeLinker) routes(paths []string) {
 		case it.Ref != nil:
 			target, v, ok := l.constValue(bf, *it.Ref)
 			if !ok {
+				missed = true
 				bridgeTag("D")
 				return
 			}
@@ -373,11 +388,13 @@ func (l *bridgeLinker) routes(paths []string) {
 			seen[key] = true
 			if it.Spread && v.Candidate >= 0 {
 				// A spread of an object is not a route item.
+				missed = true
 				bridgeTag("D")
 				return
 			}
 			value(target, v, seen)
 		default:
+			missed = true
 			bridgeTag("D")
 		}
 	}
@@ -386,6 +403,7 @@ func (l *bridgeLinker) routes(paths []string) {
 		case v.Candidate >= 0:
 			reach(bf.file, v.Candidate)
 		case v.Other:
+			missed = true
 			bridgeTag("D")
 		default:
 			for _, it := range v.Items {
@@ -403,7 +421,14 @@ func (l *bridgeLinker) routes(paths []string) {
 				bridgeTag("D")
 				continue
 			}
+			missed = false
 			value(bf, c.Routes, map[string]bool{})
+			// createRoutesFromElements hands over <Route> elements, which are
+			// read where they stand.
+			if missed && !slices.ContainsFunc(bf.syn.Routes, func(r facts.RouteCandidate) bool { return r.Tag.Name != "" }) {
+				name := c.Callee.Name[strings.LastIndexByte(c.Callee.Name, '.')+1:]
+				l.unread(p, c.Callee.Span.StartLine, name+" gets page routes that aren't read. They aren't listed.")
+			}
 		}
 		for i, r := range bf.syn.Routes {
 			if r.Tag.Name == "" {
@@ -420,8 +445,12 @@ func (l *bridgeLinker) routes(paths []string) {
 		r := queue[0]
 		queue = queue[1:]
 		bf := l.files[r.file]
+		missed = false
 		for _, it := range bf.syn.Routes[r.index].Children {
 			item(bf, it, map[string]bool{})
+		}
+		if missed {
+			l.unread(r.file, bf.syn.Routes[r.index].Span.StartLine, "this page route has children that aren't read. They aren't listed.")
 		}
 	}
 	refs := make([]routeRef, 0, len(reached))
@@ -446,6 +475,14 @@ func (l *bridgeLinker) routes(paths []string) {
 		}
 		l.route(bf, c, reached)
 	}
+}
+
+// CodePageRoutesUnread is the diagnostic of row RR6.
+const CodePageRoutesUnread = "page_routes_unread"
+
+func (l *bridgeLinker) unread(file string, line int, what string) {
+	bridgeTag("RR6")
+	l.diagnostics = append(l.diagnostics, contract.Diagnostic{Type: "diagnostic", File: file, Severity: "info", Code: CodePageRoutesUnread, Message: fmt.Sprintf("%s:%d: %s", file, line, what)})
 }
 
 // constValue resolves a route position's name to a module-level const

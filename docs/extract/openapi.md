@@ -99,6 +99,23 @@ a route says nothing about them, however many match it, and a description of
 another program kept in the repository shares common paths with this one (`PUT
 /metrics`, `GET /metrics`). A configured base path of the document, or an
 operation that reaches a second route, keeps the links.
+Row OA-R2: in a repository of several servers a description in the folder of
+one server documents that server, not another one with the same methods and
+paths (a gateway in front of it). The folder is the nearest one at or above the
+description, below the repository root, that has a manifest, a program that
+listens on a port (`service_listener`) or a production route. It is a server of
+its own when another operation of the description links to a route in it, when
+it has a production route in a language other than JavaScript or TypeScript, or
+when it listens, has no `package.json` and holds source files of a server
+language (Go, Java, Kotlin, Scala, Python, Rust, Ruby, PHP, C#, Elixir). Then a
+link to a route of a program in another folder with a manifest is withdrawn and
+the operation is unmatched. A package of the repository that the server's manifest
+names as a dependency, directly or through other packages of the repository, is
+part of the server (`package.json`, `go.mod`, `pom.xml`, Gradle, `Cargo.toml`,
+`pyproject.toml`): links to its routes stay. Links stay for a description that no server's
+folder holds (`docs/`), for a web app's copy of its backend's description, for
+routes that no manifest separates from the folder, and under a base path the
+user configured for the document.
 Route and client attributes are unchanged, except that a route linked by
 exactly one edge shows the operation's parameters, bodies, responses and
 security as `mapped` items of its `shape` attribute

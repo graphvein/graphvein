@@ -34,7 +34,7 @@ func TestSetDirectoryUnlisted(t *testing.T) {
 		t.Run(tc.name, func(t *testing.T) {
 			saved := readDir
 			defer func() { readDir = saved }()
-			readDir = func(string) ([]os.DirEntry, error) { return nil, tc.err }
+			readDir = func(string, string) ([]os.DirEntry, error) { return nil, tc.err }
 			sources := map[string][]byte{"Cargo.toml": manifest}
 			if tc.member {
 				sources["migrations/1_init.sql"] = member

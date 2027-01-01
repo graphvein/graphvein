@@ -7,7 +7,7 @@ import (
 
 	"github.com/graphvein/graphvein/internal/contract"
 	"github.com/graphvein/graphvein/internal/extract/logincheck"
-	"github.com/graphvein/graphvein/internal/extract/rpc"
+	"github.com/graphvein/graphvein/internal/frameworkname"
 	"github.com/graphvein/graphvein/internal/projectlink"
 	"github.com/graphvein/graphvein/internal/store"
 )
@@ -98,12 +98,16 @@ func (t *settler) route(repository string, n *contract.Node) (*answered, error) 
 }
 
 func (t *settler) settle(repository string, n *contract.Node) *answered {
-	k := routeKey{repository, n.Identity}
+	return t.settleAs(routeKey{repository, n.Identity}, repository, n)
+}
+
+// settleAs settles the login check of n under a key of its own.
+func (t *settler) settleAs(k routeKey, repository string, n *contract.Node) *answered {
 	if a := t.done[k]; a != nil {
 		return a
 	}
 	a := &answered{loops: map[routeKey]bool{}}
-	r, err := logincheck.Read(n.Attributes, rpc.Label(text(n.Attributes, "framework")))
+	r, err := logincheck.Read(n.Attributes, frameworkname.Of(text(n.Attributes, "framework")))
 	if err != nil {
 		t.fail(fmt.Errorf("route %s: %w", n.Identity, err))
 		return a

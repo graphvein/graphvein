@@ -1,0 +1,20 @@
+{
+ "served": {
+  "GET /v1/api/users": {
+   "status": 200,
+   "body": "users"
+  },
+  "GET /api/v1/users": {
+   "status": 404,
+   "body": ""
+  },
+  "GET /api/users": {
+   "status": 404,
+   "body": ""
+  },
+  "GET /older": {
+   "status": 404,
+   "body": ""
+  }
+ }
+}

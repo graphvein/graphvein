@@ -1,6 +1,7 @@
 package main
 
 import (
+	"bytes"
 	"encoding/json"
 	"os"
 	"path/filepath"
@@ -9,6 +10,7 @@ import (
 
 	"github.com/graphvein/graphvein/internal/export"
 	"github.com/graphvein/graphvein/internal/store"
+	"github.com/graphvein/graphvein/internal/store/storetest"
 )
 
 // TestExport saves the workbooks of a repository and of a project's member.
@@ -75,4 +77,34 @@ func TestExport(t *testing.T) {
 			t.Errorf("the callers in the other member: %v", book.Callers)
 		}
 	})
+}
+
+// TestExportCSVNamesItsZip: several sheets are a zip, so a name that ends in
+// .csv becomes one that ends in .zip, and no other file is replaced.
+func TestExportCSVNamesItsZip(t *testing.T) {
+	t.Setenv("GRAPHVEIN_POSTGRES_URL", "")
+	t.Setenv("GRAPHVEIN_SQLITE_PATH", "")
+	folder, _ := olderShop(t, storetest.V044)
+	out := filepath.Join(t.TempDir(), "routes.csv")
+	zip := strings.TrimSuffix(out, ".csv") + ".zip"
+	export := func() (int, string, string) {
+		return runCLI("export", "routes", folder, "--format", "csv", "--out", out)
+	}
+	code, stdout, stderr := export()
+	if code != 0 || stdout != "Saved "+zip+" (one CSV file per sheet; --sheet KEY writes a single CSV file)\n" {
+		t.Fatalf("%d %q %q", code, stdout, stderr)
+	}
+	if data, err := os.ReadFile(zip); err != nil || !bytes.HasPrefix(data, []byte("PK")) {
+		t.Fatalf("the zip: %v", err)
+	}
+	bare := strings.TrimSuffix(out, "routes.csv") + "gr"
+	if code, stdout, _ := runCLI("export", "routes", folder, "--format", "csv", "--out", bare); code != 0 || !strings.HasPrefix(stdout, "Saved "+bare+".zip ") {
+		t.Fatalf("a name without an ending: %d %q", code, stdout)
+	}
+	if _, err := os.Stat(out); !os.IsNotExist(err) {
+		t.Fatalf("a file named .csv was written: %v", err)
+	}
+	if code, _, stderr := export(); code != 1 || !strings.Contains(stderr, "is there already") {
+		t.Fatalf("a second time: %d %q", code, stderr)
+	}
 }

@@ -13,6 +13,7 @@ import { parsePlaces, parseStoreDoc, StoreFormatError, type StoreDoc, type Store
 export const WORKSPACE_PATH = "/api/v0/workspace";
 export const WORKSPACE_CHECK_PATH = "/api/v0/workspace/check";
 export const WORKSPACE_ADD_PATH = "/api/v0/workspace/add";
+export const WORKSPACE_REINDEX_PATH = "/api/v0/workspace/reindex";
 export const WORKSPACE_REMOVE_PATH = "/api/v0/workspace/remove";
 
 /** Freshness is a recorded check of an entry or a member; null in the
@@ -22,6 +23,9 @@ export interface Freshness {
   checked_at: string;
   changed_count: number | null;
   error: string | null;
+  /** Another version of Graphvein made the index: a re-index is
+   * recommended. */
+  outdated?: boolean;
 }
 
 export interface WorkspaceMember {
@@ -69,6 +73,9 @@ export interface Workspace {
   current: string | null;
   suggestion: { path: string; kind: string } | null;
   open_limit: number;
+  /** The entries a "Re-index all" still has to finish, the running one
+   * first. */
+  reindexing: string[];
   entries: WorkspaceEntry[];
 }
 
@@ -115,7 +122,7 @@ function freshness(v: unknown, path: string): Freshness | null {
   const o = object(v, path);
   const c = o.changed_count;
   if (c !== null && c !== undefined && (typeof c !== "number" || !Number.isInteger(c) || c < 0)) throw new WorkspaceFormatError(`${path}.changed_count is not a count`);
-  return { state: str(o, "state", path), checked_at: str(o, "checked_at", path), changed_count: typeof c === "number" ? c : null, error: strOrNull(o, "error", path) };
+  return { state: str(o, "state", path), checked_at: str(o, "checked_at", path), changed_count: typeof c === "number" ? c : null, error: strOrNull(o, "error", path), outdated: o.outdated === true };
 }
 
 function job(v: unknown, path: string): Job | null {
@@ -187,6 +194,7 @@ export function parseWorkspace(v: unknown): Workspace {
     current: strOrNull(o, "current", "workspace"),
     suggestion,
     open_limit: typeof limit === "number" ? limit : 0,
+    reindexing: Array.isArray(o.reindexing) ? o.reindexing.filter((id): id is string => typeof id === "string") : [],
     entries: o.entries.map((e, i) => parseEntry(e, `entries[${String(i)}]`)),
   };
 }
@@ -347,6 +355,8 @@ export interface WorkspaceClient {
   /** run starts an entry's index run (POST /api/v0/index/run?ws=), which
    * creates its store when it has none (WS-15, WS-55). */
   run: (id: string) => Promise<void>;
+  /** reindexAll re-indexes every outdated entry, one after the other. */
+  reindexAll: (token: string) => Promise<void>;
 }
 
 const TOKEN_HEADER = "X-Graphvein-Token";
@@ -358,5 +368,8 @@ export const httpWorkspaceClient: WorkspaceClient = {
   add: async (path, confirm, token) => typed(parseAdd, await fetchJSON(WORKSPACE_ADD_PATH, { method: "POST", body: { path, confirm }, headers: { [TOKEN_HEADER]: token }, timeoutMs: 60_000 })),
   run: async (id) => {
     await fetchJSON(`/api/v0/index/run?ws=${encodeURIComponent(id)}`, { method: "POST", body: {}, timeoutMs: 60_000 });
+  },
+  reindexAll: async (token) => {
+    await fetchJSON(WORKSPACE_REINDEX_PATH, { method: "POST", body: {}, headers: { [TOKEN_HEADER]: token } });
   },
 };

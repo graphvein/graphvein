@@ -1,0 +1,15 @@
+A field with a first value that the constructor replaces.
+-- main.js --
+const { ipcMain } = require("electron");
+class Files {
+  prefix = "none";
+  constructor(prefix) {
+    this.prefix = prefix;
+    ipcMain.handle(`${this.prefix}:get`, () => 1);
+  }
+}
+new Files("files");
+-- preload.js --
+const { ipcRenderer } = require("electron");
+exports.call1 = () => ipcRenderer.invoke("files:get");
+exports.call2 = () => ipcRenderer.invoke("none:get");

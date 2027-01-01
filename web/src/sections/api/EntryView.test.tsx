@@ -86,7 +86,7 @@ describe("CLI and MCP tools tabs", () => {
     const strip = screen.getByTestId("strip-cli");
     // The root is the program, not one of its commands (RG2 D1, as the
     // Overview's line and the API's program_count).
-    expect(within(strip).getByTestId("strip-count-cli").textContent).toBe("program entry-tool with 2 commands cobra");
+    expect(within(strip).getByTestId("strip-count-cli").textContent).toBe("program entry-tool with 2 commands Cobra");
     expect(within(strip).getByTestId("strip-inferred-cli").textContent).toBe("+ 2 inferred (assumptions shown)");
     // One program: its group legend counts the inferred details and the
     // flags, so the strip does not repeat them (T117 A').
@@ -276,7 +276,7 @@ describe("CLI and MCP tools tabs", () => {
     // Go records keep the fact tier's note.
     renderView(cliAll, "inferred");
     for (const p of screen.getAllByTestId("inferred-part").filter((x) => x.getAttribute("data-part") === "only")) {
-      expect(within(p).getByTestId("inferred-part-header").textContent).toContain("The fact tier does not claim these at all");
+      expect(within(p).getByTestId("inferred-part-header").textContent).toContain("Each of these holds only under its assumptions.");
     }
   });
 
@@ -284,9 +284,9 @@ describe("CLI and MCP tools tabs", () => {
     const { s } = summaryOf(cliAll);
     const rows = s.endpoints.filter((r) => r.tier !== "fact" && r.refines === null);
     const items = rows.map((r, i) => ({ row: i === 0 && r.transport === "cli" ? { ...r, framework: "yargs" } : r, ref: null }));
-    expect(partNote("only", items)).toBe(`The fact tier does not claim these at all: each holds only under its assumptions. ${NO_FACT_TIER_NOTE}`);
+    expect(partNote("only", items)).toBe(`Each of these holds only under its assumptions. ${NO_FACT_TIER_NOTE}`);
     expect(partNote("only", items.slice(0, 1))).toBe(NO_FACT_TIER_NOTE);
-    expect(partNote("only", items.slice(1))).toBe("The fact tier does not claim these at all: each holds only under its assumptions.");
+    expect(partNote("only", items.slice(1))).toBe("Each of these holds only under its assumptions.");
   });
 
   it("EF-127: the combined list shows a fact row's inferred details beneath it", () => {
@@ -568,7 +568,7 @@ describe("All tab and empty CLI and MCP tabs", () => {
     const onlyInferred = emptied(summaryOf(cliAll).s, true);
     toolbar([onlyInferred], [], "cli");
     const inf = screen.getByRole("button", { name: /^CLI/ });
-    expect(inf.textContent).toBe("CLIno fact+2");
+    expect(inf.textContent).toBe("CLInone certain+2");
     expect(inf.getAttribute("data-none-found")).toBeNull();
     cleanup();
     // TypeScript has no fact tier (developer decision 2026-12-10): a
@@ -582,25 +582,37 @@ describe("All tab and empty CLI and MCP tabs", () => {
     };
     toolbar([ts], [], "cli");
     const tsTab = screen.getByRole("button", { name: /^CLI/ });
-    expect(tsTab.textContent).toBe("CLIno fact in TypeScript/JavaScript+2");
+    expect(tsTab.textContent).toBe("CLInone certain in TypeScript/JavaScript+2");
     expect(tsTab.getAttribute("data-none-found")).toBeNull();
     expect(tsTab.getAttribute("title")).toContain("No CLI command found in TypeScript/JavaScript code (2 inferred, holding only under named assumptions)");
   });
 
   it("EF-129: commands found and not read are never \"none found\"", () => {
-    const text = "Found, but not read: 59 commands registered with click in llm/cli.py";
-    const s = { ...emptied(summaryOf(mcpFacts).s), registrations_not_read: text };
+    const text = "Found, not read: click (59 commands in llm/cli.py). These commands are not listed.";
+    const s = { ...emptied(summaryOf(mcpFacts).s), not_read: { names: ["click"], text, cause: "source_in_part" } };
     toolbar([s], [], "mcp");
     const tab = screen.getByRole("button", { name: /^MCP tools/ });
-    expect(tab.textContent).toBe("MCP toolsfound, not read");
+    expect(tab.textContent).toBe("MCP toolsnot read");
     expect(tab.getAttribute("data-none-found")).toBeNull();
-    expect(tab.getAttribute("title")).toBe(`${text}.`);
+    expect(tab.getAttribute("title")).toBe(text);
     cleanup();
     render(<EntryView summary={s} assumptions={[]} scope="production" root={null} sub="facts" onSub={vi.fn()} selected={null} onSelect={vi.fn()} reload={0} client={noClient} />);
-    expect(screen.getByTestId("strip-not-read-mcp").textContent).toBe(`${text}. Show the files`);
+    expect(screen.getByTestId("strip-not-read-mcp").textContent).toBe(`${text} Show the files`);
+    expect(screen.getByRole("link", { name: "Show the files" }).getAttribute("href")).toBe("#/unread?cause=source_in_part&all=1");
     // Said once in the view: no second line in the strip or the list.
     expect(screen.queryByTestId("strip-count-mcp")).toBeNull();
     expect(screen.queryByTestId("no-facts")).toBeNull();
+  });
+
+  it("FN-S13: a transport with nothing listed and a library not read is \"not read\"", () => {
+    const not_read = { names: ["Hono"], text: "Found, not read: Hono (1 file). Its routes are not listed.", cause: "libraries_not_read" };
+    const none = endpointsGolden("api-endpoints-production").transports.map((x) => ({ ...x, endpoint_count: 0, endpoints: [], calls: { ...x.calls, total: 0 }, roots: [] }));
+    toolbar([], none.map((x) => (x.transport === "http" ? { ...x, not_read } : x)));
+    const http = screen.getByRole("button", { name: /^HTTP/ });
+    expect(http.textContent).toBe("HTTPnot read");
+    expect(http.getAttribute("title")).toBe(not_read.text);
+    expect(http.getAttribute("data-none-found")).toBeNull();
+    expect(screen.getByRole("button", { name: /^Tauri IPC/ }).textContent).toBe("Tauri IPCnone found");
   });
 
   it("EF-126: the strip of a partial tab with no fact record names the language read", () => {

@@ -45,6 +45,9 @@ export interface Job {
   replaces: RunRef | null;
   run: RunRef | null;
   error: { code: string; message: string } | null;
+  /** Nothing had changed: the job stored no run, and run is the one stored
+   * before. */
+  unchanged?: boolean;
 }
 
 export interface IndexRun {
@@ -135,6 +138,7 @@ export function parseJob(value: unknown): Job | null {
     replaces: runRef(obj.replaces, "job.replaces"),
     run: runRef(obj.run, "job.run"),
     error,
+    ...(obj.unchanged === true ? { unchanged: true } : {}),
   };
 }
 
@@ -174,14 +178,15 @@ function typed(body: unknown): IndexRun {
  * own. */
 export interface IndexRunClient {
   fetch: (options: { signal: AbortSignal }) => Promise<IndexRun>;
-  /** start POSTs {} and resolves with the 202 document; a refusal (409
+  /** start POSTs {}, or {"force": true} to index again although nothing has
+   * changed, and resolves with the 202 document; a refusal (409
    * index_locked, reindex_unsupported, 503, ...) rejects with an ApiError
    * carrying the server's code. */
-  start: () => Promise<IndexRun>;
+  start: (force?: boolean) => Promise<IndexRun>;
 }
 
 /** httpIndexRunClient talks to the server that served the page. */
 export const httpIndexRunClient: IndexRunClient = {
   fetch: async ({ signal }) => typed(await fetchJSON(INDEX_RUN_PATH, { signal })),
-  start: async () => typed(await fetchJSON(INDEX_RUN_PATH, { method: "POST", body: {} })),
+  start: async (force = false) => typed(await fetchJSON(INDEX_RUN_PATH, { method: "POST", body: force ? { force: true } : {} })),
 };

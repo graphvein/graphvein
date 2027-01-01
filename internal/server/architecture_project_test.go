@@ -6,6 +6,7 @@ import (
 	"net/http"
 	"net/url"
 	"path/filepath"
+	"slices"
 	"strings"
 	"sync"
 	"testing"
@@ -122,7 +123,7 @@ func TestArchitectureProject(t *testing.T) {
 		for _, l := range front.Links {
 			if l.Row == "CE8" {
 				linked += l.Count
-				if l.Target != remoteCard("backend") || len(l.Assumptions) != 1 || l.Assumptions[0] != openBaseAssume("calls_route") || l.Cells.Protocol.Value != "HTTP" || l.Cells.TLS.Value != "TLS ?" {
+				if l.Target != remoteCard("backend") || !slices.Contains(l.Assumptions, openBaseAssume("calls_route")) || l.Cells.Protocol.Value != "HTTP" || l.Cells.TLS.Value != "TLS ?" {
 					t.Errorf("%s: frontend CE8 link %+v", backend, l)
 				}
 			}

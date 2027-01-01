@@ -26,7 +26,7 @@ func TestNextConfigReading(t *testing.T) {
 		{"const nextConfig = { basePath: '/docs', trailingSlash: true, pageExtensions: ['page.tsx', 'ts'] }\nexport default nextConfig\n",
 			`{"BasePath":"/docs","BasePathState":"literal","TrailingSlash":true,"TrailingSlashState":"literal","PageExtensions":["page.tsx","ts"],"PageExtensionsState":"literal","RewritesState":"absent","Shape":"object"}`},
 		{"module.exports = withNextIntl({ basePath: process.env.BASE_PATH, async rewrites() { return [{ source: '/old/:path*', destination: '/api/new/:path*' }] } })\n",
-			`{"BasePathState":"unread","TrailingSlashState":"absent","PageExtensionsState":"absent","Rewrites":[{"phase":"afterFiles","source":"/old/:path*","destination":"/api/new/:path*"}],"RewritesState":"literal","Rules":[{"key":"rewrites","phase":"afterFiles","source":"/old/:path*"}],"Shape":"object"}`},
+			`{"BasePathState":"unread","BasePathValue":true,"TrailingSlashState":"absent","PageExtensionsState":"absent","Rewrites":[{"phase":"afterFiles","source":"/old/:path*","destination":"/api/new/:path*"}],"RewritesState":"literal","Rules":[{"key":"rewrites","phase":"afterFiles","source":"/old/:path*"}],"Shape":"object"}`},
 		{"export default { rewrites: async () => ({ beforeFiles: [{ source: '/a', destination: '/b' }], fallback: [] }) }\n",
 			`{"BasePathState":"absent","TrailingSlashState":"absent","PageExtensionsState":"absent","Rewrites":[{"phase":"beforeFiles","source":"/a","destination":"/b"}],"RewritesState":"literal","Rules":[{"key":"rewrites","phase":"beforeFiles","source":"/a"}],"Shape":"object"}`},
 		{"const rewrites = []\nrewrites.push({ source: '/a', destination: '/b' })\nexport default { rewrites: async () => rewrites }\n",
@@ -34,15 +34,15 @@ func TestNextConfigReading(t *testing.T) {
 		{"export default { async rewrites() { return [{ source: '/a/(.*)', destination: '/b' }] } }\n",
 			`{"BasePathState":"absent","TrailingSlashState":"absent","PageExtensionsState":"absent","RewritesState":"unread","Rules":[{"key":"rewrites","phase":"afterFiles","source":"/a/(.*)"}],"Shape":"object"}`},
 		{"const config = { basePath: '/x' }\nconfig.basePath = '/y'\nexport default config\n",
-			`{"BasePathState":"unread","TrailingSlashState":"unread","PageExtensionsState":"unread","RewritesState":"unread","Shape":"unread"}`},
+			`{"BasePathState":"unread","TrailingSlashState":"unread","PageExtensionsState":"assumed","RewritesState":"unread","Shape":"unread"}`},
 		{"export default (phase) => ({ basePath: '/x' })\n",
-			`{"BasePathState":"unread","TrailingSlashState":"unread","PageExtensionsState":"unread","RewritesState":"unread","Shape":"unread"}`},
+			`{"BasePathState":"unread","TrailingSlashState":"unread","PageExtensionsState":"assumed","RewritesState":"unread","Shape":"unread"}`},
 		{"const base = { basePath: '/x' }\nexport default { ...base, trailingSlash: false }\n",
-			`{"BasePathState":"unread","TrailingSlashState":"literal","PageExtensionsState":"unread","RewritesState":"unread","RulesUnread":["redirects","rewrites","headers"],"Shape":"object"}`},
+			`{"BasePathState":"unread","TrailingSlashState":"literal","PageExtensionsState":"assumed","RewritesState":"unread","RulesUnread":["redirects","rewrites","headers"],"Shape":"object"}`},
 		{"module.exports = withA(withB({ reactStrictMode: true }))\n",
 			`{"BasePathState":"absent","TrailingSlashState":"absent","PageExtensionsState":"absent","RewritesState":"absent","Shape":"object"}`},
 		{"const basePath = process.env.X ? '/demo' : ''\nconst c = { ...(basePath ? { basePath, assetPrefix: '/a' } : {}), trailingSlash: true }\nexport default withB(c)\n",
-			`{"BasePathState":"unread","TrailingSlash":true,"TrailingSlashState":"literal","PageExtensionsState":"absent","RewritesState":"absent","Shape":"object"}`},
+			`{"BasePathState":"unread","BasePathValue":true,"TrailingSlash":true,"TrailingSlashState":"literal","PageExtensionsState":"absent","RewritesState":"absent","Shape":"object"}`},
 		// redirects and headers (T029 SH-N24): literal sources only.
 		{"export default { async redirects() { return [{ source: '/old', destination: '/', permanent: false, has: [{ type: 'query', key: 'x' }] }] }, headers: async () => [{ source: '/api/:path*', headers: [{ key: 'x-a', value: '1' }] }] }\n",
 			`{"BasePathState":"absent","TrailingSlashState":"absent","PageExtensionsState":"absent","RewritesState":"absent","Rules":[{"key":"redirects","source":"/old","conditional":true},{"key":"headers","source":"/api/:path*","header_keys":["x-a"],"header_keys_read":true}],"Shape":"object"}`},
@@ -50,6 +50,9 @@ func TestNextConfigReading(t *testing.T) {
 			`{"BasePathState":"absent","TrailingSlashState":"absent","PageExtensionsState":"absent","RewritesState":"absent","Rules":[{"key":"headers","header_keys_read":true}],"RulesUnread":["redirects"],"Shape":"object"}`},
 		{"const rules = [{ source: '/a', destination: '/b', permanent: true }]\nexport default { async redirects() { return rules } }\n",
 			`{"BasePathState":"absent","TrailingSlashState":"absent","PageExtensionsState":"absent","RewritesState":"absent","Rules":[{"key":"redirects","source":"/a"}],"Shape":"object"}`},
+		// The basePath of a rule is not the project's.
+		{"const rules = [{ source: '/a', destination: '/b', basePath: false }]\nexport default { async redirects() { return rules } }\n",
+			`{"BasePathState":"absent","TrailingSlashState":"absent","PageExtensionsState":"absent","RewritesState":"absent","Rules":[{"key":"redirects"}],"Shape":"object"}`},
 		// Rule lists grown with push(), spread and concat (T029 SH-N24).
 		{"const S = '/script.js'\nconst rules = [{ source: '/api/:path*', headers: [] }]\nif (x) { rules.push({ source: S, headers: [] }) }\nconst more = [{ source: `/${name}`, headers: [] }]\nexport default { async headers() { return [...rules].concat(more, { source: '/z', missing: [] }) } }\n",
 			`{"BasePathState":"absent","TrailingSlashState":"absent","PageExtensionsState":"absent","RewritesState":"absent","Rules":[{"key":"headers","source":"/api/:path*","header_keys_read":true},{"key":"headers","source":"/script.js","header_keys_read":true},{"key":"headers","header_keys_read":true},{"key":"headers","source":"/z","conditional":true}],"Shape":"object"}`},
@@ -69,6 +72,8 @@ func TestNextConfigReading(t *testing.T) {
 		if f.Next == nil || f.Next.Config == nil {
 			t.Fatalf("case %d: no config read", i)
 		}
+		// TestNextBaseExpression covers the expression.
+		f.Next.Config.BasePathExpression = nil
 		got, _ := json.Marshal(f.Next.Config)
 		if string(got) != c.want {
 			t.Errorf("case %d:\n got %s\nwant %s", i, got, c.want)
@@ -76,6 +81,33 @@ func TestNextConfigReading(t *testing.T) {
 	}
 	if f := nextFacts(t, "web/other.config.mjs", "export default {}\n"); f.Next == nil || f.Next.Config != nil || f.Next.DefaultExport == nil {
 		t.Errorf("a file not named next.config.* got %+v", f.Next)
+	}
+}
+
+// TestNextBaseExpression covers the value of a basePath that is no literal
+// (row NX-L4): kept only when the object alone sets the key.
+func TestNextBaseExpression(t *testing.T) {
+	for source, want := range map[string]string{
+		"export default { basePath: process.env.BASE }":                                                              "process.env.BASE",
+		"const basePath = process.env.BASE ?? ''\nexport default { basePath }":                                       "basePath",
+		"const basePath = process.env.BASE\nexport default { basePath, assetPrefix: basePath }":                      "basePath",
+		"export default { basePath: '/docs' }":                                                                       "",
+		"export default { trailingSlash: true }":                                                                     "",
+		"const basePath = process.env.BASE\nconst c = { basePath }\nc.basePath = '/x'\nexport default c":             "",
+		"const basePath = process.env.BASE\nfunction f(c) { c.basePath = '/x' }\nexport default { basePath }":        "",
+		"let basePath = process.env.BASE\nbasePath = '/x'\nexport default { basePath }":                              "",
+		"const p = (c) => ({ ...c, basePath: '/x' })\nexport default p({ basePath: process.env.BASE })":              "",
+		"export default { basePath: process.env.BASE, ...(process.env.X ? { basePath: '/x' } : {}) }":                "",
+		"const o = { basePath: '/x' }\nconst c = { basePath: process.env.BASE }\nexport default Object.assign(c, o)": "",
+	} {
+		f := nextFacts(t, "web/next.config.mjs", source+"\n")
+		got := ""
+		if e := f.Next.Config.BasePathExpression; e != nil {
+			got = e.Text
+		}
+		if got != want {
+			t.Errorf("%s: %q, want %q", source, got, want)
+		}
 	}
 }
 

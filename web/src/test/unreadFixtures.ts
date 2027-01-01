@@ -21,10 +21,10 @@ export function unreadPage(causes: Cause[], over: Partial<UnreadPage> = {}): Unr
     repository: "app",
     scope: "production",
     ide: { available: false, error: null, label: null, editor: null, source: null },
-    index: { finished_at: "2026-11-24T21:50:00Z", indexer: { name: "graphvein", version: "extractors-72" }, contract_version: 1 },
+    index: { finished_at: "2026-11-24T21:50:00Z", indexer: { name: "graphvein", version: "extractors-73" }, contract_version: 1 },
     config: "repository",
     routes: 3,
-    lead: causes.length === 0 ? "Nothing is missing in routes, client calls, requests or responses." : "Graphvein read this repository, except for some things.",
+    lead: causes.length === 0 ? "Nothing is missing in routes, client calls, requests or responses." : `${String(causes.length)} gaps.`,
     causes,
     ...over,
   };

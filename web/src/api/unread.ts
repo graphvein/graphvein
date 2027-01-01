@@ -5,6 +5,7 @@
 // and the Overview's card show as they are. A project without repository=
 // answers every member.
 
+import { atOnce } from "@/api/client";
 import { array, bool, getJSON, intOrNull, object, parseIde, parseIdeStatus, parseIndex, str, strOrNull, version, type IdeLink, type IdeStatus, type IndexRun, type JSONObject, type Scope, type Signal } from "@/api/endpoints";
 
 /** CauseItem is one line: code as written in the source or text in words,
@@ -180,6 +181,9 @@ export interface UnreadParams {
   service?: string;
   /** Items per list; the Overview needs none of them. */
   limit?: number;
+  /** The answer as it was made for the shown index run, without reading the
+   * files again that it came from. */
+  asOfRun?: boolean;
 }
 
 export function unreadPath(p: UnreadParams): string {
@@ -189,7 +193,8 @@ export function unreadPath(p: UnreadParams): string {
   if (p.editor !== undefined) q.set("editor", p.editor);
   if (p.member !== undefined && p.member !== "all") q.set("repository", p.member);
   if (p.service !== undefined) q.set("service", p.service);
-  return `/api/v0/unread/causes?${q.toString()}`;
+  const path = `/api/v0/unread/causes?${q.toString()}`;
+  return p.asOfRun === true ? atOnce(path) : path;
 }
 
 export type UnreadFetcher = (p: UnreadParams, options: Signal) => Promise<UnreadAnswer>;

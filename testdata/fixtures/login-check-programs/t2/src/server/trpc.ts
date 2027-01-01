@@ -1,0 +1,27 @@
+import { initTRPC, TRPCError } from "@trpc/server";
+import { getServerSession } from "next-auth";
+import { AsyncLocalStorage } from "node:async_hooks";
+import * as Sentry from "@sentry/nextjs";
+import { devUser, guest, modeOf, opts6, pickAuth } from "./ways";
+export const store = new AsyncLocalStorage<any>();
+export const createContext = async (o: any) => {
+  const real = await getServerSession(o.req, o.res, opts6());
+  return { session: real, dev: devUser(), guest: guest(), mode: modeOf(), auth: pickAuth(), req: o.req };
+};
+const t = initTRPC.context<typeof createContext>().create();
+const need = () => new TRPCError({ code: "UNAUTHORIZED" });
+export const router = t.router;
+export const pDev = t.procedure.use(({ ctx, next }) => { const s = ctx.session ?? ctx.dev; if (!s) throw need(); return next(); });
+export const pGuest = t.procedure.use(({ ctx, next }) => { const s = ctx.session ?? ctx.guest; if (!s) throw need(); return next(); });
+export const pMode = t.procedure.use(({ ctx, next }) => { if (ctx.mode.kind === "public") return next(); if (!ctx.session) throw need(); return next(); });
+export const pMode2 = t.procedure.use(({ ctx, next }) => { if (ctx.mode.skip) return next(); if (!ctx.session) throw need(); return next(); });
+export const pMode3 = t.procedure.use(({ ctx, next }) => { if (ctx.mode.list.includes("public")) return next(); if (!ctx.session) throw need(); return next(); });
+export const pAuth = t.procedure.use(({ ctx, next }) => { if (ctx.auth !== "none" && !ctx.session) throw need(); return next(); });
+export const pAuth2 = t.procedure.use(({ ctx, next }) => { switch (ctx.auth) { case "none": return next(); } if (!ctx.session) throw need(); return next(); });
+export const pStore = t.procedure.use(({ ctx, next }) => store.run({ user: ctx.session?.user }, () => next()));
+export const sStore = t.procedure.use(({ ctx, next }) => { if (!ctx.session) throw need(); return store.run({ user: ctx.session.user }, () => next()); });
+export const pStoreRead = t.procedure.use(({ next }) => { store.getStore(); return next(); });
+export const pTrace = t.procedure.use(({ ctx, next }) => { Sentry.startSpan({ name: "a" }, () => { if (!ctx.session) return null; }); return next(); });
+export const pTraceCatch = t.procedure.use(({ ctx, next }) => { try { Sentry.startSpan({ name: "a" }, () => { if (!ctx.session) throw need(); }); } catch { } return next(); });
+export const pTraceAsync = t.procedure.use(({ ctx, next }) => { Sentry.startSpan({ name: "a" }, async () => { if (!ctx.session) throw need(); }); return next(); });
+export const sPlain = t.procedure.use(({ ctx, next }) => { if (!ctx.session) throw need(); return next(); });

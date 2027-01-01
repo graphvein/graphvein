@@ -77,3 +77,6 @@ type SpringShapeRow = springShapeRow
 
 // SpringShapeRows is the contract table.
 func SpringShapeRows() []SpringShapeRow { return springShapeRows }
+
+// SetUnlistedTag installs the hook of the rows UR-1 to UR-D.
+func SetUnlistedTag(f func(row string)) { unlistedTag = f }

@@ -1,0 +1,23 @@
+{
+  "diagnostics": [
+    "goapp/main.go imports example.com/x, example.com/y from a folder of this repository. Graphvein doesn't follow this import.",
+    "goapp/other.go imports example.com/w, example.com/w/sub from a folder of this repository. Graphvein doesn't follow this import.",
+    "js/src/main.ts imports thing from a folder of this repository. Graphvein doesn't follow this import.",
+    "py/app.py imports dep from a folder of this repository. Graphvein doesn't follow this import.",
+    "rust/src/main.rs imports edit_session, patched, patched2 from a folder of this repository. Graphvein doesn't follow this import."
+  ],
+  "imports": [
+    "file:goapp/main.go#goapp%2Fmain.go -\u003e external:.#go%3Aexample.com%2Fz",
+    "file:js/src/main.ts#js%2Fsrc%2Fmain.ts -\u003e external:.#npm%3Areact",
+    "file:py/app.py#py%2Fapp.py -\u003e external:.#pypi%3Arequests",
+    "file:py/app.py#py%2Fapp.py -\u003e file:py/libs/near2/near2/__init__.py#py%2Flibs%2Fnear2%2Fnear2%2F__init__.py",
+    "file:rust/src/main.rs#rust%2Fsrc%2Fmain.rs -\u003e external:.#cargo%3Aserde",
+    "file:rust/src/main.rs#rust%2Fsrc%2Fmain.rs -\u003e file:rust/libs/local/src/lib.rs#rust%2Flibs%2Flocal%2Fsrc%2Flib.rs"
+  ],
+  "outside": [
+    "cargo:serde",
+    "go:example.com/z",
+    "npm:react",
+    "pypi:requests"
+  ]
+}

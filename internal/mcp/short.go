@@ -259,6 +259,20 @@ func shortOverview(e *Envelope, full map[string]any, components []any) (map[stri
 				out[k] = val
 			}
 		case "not_drawn":
+		case "services":
+			var list []any
+			for _, x := range listOf(val) {
+				m, _ := x.(map[string]any)
+				list = append(list, map[string]any{"id": m["id"], "role": m["role"], "image": firstOf(m["images"])})
+			}
+			out[k] = list
+		case "declared_dependencies":
+			var list []any
+			for _, x := range listOf(val) {
+				m, _ := x.(map[string]any)
+				list = append(list, str(m["source"])+" -> "+str(m["target"]))
+			}
+			out[k] = list
 		default:
 			out[k] = val
 		}
@@ -303,11 +317,26 @@ func withoutEmpty(m map[string]any) map[string]any {
 }
 
 // shortComponent is one component: what it is and its counts above 0.
+func firstOf(v any) any {
+	if l := listOf(v); len(l) > 0 {
+		return l[0]
+	}
+	return nil
+}
+
 func shortComponent(c any) map[string]any {
 	m, _ := c.(map[string]any)
 	out := map[string]any{"id": m["id"]}
 	if n := str(m["name"]); n != "" && n != str(m["id"]) {
 		out["name"] = n
+	}
+	out["role"] = m["role"]
+	if a := listOf(m["role_assumption_texts"]); len(a) > 0 {
+		// The text is in the envelope's assumptions.
+		out["role_inferred"] = true
+	}
+	if g, ok := m["gateway"].(map[string]any); ok {
+		out["gateway"] = g["program"]
 	}
 	for _, k := range []string{"kinds", "frameworks", "ingress"} {
 		if l := listOf(m[k]); len(l) > 0 {

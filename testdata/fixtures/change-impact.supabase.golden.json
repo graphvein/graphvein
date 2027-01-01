@@ -1182,6 +1182,61 @@
           {
             "claim": "may depend on",
             "confidence": 0.6,
+            "distance": 2,
+            "kind": "file",
+            "node": "file:supabase/functions/report/main.ts#supabase%2Ffunctions%2Freport%2Fmain.ts",
+            "provenance": "inferred",
+            "relation": "I1",
+            "seed": "storage_bucket:supabase/config.toml#exports",
+            "steps": [
+              {
+                "confidence": 0.6,
+                "evidence": [
+                  {
+                    "file": "supabase/functions/report/main.ts",
+                    "span": {
+                      "end_column": 77,
+                      "end_line": 5,
+                      "start_column": 25,
+                      "start_line": 5
+                    }
+                  }
+                ],
+                "kind": "reads_bucket",
+                "provenance": "inferred",
+                "relation": "I23",
+                "removed": false,
+                "source": "function:supabase/functions/report/main.ts#build",
+                "target": "storage_bucket:supabase/config.toml#exports",
+                "via": null
+              },
+              {
+                "confidence": 1,
+                "evidence": [
+                  {
+                    "file": "supabase/functions/report/main.ts",
+                    "span": {
+                      "end_column": 37,
+                      "end_line": 9,
+                      "start_column": 30,
+                      "start_line": 9
+                    }
+                  }
+                ],
+                "kind": "calls",
+                "provenance": "fact",
+                "relation": "I1",
+                "removed": false,
+                "source": "file:supabase/functions/report/main.ts#supabase%2Ffunctions%2Freport%2Fmain.ts",
+                "target": "function:supabase/functions/report/main.ts#build",
+                "via": null
+              }
+            ],
+            "wording": "calls the changed code"
+          },
+          {
+            "claim": "may depend on",
+            "confidence": 0.6,
             "distance": 3,
             "kind": "function",
             "node": "function:src/invoke.ts#typed",
@@ -2002,7 +2057,7 @@
       "hints": [],
       "id": "storage_bucket:supabase/config.toml#exports",
       "identity": "storage_bucket:supabase/config.toml#exports",
-      "impact_count": 3,
+      "impact_count": 4,
       "kind": "storage_bucket",
       "labels": [],
       "name": "exports",
@@ -2363,7 +2418,7 @@
       "dirty": null,
       "extractor": {
         "name": "graphvein",
-        "version": "extractors-72"
+        "version": "extractors-73"
       },
       "finished_at": "\u003ctime-1\u003e",
       "gaps": [],
@@ -2633,7 +2688,7 @@
       "dirty": null,
       "extractor": {
         "name": "graphvein",
-        "version": "extractors-72"
+        "version": "extractors-73"
       },
       "finished_at": "\u003ctime-2\u003e",
       "gaps": [],

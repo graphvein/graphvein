@@ -1,0 +1,15 @@
+import express from "express";
+import { Problem, deny, table } from "./errors.js";
+import { reply } from "answers";
+const app = express();
+app.get("/unknown/own", (req, res) => { if (!req.headers.authorization) return new Problem(401).send(res); res.json([]); });
+app.get("/seen/deny", (req, res) => { if (!req.headers.authorization) return deny(res); res.json([]); });
+app.get("/seen/table", (req, res) => { if (!req.headers.authorization) return table["deny"](res); res.json([]); });
+app.get("/unknown/lib", (req, res) => { if (!req.headers.authorization) return reply(res); res.json([]); });
+app.get("/unknown/bare", (req, res) => { if (!req.headers.authorization) return reply.unauthorized(); res.json([]); });
+app.get("/unknown/headers", (req, res) => { reply.check(req.headers); res.json([]); });
+app.get("/unknown/header", (req, res) => { const ok = reply.check(req.headers); res.json(ok); });
+app.get("/seen/prop", (req, res) => { if (!req.headers.authorization) { res.statusCode = 401; res.end(); return; } res.json([]); });
+app.get("/unknown/boom", (req, res) => { if (!req.headers.authorization) return res.boom.unauthorized("x"); res.json([]); });
+app.get("/unknown/throws", async (req, res) => { if (!req.headers.authorization) throw reply.make(); res.json([]); });
+app.listen(1);

@@ -1,0 +1,40 @@
+Functions beside the handler that are not read.
+-- main.js --
+const { ipcMain } = require("electron");
+const load = require("./items.js");
+const items = load();
+const trusted = (event) => Boolean(event.senderFrame);
+const report = (error) => console.log(error);
+const other = () => 0;
+function secure(channel, check, run) {
+  ipcMain.handle(channel, (event, ...args) => {
+    if (!check(event)) throw new Error("no");
+    return run(event, ...args);
+  });
+}
+function guarded(channel, run, failed) {
+  ipcMain.handle(channel, async (event, ...args) => {
+    try {
+      return await run(event, ...args);
+    } catch (error) {
+      failed(error);
+    }
+  });
+}
+function save() {
+  return 1;
+}
+secure("a", trusted, items.save);
+guarded("b", items.save, report);
+ipcMain.handle("c", process.argv.length > 99 ? other : items.save);
+secure("d", trusted, save);
+guarded("e", save, report);
+-- items.js --
+module.exports = () => Object.fromEntries([["save", () => 1]]);
+-- preload.js --
+const { ipcRenderer } = require("electron");
+exports.call1 = () => ipcRenderer.invoke("a");
+exports.call2 = () => ipcRenderer.invoke("b");
+exports.call3 = () => ipcRenderer.invoke("c");
+exports.call4 = () => ipcRenderer.invoke("d");
+exports.call5 = () => ipcRenderer.invoke("e");

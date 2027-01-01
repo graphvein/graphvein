@@ -74,13 +74,7 @@
         "wording": "calls"
       }
     ],
-    "ends": [
-      {
-        "member": "function:main.go#load",
-        "row": "CH11",
-        "text": "? not modelled: no stored callee; main.go has 7 calls the indexer could not resolve, not followed (this function's calls may be among them)"
-      }
-    ],
+    "ends": [],
     "hidden_test": 0,
     "members": 3,
     "not_followed": {},
@@ -205,7 +199,7 @@
     "finished_at": "2026-11-03T14:32:05.123Z",
     "indexer": {
       "name": "graphvein",
-      "version": "extractors-72"
+      "version": "extractors-73"
     }
   },
   "map": {

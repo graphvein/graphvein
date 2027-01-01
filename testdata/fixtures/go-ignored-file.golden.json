@@ -1,0 +1,71 @@
+{
+  "kiosk/main.go": {
+    "authority": "literal",
+    "base": "none",
+    "language": "go",
+    "library": "net/http",
+    "method": "GET",
+    "paths": [
+      {
+        "assumes": [
+          "SI-V1",
+          "SI-V2"
+        ],
+        "candidate_count": 0,
+        "candidates": [
+          "route:billing/main.go#GET%20%2Finvoices"
+        ],
+        "conditional": false,
+        "match": "exact",
+        "origin": "http://billing:8080",
+        "resolution": "evaluated",
+        "status": "linked",
+        "template": "/invoices"
+      }
+    ],
+    "service_identity": {
+      "assumes": [
+        "SI-V1",
+        "SI-V2"
+      ],
+      "assumption_texts": [
+        "this call runs in a container of the Compose project `docker-compose.yml`, where host `billing` is service `billing` (built from `billing`)",
+        "port `8080` is the port service `billing` listens on (the Compose file declares no port for it)"
+      ],
+      "endpoint": "billing",
+      "identity": "compose_host",
+      "row": "SI-1"
+    },
+    "status": "linked",
+    "url_expression": "billing+\"/invoices\"",
+    "wrapper": null
+  },
+  "shop/main.go": {
+    "base": "unresolved",
+    "base_expression": "billing",
+    "language": "go",
+    "library": "net/http",
+    "method": "GET",
+    "paths": [
+      {
+        "candidate_count": 0,
+        "candidates": [],
+        "conditional": false,
+        "match": null,
+        "origin": null,
+        "resolution": "literal",
+        "status": "unplaced",
+        "template": "/invoices"
+      }
+    ],
+    "service_identity": {
+      "reason": "base_not_read",
+      "row": "SI-6"
+    },
+    "status": "unplaced",
+    "suggested_target": "route:billing/main.go#GET%20%2Finvoices",
+    "unplaced_reason": "base_not_read",
+    "url_expression": "billing+\"/invoices\"",
+    "wrapper": null
+  }
+}

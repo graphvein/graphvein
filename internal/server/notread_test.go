@@ -47,6 +47,11 @@ func TestNotReadServerContract(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
+	lines, err := os.ReadFile("notread_lines_test.go")
+	if err != nil {
+		t.Fatal(err)
+	}
+	src = append(src, lines...)
 	for _, r := range notReadRows {
 		if !strings.Contains(string(src), "func "+r.Test+"(") {
 			t.Errorf("row %s names test %s, which does not exist", r.ID, r.Test)
@@ -69,9 +74,9 @@ func TestNotReadServerKnown(t *testing.T) {
 		{run(builtinIndexer, "dev"), false, reasonVersionUnreadable},
 		{run(builtinIndexer, "extractors-064"), false, reasonVersionUnreadable},
 		{run(builtinIndexer, "extractors-64"), false, reasonBeforePass},
-		// T104: a run of extractors-65 read three of the five areas.
-		{run(builtinIndexer, "extractors-65"), false, reasonBeforePass},
-		{run(builtinIndexer, "extractors-66"), true, ""},
+		// A run of extractors-72 looked for no jobs and at no import.
+		{run(builtinIndexer, "extractors-72"), false, reasonBeforePass},
+		{run(builtinIndexer, "extractors-73"), true, ""},
 		{run(builtinIndexer, "extractors-120"), true, ""},
 	} {
 		known, reason := notReadKnown(c.last)

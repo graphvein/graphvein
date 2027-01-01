@@ -1,0 +1,11 @@
+[
+  "documents_route: api_operation:apps/api/openapi.yaml#GET%20%2Ft212p%2Fhealth -\u003e route:apps/api/index.ts#GET%20%2Ft212p%2Fhealth",
+  "documents_route: api_operation:apps/api/openapi.yaml#GET%20%2Ft212p%2Fusers%2Flist -\u003e route:packages/users/index.ts#GET%20%2Flist",
+  "documents_route: api_operation:apps/api/openapi.yaml#GET%20%2Ft212p%2Fusers%2Forders%2Fopen -\u003e route:packages/orders/index.ts#GET%20%2Fopen",
+  "documents_route: api_operation:apps/stock/openapi.yaml#GET%20%2Ft212p%2Fstock%2Fhealth -\u003e route:apps/stock/index.js#GET%20%2Ft212p%2Fstock%2Fhealth",
+  "documents_route: api_operation:spring/app/openapi.yaml#GET%20%2Ft212p%2Fcarts -\u003e route:spring/web/src/main/java/t212p/CartController.java#GET%20%2Ft212p%2Fcarts",
+  "documents_route: api_operation:spring/app/openapi.yaml#GET%20%2Ft212p%2Fcarts%2Fhealth -\u003e route:spring/app/src/main/java/t212p/App.java#GET%20%2Ft212p%2Fcarts%2Fhealth",
+  "openapi_coverage: apps/api/openapi.yaml: OpenAPI coverage: 3 operations; linked=3, ambiguous=0, unmatched=0, test_only=0, unresolved=0",
+  "openapi_coverage: apps/stock/openapi.yaml: OpenAPI coverage: 2 operations; linked=1, ambiguous=0, unmatched=1, test_only=0, unresolved=0",
+  "openapi_coverage: spring/app/openapi.yaml: OpenAPI coverage: 2 operations; linked=2, ambiguous=0, unmatched=0, test_only=0, unresolved=0"
+]

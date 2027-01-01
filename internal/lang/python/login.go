@@ -20,6 +20,8 @@ type loginCapture struct {
 	out   *facts.LoginSyntax
 	gated bool
 	nodes int
+	// coroutines are the calls of the outermost function that are not awaited.
+	coroutines map[*parse.Node]int
 }
 
 func newLoginCapture(imports []facts.Import) *loginCapture {
@@ -309,7 +311,11 @@ func (c *loginCapture) decorated(n *parse.Node, scope int, conditional bool) {
 }
 
 func (c *loginCapture) lower(n *parse.Node, f facts.LoginFunction) int {
-	f.Line, f.Col = int(n.Row)+1, int(n.Column)
+	if c.coroutines == nil {
+		c.coroutines = readCoroutines(n)
+		defer func() { c.coroutines = nil }()
+	}
+	f.Line, f.Col, f.Async = int(n.Row)+1, int(n.Column), loginAsync(n)
 	if ps := n.Fields["parameters"]; ps != nil {
 		for _, p := range ps.Children {
 			text := strings.TrimSpace(p.Text)
@@ -352,7 +358,12 @@ func (c *loginCapture) lower(n *parse.Node, f facts.LoginFunction) int {
 	index := len(c.out.Functions)
 	outer := c.nodes
 	c.nodes = 0
-	body := c.block(n.Fields["body"])
+	var body []facts.LoginStmt
+	if b := n.Fields["body"]; n.Kind == "lambda" && b != nil {
+		body = []facts.LoginStmt{{K: facts.LoginReturn, L: int(b.Row) + 1, Xs: []facts.LoginExpr{c.expr(b)}}}
+	} else {
+		body = c.block(b)
+	}
 	c.out.Functions[index-1].Body = body
 	c.out.Functions[index-1].Cut = c.nodes > maxLoginNodes
 	c.nodes += outer
@@ -501,7 +512,11 @@ func (c *loginCapture) stmt(n *parse.Node) []facts.LoginStmt {
 		return one(facts.LoginStmt{K: facts.LoginLet, N: []string{name}, X: &facts.LoginExpr{K: facts.LoginFunc, F: c.lower(n, facts.LoginFunction{Offset: -1})}})
 	case "decorated_definition":
 		if d := n.Fields["definition"]; d != nil && d.Kind == "function_definition" {
-			return one(facts.LoginStmt{K: facts.LoginLet, N: []string{identifier(facts.Text(d.Fields["name"]))}, X: &facts.LoginExpr{K: facts.LoginAny}})
+			x := facts.LoginExpr{K: facts.LoginAny}
+			if onlyWraps(n) {
+				x = facts.LoginExpr{K: facts.LoginFunc, F: c.lower(d, facts.LoginFunction{Offset: -1})}
+			}
+			return one(facts.LoginStmt{K: facts.LoginLet, N: []string{identifier(facts.Text(d.Fields["name"]))}, X: &x})
 		}
 		return nil
 	case "assert_statement":
@@ -666,7 +681,7 @@ func (c *loginCapture) expr(n *parse.Node) facts.LoginExpr {
 		return facts.LoginExpr{K: facts.LoginIndex, O: &o, A: []facts.LoginExpr{i}}
 	case "call":
 		o := c.expr(n.Fields["function"])
-		x := facts.LoginExpr{K: facts.LoginCall, L: int(n.Row) + 1, O: &o}
+		x := facts.LoginExpr{K: facts.LoginCall, L: int(n.Row) + 1, O: &o, P: c.coroutines[n]}
 		named := false
 		for _, a := range callArgs(n) {
 			key, v := "", a
@@ -749,7 +764,9 @@ func (c *loginCapture) expr(n *parse.Node) facts.LoginExpr {
 			}
 		}
 		return x
-	case "lambda", "ellipsis":
+	case "lambda":
+		return facts.LoginExpr{K: facts.LoginFunc, F: c.lower(n, facts.LoginFunction{Offset: -1})}
+	case "ellipsis":
 		return none
 	}
 	return facts.LoginExpr{K: facts.LoginAny, A: parts(n.Children)}
@@ -794,4 +811,22 @@ func (c *loginCapture) values(n *parse.Node) []facts.LoginExpr {
 		}
 	}
 	return out
+}
+
+// onlyWraps reports a function whose decorators are all functools.wraps, which
+// gives the function back as it is.
+func onlyWraps(n *parse.Node) bool {
+	for _, d := range n.Children {
+		if d.Kind != "decorator" {
+			continue
+		}
+		call := firstNamed(d)
+		if call == nil || call.Kind != "call" {
+			return false
+		}
+		if name := facts.Text(call.Fields["function"]); name != "wraps" && name != "functools.wraps" {
+			return false
+		}
+	}
+	return true
 }

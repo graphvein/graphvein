@@ -59,7 +59,7 @@ func TestAngularRouterSyntaxRoundTrip(t *testing.T) {
 						t.Fatal(err)
 					}
 					var cached typescript.CachedFacts
-					if err := json.Unmarshal(data, &cached); err != nil || !cached.Router.Valid() {
+					if err := json.Unmarshal(unmarked(data), &cached); err != nil || !cached.Router.Valid() {
 						t.Fatal(f.Path, err)
 					}
 					projection[f.Path] = *cached.Router

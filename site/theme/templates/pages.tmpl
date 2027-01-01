@@ -6,8 +6,12 @@
 {{nocheck}}<p>With <a href="https://nodejs.org/">Node.js</a> 18 or newer, on Windows, macOS and Linux:</p>
 <pre class="code"><code>npm install -g graphvein</code></pre>
 <p>Or try it without installing: <code>npx graphvein</code> opens Graphvein in your browser, where you add a repository.</p>
-<p>Then connect your coding agent: Claude Code, Codex, OpenCode, T3 Code or Google Antigravity. This lists the agents it finds and the command that connects each; that command shows the change and asks first{{if .ConnectURL}} (<a href="{{.ConnectURL}}">what it changes</a>){{end}}:</p>
-<pre class="code"><code>graphvein connect</code></pre>{{endcheck}}
+<p>Then connect your coding agent: Claude Code, Codex, OpenCode, T3 Code, Google Antigravity, VS Code, Cline or Kilo Code. This lists the agents it finds and the command that connects each; that command shows the change and asks first{{if .ConnectURL}} (<a href="{{.ConnectURL}}">what it changes</a>){{end}}:</p>
+<pre class="code"><code>graphvein connect</code></pre>
+<p>To update, install the latest version and index each repository once:</p>
+<pre class="code"><code>npm install -g graphvein@latest
+graphvein index</code></pre>
+<p><strong>Windows.</strong> First close your coding agents, and VS Code when it uses Graphvein, and stop <code>graphvein serve</code>. Otherwise npm warns that it can't delete the old program (<code>EPERM</code>), and they go on with the old version until they are started again.</p>{{endcheck}}
 <p class="muted">The npm package brings the same program as the archives below. It runs no install script, and it is published with provenance.</p>
 <h2 id="latest-release">Latest release</h2>
 <p>Download the archive for your system and the checksum file from <a href="{{.Repo}}/releases/latest">the latest release on GitHub</a>: a <code>.zip</code> file for Windows, a <code>.tar.gz</code> file for macOS and Linux, each for Intel or AMD and for Arm processors. Each archive holds the binary with the licence, the notices and the README. The release workflow builds them from the release tag; they are not code-signed.</p>

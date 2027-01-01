@@ -5,13 +5,14 @@
 // and tokens are "*". Only the lines in view are in the page, so a long file
 // scrolls like a short one.
 
-import { X } from "lucide-react";
+import { EyeOff, X } from "lucide-react";
 import { useEffect, useLayoutEffect, useMemo, useRef, useState, type ReactNode } from "react";
 
 import { ApiError } from "@/api/client";
 import type { TextPattern, TextRange } from "@/api/searchText";
 import { PAGE_LINES, fetchSourcePage, isKnownState, type SourcePageFetcher, type SourceResponse } from "@/api/source";
 import { pieces } from "@/shell/textModel";
+import { HIDDEN_NOTE } from "@/components/CodePeek";
 import { cn } from "@/lib/utils";
 
 /** PanelTarget is what the panel shows. */
@@ -60,6 +61,7 @@ interface HeldFile {
   lines: ReadonlyMap<number, string>;
   marks: ReadonlyMap<number, readonly TextRange[]>;
   cut: ReadonlySet<number>;
+  hidden: boolean;
   state: string;
   width: number;
   /** Grows when the file changed between two pages and is read anew. */
@@ -79,7 +81,7 @@ function hold(held: HeldFile | null, key: string, r: SourceResponse): HeldFile {
     lines.set(first + i, l);
     width = Math.max(width, columns(l));
   });
-  return { key, total, lines, marks: new Map([...(before?.marks ?? []), ...s.marks.map((m) => [m.line, m.ranges] as const)]), cut: new Set([...(before?.cut ?? []), ...s.cut_lines]), state: s.state, width, round: same ? held.round + (before === null ? 1 : 0) : 0 };
+  return { key, total, lines, marks: new Map([...(before?.marks ?? []), ...s.marks.map((m) => [m.line, m.ranges] as const)]), cut: new Set([...(before?.cut ?? []), ...s.cut_lines]), hidden: s.hidden || before?.hidden === true, state: s.state, width, round: same ? held.round + (before === null ? 1 : 0) : 0 };
 }
 
 /** noteOf is the line above the code when the file is not what the row was
@@ -277,6 +279,11 @@ export function FilePanel({
         <span className="flex min-w-0 flex-1 items-center" title={target === null ? undefined : `${target.file}${target.line === null ? "" : `:${String(target.line)}`}`}>
           {title}
         </span>
+        {file?.hidden === true && (
+          <span role="img" title={HIDDEN_NOTE} aria-label={HIDDEN_NOTE} className="grid size-[22px] flex-none place-items-center text-muted-foreground" data-testid="panel-hidden">
+            <EyeOff aria-hidden="true" className="size-3.5" />
+          </span>
+        )}
         {actions}
         <button type="button" title="Close the preview (←)" aria-label="Close the preview" onClick={onClose} className="grid h-[22px] w-[26px] flex-none place-items-center rounded-[5px] text-muted-foreground hover:bg-accent hover:text-foreground" data-testid="panel-close">
           <X aria-hidden="true" className="size-4" />

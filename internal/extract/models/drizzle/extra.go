@@ -322,10 +322,18 @@ func (t *table) extraIndex(param string, base typescript.ModelExpr, links []link
 		if g.c.Casing != "" {
 			g.tag("DR-K3")
 		}
-		n := t.rec.Name + "_" + strings.Join(casedNames(plain), "_") + "_index"
-		name = &n
+		if !g.c.Package.Preview {
+			n := t.rec.Name + "_" + strings.Join(casedNames(plain), "_") + "_index"
+			name = &n
+		}
 	}
-	entry := map[string]any{"name": t.identifierName(*name), "columns": cols, "unique": unique}
+	entry := map[string]any{"name": nil, "columns": cols, "unique": unique}
+	if name != nil {
+		entry["name"] = t.identifierName(*name)
+	} else {
+		g.tag("DR-K4")
+		t.reason("DR-K4", "constraint_set", line, "index name: %s", previewName)
+	}
 	if hasExpr {
 		entry["expressions"] = exprs
 	}
@@ -360,7 +368,9 @@ func (t *table) extraIndex(param string, base typescript.ModelExpr, links []link
 	g.tag("DR-X1")
 	g.tag("DR-X1/" + form)
 	t.rec.Indexes = append(t.rec.Indexes, entry)
-	t.indexNames = append(t.indexNames, entry["name"].(string))
+	if name != nil {
+		t.indexNames = append(t.indexNames, entry["name"].(string))
+	}
 	if unique && !partial && !hasExpr {
 		t.uniqueIndexes = append(t.uniqueIndexes, plain)
 	}
@@ -655,6 +665,10 @@ func (t *table) applyExtra() {
 	case d != "postgresql":
 		// sqlite: an unnamed PRIMARY KEY(...) (A10); mysql: always PRIMARY.
 		t.rec.Attributes["primary_key_name"] = nil
+	case pk.name == nil && g.c.Package.Preview:
+		g.tag("DR-K4")
+		t.rec.Attributes["primary_key_name"] = nil
+		t.reason("DR-K4", "primary_key_name", pk.line, "the primary key name: %s", previewName)
 	case !pk.nameKnown:
 		t.rec.Attributes["primary_key_name"] = nil
 		t.reason("DR-X1", "primary_key_name", pk.line, "the primary key name is not a string literal")
@@ -685,6 +699,10 @@ func (t *table) uniqueName(u uniqueSpec) (string, bool) {
 	}
 	if u.name != nil {
 		return t.identifierName(*u.name), true
+	}
+	if t.g.c.Package.Preview {
+		t.g.tag("DR-K4")
+		return "", false
 	}
 	return t.identifierName(t.rec.Name + "_" + strings.Join(builderNames(u.cols), "_") + "_unique"), true
 }

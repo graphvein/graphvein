@@ -1,0 +1,23 @@
+{
+  "api/src/users.check.js": "runner_list api/package.json",
+  "forge/contexttest/context.go": "go_package",
+  "forge/unittest/prepare.go": "go_package",
+  "gate/src/helpers.rs": "cfg_test gate/src/lib.rs",
+  "gate/src/helpers/deep.rs": "cfg_test gate/src/lib.rs",
+  "gate/src/http/tests.rs": "cfg_test gate/src/http.rs",
+  "ship/scripts/api-test.sh": "name",
+  "ship/scripts/test-publish.sh": "name",
+  "shop/e2e/data/users.ts": "test_folder",
+  "shop/e2e/playwright.config.ts": "test_folder",
+  "shop/e2e/scripts/seed.mjs": "test_folder",
+  "twins/a/kit/kit.go": "go_package",
+  "web/browser-tests/buy.journey.ts": "test_folder web/playwright.config.ts",
+  "web/browser-tests/warm-up.ts": "test_folder web/playwright.config.ts",
+  "web/src/Card.stories.tsx": "name",
+  "web/src/__e2e__/open.ts": "test_folder",
+  "web/src/__e2e__/stub.ts": "test_folder",
+  "web/src/checks/shape-types.ts": "runner_list web/vitest.server.config.mts",
+  "web/src/orders.e2e.ts": "name",
+  "web/src/testkit/login.ts": "used_by_tests",
+  "web/src/total.servertest.ts": "runner_list web/vitest.server.config.mts"
+}

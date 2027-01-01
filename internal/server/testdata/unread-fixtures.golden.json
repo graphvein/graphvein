@@ -95,11 +95,11 @@
     },
     "code_calls": {
       "available": true,
-      "external": 30,
+      "external": 35,
       "files": {
         "items": [
           {
-            "external": 10,
+            "external": 11,
             "file": "web/src/http.ts",
             "ide": {
               "column": 1,
@@ -107,8 +107,22 @@
               "line": 1,
               "link": "vscode://file/{ROOT}/web/src/http.ts:1:1"
             },
+            "not_linked": 0,
             "test": false,
             "unknown": 3
+          },
+          {
+            "external": 2,
+            "file": "server/app.ts",
+            "ide": {
+              "column": 1,
+              "exact": true,
+              "line": 1,
+              "link": "vscode://file/{ROOT}/server/app.ts:1:1"
+            },
+            "not_linked": 0,
+            "test": false,
+            "unknown": 10
           },
           {
             "external": 7,
@@ -119,6 +133,7 @@
               "line": 1,
               "link": "vscode://file/{ROOT}/web/src/ipc.ts:1:1"
             },
+            "not_linked": 0,
             "test": false,
             "unknown": 0
           },
@@ -131,11 +146,12 @@
               "line": 1,
               "link": "vscode://file/{ROOT}/app/src/main.rs:1:1"
             },
+            "not_linked": 0,
             "test": false,
             "unknown": 3
           },
           {
-            "external": 2,
+            "external": 3,
             "file": "next/app/form.tsx",
             "ide": {
               "column": 1,
@@ -143,7 +159,21 @@
               "line": 1,
               "link": "vscode://file/{ROOT}/next/app/form.tsx:1:1"
             },
+            "not_linked": 0,
             "test": false,
+            "unknown": 1
+          },
+          {
+            "external": 1,
+            "file": "server/tests/routes.ts",
+            "ide": {
+              "column": 1,
+              "exact": true,
+              "line": 1,
+              "link": "vscode://file/{ROOT}/server/tests/routes.ts:1:1"
+            },
+            "not_linked": 0,
+            "test": true,
             "unknown": 1
           },
           {
@@ -155,6 +185,7 @@
               "line": 1,
               "link": "vscode://file/{ROOT}/app/build.rs:1:1"
             },
+            "not_linked": 0,
             "test": false,
             "unknown": 0
           },
@@ -167,6 +198,7 @@
               "line": 1,
               "link": "vscode://file/{ROOT}/app/src/commands.rs:1:1"
             },
+            "not_linked": 0,
             "test": false,
             "unknown": 0
           },
@@ -179,6 +211,7 @@
               "line": 1,
               "link": "vscode://file/{ROOT}/next/app/actions.ts:1:1"
             },
+            "not_linked": 0,
             "test": false,
             "unknown": 1
           },
@@ -191,6 +224,7 @@
               "line": 1,
               "link": "vscode://file/{ROOT}/root-call.ts:1:1"
             },
+            "not_linked": 0,
             "test": false,
             "unknown": 0
           },
@@ -203,6 +237,7 @@
               "line": 1,
               "link": "vscode://file/{ROOT}/scripts/probe.ts:1:1"
             },
+            "not_linked": 0,
             "test": false,
             "unknown": 0
           },
@@ -215,6 +250,7 @@
               "line": 1,
               "link": "vscode://file/{ROOT}/tools/check.ts:1:1"
             },
+            "not_linked": 0,
             "test": false,
             "unknown": 0
           },
@@ -227,6 +263,7 @@
               "line": 1,
               "link": "vscode://file/{ROOT}/web/packages/ui/src/widget.ts:1:1"
             },
+            "not_linked": 0,
             "test": false,
             "unknown": 0
           },
@@ -239,6 +276,7 @@
               "line": 1,
               "link": "vscode://file/{ROOT}/web/src/client.ts:1:1"
             },
+            "not_linked": 0,
             "test": false,
             "unknown": 0
           },
@@ -251,6 +289,7 @@
               "line": 1,
               "link": "vscode://file/{ROOT}/web/src/http.test.ts:1:1"
             },
+            "not_linked": 0,
             "test": true,
             "unknown": 0
           },
@@ -263,6 +302,7 @@
               "line": 1,
               "link": "vscode://file/{ROOT}/web/src/ipc.test.ts:1:1"
             },
+            "not_linked": 0,
             "test": true,
             "unknown": 0
           },
@@ -275,11 +315,12 @@
               "line": 1,
               "link": "vscode://file/{ROOT}/web/src/ipcwrap.ts:1:1"
             },
+            "not_linked": 0,
             "test": false,
             "unknown": 0
           }
         ],
-        "total": 15,
+        "total": 17,
         "truncated": false
       },
       "files_counted": 17,
@@ -292,8 +333,11 @@
         "tsx",
         "typescript"
       ],
+      "name_not_here": 19,
+      "not_linked": 0,
+      "not_linked_tests": 0,
       "reason": null,
-      "unknown": 8
+      "unknown": 19
     },
     "config": "repository",
     "config_error": null,
@@ -309,9 +353,11 @@
       "files_registrations_not_read": 0,
       "files_structure_outside_contract": 0,
       "files_syntax_errors": 0,
+      "files_with_notes": 1,
       "files_without_facts": 3,
       "files_without_function_calls": 0,
       "folders_left_out": 0,
+      "libraries_not_read": 0,
       "mounts": 0,
       "mounts_unresolved": 0,
       "registrations_not_stored": 0,
@@ -320,6 +366,7 @@
       "router_form_files_not_counted": 0,
       "router_forms": 0,
       "routes_depth_cap": 0,
+      "routes_not_listed": 0,
       "routes_path_in_part": 1,
       "routes_shape_invalid": 0,
       "routes_with_gaps": 10,
@@ -329,8 +376,9 @@
       "scanner_gaps": 0,
       "source_files_with_gaps": 0,
       "unplaced_routes": 1,
-      "unresolved_calls_external": 30,
-      "unresolved_calls_unknown": 8,
+      "unresolved_calls_external": 35,
+      "unresolved_calls_not_linked": 0,
+      "unresolved_calls_unknown": 19,
       "wrapper_calls": 1
     },
     "depth_caps": {
@@ -362,6 +410,26 @@
         ],
         "items": [],
         "total": 0,
+        "truncated": false
+      },
+      "notes": {
+        "items": [
+          {
+            "category": "code_with_reader",
+            "code": "server_action_use_unread",
+            "file": "next/app/form.tsx",
+            "ide": {
+              "column": 1,
+              "exact": true,
+              "line": 1,
+              "link": "vscode://file/{ROOT}/next/app/form.tsx:1:1"
+            },
+            "message": "next/app/form.tsx:17:18: action t016dPassed passed as prop onRun of T016dChild (row D)",
+            "stored": true,
+            "test": false
+          }
+        ],
+        "total": 1,
         "truncated": false
       },
       "records_dropped": {
@@ -484,7 +552,7 @@
       "finished_at": "2026-11-03T14:32:05.123Z",
       "indexer": {
         "name": "graphvein",
-        "version": "extractors-72"
+        "version": "extractors-73"
       }
     },
     "left_out_folders": {
@@ -516,6 +584,11 @@
         "truncated": false
       },
       "failed": {
+        "items": [],
+        "total": 0,
+        "truncated": false
+      },
+      "few_routes": {
         "items": [],
         "total": 0,
         "truncated": false
@@ -955,9 +1028,22 @@
     },
     "code_calls": {
       "available": true,
-      "external": 9,
+      "external": 12,
       "files": {
         "items": [
+          {
+            "external": 3,
+            "file": "billing/server.js",
+            "ide": {
+              "column": 1,
+              "exact": true,
+              "line": 1,
+              "link": "vscode://file/{ROOT}/billing/server.js:1:1"
+            },
+            "not_linked": 0,
+            "test": false,
+            "unknown": 8
+          },
           {
             "external": 7,
             "file": "caller/main.py",
@@ -967,6 +1053,7 @@
               "line": 1,
               "link": "vscode://file/{ROOT}/caller/main.py:1:1"
             },
+            "not_linked": 0,
             "test": false,
             "unknown": 0
           },
@@ -979,6 +1066,7 @@
               "line": 1,
               "link": "vscode://file/{ROOT}/stock/main.go:1:1"
             },
+            "not_linked": 0,
             "test": false,
             "unknown": 2
           },
@@ -991,11 +1079,12 @@
               "line": 1,
               "link": "vscode://file/{ROOT}/users/main.py:1:1"
             },
+            "not_linked": 0,
             "test": false,
-            "unknown": 0
+            "unknown": 1
           }
         ],
-        "total": 3,
+        "total": 4,
         "truncated": false
       },
       "files_counted": 4,
@@ -1008,8 +1097,11 @@
         "tsx",
         "typescript"
       ],
+      "name_not_here": 11,
+      "not_linked": 0,
+      "not_linked_tests": 0,
       "reason": null,
-      "unknown": 2
+      "unknown": 11
     },
     "config": "repository",
     "config_error": null,
@@ -1025,9 +1117,11 @@
       "files_registrations_not_read": 0,
       "files_structure_outside_contract": 0,
       "files_syntax_errors": 0,
+      "files_with_notes": 0,
       "files_without_facts": 3,
       "files_without_function_calls": 0,
       "folders_left_out": 0,
+      "libraries_not_read": 0,
       "mounts": 0,
       "mounts_unresolved": 0,
       "registrations_not_stored": 0,
@@ -1036,6 +1130,7 @@
       "router_form_files_not_counted": 0,
       "router_forms": 0,
       "routes_depth_cap": 0,
+      "routes_not_listed": 0,
       "routes_path_in_part": 0,
       "routes_shape_invalid": 0,
       "routes_with_gaps": 5,
@@ -1045,8 +1140,9 @@
       "scanner_gaps": 0,
       "source_files_with_gaps": 0,
       "unplaced_routes": 0,
-      "unresolved_calls_external": 9,
-      "unresolved_calls_unknown": 2,
+      "unresolved_calls_external": 12,
+      "unresolved_calls_not_linked": 0,
+      "unresolved_calls_unknown": 11,
       "wrapper_calls": 0
     },
     "depth_caps": {
@@ -1076,6 +1172,11 @@
             "count": 0
           }
         ],
+        "items": [],
+        "total": 0,
+        "truncated": false
+      },
+      "notes": {
         "items": [],
         "total": 0,
         "truncated": false
@@ -1196,7 +1297,7 @@
       "finished_at": "2026-11-03T14:32:05.123Z",
       "indexer": {
         "name": "graphvein",
-        "version": "extractors-72"
+        "version": "extractors-73"
       }
     },
     "left_out_folders": {
@@ -1230,6 +1331,28 @@
       "failed": {
         "items": [],
         "total": 0,
+        "truncated": false
+      },
+      "few_routes": {
+        "items": [
+          {
+            "code": "server_with_few_routes",
+            "expression": null,
+            "file": "stock/main.go",
+            "ide": null,
+            "line": null,
+            "message": "chi server created here, only 1 route found in its package"
+          },
+          {
+            "code": "server_with_few_routes",
+            "expression": null,
+            "file": "users/main.py",
+            "ide": null,
+            "line": null,
+            "message": "FastAPI server created here, only 1 route found in its package"
+          }
+        ],
+        "total": 2,
         "truncated": false
       },
       "form_files_not_counted": 0,
@@ -1397,23 +1520,11 @@
     },
     "code_calls": {
       "available": true,
-      "external": 0,
+      "external": 128,
       "files": {
         "items": [
           {
-            "external": 0,
-            "file": "src/handlers.ts",
-            "ide": {
-              "column": 1,
-              "exact": true,
-              "line": 1,
-              "link": "vscode://file/{ROOT}/src/handlers.ts:1:1"
-            },
-            "test": false,
-            "unknown": 12
-          },
-          {
-            "external": 0,
+            "external": 6,
             "file": "src/probes.ts",
             "ide": {
               "column": 1,
@@ -1421,8 +1532,100 @@
               "line": 1,
               "link": "vscode://file/{ROOT}/src/probes.ts:1:1"
             },
+            "not_linked": 0,
+            "test": false,
+            "unknown": 174
+          },
+          {
+            "external": 86,
+            "file": "src/schemas.ts",
+            "ide": {
+              "column": 1,
+              "exact": true,
+              "line": 1,
+              "link": "vscode://file/{ROOT}/src/schemas.ts:1:1"
+            },
+            "not_linked": 0,
+            "test": false,
+            "unknown": 0
+          },
+          {
+            "external": 13,
+            "file": "src/routes.ts",
+            "ide": {
+              "column": 1,
+              "exact": true,
+              "line": 1,
+              "link": "vscode://file/{ROOT}/src/routes.ts:1:1"
+            },
+            "not_linked": 0,
+            "test": false,
+            "unknown": 67
+          },
+          {
+            "external": 11,
+            "file": "v5/src/server.ts",
+            "ide": {
+              "column": 1,
+              "exact": true,
+              "line": 1,
+              "link": "vscode://file/{ROOT}/v5/src/server.ts:1:1"
+            },
+            "not_linked": 0,
+            "test": false,
+            "unknown": 17
+          },
+          {
+            "external": 1,
+            "file": "src/handlers.ts",
+            "ide": {
+              "column": 1,
+              "exact": true,
+              "line": 1,
+              "link": "vscode://file/{ROOT}/src/handlers.ts:1:1"
+            },
+            "not_linked": 0,
+            "test": false,
+            "unknown": 12
+          },
+          {
+            "external": 4,
+            "file": "src/app.ts",
+            "ide": {
+              "column": 1,
+              "exact": true,
+              "line": 1,
+              "link": "vscode://file/{ROOT}/src/app.ts:1:1"
+            },
+            "not_linked": 0,
             "test": false,
             "unknown": 7
+          },
+          {
+            "external": 1,
+            "file": "src/plain.ts",
+            "ide": {
+              "column": 1,
+              "exact": true,
+              "line": 1,
+              "link": "vscode://file/{ROOT}/src/plain.ts:1:1"
+            },
+            "not_linked": 0,
+            "test": false,
+            "unknown": 10
+          },
+          {
+            "external": 3,
+            "file": "src/validated.ts",
+            "ide": {
+              "column": 1,
+              "exact": true,
+              "line": 1,
+              "link": "vscode://file/{ROOT}/src/validated.ts:1:1"
+            },
+            "not_linked": 0,
+            "test": false,
+            "unknown": 5
           },
           {
             "external": 0,
@@ -1433,11 +1636,25 @@
               "line": 1,
               "link": "vscode://file/{ROOT}/web/pages/api/items/%5Bid%5D.ts:1:1"
             },
+            "not_linked": 0,
             "test": false,
             "unknown": 7
           },
           {
-            "external": 0,
+            "external": 2,
+            "file": "src/legacy.js",
+            "ide": {
+              "column": 1,
+              "exact": true,
+              "line": 1,
+              "link": "vscode://file/{ROOT}/src/legacy.js:1:1"
+            },
+            "not_linked": 1,
+            "test": false,
+            "unknown": 3
+          },
+          {
+            "external": 1,
             "file": "src/services.ts",
             "ide": {
               "column": 1,
@@ -1445,6 +1662,7 @@
               "line": 1,
               "link": "vscode://file/{ROOT}/src/services.ts:1:1"
             },
+            "not_linked": 0,
             "test": false,
             "unknown": 4
           },
@@ -1457,6 +1675,7 @@
               "line": 1,
               "link": "vscode://file/{ROOT}/web/pages/api/gone.ts:1:1"
             },
+            "not_linked": 0,
             "test": false,
             "unknown": 2
           },
@@ -1469,18 +1688,7 @@
               "line": 1,
               "link": "vscode://file/{ROOT}/src/deep.ts:1:1"
             },
-            "test": false,
-            "unknown": 1
-          },
-          {
-            "external": 0,
-            "file": "src/routes.ts",
-            "ide": {
-              "column": 1,
-              "exact": true,
-              "line": 1,
-              "link": "vscode://file/{ROOT}/src/routes.ts:1:1"
-            },
+            "not_linked": 0,
             "test": false,
             "unknown": 1
           },
@@ -1493,11 +1701,12 @@
               "line": 1,
               "link": "vscode://file/{ROOT}/web/pages/api/docs/%5B...slug%5D.ts:1:1"
             },
+            "not_linked": 0,
             "test": false,
             "unknown": 1
           }
         ],
-        "total": 8,
+        "total": 14,
         "truncated": false
       },
       "files_counted": 15,
@@ -1510,8 +1719,11 @@
         "tsx",
         "typescript"
       ],
+      "name_not_here": 309,
+      "not_linked": 1,
+      "not_linked_tests": 0,
       "reason": null,
-      "unknown": 35
+      "unknown": 310
     },
     "config": "repository",
     "config_error": null,
@@ -1527,9 +1739,11 @@
       "files_registrations_not_read": 0,
       "files_structure_outside_contract": 0,
       "files_syntax_errors": 0,
+      "files_with_notes": 0,
       "files_without_facts": 3,
       "files_without_function_calls": 0,
       "folders_left_out": 0,
+      "libraries_not_read": 0,
       "mounts": 0,
       "mounts_unresolved": 9,
       "registrations_not_stored": 0,
@@ -1538,6 +1752,7 @@
       "router_form_files_not_counted": 0,
       "router_forms": 0,
       "routes_depth_cap": 1,
+      "routes_not_listed": 0,
       "routes_path_in_part": 1,
       "routes_shape_invalid": 0,
       "routes_with_gaps": 73,
@@ -1547,8 +1762,9 @@
       "scanner_gaps": 0,
       "source_files_with_gaps": 0,
       "unplaced_routes": 1,
-      "unresolved_calls_external": 0,
-      "unresolved_calls_unknown": 35,
+      "unresolved_calls_external": 128,
+      "unresolved_calls_not_linked": 1,
+      "unresolved_calls_unknown": 310,
       "wrapper_calls": 0
     },
     "depth_caps": {
@@ -1594,6 +1810,11 @@
             "count": 0
           }
         ],
+        "items": [],
+        "total": 0,
+        "truncated": false
+      },
+      "notes": {
         "items": [],
         "total": 0,
         "truncated": false
@@ -1710,7 +1931,7 @@
       "finished_at": "2026-11-03T14:32:05.123Z",
       "indexer": {
         "name": "graphvein",
-        "version": "extractors-72"
+        "version": "extractors-73"
       }
     },
     "left_out_folders": {
@@ -1742,6 +1963,11 @@
         "truncated": false
       },
       "failed": {
+        "items": [],
+        "total": 0,
+        "truncated": false
+      },
+      "few_routes": {
         "items": [],
         "total": 0,
         "truncated": false
@@ -3178,6 +3404,7 @@
               "line": 1,
               "link": "vscode://file/{ROOT}/server/api.go:1:1"
             },
+            "not_linked": 0,
             "test": false,
             "unknown": 29
           },
@@ -3190,6 +3417,7 @@
               "line": 1,
               "link": "vscode://file/{ROOT}/web/calls.ts:1:1"
             },
+            "not_linked": 0,
             "test": false,
             "unknown": 0
           },
@@ -3202,6 +3430,7 @@
               "line": 1,
               "link": "vscode://file/{ROOT}/server/api_test.go:1:1"
             },
+            "not_linked": 0,
             "test": true,
             "unknown": 4
           }
@@ -3219,6 +3448,9 @@
         "tsx",
         "typescript"
       ],
+      "name_not_here": 33,
+      "not_linked": 0,
+      "not_linked_tests": 0,
       "reason": null,
       "unknown": 33
     },
@@ -3236,9 +3468,11 @@
       "files_registrations_not_read": 0,
       "files_structure_outside_contract": 0,
       "files_syntax_errors": 0,
+      "files_with_notes": 0,
       "files_without_facts": 1,
       "files_without_function_calls": 0,
       "folders_left_out": 0,
+      "libraries_not_read": 0,
       "mounts": 5,
       "mounts_unresolved": 0,
       "registrations_not_stored": 0,
@@ -3247,6 +3481,7 @@
       "router_form_files_not_counted": 0,
       "router_forms": 0,
       "routes_depth_cap": 0,
+      "routes_not_listed": 0,
       "routes_path_in_part": 13,
       "routes_shape_invalid": 0,
       "routes_with_gaps": 16,
@@ -3257,6 +3492,7 @@
       "source_files_with_gaps": 0,
       "unplaced_routes": 13,
       "unresolved_calls_external": 31,
+      "unresolved_calls_not_linked": 0,
       "unresolved_calls_unknown": 33,
       "wrapper_calls": 0
     },
@@ -3287,6 +3523,11 @@
             "count": 0
           }
         ],
+        "items": [],
+        "total": 0,
+        "truncated": false
+      },
+      "notes": {
         "items": [],
         "total": 0,
         "truncated": false
@@ -3377,7 +3618,7 @@
       "finished_at": "2026-11-03T14:32:05.123Z",
       "indexer": {
         "name": "graphvein",
-        "version": "extractors-72"
+        "version": "extractors-73"
       }
     },
     "left_out_folders": {
@@ -3409,6 +3650,11 @@
         "truncated": false
       },
       "failed": {
+        "items": [],
+        "total": 0,
+        "truncated": false
+      },
+      "few_routes": {
         "items": [],
         "total": 0,
         "truncated": false

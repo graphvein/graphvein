@@ -64,6 +64,14 @@ this list (`discover_legacy.go`):
   package directory without a config). `package.json`
   `"prisma": {"schema": ...}` is not read by Prisma 7: a
   `schema_model_unread` marker.
+- **Prisma Client Python.** A `pyproject.toml` or `requirements*.txt` that
+  requires the package `prisma` in a version from 0.11 to 0.15 (the last one) is
+  a package too: these releases start the CLI of Prisma 5 (5.4.2 to 5.17.0) in the
+  folder of the project, so the schema is found by the default lookup of Prisma 5
+  and read by the same rows. Pins are null. Another or no version, a
+  `prisma_version` in `[tool.prisma]`, and a schema a `package.json` package has
+  already: nothing. The calls of the Python client are not read (row FN-F345 of
+  [frameworks-not-read.md](frameworks-not-read.md)).
 - **Markers.** `.prisma` files outside every discovered schema are counted
   in one `schema_model_unread` diagnostic.
 - **Migrations directory (Prisma 7).** A loaded Prisma 7 config

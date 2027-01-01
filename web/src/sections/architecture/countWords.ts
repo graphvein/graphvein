@@ -8,6 +8,7 @@
 // (ADR 0078): plain words and the number, no id to reword.
 
 import type { ComponentCounts } from "@/api/architecture";
+import { callNoun, endpointNoun } from "@/api/categories";
 import { formatCount } from "@/lib/count";
 
 function plural(n: number, one: string, many: string): string {
@@ -33,6 +34,28 @@ export function wrapperTitle(wrapped: number, calls: number, one: string, many: 
   return `${what}: the requests are the wrapper's call sites${sites}. The API page counts both, ${plural(calls + wrapped, apiOne, apiMany)} in all, and lists these under Wrapper.`;
 }
 
+/** ipcFrameworks are the frameworks of a component's IPC records. */
+export function ipcFrameworks(k: ComponentCounts): string[] {
+  if (k.ipc_framework === "electron") return ["electron"];
+  if (k.ipc_framework === "mixed") return ["electron", "tauri"];
+  return k.ipc_commands + k.ipc_calls > 0 ? ["tauri"] : [];
+}
+
+/** ipcCommands is "31 channels" for an Electron app, "3 IPC commands" for
+ * Tauri, "34 commands and channels" for both. */
+export function ipcCommands(k: ComponentCounts): string {
+  const f = ipcFrameworks(k);
+  return !f.includes("electron") ? plural(k.ipc_commands, "IPC command", "IPC commands") : `${formatCount(k.ipc_commands)} ${endpointNoun("tauri_ipc", k.ipc_commands, f)}`;
+}
+
+/** ipcCallWords name a component's IPC calls, here and on the API page. */
+export function ipcCallWords(k: ComponentCounts): [string, string, string, string] {
+  const f = ipcFrameworks(k);
+  if (!f.includes("electron")) return ["IPC call", "IPC calls", "invoke site", "invoke sites"];
+  const one = callNoun("tauri_ipc", 1, f), many = callNoun("tauri_ipc", 2, f);
+  return [one, many, one, many];
+}
+
 /** callChips are the client and IPC call chips of a component: the calls,
  * then the calls through wrappers ("11 more through wrappers", or "3
  * client calls through wrappers" when the component has no other). Zero
@@ -49,6 +72,6 @@ export function callChips(k: ComponentCounts, ipc = true): CountChip[] {
   };
   add(k.client_calls, k.client_wrapper_calls, "client call", "client calls", "client call", "client calls");
   if (k.rpc_calls > 0) out.push({ text: plural(k.rpc_calls, "procedure call", "procedure calls") });
-  if (ipc) add(k.ipc_calls, k.ipc_wrapper_calls, "IPC call", "IPC calls", "invoke site", "invoke sites");
+  if (ipc) add(k.ipc_calls, k.ipc_wrapper_calls, ...ipcCallWords(k));
   return out;
 }

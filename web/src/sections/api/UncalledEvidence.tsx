@@ -3,6 +3,7 @@
 // of it is a caller; the reasons are the server's words.
 
 import { VERDICT_LEAD, type Uncalled, type UncalledCall } from "@/api/uncalled";
+import { RowPair } from "@/components/RowPair";
 
 function place(c: UncalledCall): string {
   return `${c.repository !== null ? `${c.repository} ` : ""}${c.file}:${String(c.line)}`;
@@ -11,8 +12,11 @@ function place(c: UncalledCall): string {
 function CallItem({ call }: { call: UncalledCall }) {
   const request = [call.method, call.path].filter((p) => p !== null).join(" ");
   return (
-    <li className="min-w-0">
-      <div className="font-mono text-xs break-all">{place(call)}</div>
+    <li className="group/mrow min-w-0">
+      <div className="flex min-h-6 items-center gap-1.5">
+        <span className="min-w-0 font-mono text-xs break-all">{place(call)}</span>
+        <RowPair file={call.file} line={call.line} repository={call.repository ?? undefined} />
+      </div>
       <div className="text-xs break-words text-muted-foreground">
         {call.client}
         {request !== "" && (

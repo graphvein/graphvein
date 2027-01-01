@@ -30,11 +30,27 @@ type tsLogin struct {
 	stored bool
 	// front says that code in front of a tRPC adapter was not read.
 	front bool
+	// returns: the handler gives its answer back (a Next.js route handler).
+	returns bool
 	// action is set while a server action is read.
 	action bool
 	// serving is set while the function that calls a tRPC adapter runs.
 	serving *trpcServing
 }
+
+// Async implements logincheck.Asyncer: the functions of login packages that give
+// a promise. auth() of Clerk gives one or none, by its version.
+func (h *tsLogin) Async(c *logincheck.Call) bool {
+	return tsAsync.MatchString(c.Callee.S) || strings.HasPrefix(c.Callee.S, tsExternal) && c.Recv != nil && tsAsyncMethod.MatchString(c.Callee.S)
+}
+
+var (
+	tsAsync       = regexp.MustCompile(`(?:^|[^\w@/-])(?:next-auth(?:/[\w/-]+)?#(?:default\(\)\.auth|(?:unstable_)?getServerSession|getSession|getToken|decode)|jose(?:/[\w/-]+)?#(?:jwtVerify|jwtDecrypt|compactVerify|compactDecrypt)|iron-session(?:/[\w/-]+)?#(?:default\.)?getIronSession|@clerk/[\w/-]+#currentUser|bcrypt(?:js)?#(?:default\.)?compare|#Promise\.reject)$`)
+	tsAsyncMethod = regexp.MustCompile(`(?:^|\W)(?:auth\.(?:getUser|getSession|getClaims)|api\.getSession)$`)
+)
+
+// returnsAnswer implements answering.
+func (h *tsLogin) returnsAnswer() bool { return h.returns }
 
 // Promises implements logincheck.Promises: catch(f) runs f for an error.
 func (h *tsLogin) Promises() {}
@@ -92,11 +108,24 @@ func (h *tsLogin) Harmless(name string, callee logincheck.Value) bool {
 // shapes values, logs, or reads a database. What it answers may still decide
 // a condition of the code.
 func tsQuietPackage(module string) bool {
-	if strings.HasPrefix(module, "node:") || strings.HasPrefix(module, "@prisma/") || strings.HasPrefix(module, "@aws-sdk/") || strings.HasPrefix(module, "lodash") {
+	if tsTraces(module) || strings.HasPrefix(module, "node:") || strings.HasPrefix(module, "@prisma/") || strings.HasPrefix(module, "@aws-sdk/") || strings.HasPrefix(module, "lodash") {
 		return true
 	}
 	return tsQuietPackages[module]
 }
+
+// tsTraces reports a package that records what a program does. It refuses no
+// request, whatever it is given of a login for a label.
+func tsTraces(module string) bool {
+	return strings.HasPrefix(module, "@opentelemetry/") || strings.HasPrefix(module, "@sentry/") || module == "dd-trace"
+}
+
+// tsRunsCallback are the functions of these packages that run the function they
+// are given once and give back its result.
+var tsRunsCallback = regexp.MustCompile(`(^|\.)(with|startActiveSpan|startSpan|startSpanManual|withScope|withIsolationScope|withActiveSpan|continueTrace|trace|run)$`)
+
+// tsStorage is node's store for the time of one call.
+var tsStorage = regexp.MustCompile(`^(node:)?async_hooks#AsyncLocalStorage\(\)`)
 
 var tsQuietPackages = setOfNames(`next/server next/cache next/headers zod yup joi ajv class-validator class-transformer crypto buffer fs path os url util stream
 	querystring http https events bcrypt bcryptjs argon2 uuid nanoid dayjs moment date-fns ms qs winston pino debug typeorm sequelize mongoose mongodb knex pg
@@ -118,6 +147,14 @@ const (
 	tsKept = "\x01"
 )
 
+// offset is the first byte of the function, where that is known.
+func (ref fnRef) offset() (int, bool) {
+	if ref.fn != nil {
+		return ref.fn.Offset, true
+	}
+	return ref.start - 1, ref.start > 0
+}
+
 // function is the kept function that starts at an offset, or on a line.
 func (h *tsLogin) function(ref fnRef) *logincheck.Function {
 	s := h.l.r.files[ref.file].Login
@@ -126,7 +163,7 @@ func (h *tsLogin) function(ref fnRef) *logincheck.Function {
 	}
 	for i := range s.Functions {
 		fn := &s.Functions[i]
-		if ref.fn != nil && fn.Offset == ref.fn.Offset || ref.fn == nil && fn.Line == ref.step.Line && fn.Name != "" {
+		if at, ok := ref.offset(); ok && fn.Offset == at || !ok && fn.Line == ref.step.Line && fn.Name != "" {
 			out := &logincheck.Function{File: ref.file, Fn: fn, Name: ref.step.Function}
 			for _, kind := range []string{"function", "method"} {
 				id := facts.ID(kind, ref.file, ref.step.Function)
@@ -164,7 +201,7 @@ func dottedExpr(dotted string) facts.RouteExpr {
 // Name implements logincheck.Host.
 func (h *tsLogin) Name(f *logincheck.Function, name string) logincheck.Value {
 	switch name {
-	case "Error", "TypeError", "Response", "Boolean", "String", "Number", "Object", "JSON", "console", "Date", "Math", "Promise", "Array", "process", "crypto", "Buffer", "fetch", "parseInt", "atob", "decodeURIComponent", "URL", "Headers", "setTimeout", "encodeURIComponent", "Uint8Array", "TextEncoder":
+	case "Error", "TypeError", "RangeError", "ReferenceError", "SyntaxError", "URIError", "EvalError", "AggregateError", "Response", "Boolean", "String", "Number", "Object", "JSON", "console", "Date", "Math", "Promise", "Array", "process", "crypto", "Buffer", "fetch", "parseInt", "atob", "decodeURIComponent", "URL", "Headers", "setTimeout", "encodeURIComponent", "Uint8Array", "TextEncoder":
 		if _, _, ok := h.l.r.binding(f.File, 0, name); !ok {
 			return logincheck.Value{S: tsExternal + "#" + name}
 		}
@@ -186,6 +223,9 @@ func (h *tsLogin) named(file string, scope int, dotted string) logincheck.Value 
 	if v.K == logincheck.Unknown && v.S == "" && strings.Count(dotted, ".") < 5 {
 		v.S = tsName + key
 	}
+	if v.K == logincheck.Func {
+		v.F.Tag = tsName + key
+	}
 	h.names[key] = v
 	return v
 }
@@ -195,6 +235,16 @@ func (h *tsLogin) imported(file string, scope int, e facts.RouteExpr) string {
 	v := h.l.r.resolve(file, scope, e, 0, nil)
 	if v.kind == "import" {
 		return v.file + "#" + strings.TrimPrefix(v.name, "default.")
+	}
+	// import * as otel from "@opentelemetry/api"
+	path := ""
+	for e.Kind == "member_expression" && e.Object != nil {
+		path, e = "."+e.Name+path, *e.Object
+	}
+	if e.Kind == "identifier" {
+		if b, _, ok := h.l.r.binding(file, scope, e.Name); ok && b.Module != "" && b.Export == "*" && h.l.modules().Resolve(file, b.Module).Package() {
+			return b.Module + "#*" + path
+		}
 	}
 	return ""
 }
@@ -385,6 +435,7 @@ func (h *tsLogin) Call(c *logincheck.Call) (logincheck.Effect, bool) {
 				if arg(0).K == logincheck.Text && logincheck.CredentialName(arg(0).S) {
 					return does(noLogin(logincheck.NilUndefined))
 				}
+				return does(logincheck.Value{Held: arg(0).K != logincheck.Text, Shown: arg(0).K == logincheck.Text})
 			case "isAuthenticated":
 				return does(noLogin(logincheck.NilFalse))
 			case "isUnauthenticated":
@@ -413,6 +464,11 @@ func (h *tsLogin) Call(c *logincheck.Call) (logincheck.Effect, bool) {
 					return does(v)
 				}
 			}
+			switch c.Name {
+			case "get", "has", "getAll":
+				// Which header or cookie it reads is not known.
+				return does(logincheck.Value{Held: c.Recv.S != tsQuery && arg(0).K != logincheck.Text})
+			}
 			return does(logincheck.Value{})
 		case strings.HasPrefix(c.Recv.S, tsResponse):
 			return h.respond(c)
@@ -437,6 +493,11 @@ func (h *tsLogin) Call(c *logincheck.Call) (logincheck.Effect, bool) {
 	}
 	if key, ok := strings.CutPrefix(c.Callee.S, tsName); ok && c.Expr.K == facts.LoginNew {
 		return h.construct(c, key)
+	}
+	if key, ok := strings.CutPrefix(c.Callee.S, tsExternal); ok && c.Expr.K == facts.LoginNew && (strings.HasSuffix(key, "Error") || strings.HasSuffix(key, "Exception")) {
+		if status := refusalIn(c.Args); status != "" {
+			return does(logincheck.Value{K: logincheck.Failure, S: status})
+		}
 	}
 	if c.Callee.S == tsExternal+tsProcedureNext {
 		// next({ ctx }) adds to the context.
@@ -473,7 +534,8 @@ func (h *tsLogin) mayRead(file string, scope int, dotted string, seen map[string
 		return true
 	}
 	ref, why := h.b.function(file, scope, dottedExpr(dotted), dotted, 0)
-	if why != "" || ref.fn == nil {
+	at, ok := ref.offset()
+	if why != "" || !ok {
 		return loginish(dotted)
 	}
 	s := h.l.r.files[ref.file].Login
@@ -483,7 +545,7 @@ func (h *tsLogin) mayRead(file string, scope int, dotted string, seen map[string
 	}
 	for i := range s.Outlines {
 		o := &s.Outlines[i]
-		if o.Offset != ref.fn.Offset {
+		if o.Offset != at {
 			continue
 		}
 		for _, call := range o.Calls {
@@ -492,7 +554,7 @@ func (h *tsLogin) mayRead(file string, scope int, dotted string, seen map[string
 			}
 			v := h.named(ref.file, ref.scope, call)
 			switch {
-			case v.K == logincheck.Func:
+			case v.K == logincheck.Func && !v.F.Fn.Aside:
 				// A kept function: it may look for a login.
 				return true
 			case strings.HasPrefix(v.S, tsExternal):
@@ -603,9 +665,30 @@ func (h *tsLogin) construct(c *logincheck.Call, key string) (logincheck.Effect, 
 		}
 	}
 	if strings.HasSuffix(name, "Error") || strings.HasSuffix(name, "Exception") {
+		if status := refusalIn(c.Args); status != "" {
+			return failed(status)
+		}
 		return failed(logincheck.StatusUnknown)
 	}
 	return logincheck.Effect{}, false
+}
+
+// refusalIn is the 401 or 403 that an error is made with.
+func refusalIn(args []logincheck.Value) string {
+	for _, a := range args {
+		if a.K == logincheck.Fields {
+			for _, key := range []string{"status", "statusCode"} {
+				if v, ok := a.P[key]; ok {
+					a = v
+					break
+				}
+			}
+		}
+		if a.K == logincheck.Number && logincheck.Refusal(a.S) {
+			return a.S
+		}
+	}
+	return ""
 }
 
 // class is the file and name of the class behind a name tag.
@@ -714,6 +797,7 @@ func (h *tsLogin) superStatus(x *facts.LoginExpr, file string) string {
 // an object kept in a global variable answers rests on an assumption (LC-V10).
 func (h *tsLogin) library(c *logincheck.Call, p string, arg func(int) logincheck.Value) (logincheck.Effect, bool) {
 	module, rest, _ := strings.Cut(p, "#")
+	rest = strings.TrimPrefix(rest, "*.")
 	module, kept, isKept := strings.Cut(module, tsKept)
 	e, ok := h.libraryCall(c, module+"#"+rest, arg)
 	if isKept && ok {
@@ -735,7 +819,7 @@ func (h *tsLogin) libraryCall(c *logincheck.Call, p string, arg func(int) loginc
 	// gone: a login that is not there, or what was made of one.
 	gone := func(v logincheck.Value) bool { return v.K == logincheck.Missing || v.Void }
 	switch p {
-	case "#Error", "#TypeError":
+	case "#Error", "#TypeError", "#RangeError", "#ReferenceError", "#SyntaxError", "#URIError", "#EvalError", "#AggregateError":
 		return does(logincheck.Value{K: logincheck.Failure})
 	case "#String":
 		// String(undefined) is a text.
@@ -757,6 +841,8 @@ func (h *tsLogin) libraryCall(c *logincheck.Call, p string, arg func(int) loginc
 			return does(a)
 		}
 		return does(logincheck.Value{Cred: arg(0).Cred})
+	case "#Promise.reject":
+		return logincheck.Effect{Raise: true, Value: arg(0)}, true
 	case "#Promise.resolve":
 		return does(arg(0))
 	case "#Response", "next/server#NextResponse":
@@ -789,6 +875,11 @@ func (h *tsLogin) libraryCall(c *logincheck.Call, p string, arg func(int) loginc
 		return does(thing(tsCookies))
 	case "next/headers#headers":
 		return does(thing(tsHeaders))
+	case "#Headers":
+		// A copy of the request's headers holds the login too.
+		if a := arg(0); a.K == logincheck.Thing {
+			return does(a)
+		}
 	case "#Object.fromEntries", "#Object.assign", "#JSON.parse", "#JSON.stringify":
 		return does(logincheck.Value{Cred: arg(0).Cred, Void: strings.HasPrefix(p, "#JSON") && logincheck.Empty(arg(0))})
 	case "#Buffer.from", "#atob", "#decodeURIComponent":
@@ -829,6 +920,11 @@ func (h *tsLogin) libraryCall(c *logincheck.Call, p string, arg func(int) loginc
 	case "@clerk/nextjs/server", "@clerk/nextjs", "@clerk/express", "@clerk/backend":
 		switch name {
 		case "auth", "getAuth":
+			if major := declaredMajor(h.l.r, c.In.File, "@clerk/nextjs"); name == "auth" && c.Expr.P != facts.LoginAwaited && (major == 0 || major >= 6) {
+				// A promise since version 6; userId of a promise is no login and
+				// no null either.
+				return does(logincheck.Value{Cred: true, Held: true})
+			}
 			return noSession(logincheck.Value{K: logincheck.Fields, Open: true, Cred: true, Direct: true, P: map[string]logincheck.Value{"userId": none, "sessionId": none, "orgId": none, "sessionClaims": none, "isAuthenticated": none}})
 		case "currentUser":
 			return noSession(none)
@@ -873,6 +969,22 @@ func (h *tsLogin) libraryCall(c *logincheck.Call, p string, arg func(int) loginc
 		if name == "betterAuth" {
 			return does(logincheck.Value{S: tsExternal + p + "()"})
 		}
+	}
+	if tsStorage.MatchString(p) && strings.HasSuffix(name, ".getStore") {
+		// What an earlier step put there may be the login.
+		return does(logincheck.Value{Held: true})
+	}
+	if tsTraces(module) || tsStorage.MatchString(p) {
+		if n := len(c.Args); tsRunsCallback.MatchString(name) {
+			for i := range c.Args {
+				if f := c.Args[n-1-i]; f.K == logincheck.Func {
+					// context.with(ctx, () => next()) runs the function once and
+					// gives its result.
+					return logincheck.Effect{Follow: f.F, Args: logincheck.Unknowns(f.F)}, true
+				}
+			}
+		}
+		return does(logincheck.Value{S: tsExternal + p + "()"})
 	}
 	if strings.HasPrefix(module, "@supabase/") {
 		switch {
@@ -1333,7 +1445,9 @@ func (h *tsLogin) earlier(way *logincheck.Way, e earlierStep, state map[string]l
 // tsServes are the functions of packages that only serve an application they
 // are given: they add nothing to it.
 var tsServes = map[string]bool{"@vendia/serverless-express#default": true, "@codegenie/serverless-express#default": true, "aws-serverless-express#createServer": true, "serverless-http#default": true,
-	"http#createServer": true, "https#createServer": true, "http2#createSecureServer": true, "node:http#createServer": true, "node:https#createServer": true, "supertest#default": true}
+	"http#createServer": true, "https#createServer": true, "http2#createSecureServer": true, "node:http#createServer": true, "node:https#createServer": true, "supertest#default": true,
+	"spdy#createServer": true, "firebase-functions#https.onRequest": true, "firebase-functions/v1#https.onRequest": true, "firebase-functions/v2#https.onRequest": true,
+	"firebase-functions/https#onRequest": true, "firebase-functions/v2/https#onRequest": true}
 
 // mayRegister reports whether a function that is given an app or router may
 // add middleware to it. It does not when it only serves the app, or when its
@@ -1566,6 +1680,7 @@ func (h *tsLogin) nextWay(info *routeInfo, pages bool) logincheck.Result {
 			return way.Result()
 		}
 	}
+	h.returns = !pages
 	h.handler(way, fn, args, map[string]logincheck.Value{}, unread)
 	return way.Result()
 }

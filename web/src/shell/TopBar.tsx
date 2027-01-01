@@ -26,7 +26,7 @@ import { useOptionalCompare } from "@/shell/compare";
 import { ExtractorBadge } from "@/shell/ExtractorBadge";
 import { FreshnessBadge } from "@/shell/FreshnessBadge";
 import { ReindexControl } from "@/shell/ReindexControl";
-import { useProject } from "@/shell/project";
+import { useProject, useWholeShown } from "@/shell/project";
 import { ThemeButton } from "@/shell/ThemeButton";
 import { CopyLinkButton } from "@/shell/workspace/CopyLink";
 import { useWorkspace } from "@/shell/workspace/WorkspaceRoot";
@@ -45,10 +45,11 @@ export function TopBar({ route, result, reindex }: { route: Route; result: Statu
   const page = route.kind === "section" ? route.section.label : "Page not found";
   const compare = useOptionalCompare();
   const project = useProject();
+  const whole = useWholeShown(project);
   const workspace = useWorkspace();
   // The breadcrumb names the project and its member, or the repository
   // (from the workspace list while the index's first answer is awaited).
-  const crumbs = project !== null ? [project.project.project, project.repository] : repository !== undefined ? [repository] : workspace !== null && workspace.entry !== null ? [workspace.entry.name] : [];
+  const crumbs = project !== null ? [project.project.project, whole ? "All" : project.repository] : repository !== undefined ? [repository] : workspace !== null && workspace.entry !== null ? [workspace.entry.name] : [];
   return (
     <header className="@container/top flex-none border-b" data-testid="top-bar">
       <div className="flex h-[51px] items-center gap-2.5 px-5 max-[1400px]:px-4 @max-[979px]/top:h-[91px] @max-[979px]/top:flex-wrap @max-[979px]/top:content-center @max-[979px]/top:gap-y-2">
@@ -73,7 +74,7 @@ export function TopBar({ route, result, reindex }: { route: Route; result: Statu
             <CompareChip />
           </div>
         )}
-        <FreshnessBadge view={view} override={reindex?.model.badge ?? null} />
+        <FreshnessBadge view={view} progress={result.progress} override={reindex?.model.badge ?? null} />
         <Button variant="outline" size="sm" onClick={check} aria-busy={checking} title="Check freshness now (does not re-index)" className="@max-[1299px]/top:px-2">
           <RefreshCw aria-hidden="true" className={checking ? "animate-spin" : undefined} />
           <span className="@max-[1299px]/top:sr-only">Check</span>

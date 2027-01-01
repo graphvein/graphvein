@@ -22,6 +22,7 @@ import { setLabel } from "@/sections/schema/SetStrip";
 import { commonState, objectsState } from "@/sections/schema/state";
 import { VIEW_GROUPS } from "@/sections/changes/markers";
 import { NodeMarker } from "@/shell/ChangeMarker";
+import { formatCount } from "@/lib/count";
 
 /** VIRTUAL_ABOVE: more rows than this are windowed. */
 export const VIRTUAL_ABOVE = 200;
@@ -82,7 +83,7 @@ function headerCount(g: SchemaGroup, shown: number): string {
   if (st === "not_extracted") return "not extracted";
   if (st === "unknown") return "unknown";
   const n = g.tables.length;
-  return `${shown === n ? String(n) : `${String(shown)} of ${String(n)}`} ${n === 1 ? "table" : "tables"}`;
+  return `${shown === n ? String(n) : `${formatCount(shown)} of ${formatCount(n)}`} ${n === 1 ? "table" : "tables"}`;
 }
 
 /** OverlapMark is the list row marker of a same-name model/migration
@@ -247,7 +248,7 @@ export function TableList({ filterRef, map, ...props }: TableListProps) {
         optionId={(key) => `tbl-${encodeURIComponent(key).replace(/%/g, "_")}`}
         ariaLabel="Tables"
         optionLabel={(it) =>
-          it.kind === "row" ? `${tableName(it.table.node)}, ${columnsUnknown(it.table) ? "columns unknown" : `${String(it.table.columns.length)} columns`}, ${it.table.completeness}` : ""
+          it.kind === "row" ? `${tableName(it.table.node)}, ${columnsUnknown(it.table) ? "columns unknown" : `${formatCount(it.table.columns.length)} columns`}, ${it.table.completeness}` : ""
         }
         renderRow={(it, sel) => (it.kind === "row" ? <span className="flex h-full items-center px-3"><Row t={it.table} group={it.group} selected={sel} changed={changed.has(it.table.node.file)} /></span> : null)}
         renderHeader={(it) => (it.kind === "header" ? <GroupHeader g={it.group} shown={it.shown} selected={props.selectedGroup === it.group} onSelect={() => { props.onSelectGroup(it.group); }} /> : null)}

@@ -105,8 +105,10 @@ func TestScopeGoldenAndConfigReplay(t *testing.T) {
 			}
 		}
 		if n.Kind == "client_call" && n.File == "check.spec.ts" {
+			// The app that tests/test_apps.py makes for itself is no candidate
+			// (row LF-7).
 			p := a["paths"].([]any)[0].(map[string]any)
-			if a["scope"] != "test" || n.Span.StartLine == 2 && (a["status"] != "ambiguous" || fmt.Sprint(p["candidate_count"]) != "2") || n.Span.StartLine == 3 && a["status"] != "linked" {
+			if a["scope"] != "test" || n.Span.StartLine == 2 && (a["status"] != "linked" || fmt.Sprint(p["candidates"]) != "[route:t011g_backend.py#GET%20%2Ft011g%2Fmixed]") || n.Span.StartLine == 3 && a["status"] != "linked" {
 				t.Fatal("test call scope filtering", n)
 			}
 		}
@@ -135,9 +137,9 @@ func TestScopeGoldenAndConfigReplay(t *testing.T) {
 		t.Fatal("missing client sites", seen)
 	}
 	for _, command := range []string{"callers", "impact"} {
-		term := "route:tests/test_apps.py#GET%20%2Ft011g%2Fonly"
+		term := "route:t011g_backend.py#GET%20%2Ft011g%2Fmixed"
 		if command == "impact" {
-			term = "function:tests/test_apps.py#only"
+			term = "function:t011g_backend.py#mixed"
 		}
 		response, err := query.Execute(context.Background(), s, query.Options{Command: command, Term: term, Root: root, Repository: "fixture", Depth: 4})
 		if err != nil {

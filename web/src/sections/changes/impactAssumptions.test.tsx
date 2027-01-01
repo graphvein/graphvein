@@ -32,15 +32,15 @@ describe("Impact tab: what the paths rest on", () => {
   it("one line above the groups for one assumption, none in a group; a marker on each path that rests on it", () => {
     show(data, resting(data, data.paths.map((_, i) => (i === 0 ? [] : [NO_PATH]))));
     const line = screen.getByTestId("assumption-line");
-    expect(line.textContent).toBe("5 of 6 paths assume that API_URL holds no path, so /api/items is the whole address.");
+    expect(line.textContent).toBe("4 of 5 paths assume that API_URL holds no path, so /api/items is the whole address.");
     const groups = screen.getAllByTestId("impact-group");
-    expect(groups.length).toBeGreaterThan(1);
+    expect(groups.length).toBeGreaterThan(0);
     for (const g of groups) {
       expect(within(g).queryByTestId("assumption-line")).toBeNull();
       expect(line.compareDocumentPosition(g) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
     }
     const marks = screen.getAllByTestId("impact-path").map((r) => r.querySelector('[data-marker="assumption"]'));
-    expect(marks.filter((m) => m !== null)).toHaveLength(5);
+    expect(marks.filter((m) => m !== null)).toHaveLength(4);
     for (const m of marks) {
       if (m === null) continue;
       expect(m.getAttribute("tabindex")).toBe("0");
@@ -59,9 +59,9 @@ describe("Impact tab: what the paths rest on", () => {
   it("different assumptions: the paths are counted once, each assumption with its own number", () => {
     show(data, resting(data, [[NO_PATH, OWN], [NO_PATH], [OWN], [NO_PATH]]));
     const line = screen.getByTestId("assumption-line");
-    expect(line.textContent).toBe("4 of 6 paths rest on 2 assumptions · Show");
+    expect(line.textContent).toBe("4 of 5 paths rest on 2 assumptions · Show");
     fireEvent.click(within(line).getByTestId("assumptions-toggle"));
-    expect(within(line).getAllByTestId("assumption-item").map((i) => /\((.*)\)$/.exec(i.textContent)?.[1])).toEqual(["3 of 6 paths", "2 of 6 paths"]);
+    expect(within(line).getAllByTestId("assumption-item").map((i) => /\((.*)\)$/.exec(i.textContent)?.[1])).toEqual(["3 of 5 paths", "2 of 5 paths"]);
     fireEvent.click(within(line).getByTestId("assumptions-toggle"));
   });
 
@@ -86,7 +86,7 @@ describe("Impact tab: what the paths rest on", () => {
         <ImpactBody data={tables} paths={tables.paths} more={null} />
       </CatalogueLoaderContext.Provider>,
     );
-    expect((await screen.findByTestId("assumption-line")).textContent).toBe("All 6 paths rest on 2 assumptions · Show");
+    expect((await screen.findByTestId("assumption-line")).textContent).toBe("All 7 paths rest on 2 assumptions · Show");
     const rows = screen.getAllByTestId("impact-path");
     for (const r of rows) {
       expect(r.children).toHaveLength(2);

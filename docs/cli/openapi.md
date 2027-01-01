@@ -92,8 +92,9 @@ row names is not written. In short:
   `ANY` routes in the path item's `x-graphvein.any_method`.
 - **Routes without a path** (an unproven mount or prefix, a Next.js
   `basePath` read from the environment) are listed in
-  `x-graphvein.unresolved` with the unknown part named and the
-  `explorer.path_values` keys that would place them.
+  `x-graphvein.unresolved` with the unknown part named, the assumptions the
+  known part rests on, and the `explorer.path_values` keys that would place
+  them.
 - **Absent means not read.** Without a stored shape an operation has only
   its path parameters (named, required, untyped). With a stored
   [route shape](../extract/route-shape.md), only items of kind `fact`

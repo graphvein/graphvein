@@ -545,7 +545,7 @@ func imageBuildNodes(sources map[string][]byte) []contract.Node {
 			tag("KS-19")
 			builds = append(builds, skaffoldBuilds(file, src, dirs)...)
 		case strings.HasSuffix(base, ".sh") || base == "Makefile" || base == "makefile" || base == "GNUmakefile" || strings.HasSuffix(base, ".mk"):
-			if !strings.Contains(string(src), "docker") || !strings.Contains(string(src), "build") {
+			if !bytes.Contains(src, []byte("docker")) || !bytes.Contains(src, []byte("build")) {
 				continue
 			}
 			if dirs == nil {

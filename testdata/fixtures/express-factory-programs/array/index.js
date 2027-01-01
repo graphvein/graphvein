@@ -1,0 +1,1 @@
+const mk=require('./mk'); const a=mk(); a.get('/x',(q,s)=>s.send('R1')); const b=mk(); b.get('/y',(q,s)=>s.send('R2')); const root=mk(); [['/a',a],['/b',b]].forEach(([p,x])=>root.use(p,x)); root.listen(0);

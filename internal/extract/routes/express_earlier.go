@@ -69,8 +69,14 @@ func (x *expressAuth) earlierSteps(file string, c facts.RouteCall, object, metho
 		}
 		for i := len(chain) - 1; i >= 0; i-- {
 			lv := chain[i]
+			var layers []*routeLayer
+			var events []*expressEvent
+			for _, object := range x.levelStack(chain, i) {
+				layers = append(layers, x.routes[object]...)
+				events = append(events, x.events[object]...)
+			}
 			objectFile := x.r.objectFiles[lv.object]
-			for _, rl := range x.routes[lv.object] {
+			for _, rl := range layers {
 				if x.leftOut(rl.file) || i == 0 && rl.group == group || !methodMayRun(rl.method, method) {
 					continue
 				}
@@ -78,7 +84,7 @@ func (x *expressAuth) earlierSteps(file string, c facts.RouteCall, object, metho
 					x.earlierLayer(rl, "/", lv.path, at == "before", add)
 				}
 			}
-			for _, ev := range x.events[lv.object] {
+			for _, ev := range events {
 				at := x.order(ev, lv.at, objectFile)
 				if x.leftOut(ev.site()) || at == "after" || ev.escape != "" {
 					continue
@@ -151,6 +157,10 @@ func (x *expressAuth) earlierRouter(object, prefix, path, method string, cause l
 		case m != "yes":
 			cause = logincheck.CausePath
 		}
+	}
+	if made := x.r.madeFrom[object]; made != "" {
+		// What the factory's body mounts on the router runs too (row EF-5).
+		x.earlierRouter(made, prefix, path, method, cause, seen, add)
 	}
 	for _, ev := range x.events[object] {
 		if x.leftOut(ev.site()) {

@@ -227,7 +227,7 @@ func (bc *bridgeCollector) attribute(n *parse.Node, owner, caller string) {
 		return
 	}
 	if name := valueName(n.Children[1].Children[0]); name != "" {
-		bc.syn.Sites = append(bc.syn.Sites, bc.site("attribute", caller, owner, name, n.Children[1].Children[0]))
+		bc.pass("attribute", caller, owner, name, text(n.Children[0]), n.Children[1].Children[0])
 	}
 }
 
@@ -240,6 +240,7 @@ func (bc *bridgeCollector) call(n *parse.Node, owner, caller string) {
 	if callee == nil || args == nil || args.Kind != "arguments" || callee.Kind == "import" || callee.Kind == "arrow_function" {
 		return
 	}
+	to := takerName(callee)
 	var literal func(*parse.Node)
 	literal = func(v *parse.Node) {
 		for _, c := range v.Children {
@@ -247,18 +248,18 @@ func (bc *bridgeCollector) call(n *parse.Node, owner, caller string) {
 			case "pair":
 				value := c.Fields["value"]
 				if name := valueName(value); name != "" {
-					bc.syn.Sites = append(bc.syn.Sites, bc.site("property", caller, owner, name, value))
+					bc.pass("property", caller, owner, name, to, value)
 				} else if value != nil && (value.Kind == "object" || value.Kind == "array") {
 					literal(value)
 				}
 			case "shorthand_property_identifier":
-				bc.syn.Sites = append(bc.syn.Sites, bc.site("property", caller, owner, c.Text, c))
+				bc.pass("property", caller, owner, c.Text, to, c)
 			case "object", "array":
 				literal(c)
 			default:
 				if v.Kind == "array" {
 					if name := valueName(c); name != "" {
-						bc.syn.Sites = append(bc.syn.Sites, bc.site("property", caller, owner, name, c))
+						bc.pass("property", caller, owner, name, to, c)
 					}
 				}
 			}
@@ -266,7 +267,7 @@ func (bc *bridgeCollector) call(n *parse.Node, owner, caller string) {
 	}
 	for _, a := range args.Children {
 		if name := valueName(a); name != "" {
-			bc.syn.Sites = append(bc.syn.Sites, bc.site("argument", caller, owner, name, a))
+			bc.pass("argument", caller, owner, name, to, a)
 		} else if a.Kind == "object" || a.Kind == "array" {
 			literal(a)
 		}
@@ -281,6 +282,25 @@ func (bc *bridgeCollector) call(n *parse.Node, owner, caller string) {
 	if routerFactories[factory] && len(args.Children) > 0 {
 		bc.syn.RouterCalls = append(bc.syn.RouterCalls, facts.RouterCall{Callee: bc.site("", caller, owner, callee.Text, callee), Routes: bc.routeValue(args.Children[0], owner, caller, -1)})
 	}
+}
+
+// pass records a name handed over as a value to what `to` names.
+func (bc *bridgeCollector) pass(row, caller, scope, name, to string, n *parse.Node) {
+	s := bc.site(row, caller, scope, name, n)
+	s.To = to
+	bc.syn.Sites = append(bc.syn.Sites, s)
+}
+
+// takerName is a callee as written when it is a name or member chain, else
+// the last member of a longer chain (`then` of `load().then`), else "".
+func takerName(n *parse.Node) string {
+	switch {
+	case memberChain(n):
+		return n.Text
+	case n.Kind == "member_expression":
+		return text(n.Fields["property"])
+	}
+	return ""
 }
 
 // unwrap removes parentheses, `as`, `satisfies` and `!` around a value.
@@ -532,6 +552,10 @@ func (bc *bridgeCollector) object(n *parse.Node, owner, caller string, parent in
 				for _, item := range v.Children {
 					r.Children = append(r.Children, bc.routeItem(item, owner, caller, i))
 				}
+			} else if name := valueName(v); name != "" {
+				// A constant that holds the list: as if it were spread here.
+				s := bc.site("", caller, owner, name, v)
+				r.Children = append(r.Children, facts.RouteItem{Candidate: -1, Ref: &s, Spread: true})
 			} else {
 				r.Children = append(r.Children, facts.RouteItem{Candidate: -1, Other: true})
 			}

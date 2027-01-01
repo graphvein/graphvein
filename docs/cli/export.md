@@ -14,7 +14,7 @@ graphvein export <workbook> --project DIR --repository MEMBER [the same flags]
 | `routes` | routes with their login check (`routes`), the calls that reach them (`callers`) |
 | `tables` | database tables (`tables`), their columns (`columns`), the functions that read and write them (`used_by`) |
 | `decisions` | decision records (`records`), the files, routes and services they name (`names`) |
-| `links` | the links between the parts of the project and to its databases (`links`) |
+| `links` | the links between the parts of the project and to its databases, with the role of each part (`links`) |
 
 The first sheet of every workbook is "About" (`about`). It names the project, the
 commit and the time of the index, explains the words the rows use, states each
@@ -23,7 +23,7 @@ read. A missing entry proves nothing: "none seen" doesn't say that a route is op
 
 | Flag | Meaning |
 |---|---|
-| `--format` | `xlsx` (default), `csv` (a zip with one file per sheet) or `json` |
+| `--format` | `xlsx` (default), `csv` (a zip with one file per sheet; an `--out` that ends in `.csv` is saved as `.zip`) or `json` |
 | `--sheet` | with `--format csv`: this sheet alone, as one CSV file |
 | `--tests` | adds what stands in tests |
 | `--docs` | adds the calls in documentation examples |

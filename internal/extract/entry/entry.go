@@ -200,10 +200,10 @@ func SetTransportsRead(transports ...string) (restore func()) {
 
 // Frameworks is the closed vocabulary of cli_command.framework (ADR 0103
 // and its Revision 1). A framework outside it is refused (row EF-11).
-var Frameworks = []string{"cobra", "clap", "click", "typer", "commander", "yargs", "declared"}
+var Frameworks = []string{"cobra", "clap", "click", "typer", "commander", "yargs", "effect", "declared"}
 
 // Libraries is the closed vocabulary of mcp_tool.library.
-var Libraries = []string{"mcp_python", "fastmcp", "mcp_typescript", "mcp_go", "mcp_go_mark3labs", "rmcp", "declared"}
+var Libraries = []string{"mcp_python", "fastmcp", "mcp_typescript", "mcp_go", "mcp_go_mark3labs", "rmcp", "effect", "declared"}
 
 // Handler kinds, the `handler` attribute of both node kinds. Only
 // HandlerFunction has a handler identity and an exposes edge.
@@ -290,6 +290,15 @@ type Input struct {
 	// Packages are the package nodes of internal/extract/packages.
 	Packages []contract.Node
 	Tests    testscope.Rules
+	// EffectCommands are the commands of Effect programs, parents first, and
+	// EffectUnlisted counts those no program was found for. They are read
+	// before the route syntax is released (internal/extract/effectrpc).
+	EffectCommands []EffectCommand
+	EffectUnlisted []EffectUnlisted
+	// EffectTools are the tools of MCP servers written with Effect,
+	// EffectUnserved counts those no server was found for.
+	EffectTools    []EffectTool
+	EffectUnserved []EffectUnlisted
 	// GoVendor holds the vendor/modules.txt next to each go.mod or
 	// go.work, keyed by that file's directory: the scanner skips vendor
 	// directories, and the Go version rows (toolchain rows GT-21, GT-22)
@@ -346,6 +355,7 @@ type pass struct {
 // not depend on map iteration.
 var passes = []pass{
 	{"typescript", passTypeScript, tsView, tsCacheData},
+	{"effect", passEffect, nil, nil},
 	{"python", passPython, pyView, pyCacheData},
 	{"go", passGo, goView, goCacheData},
 	{"rust", passRust, rsView, rsCacheData},

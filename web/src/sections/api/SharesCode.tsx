@@ -16,6 +16,7 @@ import type {
   SharesCode,
   ShareEntry,
 } from "@/api/endpoints";
+import { RowPair } from "@/components/RowPair";
 import { MarkerIcon, MarkerLegend, MarkerSlots, type LegendItem } from "@/components/markers/Markers";
 import { SideIcon, SideNote, SideSection } from "@/components/SideSection";
 import { TooltipProvider } from "@/components/ui/tooltip";
@@ -32,7 +33,7 @@ import { BADGE, ENTRY_CLASS } from "@/sections/api/parts";
 /** KIND_BADGE names an entry point's kind, in the list's colours. */
 const KIND_BADGE: Record<string, [string, string]> = {
   route: ["HTTP", "bg-http-soft text-http"],
-  ipc_command: ["Tauri IPC", "bg-ipc-soft text-ipc"],
+  ipc_command: ["IPC", "bg-ipc-soft text-ipc"],
   server_action: ["Server action", "bg-action-soft text-action"],
   rpc_procedure: ["Procedure", "bg-action-soft text-action"],
   cli_command: ["CLI", ENTRY_CLASS.cli],
@@ -171,7 +172,7 @@ export function SharesCodeSection({
 }
 
 function callsText(n: number): string {
-  return n === 1 ? "1 call" : `${String(n)} calls`;
+  return n === 1 ? "1 call" : `${n.toLocaleString("en-US")} calls`;
 }
 
 /** SelfInferred states an inferred endpoint's own assumptions once, for
@@ -285,7 +286,9 @@ function ShareRow({
           {e.file}
           {e.line !== null ? `:${String(e.line)}` : ""}
         </span>
-        <MarkerSlots columns={columns} hits={hits} className="ml-auto" />
+        <span className="flex-1" />
+        {e.line !== null && <RowPair file={e.file} line={e.line} of={e.name} node={e.id} />}
+        <MarkerSlots columns={columns} hits={hits} />
       </div>
       {!sameLine && (
         <div className="mt-0.5 text-[12px] text-muted-foreground">

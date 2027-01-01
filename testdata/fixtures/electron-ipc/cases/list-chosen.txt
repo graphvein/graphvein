@@ -1,0 +1,17 @@
+One of two frozen lists of channels.
+-- package.json --
+{ "name": "one", "main": "main.js", "devDependencies": { "electron": "45.8.1" } }
+-- names.js --
+exports.FEW = Object.freeze(["a"]);
+exports.ALL = Object.freeze(["a", "b"]);
+-- main.js --
+const { app, ipcMain } = require("electron");
+const { ALL, FEW } = require("./names.js");
+app.on("window-all-closed", () => app.quit());
+const channels = process.env.GRAPHVEIN_ALL ? ALL : FEW;
+console.log(channels);
+for (const channel of channels) ipcMain.handle(channel, () => 1);
+-- preload.js --
+const { ipcRenderer } = require("electron");
+exports.call1 = () => ipcRenderer.invoke("a");
+exports.call2 = () => ipcRenderer.invoke("b");

@@ -127,7 +127,7 @@
           ],
           "resolution": "set_by_you",
           "route": "route:web/app.js#GET%20%2Fstats",
-          "rule": "Express routes (ADR 0013, docs/extract/routes.md)",
+          "rule": "Express routes",
           "shape": {
             "depth_cap": [],
             "depth_limit": 6,
@@ -257,7 +257,7 @@
           ],
           "resolution": "set_by_you",
           "route": "route:web/app.js#GET%20%2F",
-          "rule": "Express routes (ADR 0013, docs/extract/routes.md)",
+          "rule": "Express routes",
           "shape": {
             "depth_cap": [],
             "depth_limit": 6,
@@ -387,7 +387,7 @@
           ],
           "resolution": "set_by_you",
           "route": "route:web/app.js#GET%20%2Fitems",
-          "rule": "Express routes (ADR 0013, docs/extract/routes.md)",
+          "rule": "Express routes",
           "shape": {
             "depth_cap": [],
             "depth_limit": 6,
@@ -545,7 +545,7 @@
           ],
           "resolution": "literal",
           "route": "route:web/app.js#GET%20%2Fapi%2Fitems%2F%3Aanything",
-          "rule": "Express routes (ADR 0013, docs/extract/routes.md)",
+          "rule": "Express routes",
           "shape": {
             "depth_cap": [],
             "depth_limit": 6,
@@ -660,7 +660,7 @@
           ],
           "resolution": "set_by_you",
           "route": "route:goapp/chi.go#GET%20%2F",
-          "rule": "Go routes, GR rows (ADR 0076)",
+          "rule": "Go routes",
           "shadowing": "not_checked",
           "shape": {
             "depth_cap": [],
@@ -796,7 +796,7 @@
           ],
           "resolution": "set_by_you",
           "route": "route:goapp/chi.go#GET%20%2Fapi%2Fitems",
-          "rule": "Go routes, GR rows (ADR 0076)",
+          "rule": "Go routes",
           "shadowing": "not_checked",
           "shape": {
             "depth_cap": [],
@@ -943,7 +943,7 @@
           ],
           "resolution": "set_by_you",
           "route": "route:goapp/chi.go#GET%20%2F%7Bid%7D",
-          "rule": "Go routes, GR rows (ADR 0076)",
+          "rule": "Go routes",
           "shadowing": "not_checked",
           "shape": {
             "depth_cap": [],
@@ -1083,7 +1083,7 @@
           ],
           "resolution": "set_by_you",
           "route": "route:goapp/mux.go#POST%20%2Fform",
-          "rule": "Go routes, GR rows (ADR 0076)",
+          "rule": "Go routes",
           "shadowing": "not_checked",
           "shape": {
             "depth_cap": [],
@@ -1220,7 +1220,7 @@
           ],
           "resolution": "literal",
           "route": "route:goapp/mux.go#GET%20%2Fhealthz",
-          "rule": "Go routes, GR rows (ADR 0076)",
+          "rule": "Go routes",
           "shape": {
             "depth_cap": [],
             "depth_limit": 6,
@@ -1353,7 +1353,7 @@
           ],
           "resolution": "set_by_you",
           "route": "route:rustapp/src/lib.rs#GET%20%2F%404",
-          "rule": "Axum routes (ADR 0016)",
+          "rule": "Axum routes",
           "shadowing": "not_checked",
           "shape": {
             "depth_cap": [],
@@ -1499,7 +1499,7 @@
           ],
           "resolution": "set_by_you",
           "route": "route:rustapp/src/lib.rs#GET%20%2F%404",
-          "rule": "Axum routes (ADR 0016)",
+          "rule": "Axum routes",
           "shadowing": "not_checked",
           "shape": {
             "depth_cap": [],
@@ -1645,7 +1645,7 @@
           ],
           "resolution": "set_by_you",
           "route": "route:rustapp/src/lib.rs#GET%20%2Fs",
-          "rule": "Axum routes (ADR 0016)",
+          "rule": "Axum routes",
           "shadowing": "not_checked",
           "shape": {
             "depth_cap": [],
@@ -1782,7 +1782,7 @@
           ],
           "resolution": "literal",
           "route": "route:rustapp/src/lib.rs#GET%20%2Flive",
-          "rule": "Axum routes (ADR 0016)",
+          "rule": "Axum routes",
           "shape": {
             "depth_cap": [],
             "depth_limit": 6,
@@ -1932,7 +1932,7 @@
           ],
           "resolution": "set_by_you",
           "route": "route:rustold/src/lib.rs#GET%20%2Fitems%2F%3Aid",
-          "rule": "Axum routes (ADR 0016)",
+          "rule": "Axum routes",
           "shadowing": "not_checked",
           "shape": {
             "depth_cap": [],
@@ -2077,7 +2077,7 @@
           ],
           "resolution": "set_by_you",
           "route": "route:goapp/chi.go#GET%20%2Fn",
-          "rule": "Go routes, GR rows (ADR 0076)",
+          "rule": "Go routes",
           "shadowing": "not_checked",
           "shape": {
             "depth_cap": [],
@@ -2214,7 +2214,7 @@
           ],
           "resolution": "set_by_you",
           "route": "route:rustapp/src/lib.rs#GET%20%2F%403",
-          "rule": "Axum routes (ADR 0016)",
+          "rule": "Axum routes",
           "shadowing": "not_checked",
           "shape": {
             "depth_cap": [],
@@ -2360,7 +2360,7 @@
           ],
           "resolution": "set_by_you",
           "route": "route:rustapp/src/lib.rs#GET%20%2Fd",
-          "rule": "Axum routes (ADR 0016)",
+          "rule": "Axum routes",
           "shadowing": "not_checked",
           "shape": {
             "depth_cap": [],
@@ -2533,7 +2533,7 @@
           ],
           "resolution": "set_by_you",
           "route": "route:api/app/main.py#GET%20%2F",
-          "rule": "FastAPI routes (ADR 0015, ADR 0019)",
+          "rule": "FastAPI routes",
           "shape": {
             "depth_cap": [],
             "depth_limit": 6,
@@ -2705,7 +2705,7 @@
           ],
           "resolution": "set_by_you",
           "route": "route:api/app/main.py#GET%20%2Fstatus",
-          "rule": "FastAPI routes (ADR 0015, ADR 0019)",
+          "rule": "FastAPI routes",
           "shape": {
             "depth_cap": [],
             "depth_limit": 6,
@@ -2864,7 +2864,7 @@
           ],
           "resolution": "set_by_you",
           "route": "route:goapp/mux.go#GET%20%2Fpage%2F%7Bid%7D",
-          "rule": "Go routes, GR rows (ADR 0076)",
+          "rule": "Go routes",
           "shadowing": "not_checked",
           "shape": {
             "depth_cap": [],
@@ -2996,7 +2996,7 @@
           ],
           "resolution": "literal",
           "route": "route:goapp/gin.go#GET%20%2Fready",
-          "rule": "Go routes, GR rows (ADR 0076)",
+          "rule": "Go routes",
           "shape": {
             "depth_cap": [],
             "depth_limit": 6,
@@ -3124,7 +3124,7 @@
           ],
           "resolution": "set_by_you",
           "route": "route:rustapp/src/lib.rs#GET%20%2F",
-          "rule": "Axum routes (ADR 0016)",
+          "rule": "Axum routes",
           "shadowing": "not_checked",
           "shape": {
             "depth_cap": [],
@@ -3249,7 +3249,7 @@
           ],
           "resolution": "set_by_you",
           "route": "route:rustapp/src/lib.rs#POST%20%2F",
-          "rule": "Axum routes (ADR 0016)",
+          "rule": "Axum routes",
           "shadowing": "not_checked",
           "shape": {
             "depth_cap": [],
@@ -3410,7 +3410,7 @@
           ],
           "resolution": "set_by_you",
           "route": "route:rustapp/src/lib.rs#GET%20%2Fextra",
-          "rule": "Axum routes (ADR 0016)",
+          "rule": "Axum routes",
           "shadowing": "not_checked",
           "shape": {
             "depth_cap": [],
@@ -3556,7 +3556,7 @@
           ],
           "resolution": "set_by_you",
           "route": "route:rustapp/src/lib.rs#GET%20%2Fslash%2F",
-          "rule": "Axum routes (ADR 0016)",
+          "rule": "Axum routes",
           "shadowing": "not_checked",
           "shape": {
             "depth_cap": [],
@@ -3702,7 +3702,7 @@
           ],
           "resolution": "set_by_you",
           "route": "route:rustapp/src/lib.rs#GET%20%2Fusers",
-          "rule": "Axum routes (ADR 0016)",
+          "rule": "Axum routes",
           "shadowing": "not_checked",
           "shape": {
             "depth_cap": [],
@@ -3859,7 +3859,7 @@
           ],
           "resolution": "set_by_you",
           "route": "route:rustapp/src/lib.rs#GET%20%2Fusers%2F%7Bid%7D",
-          "rule": "Axum routes (ADR 0016)",
+          "rule": "Axum routes",
           "shadowing": "not_checked",
           "shape": {
             "depth_cap": [],
@@ -4005,7 +4005,7 @@
           ],
           "resolution": "set_by_you",
           "route": "route:rustapp/src/lib.rs#GET%20%2F%402",
-          "rule": "Axum routes (ADR 0016)",
+          "rule": "Axum routes",
           "shadowing": "not_checked",
           "shape": {
             "depth_cap": [],
@@ -4151,7 +4151,7 @@
           ],
           "resolution": "set_by_you",
           "route": "route:rustapp/src/lib.rs#GET%20%2Fx",
-          "rule": "Axum routes (ADR 0016)",
+          "rule": "Axum routes",
           "shadowing": "not_checked",
           "shape": {
             "depth_cap": [],
@@ -4297,7 +4297,7 @@
           ],
           "resolution": "set_by_you",
           "route": "route:rustapp/src/lib.rs#GET%20%2Fe",
-          "rule": "Axum routes (ADR 0016)",
+          "rule": "Axum routes",
           "shadowing": "not_checked",
           "shape": {
             "depth_cap": [],
@@ -4446,7 +4446,7 @@
           ],
           "resolution": "set_by_you",
           "route": "route:goapp/mux.go#GET%20%2Fv1%2Fstatus",
-          "rule": "Go routes, GR rows (ADR 0076)",
+          "rule": "Go routes",
           "shadowing": "not_checked",
           "shape": {
             "depth_cap": [],
@@ -4586,7 +4586,7 @@
           ],
           "resolution": "set_by_you",
           "route": "route:goapp/gin.go#GET%20",
-          "rule": "Go routes, GR rows (ADR 0076)",
+          "rule": "Go routes",
           "shadowing": "not_checked",
           "shape": {
             "depth_cap": [],
@@ -4722,7 +4722,7 @@
           ],
           "resolution": "set_by_you",
           "route": "route:goapp/gin.go#GET%20%2F",
-          "rule": "Go routes, GR rows (ADR 0076)",
+          "rule": "Go routes",
           "shadowing": "not_checked",
           "shape": {
             "depth_cap": [],
@@ -4886,7 +4886,7 @@
           ],
           "resolution": "set_by_you",
           "route": "route:api/app/main.py#GET%20%2Fitems",
-          "rule": "FastAPI routes (ADR 0015, ADR 0019)",
+          "rule": "FastAPI routes",
           "shape": {
             "depth_cap": [],
             "depth_limit": 6,
@@ -5092,7 +5092,7 @@
           ],
           "resolution": "set_by_you",
           "route": "route:api/app/main.py#GET%20%2Fitems%2F%7Bitem_id%3Aint%7D",
-          "rule": "FastAPI routes (ADR 0015, ADR 0019)",
+          "rule": "FastAPI routes",
           "shape": {
             "depth_cap": [],
             "depth_limit": 6,
@@ -5323,7 +5323,7 @@
           ],
           "resolution": "set_by_you",
           "route": "route:goapp/gin.go#GET%20%2Fping",
-          "rule": "Go routes, GR rows (ADR 0076)",
+          "rule": "Go routes",
           "shadowing": "not_checked",
           "shape": {
             "depth_cap": [],
@@ -5478,7 +5478,7 @@
           ],
           "resolution": "set_by_you",
           "route": "route:web/app.js#GET%20%2Fdeep",
-          "rule": "Express routes (ADR 0013, docs/extract/routes.md)",
+          "rule": "Express routes",
           "shape": {
             "depth_cap": [],
             "depth_limit": 6,
@@ -5617,7 +5617,7 @@
           ],
           "resolution": "set_by_you",
           "route": "route:api/app/main.py#GET%20%2Fs2",
-          "rule": "FastAPI routes (ADR 0015, ADR 0019)",
+          "rule": "FastAPI routes",
           "shape": {
             "depth_cap": [],
             "depth_limit": 6,

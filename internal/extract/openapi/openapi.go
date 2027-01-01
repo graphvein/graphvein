@@ -43,7 +43,12 @@ type pass struct {
 	diagnostics []contract.Diagnostic
 	// open are the operations of the current document that wait for
 	// placeOpen (row LF-4).
-	open []openOperation
+	open  []openOperation
+	tests testscope.Rules
+	// folders are the repository's directories (dropOtherServers).
+	folders map[string]*folder
+	// packages are the dependencies between them (packagesOf).
+	packages map[string][]string
 	// quiet suppresses diagnostics while the mapped shape reader resolves
 	// references the import already reported (SH-O).
 	quiet bool
@@ -63,7 +68,7 @@ var versionPattern = regexp.MustCompile(`^3\.([0-9]+)(?:\.[0-9]+)*$`)
 // Link builds current declarations using only scanner-visible, normalized bytes.
 // References and configuration are deliberately recomputed on every pass.
 func Link(sources map[string][]byte, rules, tests testscope.Rules, options ...LinkOptions) ([]contract.Node, []contract.Edge, []contract.Diagnostic) {
-	p := &pass{sources: sources, docs: map[string]*document{}, failed: map[string]bool{}, self: map[string][]*document{}}
+	p := &pass{sources: sources, tests: tests, docs: map[string]*document{}, failed: map[string]bool{}, self: map[string][]*document{}}
 	if len(options) > 0 {
 		p.options = options[0]
 	}
@@ -161,6 +166,7 @@ func Link(sources map[string][]byte, rules, tests testscope.Rules, options ...Li
 		start, linked := len(p.nodes), len(p.edges)
 		p.emit(d, tests)
 		p.placeOpen(linked)
+		p.dropOtherServers(d.file, start, linked)
 		p.dropLoneAny(start, linked)
 		p.coverage(d.file, start)
 	}

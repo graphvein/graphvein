@@ -37,6 +37,8 @@ var syscallFiles = map[string]string{
 	"internal/storeloc/free_unix.go":      "statfs(2) for the free space a portable switch needs (ADR 0093 revision 1), no network",
 	"internal/storeloc/free_windows.go":   "GetDiskFreeSpaceEx for the free space a portable switch needs (ADR 0093 revision 1), no network",
 	"internal/portable/device_unix.go":    "stat(2) device ids to tell whether two paths share a volume (ADR 0093 revision 1), no network",
+	"internal/index/changeid_linux.go":    "inode and change time of a file (Stat_t), so that the file check sees a time that was set back (ADR 0149), no network",
+	"internal/index/changeid_darwin.go":   "inode and change time of a file (Stat_t), so that the file check sees a time that was set back (ADR 0149), no network",
 	"internal/memlimit/system_darwin.go":  "sysctl hw.memsize for the default soft memory limit (ADR 0094), no network",
 	"internal/memlimit/system_windows.go": "GlobalMemoryStatusEx for the default soft memory limit (ADR 0094), no network",
 }

@@ -24,11 +24,33 @@ content hash. Attributes: `ecosystem` (`npm`, `cargo`, `python`, `go`),
 
 | ecosystem | attributes |
 |---|---|
-| npm | `dependencies` (names of `dependencies`, `devDependencies`, `peerDependencies`, `optionalDependencies`), `workspaces` (as written, when a string array or `{packages: [...]}`), `bins` (the command names npm installs, by npm's normalisation: a string `bin` is named by the package name, an object entry by its key; the name is the key's basename after `\` and `:` become `/`; an entry with a non-string value, a key `""`, `.` or `..`, or a target `""`, `.` or `/` is dropped, as npm drops it; one name per command; a `bin` array and `directories.bin` are not read) |
+| npm | `dependencies` (names of `dependencies`, `devDependencies`, `peerDependencies`, `optionalDependencies`), `workspaces` (as written, when a string array or `{packages: [...]}`), `bins` (the command names npm installs, by npm's normalisation: a string `bin` is named by the package name, an object entry by its key; the name is the key's basename after `\` and `:` become `/`; an entry with a non-string value, a key `""`, `.` or `..`, or a target `""`, `.` or `/` is dropped, as npm drops it; one name per command; a `bin` array and `directories.bin` are not read), `dev_dependencies` (the names of `devDependencies` alone), `entries` (the files that `module`, `exports`, `types` and `browser` name, 40 at most), `main` (as written), `version`, `private` (when true), `ranges` (the range written for each dependency that another manifest of the repository is named after), `commands` (the scripts `start`, `start:prod`, `dev`, `develop`, `serve`, `deploy`, `android` and `ios`, and those these name in turn (`npm run server`), as written, without the environment values they set, credentials masked, at most 160 characters each) |
 | cargo | `dependencies` (every dependency table, top level and `[target.*]`, renamed entries by their `package`), `bins` (`[[bin]]` names), `lib` (a `[lib]` table), `autobins` (false only for a literal `autobins = false`) |
 | python (`pyproject.toml`) | `dependencies` (PEP 508 names of `[project].dependencies`, keys of `[tool.poetry.dependencies]` but `python`), `scripts` (`[project.scripts]` and `[tool.poetry.scripts]` names) |
-| python (`setup.py`, `setup.cfg`) | none |
-| go | `main_files` (the module's Go files in package `main` that declare `func main`, nearest `go.mod` wins) |
+| python (`setup.py`, `setup.cfg`) | none of these; every python manifest has `programs` (`manage.py`, `wsgi.py`, `asgi.py`, `__main__.py` and files with a program guard, nearest manifest wins) and `code` (true with another module) |
+| go | `main_files` (the module's Go files in package `main` that declare `func main`, nearest `go.mod` wins), `code` (true with a package other modules can import: not `main`, not below `internal/`) |
+| maven, gradle | as below, and `main_files` (the module's `.java` and `.kt` files under `src/main` that declare a `main`), `android_app` (true for a Gradle module that applies `com.android.application`, by its id or its name in the version catalog), `code` (true with a source file under `src/main`), `runs_as` (the first of `parent`, `platform` for `java-platform`, `war`, `quarkus`, `micronaut`, `ktor`, `program` for a main class or the `application` plugin, `lambda` for a handler class of AWS Lambda), `spring_boot_app` (the file of the class with `@SpringBootApplication`) |
+
+A python manifest with a `[build-system]` table has `build` true. Every manifest
+has `servers` when code below its folder creates a server: `file`, `call`,
+`grpc`, `idle` (the place makes a server and does not start it) and `local` (the
+file binds it to the same machine). The forms are a closed list: `listen` on an application of Express,
+Fastify, Koa, Nest, Hono or `node:http`; `Bun.serve` and `Deno.serve`; an app
+object of FastAPI, Flask, Starlette, Litestar, Sanic or Quart; `uvicorn.run`;
+`http.ListenAndServe`; `axum::serve`, `HttpServer::new`, `warp::serve`; and a
+gRPC server with a registered service in Go, Java, Kotlin, Node, Python and
+Rust. A comment or a text that names one doesn't count.
+
+The file node of a workspace or Wrangler file has `role_signs`: `lists_packages`
+when its list names packages (`packages:` of `pnpm-workspace.yaml`, `workspaces`,
+`members`, `use`, `include`, `<module>`), and `main` and `pages` for what a
+Wrangler file runs and serves. A Python, Go, JavaScript, TypeScript, PHP, Ruby,
+Java or Kotlin file under no manifest has there `web` (it is `manage.py`,
+`wsgi.py`, `asgi.py`, `config.ru` or an `index.php` at most one folder deep),
+`servers` as above, with Sinatra, and `program` (it holds a program entry).
+
+The role of a component on the architecture map is read from these attributes
+([ADR 0156](../adr/0156-the-map-by-layers-and-roles.md)).
 
 ## Rows
 

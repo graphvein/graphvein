@@ -72,7 +72,7 @@ func TestUnreadContractTable(t *testing.T) {
 	if strings.Join(documented, ",") != strings.Join(code, ",") {
 		t.Fatalf("couldnt-read.md rows %v\ncode rows %v", documented, code)
 	}
-	checkRowTests(t, tests, "unread_test.go", "unread_causes_test.go", "unread_configs_test.go", "leftout_test.go", "../scan/leftout_test.go")
+	checkRowTests(t, tests, "unread_test.go", "unread_causes_test.go", "unread_configs_test.go", "leftout_test.go", "notread_lines_test.go", "stored_codes_test.go", "../scan/leftout_test.go")
 }
 
 // Synthetic snapshot (rows CR-5, CR-9..CR-27, CR-33).
@@ -182,7 +182,7 @@ func unreadGraphWith(t *testing.T, repository, indexer string, extra []any) []by
 		diagnostic("src/broken.py", "error", "parse_failed", "parsing src/broken.py: boom"),
 		diagnostic("src/big.ts", "warning", "file_too_large", "the file is larger than 1 bytes, the limit for reading a file"),
 		diagnostic("secret.bin", "warning", "file_read", "permission denied"),
-		diagnostic("src/syntax.ts", "warning", "syntax_error", "tree-sitter recovered from invalid syntax"),
+		diagnostic("src/syntax.ts", "warning", "syntax_error", "Graphvein can't read some of this file's syntax yet"),
 		diagnostic("vendor", "warning", "scan_read", "permission denied"),
 		diagnostic("link", "info", "symlink", "symbolic link: not followed"),
 		diagnostic(".gitignore", "warning", "ignore_read", "permission denied"),
@@ -916,9 +916,9 @@ func TestUnreadGapDiagnostics(t *testing.T) {
 			t.Errorf("registrations not read %s", got)
 		}
 		for query, want := range map[string]string{
-			"transport=cli":           "Found, but not read: 3 commands registered with commander in src/odd.ts; 2 commands registered with yargs in src/tools.ts",
-			"transport=cli&scope=all": "Found, but not read: 3 commands registered with commander in src/odd.ts; 3 commands registered with yargs in 2 files",
-			"transport=mcp":           "Found, but not read: tools in src/tools.ts; the tools of an MCP server made with the MCP Go SDK in src/app.go",
+			"transport=cli":           "Found, not read: commander (3 commands in src/odd.ts), yargs (2 commands in src/tools.ts)",
+			"transport=cli&scope=all": "Found, not read: commander (3 commands in src/odd.ts), yargs (3 commands in 2 files)",
+			"transport=mcp":           "Found, not read: tools in src/tools.ts, the MCP Go SDK (tools of a server in src/app.go)",
 		} {
 			rec := get(t, opt, http.MethodGet, "/api/v0/api/endpoints?"+query, nil)
 			var body struct {

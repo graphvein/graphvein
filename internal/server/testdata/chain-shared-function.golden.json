@@ -13,14 +13,14 @@
     "finished_at": "2026-11-03T14:32:05.123Z",
     "indexer": {
       "name": "graphvein",
-      "version": "extractors-72"
+      "version": "extractors-73"
     }
   },
   "map": {
     "folded": 0,
     "open_in_flow": false,
     "per_step": 5,
-    "shown": 11,
+    "shown": 12,
     "steps": 3,
     "total": 40
   },
@@ -117,6 +117,27 @@
         "tier": "fact",
         "to": "function:main.go#toolSearch",
         "wording": "called by"
+      },
+      {
+        "count": 1,
+        "dashed": true,
+        "evidence": [
+          {
+            "file": "main.go",
+            "span": {
+              "end_column": 45,
+              "end_line": 6,
+              "start_column": 33,
+              "start_line": 6
+            }
+          }
+        ],
+        "from": "function:main.go#handleSearch",
+        "kind": "passes_function",
+        "row": "CH8",
+        "tier": "fact",
+        "to": "function:main.go#main",
+        "wording": "passed as callback by, call not modelled"
       },
       {
         "count": 1,
@@ -278,11 +299,17 @@
         "wording": "subcommand of"
       }
     ],
-    "ends": [],
+    "ends": [
+      {
+        "member": "function:main.go#main",
+        "row": "CH11",
+        "text": "? not modelled: no stored caller and no resolved bridge; JSX renders and passed callbacks are followed only where the tag or value resolves to this function, other dependency injection and dynamic calls are not modelled"
+      }
+    ],
     "hidden_test": 0,
-    "members": 10,
+    "members": 11,
     "not_followed": {
-      "contains": 11
+      "contains": 12
     },
     "steps": [
       {
@@ -394,6 +421,7 @@
           "folded": 0,
           "shown": [
             "cli_command:main.go#CLI%20docs%20search",
+            "function:main.go#main",
             "mcp_tool:main.go#TOOL%20search_docs",
             "route:main.go#ANY%20%2Fdocs%2Fsearch",
             "cli_command:main.go#CLI%20docs%20find"
@@ -415,6 +443,21 @@
             "qualified_name": "CLI docs search",
             "record_tier": "fact",
             "row": "CH14",
+            "tier": "fact",
+            "tier_step": 0
+          },
+          {
+            "component": ".",
+            "file": "main.go",
+            "id": "function:main.go#main",
+            "kind": "function",
+            "line": 5,
+            "name": "main",
+            "parents": [
+              "function:main.go#handleSearch"
+            ],
+            "qualified_name": "main",
+            "row": "CH8",
             "tier": "fact",
             "tier_step": 0
           },

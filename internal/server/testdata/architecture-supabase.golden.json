@@ -21,9 +21,24 @@
       "frameworks": [],
       "hidden_by": null,
       "id": ".",
+      "inside": {
+        "items": [
+          {
+            "count": 11,
+            "name": "supabase"
+          },
+          {
+            "count": 5,
+            "name": "src"
+          }
+        ],
+        "kind": "folders",
+        "total": 2
+      },
       "kinds": [
         "package"
       ],
+      "layer": "backend",
       "manifests": [
         {
           "ecosystem": "npm",
@@ -36,6 +51,20 @@
       "markers": [],
       "name": "supabase-calls",
       "reason": null,
+      "role": {
+        "assumptions": [
+          {
+            "id": "role_server",
+            "text": "The role assumes that it answers requests."
+          }
+        ],
+        "evidence": [
+          "Creates a server (supabase/functions/hello/index.ts)"
+        ],
+        "id": "server",
+        "label": "Server",
+        "row": "CR-S2"
+      },
       "rows": [
         "CKD",
         "CV3"
@@ -63,9 +92,24 @@
       "frameworks": [],
       "hidden_by": null,
       "id": "apps/gaps",
+      "inside": {
+        "items": [
+          {
+            "count": 2,
+            "name": "supabase"
+          },
+          {
+            "count": 1,
+            "name": "src"
+          }
+        ],
+        "kind": "folders",
+        "total": 2
+      },
       "kinds": [
         "package"
       ],
+      "layer": "other",
       "manifests": [
         {
           "ecosystem": "npm",
@@ -78,6 +122,14 @@
       "markers": [],
       "name": "gaps",
       "reason": null,
+      "role": {
+        "evidence": [
+          "Holds program code in src"
+        ],
+        "id": "unknown",
+        "label": "Role not known",
+        "row": "CR-UD"
+      },
       "rows": [
         "CKD",
         "CV3"
@@ -107,9 +159,20 @@
       ],
       "hidden_by": null,
       "id": "apps/web",
+      "inside": {
+        "items": [
+          {
+            "count": 1,
+            "name": "GET /api/total"
+          }
+        ],
+        "kind": "routes",
+        "total": 1
+      },
       "kinds": [
         "server"
       ],
+      "layer": "backend",
       "manifests": [
         {
           "ecosystem": "npm",
@@ -122,10 +185,27 @@
       "markers": [],
       "name": "web",
       "reason": null,
+      "role": {
+        "assumptions": [
+          {
+            "id": "role_unstarted",
+            "text": "The role assumes that a program serves these routes, because the code only registers them."
+          }
+        ],
+        "evidence": [
+          "Serves 1 route"
+        ],
+        "id": "server",
+        "label": "Server",
+        "row": "CR-S1"
+      },
       "rows": [
         "CK1"
       ],
       "state": "read",
+      "technology": [
+        "Next.js"
+      ],
       "visibility": "shown"
     },
     {
@@ -148,9 +228,28 @@
       "frameworks": [],
       "hidden_by": null,
       "id": "several",
+      "inside": {
+        "items": [
+          {
+            "count": 1,
+            "name": "a"
+          },
+          {
+            "count": 1,
+            "name": "b"
+          },
+          {
+            "count": 1,
+            "name": "src"
+          }
+        ],
+        "kind": "folders",
+        "total": 3
+      },
       "kinds": [
         "package"
       ],
+      "layer": "backend",
       "manifests": [
         {
           "ecosystem": "npm",
@@ -163,6 +262,20 @@
       "markers": [],
       "name": "several",
       "reason": null,
+      "role": {
+        "assumptions": [
+          {
+            "id": "role_server",
+            "text": "The role assumes that it answers requests."
+          }
+        ],
+        "evidence": [
+          "Creates a server (several/a/supabase/functions/one/index.ts)"
+        ],
+        "id": "server",
+        "label": "Server",
+        "row": "CR-S2"
+      },
       "rows": [
         "CKD",
         "CV3"
@@ -262,11 +375,13 @@
       "tool": "supabase"
     }
   ],
+  "declared": [],
   "documents": [],
   "frameworks_not_read": {
     "complete": true,
     "frameworks": [],
     "known": true,
+    "lines": [],
     "read_in_part": [],
     "reason": null
   },
@@ -282,9 +397,51 @@
     "finished_at": "2026-11-03T14:32:05.123Z",
     "indexer": {
       "name": "graphvein",
-      "version": "extractors-72"
+      "version": "extractors-73"
     }
   },
+  "layers": [
+    {
+      "id": "apps",
+      "title": "Apps"
+    },
+    {
+      "id": "client_packages",
+      "title": "Client packages"
+    },
+    {
+      "id": "backend",
+      "title": "Backend"
+    },
+    {
+      "id": "packages",
+      "title": "Packages"
+    },
+    {
+      "id": "data",
+      "title": "Databases and queues"
+    },
+    {
+      "id": "external",
+      "title": "External systems"
+    },
+    {
+      "id": "cli_infrastructure",
+      "title": "CLI and infrastructure"
+    },
+    {
+      "id": "native_modules",
+      "title": "Native modules"
+    },
+    {
+      "id": "tooling",
+      "title": "Tooling and tests"
+    },
+    {
+      "id": "other",
+      "title": "Other components"
+    }
+  ],
   "libraries": {
     "components": [
       ".",
@@ -442,7 +599,7 @@
   "manifests": "read",
   "not_drawn": {
     "alters": 5,
-    "calls": 4,
+    "calls": 10,
     "imports": 7,
     "invokes_edge_function": 6,
     "passes_function": 1
@@ -500,6 +657,7 @@
   "notice": null,
   "repository": "supabase-calls",
   "scope": "production",
+  "services": [],
   "stubs": [
     {
       "component": ".",

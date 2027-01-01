@@ -44,7 +44,7 @@
     },
     {
       "name": "Used by",
-      "number": 35,
+      "number": 37,
       "part": "Sheets",
       "text": "The functions that read or write these tables, one row per function and table. Triggers, views and other programs can use a table too."
     },
@@ -62,13 +62,13 @@
     },
     {
       "name": "A1",
-      "number": 6,
+      "number": 8,
       "part": "Assumptions",
       "text": "The program sends its SQL to the database that these tables describe."
     },
     {
       "name": "A2",
-      "number": 35,
+      "number": 37,
       "part": "Assumptions",
       "text": "The object that the function calls is a Prisma client, as the calls made on it suggest."
     },
@@ -411,7 +411,7 @@
       "file": "prisma/schema.prisma",
       "line": 28,
       "primary_key": "id",
-      "read_by": 6,
+      "read_by": 7,
       "schema": "public",
       "table": "Post",
       "written_by": 3
@@ -437,7 +437,7 @@
       "file": "prisma/schema.prisma",
       "line": 48,
       "primary_key": "id",
-      "read_by": 4,
+      "read_by": 5,
       "schema": "public",
       "table": "Tag",
       "written_by": 3
@@ -580,6 +580,18 @@
       "use": "reads"
     },
     {
+      "assumptions": "A1, A2",
+      "confidence": 0.9,
+      "file": "src/raw.ts",
+      "found": "inferred",
+      "function": "rawTyped",
+      "line": 29,
+      "more_lines": "",
+      "operations": "select",
+      "table": "Post",
+      "use": "reads"
+    },
+    {
       "assumptions": "A2",
       "confidence": 0.9,
       "file": "src/relations.ts",
@@ -698,6 +710,18 @@
       "operations": "upsert",
       "table": "Profile",
       "use": "writes"
+    },
+    {
+      "assumptions": "A1, A2",
+      "confidence": 0.9,
+      "file": "src/raw.ts",
+      "found": "inferred",
+      "function": "rawTyped",
+      "line": 30,
+      "more_lines": "",
+      "operations": "select",
+      "table": "Tag",
+      "use": "reads"
     },
     {
       "assumptions": "A2",

@@ -122,6 +122,10 @@ export interface Proposal {
   provider_scope?: string;
   select: Partial<Selector>;
   evidence: Evidence[];
+  /** What to answer before accepting, and why, when the evidence does not show
+   * that the provider is the right one. */
+  question?: string;
+  caution?: string;
   declared: boolean;
 }
 

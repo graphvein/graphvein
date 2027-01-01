@@ -13,8 +13,10 @@ describe("Not proven list (AG-C2 fixes)", () => {
     const g = groups[0];
     if (g?.type !== "deploy") throw new Error("no group");
     expect(g.tied.map((t) => t.entry.service).sort()).toEqual(["cache", "db"]);
-    expect(g.entries.map((e) => e.service ?? e.kind).sort()).toEqual(["docs", "edge", "ingress_not_mapped", "lonely", "mig", "multi", "proxy"]);
-    expect(notProvenCount(items)).toBe(5 + 6 + 3);
+    expect(g.entries.map((e) => e.service ?? e.kind).sort()).toEqual(["edge", "ingress_not_mapped", "lonely", "mig", "multi"]);
+    // The database docs and the gateway proxy stand on the map (row CR-D2).
+    expect(r.services.map((s) => s.name).sort()).toEqual(["cache", "db", "docs", "proxy"]);
+    expect(notProvenCount(items)).toBe(5 + 4 + 3);
     // may also use names its card (set added: the three cards share a name).
     const may = items.find((i) => i.type === "entry" && i.entry.kind === "may_also_use");
     expect(may?.type === "entry" ? may.card : null).toBe("sql schema (db)");

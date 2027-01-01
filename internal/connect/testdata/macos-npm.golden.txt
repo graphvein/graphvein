@@ -81,3 +81,117 @@ Google Antigravity then offers this index in every folder you work in.
 Graphvein finds this index through GRAPHVEIN_POSTGRES_URL. Set it where Google Antigravity starts too; its value is not written to the settings.
 Check:  agy mcp list, or Plugins, Installed, MCP Servers in the app, after a restart of Google Antigravity
 Undo:   graphvein connect antigravity "/Users/ada/my shop" --remove
+=== graphvein connect vscode "/Users/ada/my shop"
+Connect VS Code to /Users/ada/my shop.
+
+Create /Users/ada/Library/Application Support/Code/User/mcp.json:
+
+  {
+    "servers": {
+      "graphvein": {
+        "type": "stdio",
+        "command": "/opt/homebrew/lib/node_modules/graphvein/node_modules/@graphvein/darwin-arm64/graphvein",
+        "args": ["mcp", "/Users/ada/my shop"]
+      }
+    }
+  }
+
+VS Code then offers this index in every folder you work in.
+VS Code can ask whether you trust this server when it first starts it.
+Your profile "Work" has a file of its own. To use Graphvein in it, add the same lines to /Users/ada/Library/Application Support/Code/User/profiles/-4a1f/mcp.json.
+Graphvein finds this index through GRAPHVEIN_POSTGRES_URL. Set it where VS Code starts too; its value is not written to the settings.
+Check:  MCP: List Servers in the Command Palette, after a restart of VS Code. Choose Show locally configured servers... first, when the list has it.
+Undo:   graphvein connect vscode "/Users/ada/my shop" --remove
+=== graphvein connect vscode-insiders "/Users/ada/my shop"
+Connect VS Code Insiders to /Users/ada/my shop.
+
+Create /Users/ada/Library/Application Support/Code - Insiders/User/mcp.json:
+
+  {
+    "servers": {
+      "graphvein": {
+        "type": "stdio",
+        "command": "/opt/homebrew/lib/node_modules/graphvein/node_modules/@graphvein/darwin-arm64/graphvein",
+        "args": ["mcp", "/Users/ada/my shop"]
+      }
+    }
+  }
+
+VS Code Insiders then offers this index in every folder you work in.
+VS Code Insiders can ask whether you trust this server when it first starts it.
+Graphvein finds this index through GRAPHVEIN_POSTGRES_URL. Set it where VS Code Insiders starts too; its value is not written to the settings.
+Check:  MCP: List Servers in the Command Palette, after a restart of VS Code Insiders. Choose Show locally configured servers... first, when the list has it.
+Undo:   graphvein connect vscode-insiders "/Users/ada/my shop" --remove
+=== graphvein connect cline "/Users/ada/my shop"
+Connect Cline in VS Code to /Users/ada/my shop.
+
+Create /Users/ada/Library/Application Support/Code/User/globalStorage/saoudrizwan.claude-dev/settings/cline_mcp_settings.json:
+
+  {
+    "mcpServers": {
+      "graphvein": {
+        "command": "/opt/homebrew/lib/node_modules/graphvein/node_modules/@graphvein/darwin-arm64/graphvein",
+        "args": ["mcp", "/Users/ada/my shop"]
+      }
+    }
+  }
+
+Cline in VS Code then offers this index in every folder you work in.
+Graphvein finds this index through GRAPHVEIN_POSTGRES_URL. Set it where Cline in VS Code starts too; its value is not written to the settings.
+Check:  MCP Servers in Cline in VS Code, after Developer: Reload Window in the Command Palette
+Undo:   graphvein connect cline "/Users/ada/my shop" --remove
+=== graphvein connect cline "/Users/ada/my shop"
+Connect Cline in VS Code Insiders to /Users/ada/my shop.
+
+Create /Users/ada/Library/Application Support/Code - Insiders/User/globalStorage/saoudrizwan.claude-dev/settings/cline_mcp_settings.json:
+
+  {
+    "mcpServers": {
+      "graphvein": {
+        "command": "/opt/homebrew/lib/node_modules/graphvein/node_modules/@graphvein/darwin-arm64/graphvein",
+        "args": ["mcp", "/Users/ada/my shop"]
+      }
+    }
+  }
+
+Cline in VS Code Insiders then offers this index in every folder you work in.
+Graphvein finds this index through GRAPHVEIN_POSTGRES_URL. Set it where Cline in VS Code Insiders starts too; its value is not written to the settings.
+Check:  MCP Servers in Cline in VS Code Insiders, after Developer: Reload Window in the Command Palette
+Undo:   graphvein connect cline "/Users/ada/my shop" --remove
+=== graphvein connect kilo-code "/Users/ada/my shop"
+Connect Kilo Code to /Users/ada/my shop.
+
+Create /Users/ada/.config/kilo/kilo.jsonc:
+
+  {
+    "mcp": {
+      "graphvein": {
+        "type": "local",
+        "command": ["/opt/homebrew/lib/node_modules/graphvein/node_modules/@graphvein/darwin-arm64/graphvein", "mcp", "/Users/ada/my shop"]
+      }
+    }
+  }
+
+Kilo Code then offers this index in every folder you work in.
+From version 7.0.28, Kilo Code reads this file in every editor and in its command line program, so the change applies to all of them.
+Graphvein finds this index through GRAPHVEIN_POSTGRES_URL. Set it where Kilo Code starts too; its value is not written to the settings.
+Check:  Settings, Agent Behaviour, MCP Servers in Kilo Code, after Developer: Reload Window in the Command Palette
+Undo:   graphvein connect kilo-code "/Users/ada/my shop" --remove
+=== graphvein connect kilo-code "/Users/ada/my shop"
+Connect Kilo Code in VS Code Insiders to /Users/ada/my shop.
+
+Create /Users/ada/Library/Application Support/Code - Insiders/User/globalStorage/kilocode.kilo-code/settings/mcp_settings.json:
+
+  {
+    "mcpServers": {
+      "graphvein": {
+        "command": "/opt/homebrew/lib/node_modules/graphvein/node_modules/@graphvein/darwin-arm64/graphvein",
+        "args": ["mcp", "/Users/ada/my shop"]
+      }
+    }
+  }
+
+Kilo Code in VS Code Insiders then offers this index in every folder you work in.
+Graphvein finds this index through GRAPHVEIN_POSTGRES_URL. Set it where Kilo Code in VS Code Insiders starts too; its value is not written to the settings.
+Check:  MCP Servers in Kilo Code in VS Code Insiders, after Developer: Reload Window in the Command Palette
+Undo:   graphvein connect kilo-code "/Users/ada/my shop" --remove

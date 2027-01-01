@@ -78,3 +78,7 @@
 {"library": "reqwest", "join": "url", "base": "/api", "path": "/charge", "sent": "/charge"}
 {"library": "reqwest", "join": "", "base": "/api/", "path": "/charge", "sent": "/api//charge"}
 {"library": "reqwest", "join": "url", "base": "/api/", "path": "/charge", "sent": "/charge"}
+{"library": "effect", "join": "HttpClientRequest.prependUrl", "base": "", "path": "/charge", "sent": "/charge"}
+{"library": "effect", "join": "HttpClientRequest.prependUrl", "base": "/", "path": "/charge", "sent": "/charge"}
+{"library": "effect", "join": "HttpClientRequest.prependUrl", "base": "/api", "path": "/charge", "sent": "/api/charge"}
+{"library": "effect", "join": "HttpClientRequest.prependUrl", "base": "/api/", "path": "/charge", "sent": "/api/charge"}

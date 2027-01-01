@@ -5,6 +5,7 @@
 // has no canvas, so tests get a fixed per-character estimate.
 
 import type { GraphNode } from "@/sections/api/flow/graph";
+import { formatCount } from "@/lib/count";
 
 const SANS = 'Inter, "Inter Variable", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif';
 const MONO = '"Geist Mono", ui-monospace, "SF Mono", "Cascadia Mono", Menlo, Consolas, monospace';
@@ -64,8 +65,8 @@ const MIN_W = 150;
 /** chips lists the "+N more" chips of a card. */
 export function chips(n: GraphNode): string[] {
   const out: string[] = [];
-  if (n.omitted.callers > 0) out.push(`+${String(n.omitted.callers)} more ${n.omitted.callers === 1 ? "caller" : "callers"}`);
-  if (n.omitted.callees > 0) out.push(`+${String(n.omitted.callees)} more ${n.omitted.callees === 1 ? "callee" : "callees"}`);
+  if (n.omitted.callers > 0) out.push(`+${formatCount(n.omitted.callers)} more ${n.omitted.callers === 1 ? "caller" : "callers"}`);
+  if (n.omitted.callees > 0) out.push(`+${formatCount(n.omitted.callees)} more ${n.omitted.callees === 1 ? "callee" : "callees"}`);
   return out;
 }
 

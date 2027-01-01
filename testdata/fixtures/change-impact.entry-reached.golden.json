@@ -327,6 +327,61 @@
             "wording": "handled by the changed code"
           },
           {
+            "claim": "may depend on",
+            "confidence": null,
+            "distance": 2,
+            "kind": "function",
+            "node": "function:main.go#main",
+            "provenance": "inferred",
+            "relation": "I15",
+            "seed": "function:main.go#search",
+            "steps": [
+              {
+                "confidence": 1,
+                "evidence": [
+                  {
+                    "file": "main.go",
+                    "span": {
+                      "end_column": 53,
+                      "end_line": 12,
+                      "start_column": 23,
+                      "start_line": 12
+                    }
+                  }
+                ],
+                "kind": "calls",
+                "provenance": "fact",
+                "relation": "I1",
+                "removed": false,
+                "source": "function:main.go#handleSearch",
+                "target": "function:main.go#search",
+                "via": null
+              },
+              {
+                "confidence": 1,
+                "evidence": [
+                  {
+                    "file": "main.go",
+                    "span": {
+                      "end_column": 45,
+                      "end_line": 6,
+                      "start_column": 33,
+                      "start_line": 6
+                    }
+                  }
+                ],
+                "kind": "passes_function",
+                "provenance": "fact",
+                "relation": "I15",
+                "removed": false,
+                "source": "function:main.go#main",
+                "target": "function:main.go#handleSearch",
+                "via": null
+              }
+            ],
+            "wording": "passes this as callback, call not modelled"
+          },
+          {
             "claim": "depends on",
             "confidence": 1,
             "distance": 2,
@@ -548,7 +603,7 @@
             }
           ],
           "untraversed": {
-            "contains": 9,
+            "contains": 10,
             "exposes_cli_command": 2,
             "exposes_route": 1,
             "exposes_tool": 1
@@ -930,7 +985,7 @@
       "hints": [],
       "id": "function:main.go#search",
       "identity": "function:main.go#search",
-      "impact_count": 9,
+      "impact_count": 10,
       "kind": "function",
       "labels": [],
       "name": "search",
@@ -991,7 +1046,7 @@
       "dirty": null,
       "extractor": {
         "name": "graphvein",
-        "version": "extractors-72"
+        "version": "extractors-73"
       },
       "finished_at": "\u003ctime-1\u003e",
       "gaps": [],
@@ -1256,7 +1311,7 @@
       "dirty": null,
       "extractor": {
         "name": "graphvein",
-        "version": "extractors-72"
+        "version": "extractors-73"
       },
       "finished_at": "\u003ctime-2\u003e",
       "gaps": [],

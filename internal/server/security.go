@@ -43,7 +43,7 @@ func newHandler(opt Options, allowedHosts []string) (http.Handler, *runner) {
 // preparation), so Serve can stop what runs at shutdown.
 func newServerHandler(opt Options, allowedHosts []string) (http.Handler, *runner, shutdowner) {
 	ih := newIndexHandler(opt)
-	return guard(opt, allowedHosts, ih.serve), ih.runs, ih.changes
+	return guard(opt, allowedHosts, ih.serve), ih.runs, ih
 }
 
 // indexHandler routes the per-index endpoints of one repository or one
@@ -62,10 +62,15 @@ type indexHandler struct {
 	pr *projectRouter
 	// cache, when set (workspace servers), answers repeated GET views.
 	cache *answerCache
+	// flights are the answers being made.
+	flights *flights
 }
 
 func newIndexHandler(opt Options) *indexHandler {
-	ih := &indexHandler{opt: opt, runs: newRunner(opt)}
+	if opt.files == nil {
+		opt.files = &fileChecks{}
+	}
+	ih := &indexHandler{opt: opt, runs: newRunner(opt), flights: newFlights()}
 	if opt.Project != nil {
 		// A project server's routes are rebuilt when a manifest edit is
 		// written (T022 B10).
@@ -99,9 +104,13 @@ func (ih *indexHandler) serve(w http.ResponseWriter, r *http.Request) {
 		writeError(w, http.StatusNotFound, "not_found", "no API endpoint at "+r.URL.Path)
 		return
 	}
-	if ih.cache != nil && r.Method == http.MethodGet && cachedPaths[r.URL.Path] {
-		ih.cache.serve(w, r, h)
-		return
+	if r.Method == http.MethodGet && cachedPaths[r.URL.Path] {
+		// None of these waits for a check of the files.
+		defer ih.opt.files.urgent()()
+		if ih.cache != nil {
+			ih.cache.serve(w, r, h)
+			return
+		}
 	}
 	h.ServeHTTP(w, r)
 }
@@ -117,8 +126,10 @@ func (ih *indexHandler) busy() bool {
 }
 
 // shutdown stops a running re-index (it rolls back and releases its
-// lock) and the change endpoints' background work, and waits for both.
+// lock), the answers being made and the change endpoints' background work,
+// and waits for them.
 func (ih *indexHandler) shutdown() {
+	ih.flights.shutdown()
 	ih.runs.stop()
 	ih.changes.shutdown()
 }

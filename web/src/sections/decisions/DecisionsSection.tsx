@@ -164,7 +164,7 @@ export function DecisionsSection({ status, client = httpDecisionsClient, questio
       <div className="grid max-w-[640px] gap-2" data-testid="no-records">
         {heading}
         <p className="m-0 text-[14px] leading-relaxed">
-          {d.known ? "No decision records found. Graphvein looks for records in folders such as docs/adr, docs/decisions and docs/rfcs." : (NOT_KNOWN[d.reason ?? ""] ?? "Whether this repository has decision records is not known: the version of its index cannot be read. Re-index to see them.")}
+          {d.known ? d.leftOutTotal > 0 ? "No decision records listed." : "No decision records found. Graphvein looks for records in folders such as docs/adr, docs/decisions and docs/rfcs." : (NOT_KNOWN[d.reason ?? ""] ?? "Whether this repository has decision records is not known: the version of its index cannot be read. Re-index to see them.")}
         </p>
         {d.known && <LeftOut d={d} client={client} run={run ?? "none"} />}
       </div>

@@ -23,8 +23,10 @@
   "diagnostics": [
     "consumer.ts: ts_structure_unread",
     "consumer.ts: unresolved_calls",
+    "mount.ts: unresolved_calls",
     "packages/dup-a/package.json: duplicate_workspace_package",
-    "packages/dup-b/package.json: duplicate_workspace_package"
+    "packages/dup-b/package.json: duplicate_workspace_package",
+    "routes.ts: unresolved_calls"
   ],
   "imports": [
     "file:barrel.ts#barrel.ts -\u003e file:leaf.ts#leaf.ts",

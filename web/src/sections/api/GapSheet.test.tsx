@@ -91,7 +91,7 @@ describe("GapSheet helpers", () => {
     const text = copyText(items.slice(0, 2), false);
     expect(text).toBe(
       "| file:line | status | reason |\n|---|---|---|\n" +
-        "| tools/check.ts:2 | unmatched | No route with a known full path matches this method and path |\n" +
+        "| tools/check.ts:2 | unmatched | No route matches this method and path |\n" +
         "| web/src/client.ts:3 | wrapper | This request is inside a helper function; each call of the helper is listed on its own |\n",
     );
     const first = items[0];
@@ -123,7 +123,7 @@ describe("GapSheet", () => {
     openSheet();
     const dialog = screen.getByRole("dialog");
     const sections = () => [...dialog.querySelectorAll("section")].map((s) => s.getAttribute("aria-label"));
-    expect(sections()[0]).toBe("No route with a known full path matches this method and path: 3");
+    expect(sections()[0]).toBe("No route matches this method and path: 3");
     fireEvent.click(within(dialog).getByRole("button", { name: "File" }));
     expect(sections()).toEqual(["web/src/: 8", "tools/: 1"]);
     fireEvent.click(within(dialog).getByRole("button", { name: "Root" }));
@@ -159,7 +159,7 @@ describe("GapSheet", () => {
       await Promise.resolve();
     });
     expect(writeText).toHaveBeenCalledWith(
-      "| file:line | status | reason |\n|---|---|---|\n| tools/check.ts:2 | unmatched | No route with a known full path matches this method and path |\n",
+      "| file:line | status | reason |\n|---|---|---|\n| tools/check.ts:2 | unmatched | No route matches this method and path |\n",
     );
     expect(within(dialog).getByRole("button", { name: "Copied" })).toBeTruthy();
   });
@@ -211,5 +211,41 @@ describe("GapSheet", () => {
     expect(dialog.textContent).not.toContain("Nothing to list.");
     expect(dialog.querySelector("[aria-busy]")).toBeNull();
     expect(dialog.querySelectorAll("[data-item]")).toHaveLength(0);
+  });
+});
+
+describe("possible routes", () => {
+  const first = gaps.calls[0];
+  if (first === undefined) throw new Error("no call in the golden");
+  const call = (n: number, code: string, text: string, possible_routes: { id: string; name: string }[]) => ({
+    ...first,
+    node: { ...first.node, identity: `client_call:${String(n)}`, attributes: { ...first.node.attributes, status: "possible_route" } },
+    reasons: [{ code, text, detail: null }],
+    possible_routes,
+  });
+  const route = (path: string) => ({ id: `route:a.ts#GET%20${encodeURIComponent(path)}`, name: `GET ${path}` });
+  const data: CallsResponse = {
+    ...gaps,
+    total: 3,
+    calls: [
+      call(1, "possible_route_call", "Graphvein can't read the start of this address. The rest fits GET /api/session", [route("/api/session")]),
+      call(2, "possible_route_call", "Graphvein can't read the start of this address. The rest fits 4 routes", ["/a/x", "/b/x", "/c/x", "/d/x"].map(route)),
+      call(3, "possible_route_call", "Graphvein can't read the start of this address. The rest fits 1 route", [{ id: route("/old").id, name: "" }]),
+    ],
+  };
+
+  it("names the group and shows each route as a button", () => {
+    openSheet({ transport: "http", category: "possible" }, "production", data);
+    expect(screen.getByRole("heading", { name: /^Possible route, not linked\s*3/ })).toBeTruthy();
+    expect(screen.getByRole("region", { name: "The start of the address isn't known: 3" })).toBeTruthy();
+    for (const name of ["GET /api/session", "GET /a/x", "GET /c/x", "GET /old"]) expect(screen.getByRole("button", { name })).toBeTruthy();
+    expect(screen.queryByRole("button", { name: "GET /d/x" })).toBeNull();
+    expect(screen.getByText(/and more/).getAttribute("title")).toBe("GET /d/x");
+  });
+
+  it("closes and shows the route", () => {
+    openSheet({ transport: "http", category: "possible" }, "production", data);
+    fireEvent.click(screen.getByRole("button", { name: "GET /api/session" }));
+    expect(screen.queryByRole("heading", { name: /Possible route/ })).toBeNull();
   });
 });

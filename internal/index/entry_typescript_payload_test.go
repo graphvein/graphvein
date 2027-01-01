@@ -1,6 +1,7 @@
 package index_test
 
 import (
+	"bytes"
 	"context"
 	"encoding/json"
 	"fmt"
@@ -50,11 +51,13 @@ func TestTSEntryPayloadVersionCache(t *testing.T) {
 		t.Fatal(err)
 	}
 	var ts facts.TypeScriptFacts
-	if err := json.Unmarshal(cached["TypeScript"], &ts); err != nil {
+	if err := json.Unmarshal(unmarked(cached["TypeScript"]), &ts); err != nil {
 		t.Fatal(err)
 	}
-	if ts.EntryVersion != facts.TSEntryVersion || ts.Entry == nil || ts.Entry.Gate != facts.TSGateImport {
-		t.Fatalf("the cached payload holds no entry syntax: %+v", ts)
+	var entry facts.TSEntry
+	payloadRow(t, s, "cli.ts", hash, version, &entry)
+	if ts.EntryVersion != facts.TSEntryVersion || entry.Gate != facts.TSGateImport {
+		t.Fatalf("the cached payload holds no entry syntax: %+v %+v", ts, entry)
 	}
 	ts.EntryVersion, ts.Entry = facts.TSEntryVersion-1, nil
 	if cached["TypeScript"], err = json.Marshal(ts); err != nil {
@@ -76,7 +79,7 @@ func TestTSEntryPayloadVersionCache(t *testing.T) {
 	}
 	cached = nil
 	ts = facts.TypeScriptFacts{}
-	if json.Unmarshal(data, &cached) != nil || json.Unmarshal(cached["TypeScript"], &ts) != nil || ts.EntryVersion != facts.TSEntryVersion || ts.Entry == nil {
+	if json.Unmarshal(data, &cached) != nil || json.Unmarshal(unmarked(cached["TypeScript"]), &ts) != nil || ts.EntryVersion != facts.TSEntryVersion || !bytes.Contains(cached["TypeScript"], []byte(`"Entry":true`)) {
 		t.Fatalf("the re-extracted payload holds no entry syntax: %+v", ts)
 	}
 }

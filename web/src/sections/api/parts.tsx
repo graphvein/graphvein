@@ -14,13 +14,14 @@ import {
   Layers,
   Link2,
   Puzzle,
+  Signpost,
   Split,
   Zap,
   type LucideIcon,
 } from "lucide-react";
 import type { ReactNode } from "react";
 
-import { CATEGORY_LABEL, CATEGORY_TONE, TRANSPORT_LABEL, categoryOf, rawLabel, type Category } from "@/api/categories";
+import { CATEGORY_LABEL, CATEGORY_TONE, categoryOf, rawLabel, transportLabel, type Category } from "@/api/categories";
 import type { EdgeRef, EntryTransport, IdeLink, IdeStatus, PresentedNode, Transport } from "@/api/endpoints";
 import { EditorLink } from "@/components/EditorLink";
 import { IdeCaveat, IdeMark } from "@/components/IdeParts";
@@ -59,11 +60,11 @@ export function EntryBadge({ transport, label }: { transport: EntryTransport; la
 }
 
 /** TransportBadge is M5's transport tag with its colour swatch. */
-export function TransportBadge({ transport }: { transport: Transport }) {
+export function TransportBadge({ transport, frameworks = [] }: { transport: Transport; frameworks?: readonly (string | null)[] | undefined }) {
   return (
     <span className={cn(BADGE, TRANSPORT_CLASS[transport])}>
       <span aria-hidden="true" className="size-[7px] rounded-[2px] bg-current" />
-      {TRANSPORT_LABEL[transport]}
+      {transportLabel(transport, frameworks)}
     </span>
   );
 }
@@ -97,6 +98,7 @@ export const CATEGORY_ICON: Record<Category | "never", LucideIcon> = {
   linked: Link2,
   linked_across: ArrowLeftRight,
   unmatched: CircleX,
+  possible: Signpost,
   dynamic: Zap,
   wrapper: Layers,
   ambiguous: Split,

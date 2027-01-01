@@ -45,8 +45,9 @@ var bindingOutcomes = map[string]func(typescript.BindingDecision) bool{
 	"TSX-4": unresolvable,
 	"TSX-5": unresolvable,
 	"TSX-6": unresolvable,
-	// `C.m()` resolves; calling the class itself (`C()`) does not.
-	"TSX-7": func(d typescript.BindingDecision) bool { return strings.Contains(d.Name, ".") },
+	// `C.m()` and `new C()` resolve; calling the class itself (`C()`) does
+	// not.
+	"TSX-7": func(d typescript.BindingDecision) bool { return strings.Contains(d.Name, ".") != d.New },
 	"TSX-8": resolvable,
 	// `o.m()` resolves; calling the object itself (`o()`) does not.
 	"TSX-9":  func(d typescript.BindingDecision) bool { return strings.Contains(d.Name, ".") },
@@ -69,6 +70,7 @@ var bindingOutcomes = map[string]func(typescript.BindingDecision) bool{
 	"TSX-25": unresolvable,
 	"TSX-26": unresolvable,
 	"TSX-27": resolvable,
+	"TSX-28": resolvable,
 }
 
 // TestCallBindingContract keeps the call binding model 1:1: the row ids of

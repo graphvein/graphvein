@@ -16,8 +16,10 @@
 //   they never change the in-repository callers or their count.
 
 import type { IdeStatus } from "@/api/endpoints";
-import type { PossibleCaller, ProjectEndpoint, ProjectLink } from "@/api/project";
+import type { PossibleCaller, ProjectEndpoint, ProjectLink, UnplacedOperation } from "@/api/project";
 import { AssumptionLine } from "@/components/Assumptions";
+import { PeekPopover } from "@/components/PeekPopover";
+import { RowActions } from "@/components/RowPair";
 import { MarkerLegend, MarkerSlots, type LegendItem } from "@/components/markers/Markers";
 import { ProjectLinkChip, provTier, useProjectLinkLabel, useProjectLinkText } from "@/components/precision/ProvChip";
 import { RepoBadge, StaleLinkChip } from "@/components/RepoBadge";
@@ -28,6 +30,7 @@ import { WrongFactFlag } from "@/components/WrongFactFlag";
 import { useReport } from "@/shell/report";
 import { FileStateChip, IdeButton, WrappedPath, callExpression, callerName } from "@/sections/api/parts";
 import { projectCallerFact } from "@/sections/api/wrongFact";
+import { formatCount } from "@/lib/count";
 
 /** linkedIde is the editor status of a node presented through another
  * member's checkout: the server's own (ide_status: the browser's choice,
@@ -108,7 +111,12 @@ function LinkRow({ l, what, route, shared }: { l: ProjectLink; what: string; rou
         {l.stale && <StaleLinkChip reasons={l.stale_reasons} />}
         <span className="flex-1" />
         <MarkerSlots columns={linkKinds(shared)} hits={hits} />
-        {l.node !== null && l.node.ide !== null && <IdeButton ide={l.node.ide} status={linkedIde(l)} place={l.node.identity} />}
+        {l.node !== null && l.node.ide !== null && (
+          <RowActions>
+            <PeekPopover id={l.node.identity} of={name} repository={l.repository} />
+            <IdeButton ide={l.node.ide} status={linkedIde(l)} place={l.node.identity} />
+          </RowActions>
+        )}
         {route !== undefined && what === "call" && <WrongFactFlag fact={() => projectCallerFact(route, l, provText)} />}
       </div>
       {l.node !== null ? (
@@ -148,18 +156,42 @@ function possibleHeading(possible: PossibleCaller[]): string {
   return `${parts.join(" ")} of other repositories`;
 }
 
+/** UnplacedOperations names the API descriptions that have this route's method
+ * and path and are not linked to it, with the reason once for all that share it. */
+function UnplacedOperations({ list }: { list: readonly UnplacedOperation[] }) {
+  const reasons = [...new Set(list.map((o) => o.reason))];
+  return (
+    <div className="grid gap-1 text-[12.5px]" data-testid="unplaced-operations">
+      {reasons.map((reason) => (
+        <div key={reason}>
+          <span className="font-medium">Same method and path, not linked:</span>{" "}
+          {list
+            .filter((o) => o.reason === reason)
+            .map((o) => (
+              <span key={`${o.repository}\u0000${o.identity}`} className="mr-1.5 inline-flex items-center gap-1" title={o.name}>
+                <RepoBadge repository={o.repository} />
+                <span className="font-mono text-[11.5px] [overflow-wrap:anywhere]">{o.file}</span>
+              </span>
+            ))}
+          <span className="text-muted-foreground">{reason}</span>
+        </div>
+      ))}
+    </div>
+  );
+}
+
 /** ProjectCallers renders the cross-repository part of an endpoint's
  * Callers tab; nothing on a single-repository server. */
 export function ProjectCallers({ project, repository, route }: { project: ProjectEndpoint | null; repository: string; route?: RouteRef }) {
   if (project === null) return null;
-  const { callers, operations, possible_callers: possible, declaration_conflicts: conflicts } = project;
+  const { callers, operations, unplaced_operations: unplaced, possible_callers: possible, declaration_conflicts: conflicts } = project;
   const pass = project.link_pass;
   return (
     <section className="mt-4 grid gap-2" aria-label="Callers in other repositories" data-testid="project-callers">
       <h3 className="m-0 flex flex-wrap items-baseline gap-x-2 text-[13px] font-semibold">
         Callers in other repositories
         <small className="text-[12px] font-normal text-muted-foreground">
-          {callers.length} {callers.length === 1 ? "call" : "calls"} linked by project {project.project}, pass {pass.pass}
+          {formatCount(callers.length)} {callers.length === 1 ? "call" : "calls"} linked by project {project.project}, pass {pass.pass}
         </small>
       </h3>
       {pass.state === "stale" && (
@@ -190,6 +222,7 @@ export function ProjectCallers({ project, repository, route }: { project: Projec
           </ul>
         </>
       )}
+      {unplaced.length > 0 && <UnplacedOperations list={unplaced} />}
       {possible.length > 0 && (
         <div className="text-[12.5px]" data-testid="project-possible">
           <span className="font-medium">{possibleHeading(possible)}</span>{" "}
@@ -208,7 +241,7 @@ export function ProjectCallers({ project, repository, route }: { project: Projec
       {conflicts.length > 0 && (
         <div className="text-[12.5px]" data-testid="project-declaration-conflicts">
           <span className="font-medium">
-            {conflicts.length} {conflicts.length === 1 ? "caller is" : "callers are"} linked to a different part of this repository than your project file says:
+            {formatCount(conflicts.length)} {conflicts.length === 1 ? "caller is" : "callers are"} linked to a different part of this repository than your project file says:
           </span>
           <ul className="mt-1 grid gap-0.5 pl-3">
             {conflicts.map((c) => (

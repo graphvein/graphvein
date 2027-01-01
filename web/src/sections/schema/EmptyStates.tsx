@@ -6,10 +6,12 @@
 // scan gaps). None of them says "No migrations found" unless found is
 // exactly "none".
 
-import { CircleHelp, Database, Plus, TriangleAlert } from "lucide-react";
-import type { ReactNode } from "react";
+import { ChevronRight, CircleHelp, Database, Plus, TriangleAlert } from "lucide-react";
+import { useId, type ReactNode } from "react";
 
 import type { SchemaGroup, SchemaSets, SchemaSummary, UnreadPath, UnreadTool } from "@/api/schema";
+import { useFold } from "@/components/fold";
+import { formatCount } from "@/lib/count";
 import { formatShortTime } from "@/lib/time";
 import { cn } from "@/lib/utils";
 import { Banner, OUTLINE_BUTTON } from "@/sections/schema/parts";
@@ -174,12 +176,12 @@ export function scanGapKinds(gaps: UnreadPath[]): string {
   };
   const counts = new Map<string, { n: number; words: [string, string] }>();
   for (const g of gaps) {
-    const words = kinds[g.code] ?? [g.code, g.code];
+    const words = kinds[g.code] ?? ["other path", "other paths"];
     const c = counts.get(words[1]) ?? { n: 0, words };
     c.n++;
     counts.set(words[1], c);
   }
-  return [...counts.values()].map((c) => `${String(c.n)} ${c.n === 1 ? c.words[0] : c.words[1]}`).join(", ");
+  return [...counts.values()].map((c) => `${formatCount(c.n)} ${c.n === 1 ? c.words[0] : c.words[1]}`).join(", ");
 }
 
 /** refusedModels names the model tools of the refusals and of a GORM v1
@@ -195,7 +197,7 @@ function refusedModels(summary: Partial<Pick<SchemaSummary, "unread_tools" | "re
  * found" while a migration tool is found but not read, and (T070) never
  * "No ... model tables found" while a model source is found and refused;
  * models are named only when the index proves their pass ran. */
-export function noneTitle(summary: Pick<SchemaSummary, "unread_tools" | "sources_read"> & Partial<Pick<SchemaSummary, "refused_sources">>): string {
+export function noneTitle(summary: Pick<SchemaSummary, "unread_tools" | "sources_read"> & Partial<Pick<SchemaSummary, "refused_sources" | "not_read">>): string {
   const unread = summary.unread_tools ?? [];
   if ((summary.refused_sources ?? []).length > 0) {
     const models = refusedModels(summary);
@@ -211,6 +213,8 @@ export function noneTitle(summary: Pick<SchemaSummary, "unread_tools" | "sources
   if (unread.some((t) => t.tool === "drizzle-kit")) return "Graphvein found Drizzle migrations but does not read them yet";
   if (unread.length > 0 && unread.every((t) => t.tool === "gorm-v1")) return "Graphvein found GORM v1 models but does not read them yet";
   if (unread.length > 0) return "Graphvein found migrations it does not read yet";
+  // The page's line names the libraries (row FN-S13).
+  if (summary.not_read !== undefined) return "Tables not read";
   return summary.sources_read?.includes("models") === true ? "No migrations or model tables found" : "No migrations found";
 }
 
@@ -306,7 +310,7 @@ export function NoneFound({ summary }: { summary: SchemaSummary }) {
           <b className="font-semibold">What Graphvein looks for</b>
           <ul className="mt-1.5 mb-0 grid gap-1 pl-5">
             <li>
-              SQL migration sets: sqlx <span className={MONO}>migrations/</span> in a Cargo package that depends on <span className={MONO}>sqlx</span>, and Supabase{" "}
+              SQL migration sets: sqlx <span className={MONO}>migrations/</span> in a Cargo package that depends on <span className={MONO}>sqlx</span>, or the folder that <span className={MONO}>migrate!()</span> names, and Supabase{" "}
               <span className={MONO}>supabase/migrations</span> beside <span className={MONO}>supabase/config.toml</span>
             </li>
             <li>
@@ -332,11 +336,9 @@ export function NoneFound({ summary }: { summary: SchemaSummary }) {
             <li>Migrations of Prisma Migrate, drizzle-kit, Sequelize, TypeORM and Diesel, and GORM v1 models (listed above when found)</li>
             {models && <li>Django models</li>}
             <li>
-              Other tools: Flyway, golang-migrate, knex, Rails, plain <span className={MONO}>schema.sql</span>
+              SQL migrations of goose, golang-migrate, dbmate, Flyway and others, and plain <span className={MONO}>.sql</span> files (listed above when found)
             </li>
-            <li>
-              SQL inside code strings, and a sqlx <span className={MONO}>migrate!(&quot;&lt;dir&gt;&quot;)</span> path other than the default
-            </li>
+            <li>Migrations in code (knex, Rails), and SQL inside code strings</li>
           </ul>
         </div>
       </div>
@@ -370,7 +372,42 @@ function Strip({ title, path, children, tone, testId }: { title: string; path: s
 
 function countsText(c: Record<string, number>): string {
   const e = Object.entries(c);
-  return e.length === 0 ? "no diagnostics" : e.map(([k, n]) => `${k} ${String(n)}`).join(", ");
+  return e.length === 0 ? "no diagnostics" : e.map(([k, n]) => `${k.replaceAll("_", " ")} ${String(n)}`).join(", ");
+}
+
+/** ScanGaps is one closed line: how many paths were not read and what that
+ * means; open, it lists them with their reasons. */
+function ScanGaps({ gaps }: { gaps: SchemaSets["scan_gaps"] }) {
+  const [open, setOpen] = useFold("schema-scan-gaps");
+  const list = useId();
+  return (
+    <div className="text-[12.5px] text-muted-foreground" data-testid="scan-gaps">
+      <button
+        type="button"
+        aria-expanded={open}
+        aria-controls={list}
+        className="flex max-w-full gap-1.5 rounded-sm text-left hover:text-foreground"
+        onClick={() => {
+          setOpen(!open);
+        }}
+      >
+        <TriangleAlert aria-hidden="true" className="mt-[3px] size-3.5 flex-none text-dynamic" />
+        <span className="min-w-0">
+          {formatCount(gaps.length)} {gaps.length === 1 ? "path was" : "paths were"} not read. Migrations or models there are missing here.
+        </span>
+        <ChevronRight aria-hidden="true" className={cn("mt-[3px] size-3.5 flex-none transition-transform", open && "rotate-90")} />
+      </button>
+      {open && (
+        <ul id={list} className="m-0 mt-1 grid max-h-40 gap-0.5 overflow-auto pl-5">
+          {gaps.map((g, i) => (
+            <li key={i}>
+              <span className="font-mono text-foreground">{g.file === "" ? "(path not recorded)" : g.file}</span>: {g.message}
+            </li>
+          ))}
+        </ul>
+      )}
+    </div>
+  );
 }
 
 /** UnreadStrips lists every set and path the index holds nothing for: one
@@ -394,21 +431,10 @@ export function UnreadStrips({ sets }: { sets: SchemaSets }) {
       ))}
       {sets.unreadable_manifests.map((m, i) => (
         <Strip key={`m${String(i)}`} title="Manifest not read" path={m.file} tone="warn" testId="unreadable-manifest">
-          Whether it declares a migration set is unknown. <span className="font-mono">{m.code}</span>: <span className="text-foreground">{m.message}</span>
+          Whether it declares a migration set is unknown. <span className="text-foreground">{m.message}</span>
         </Strip>
       ))}
-      {gaps.length > 0 && (
-        <Strip title="Not scanned" path={`${String(gaps.length)} ${gaps.length === 1 ? "path" : "paths"}`} tone="warn" testId="scan-gaps">
-          The scanner did not read these paths; a migration set behind them would be missed.
-          <ul className="m-0 mt-1 grid max-h-40 gap-0.5 overflow-auto pl-5">
-            {gaps.map((g, i) => (
-              <li key={i}>
-                <span className="font-mono text-foreground">{g.file === "" ? "(path not recorded)" : g.file}</span> <span className="font-mono">{g.code}</span>: {g.message}
-              </li>
-            ))}
-          </ul>
-        </Strip>
-      )}
+      {gaps.length > 0 && <ScanGaps gaps={gaps} />}
     </div>
   );
 }
@@ -423,7 +449,7 @@ export function FailedOnly({ sets }: { sets: SchemaSets }) {
       title="No migration set could be read"
       sub={
         <>
-          Graphvein found {n === 1 ? "1 migration set" : `${String(n)} migration sets`} but holds no table or migration for {n === 1 ? "it" : "them"}. This is not &quot;no
+          Graphvein found {n === 1 ? "1 migration set" : `${formatCount(n)} migration sets`} but holds no table or migration for {n === 1 ? "it" : "them"}. This is not &quot;no
           migrations found&quot;.
         </>
       }
@@ -447,7 +473,7 @@ export function TestsOnly({ hidden, sets, onInclude }: { hidden: SchemaGroup[]; 
   // (review fix).
   const m = sets.failed_sets.length + sets.sets_without_records.length + sets.unreadable_manifests.length;
   const stored = n === 1 ? "The only stored set is test-only" : `All ${String(n)} stored sets are test-only`;
-  const title = m === 0 ? (n === 1 ? "The only migration set is test-only" : `All ${String(n)} migration sets are test-only`) : `${stored}, and ${String(m)} whose scope is unknown`;
+  const title = m === 0 ? (n === 1 ? "The only migration set is test-only" : `All ${formatCount(n)} migration sets are test-only`) : `${stored}, and ${String(m)} whose scope is unknown`;
   return (
     <Card
       icon={<Database aria-hidden="true" className="size-5" />}

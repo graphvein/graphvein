@@ -19,11 +19,11 @@
           "index": {
             "commit": null,
             "contract_version": 1,
-            "extractor_current": "extractors-72",
+            "extractor_current": "extractors-73",
             "extractor_matches": true,
             "finished_at": "\u003cfinished_at\u003e",
             "indexer": "graphvein",
-            "indexer_version": "extractors-72"
+            "indexer_version": "extractors-73"
           },
           "state": "fresh"
         },
@@ -32,7 +32,7 @@
           "freshness:fresh": "no file added, changed or deleted since the last index (same scan and ignore rules as indexing), as of checked_at",
           "handler:resolved": "the route's handler is a stored function",
           "item_kind:read_in_handler": "the name is read in the handler or a function it calls; its type is not read",
-          "login_check:none_seen": "Graphvein read the handler and everything that runs before it and found no login check",
+          "login_check:none_seen": "Graphvein read all code of the repository on the way to this route and found no login check",
           "path:prefix_unknown": "a path whose prefix the code does not fix: \"…\" stands for the unknown prefix and the rest is proven; never a full path",
           "precision:best_effort": "no precision rule covers this scope (row D or a refusal): facts are still facts, absence is not proven",
           "provenance:fact": "a stored fact: every edge of the path was read from the code",
@@ -110,7 +110,7 @@
               "row": "D"
             },
             "documentation_callers": {
-              "count": 1,
+              "count": 2,
               "how": "scope=with_documentation"
             },
             "end_line": 3,
@@ -300,12 +300,12 @@
         "unknowns": [
           {
             "data": {
-              "callers": 1,
+              "callers": 2,
               "how": "scope: with_documentation"
             },
             "kind": "documentation_scope_hidden",
             "row": "MC-46",
-            "text": "1 callers in documentation examples not shown (production scope): call again with scope with_documentation to include them"
+            "text": "2 callers in documentation examples not shown (production scope): call again with scope with_documentation to include them"
           },
           {
             "kind": "shape_partial",
@@ -345,6 +345,11 @@
             "id": "UP-V2",
             "row": "MC-12",
             "text": "The call's unknown base and the route's unknown prefix are the same value (for example both read from the same configuration)."
+          },
+          {
+            "id": "NX-V5",
+            "row": "MC-12",
+            "text": "`BASE_PATH` is empty, so `/api/search` is the whole address"
           }
         ],
         "bounds": [],
@@ -357,11 +362,11 @@
           "index": {
             "commit": null,
             "contract_version": 1,
-            "extractor_current": "extractors-72",
+            "extractor_current": "extractors-73",
             "extractor_matches": true,
             "finished_at": "\u003cfinished_at\u003e",
             "indexer": "graphvein",
-            "indexer_version": "extractors-72"
+            "indexer_version": "extractors-73"
           },
           "reused": true,
           "state": "fresh",
@@ -373,7 +378,8 @@
           "freshness:fresh": "no file added, changed or deleted since the last index (same scan and ignore rules as indexing), as of checked_at",
           "handler:resolved": "the route's handler is a stored function",
           "item_kind:read_in_handler": "the name is read in the handler or a function it calls; its type is not read",
-          "login_check:none_seen": "Graphvein read the handler and everything that runs before it and found no login check",
+          "login_check:none_seen": "Graphvein read all code of the repository on the way to this route and found no login check",
+          "match:exact": "the call's composed URL path equals the route path",
           "match:suffix": "the URL's known part matches the end of the route path (unresolved base), or the URL ends with the route's proven path below a prefix the code does not fix (prefix_assumptions UP-V1, UP-V2): confidence 0.6",
           "path:prefix_unknown": "a path whose prefix the code does not fix: \"…\" stands for the unknown prefix and the rest is proven; never a full path",
           "precision:best_effort": "no precision rule covers this scope (row D or a refusal): facts are still facts, absence is not proven",
@@ -429,8 +435,8 @@
         "page": {
           "list": "results[0].callers",
           "more": 0,
-          "returned": 1,
-          "total": 1
+          "returned": 2,
+          "total": 2
         },
         "repository": "next",
         "request": {
@@ -485,6 +491,35 @@
                     "text": "Assumption: The call's unknown base and the route's unknown prefix are the same value (for example both read from the same configuration)."
                   }
                 ],
+                "source_root": "docs"
+              },
+              {
+                "claim": "calls this route",
+                "edges": [
+                  {
+                    "confidence": 0.3,
+                    "kind": "calls_route",
+                    "match": "exact",
+                    "provenance": "inferred"
+                  }
+                ],
+                "end_line": 3,
+                "file": "docs/app/search.js",
+                "file_state": "unchanged",
+                "id": "client_call:docs/app/search.js#search.GET%20%27%2Fapi%2Fsearch%27",
+                "kind": "client_call",
+                "line": 3,
+                "name": "GET '/api/search'",
+                "owner": {
+                  "id": "function:docs/app/search.js#search",
+                  "kind": "function",
+                  "qualified_name": "search"
+                },
+                "prefix_assumptions": [
+                  "NX-V5"
+                ],
+                "qualified_name": "search.GET '/api/search'",
+                "reasons": [],
                 "source_root": "docs"
               }
             ],
@@ -642,6 +677,11 @@
       "envelope": {
         "assumptions": [
           {
+            "id": "NX-V5",
+            "row": "MC-14",
+            "text": "`BASE_PATH` is empty, so `/api/search` is the whole address"
+          },
+          {
             "id": "UP-V1",
             "row": "MC-14",
             "text": "The route is served below a prefix the code does not fix (configuration or an unproven hop); the call is taken to reach it because its path ends with the route's proven path below that prefix."
@@ -662,11 +702,11 @@
           "index": {
             "commit": null,
             "contract_version": 1,
-            "extractor_current": "extractors-72",
+            "extractor_current": "extractors-73",
             "extractor_matches": true,
             "finished_at": "\u003cfinished_at\u003e",
             "indexer": "graphvein",
-            "indexer_version": "extractors-72"
+            "indexer_version": "extractors-73"
           },
           "reused": true,
           "state": "fresh",
@@ -713,14 +753,14 @@
         ],
         "page": {
           "more": 0,
-          "returned": 2,
-          "total": 2
+          "returned": 3,
+          "total": 3
         },
         "repository": "next",
         "request": {
           "cursor": "",
           "depth": 2,
-          "depth_note": "a route's callers are its client calls (step 1) and the code that makes them (step 2): depth raised to 2",
+          "depth_note": "Callers of a route are its calls (step 1) and the code that makes them (step 2)",
           "limit": 50,
           "match": "identity",
           "resolved": "route:docs/app/api/search/route.js#GET%20%2Fapi%2Fsearch",
@@ -730,6 +770,36 @@
           "unknowns_limit": 20
         },
         "results": [
+          {
+            "claim": "called by",
+            "confidence": 0.3,
+            "confidence_rule": "weakest_edge",
+            "distance": 1,
+            "documentation": true,
+            "end_line": 3,
+            "file": "docs/app/search.js",
+            "file_state": "unchanged",
+            "id": "client_call:docs/app/search.js#search.GET%20%27%2Fapi%2Fsearch%27",
+            "kind": "client_call",
+            "line": 3,
+            "name": "GET '/api/search'",
+            "provenance": "inferred",
+            "qualified_name": "search.GET '/api/search'",
+            "via": [
+              {
+                "confidence": 0.3,
+                "edge": "calls_route",
+                "file": "docs/app/search.js",
+                "line": 3,
+                "prefix_assumptions": [
+                  "NX-V5"
+                ],
+                "provenance": "inferred",
+                "source": "client_call:docs/app/search.js#search.GET%20%27%2Fapi%2Fsearch%27",
+                "target": "route:docs/app/api/search/route.js#GET%20%2Fapi%2Fsearch"
+              }
+            ]
+          },
           {
             "claim": "called by",
             "confidence": 0.6,
@@ -763,7 +833,7 @@
           },
           {
             "claim": "called by",
-            "confidence": 0.6,
+            "confidence": 0.3,
             "confidence_rule": "weakest_edge",
             "distance": 2,
             "documentation": true,
@@ -778,26 +848,25 @@
             "qualified_name": "search",
             "via": [
               {
-                "confidence": 0.6,
+                "confidence": 0.3,
                 "edge": "calls_route",
                 "file": "docs/app/search.js",
-                "line": 2,
+                "line": 3,
                 "prefix_assumptions": [
-                  "UP-V1",
-                  "UP-V2"
+                  "NX-V5"
                 ],
                 "provenance": "inferred",
-                "source": "client_call:docs/app/search.js#search.GET%20%60%24%7Bprocess.env.NEXT_PUBLIC_BASE_PATH%7D%2Fapi%2Fsearch%60",
+                "source": "client_call:docs/app/search.js#search.GET%20%27%2Fapi%2Fsearch%27",
                 "target": "route:docs/app/api/search/route.js#GET%20%2Fapi%2Fsearch"
               },
               {
                 "confidence": 1,
                 "edge": "contains",
                 "file": "docs/app/search.js",
-                "line": 2,
+                "line": 3,
                 "provenance": "fact",
                 "source": "function:docs/app/search.js#search",
-                "target": "client_call:docs/app/search.js#search.GET%20%60%24%7Bprocess.env.NEXT_PUBLIC_BASE_PATH%7D%2Fapi%2Fsearch%60"
+                "target": "client_call:docs/app/search.js#search.GET%20%27%2Fapi%2Fsearch%27"
               }
             ]
           }
@@ -913,11 +982,11 @@
           "index": {
             "commit": null,
             "contract_version": 1,
-            "extractor_current": "extractors-72",
+            "extractor_current": "extractors-73",
             "extractor_matches": true,
             "finished_at": "\u003cfinished_at\u003e",
             "indexer": "graphvein",
-            "indexer_version": "extractors-72"
+            "indexer_version": "extractors-73"
           },
           "state": "fresh"
         },
@@ -925,7 +994,7 @@
           "claim:no stored caller": "caller_count 0: no stored call edge reaches it in this scope; never 'dead' or 'not called'",
           "flag:conditional": "a path is registered conditionally",
           "flag:handler_unresolved": "no handler resolved and not inline",
-          "flag:path_assumed": "a composed path rests on an assumption, named in path_assumptions on the endpoint (GR-V5 a wrapper; RO-V1 a mount at an unknown prefix may answer first; RO-V2 a mounted app's catch-all may answer first; RO-V3 a mount that would take the path is added after it; RO-V4 one made only under a condition is not made)",
+          "flag:path_assumed": "a path rests on an assumption, named in path_assumptions on the endpoint, or in prefix_unknown for a path whose prefix is not known (GR-V5 a wrapper; NX-V4 a Next.js configuration that is not read completely; RO-V1 a mount at an unknown prefix may answer first; RO-V2 a mounted app's catch-all may answer first; RO-V3 a mount that would take the path is added after it; RO-V4 one made only under a condition is not made)",
           "freshness:fresh": "no file added, changed or deleted since the last index (same scan and ignore rules as indexing), as of checked_at",
           "login_check:not_known": "some code on the way was not read or not decided: reasons says which. Never read it as no login check",
           "precision:best_effort": "no precision rule covers this scope (row D or a refusal): facts are still facts, absence is not proven",
@@ -1145,11 +1214,11 @@
           "index": {
             "commit": null,
             "contract_version": 1,
-            "extractor_current": "extractors-72",
+            "extractor_current": "extractors-73",
             "extractor_matches": true,
             "finished_at": "\u003cfinished_at\u003e",
             "indexer": "graphvein",
-            "indexer_version": "extractors-72"
+            "indexer_version": "extractors-73"
           },
           "reused": true,
           "state": "fresh",
@@ -1422,11 +1491,11 @@
           "index": {
             "commit": null,
             "contract_version": 1,
-            "extractor_current": "extractors-72",
+            "extractor_current": "extractors-73",
             "extractor_matches": true,
             "finished_at": "\u003cfinished_at\u003e",
             "indexer": "graphvein",
-            "indexer_version": "extractors-72"
+            "indexer_version": "extractors-73"
           },
           "state": "fresh"
         },
@@ -1434,7 +1503,7 @@
           "claim:no stored caller": "caller_count 0: no stored call edge reaches it in this scope; never 'dead' or 'not called'",
           "flag:shadowed": "no composed path: an earlier mount whose prefix Graphvein read takes every path of the route (route_shadowed); the route is mounted, its paths are withheld",
           "freshness:fresh": "no file added, changed or deleted since the last index (same scan and ignore rules as indexing), as of checked_at",
-          "login_check:none_seen": "Graphvein read the handler and everything that runs before it and found no login check",
+          "login_check:none_seen": "Graphvein read all code of the repository on the way to this route and found no login check",
           "login_check:not_known": "some code on the way was not read or not decided: reasons says which. Never read it as no login check",
           "precision:best_effort": "no precision rule covers this scope (row D or a refusal): facts are still facts, absence is not proven",
           "uncalled:no_caller": "no caller among the client calls Graphvein reads; this does not say that nothing calls the route"
@@ -1684,11 +1753,11 @@
           "index": {
             "commit": null,
             "contract_version": 1,
-            "extractor_current": "extractors-72",
+            "extractor_current": "extractors-73",
             "extractor_matches": true,
             "finished_at": "\u003cfinished_at\u003e",
             "indexer": "graphvein",
-            "indexer_version": "extractors-72"
+            "indexer_version": "extractors-73"
           },
           "state": "fresh"
         },
@@ -1697,7 +1766,7 @@
           "flag:prefix_unresolved": "no full path: the route is served below a prefix the code does not fix; prefix_unknown shows the known part with \"…\" for the unknown prefix, never a full path",
           "flag:test_paths": "some composed paths are in test scope",
           "freshness:fresh": "no file added, changed or deleted since the last index (same scan and ignore rules as indexing), as of checked_at",
-          "login_check:none_seen": "Graphvein read the handler and everything that runs before it and found no login check",
+          "login_check:none_seen": "Graphvein read all code of the repository on the way to this route and found no login check",
           "login_check:not_known": "some code on the way was not read or not decided: reasons says which. Never read it as no login check",
           "path:prefix_unknown": "a path whose prefix the code does not fix: \"…\" stands for the unknown prefix and the rest is proven; never a full path",
           "precision:best_effort": "no precision rule covers this scope (row D or a refusal): facts are still facts, absence is not proven",
@@ -2165,8 +2234,9 @@
             "by_status": {
               "ambiguous": 4,
               "linked": 10,
+              "possible_route": 5,
               "test_only": 1,
-              "unmatched": 9
+              "unmatched": 4
             },
             "edges_from_unlinked": 0,
             "linked_without_edge": 0,
@@ -2200,8 +2270,9 @@
               "by_status": {
                 "ambiguous": 4,
                 "linked": 10,
+                "possible_route": 5,
                 "test_only": 1,
-                "unmatched": 9
+                "unmatched": 4
               },
               "manifest": "go.mod",
               "root": ".",
@@ -2273,11 +2344,11 @@
           "index": {
             "commit": null,
             "contract_version": 1,
-            "extractor_current": "extractors-72",
+            "extractor_current": "extractors-73",
             "extractor_matches": true,
             "finished_at": "\u003cfinished_at\u003e",
             "indexer": "graphvein",
-            "indexer_version": "extractors-72"
+            "indexer_version": "extractors-73"
           },
           "reused": true,
           "state": "fresh",
@@ -2288,7 +2359,7 @@
           "file_state:unchanged": "the file still has the indexed content",
           "freshness:fresh": "no file added, changed or deleted since the last index (same scan and ignore rules as indexing), as of checked_at",
           "handler:resolved": "the route's handler is a stored function",
-          "login_check:none_seen": "Graphvein read the handler and everything that runs before it and found no login check",
+          "login_check:none_seen": "Graphvein read all code of the repository on the way to this route and found no login check",
           "match:suffix": "the URL's known part matches the end of the route path (unresolved base), or the URL ends with the route's proven path below a prefix the code does not fix (prefix_assumptions UP-V1, UP-V2): confidence 0.6",
           "path:prefix_unknown": "a path whose prefix the code does not fix: \"…\" stands for the unknown prefix and the rest is proven; never a full path",
           "precision:best_effort": "no precision rule covers this scope (row D or a refusal): facts are still facts, absence is not proven",
@@ -2899,11 +2970,11 @@
           "index": {
             "commit": null,
             "contract_version": 1,
-            "extractor_current": "extractors-72",
+            "extractor_current": "extractors-73",
             "extractor_matches": true,
             "finished_at": "\u003cfinished_at\u003e",
             "indexer": "graphvein",
-            "indexer_version": "extractors-72"
+            "indexer_version": "extractors-73"
           },
           "reused": true,
           "state": "fresh",
@@ -2955,7 +3026,7 @@
         "request": {
           "cursor": "",
           "depth": 2,
-          "depth_note": "a route's callers are its client calls (step 1) and the code that makes them (step 2): depth raised to 2",
+          "depth_note": "Callers of a route are its calls (step 1) and the code that makes them (step 2)",
           "limit": 50,
           "match": "identity",
           "resolved": "route:server/api.go#GET%20%2Fupb%2Forders%2F%7Bid%7D",
@@ -3154,11 +3225,11 @@
           "index": {
             "commit": null,
             "contract_version": 1,
-            "extractor_current": "extractors-72",
+            "extractor_current": "extractors-73",
             "extractor_matches": true,
             "finished_at": "\u003cfinished_at\u003e",
             "indexer": "graphvein",
-            "indexer_version": "extractors-72"
+            "indexer_version": "extractors-73"
           },
           "reused": true,
           "state": "fresh",
@@ -3327,11 +3398,11 @@
           "index": {
             "commit": null,
             "contract_version": 1,
-            "extractor_current": "extractors-72",
+            "extractor_current": "extractors-73",
             "extractor_matches": true,
             "finished_at": "\u003cfinished_at\u003e",
             "indexer": "graphvein",
-            "indexer_version": "extractors-72"
+            "indexer_version": "extractors-73"
           },
           "reused": true,
           "state": "fresh",
@@ -3489,18 +3560,18 @@
           "index": {
             "commit": null,
             "contract_version": 1,
-            "extractor_current": "extractors-72",
+            "extractor_current": "extractors-73",
             "extractor_matches": true,
             "finished_at": "\u003cfinished_at\u003e",
             "indexer": "graphvein",
-            "indexer_version": "extractors-72"
+            "indexer_version": "extractors-73"
           },
           "reused": true,
           "state": "fresh",
           "text": "checked less than 1h0m0s earlier, for another call"
         },
         "labels": {
-          "call_status:unmatched": "no endpoint matches the call's method and path: not linked",
+          "call_status:unmatched": "no route or command fits what Graphvein read of the address: not linked",
           "claim:no stored caller": "caller_count 0: no stored call edge reaches it in this scope; never 'dead' or 'not called'",
           "flag:prefix_unresolved": "no full path: the route is served below a prefix the code does not fix; prefix_unknown shows the known part with \"…\" for the unknown prefix, never a full path",
           "freshness:fresh": "no file added, changed or deleted since the last index (same scan and ignore rules as indexing), as of checked_at",
@@ -3524,53 +3595,20 @@
         ],
         "page": {
           "more": 0,
-          "returned": 15,
-          "total": 15
+          "returned": 10,
+          "total": 10
         },
         "repository": "up",
         "request": {
           "cursor": "",
           "detail": "compact",
           "file": "",
-          "limit": 15,
+          "limit": 10,
           "scope": "production",
           "status": "unmatched",
           "transport": "http"
         },
         "results": [
-          {
-            "at": "web/calls.ts:4",
-            "call": "GET '/v1/upbping'",
-            "entry": "unlinked_call",
-            "in": "full",
-            "paths": [
-              "/v1/upbping"
-            ],
-            "status": "unmatched",
-            "why": "No route with a known full path matches this method and path"
-          },
-          {
-            "at": "web/calls.ts:7",
-            "call": "GET '/v1/acme/upb/settings'",
-            "entry": "unlinked_call",
-            "in": "full",
-            "paths": [
-              "/v1/acme/upb/settings"
-            ],
-            "status": "unmatched",
-            "why": "No route with a known full path matches this method and path"
-          },
-          {
-            "at": "web/calls.ts:9",
-            "call": "GET `/${tenant}/upb/orders/${id}`",
-            "entry": "unlinked_call",
-            "in": "full",
-            "paths": [
-              "/{tenant}/upb/orders/{id}"
-            ],
-            "status": "unmatched",
-            "why": "No route with a known full path matches this method and path"
-          },
           {
             "at": "web/calls.ts:10",
             "call": "GET '/v1/upb/files'",
@@ -3580,7 +3618,7 @@
               "/v1/upb/files"
             ],
             "status": "unmatched",
-            "why": "No route with a known full path matches this method and path"
+            "why": "No route matches this method and path"
           },
           {
             "at": "web/calls.ts:15",
@@ -3591,7 +3629,7 @@
               "/v1/upb/orders/{id}"
             ],
             "status": "unmatched",
-            "why": "No route with a known full path matches this method and path"
+            "why": "No route matches this method and path"
           },
           {
             "at": "web/calls.ts:18",
@@ -3602,29 +3640,7 @@
               "/v1/upb/orders/{id}"
             ],
             "status": "unmatched",
-            "why": "No route with a known full path matches this method and path"
-          },
-          {
-            "at": "web/calls.ts:22",
-            "call": "GET `${import.meta.env.VITE_API}/v1/upb/orders/${id}`",
-            "entry": "unlinked_call",
-            "in": "bases",
-            "paths": [
-              "/v1/upb/orders/{id}"
-            ],
-            "status": "unmatched",
-            "why": "No route with a known full path matches this method and path; Graphvein can't read the start of this URL"
-          },
-          {
-            "at": "web/calls.ts:23",
-            "call": "GET `${import.meta.env.VITE_API}/outer/upb/inner/${id}`",
-            "entry": "unlinked_call",
-            "in": "bases",
-            "paths": [
-              "/outer/upb/inner/{id}"
-            ],
-            "status": "unmatched",
-            "why": "No route with a known full path matches this method and path; Graphvein can't read the start of this URL"
+            "why": "No route matches this method and path"
           },
           {
             "at": "web/calls.ts:24",
@@ -3635,7 +3651,7 @@
               "https://api.example.com/v1/upb/orders/{id}"
             ],
             "status": "unmatched",
-            "why": "No route with a known full path matches this method and path"
+            "why": "No route matches this method and path"
           },
           {
             "at": "server/api.go:21",
@@ -3708,8 +3724,9 @@
             "by_status": {
               "ambiguous": 4,
               "linked": 10,
+              "possible_route": 5,
               "test_only": 1,
-              "unmatched": 9
+              "unmatched": 4
             },
             "edges_from_unlinked": 0,
             "linked_without_edge": 0,
@@ -3761,11 +3778,11 @@
           "index": {
             "commit": null,
             "contract_version": 1,
-            "extractor_current": "extractors-72",
+            "extractor_current": "extractors-73",
             "extractor_matches": true,
             "finished_at": "\u003cfinished_at\u003e",
             "indexer": "graphvein",
-            "indexer_version": "extractors-72"
+            "indexer_version": "extractors-73"
           },
           "reused": true,
           "state": "fresh",
@@ -3774,7 +3791,7 @@
         "labels": {
           "flag:prefix_unresolved": "no full path: the route is served below a prefix the code does not fix; prefix_unknown shows the known part with \"…\" for the unknown prefix, never a full path",
           "freshness:fresh": "no file added, changed or deleted since the last index (same scan and ignore rules as indexing), as of checked_at",
-          "login_check:none_seen": "Graphvein read the handler and everything that runs before it and found no login check",
+          "login_check:none_seen": "Graphvein read all code of the repository on the way to this route and found no login check",
           "path:prefix_unknown": "a path whose prefix the code does not fix: \"…\" stands for the unknown prefix and the rest is proven; never a full path",
           "precision:best_effort": "no precision rule covers this scope (row D or a refusal): facts are still facts, absence is not proven"
         },
@@ -3873,8 +3890,9 @@
             "by_status": {
               "ambiguous": 4,
               "linked": 10,
+              "possible_route": 5,
               "test_only": 1,
-              "unmatched": 9
+              "unmatched": 4
             },
             "edges_from_unlinked": 0,
             "linked_without_edge": 0,
@@ -3901,8 +3919,9 @@
               "by_status": {
                 "ambiguous": 4,
                 "linked": 10,
+                "possible_route": 5,
                 "test_only": 1,
-                "unmatched": 9
+                "unmatched": 4
               },
               "manifest": "go.mod",
               "root": ".",
@@ -3959,11 +3978,11 @@
           "index": {
             "commit": null,
             "contract_version": 1,
-            "extractor_current": "extractors-72",
+            "extractor_current": "extractors-73",
             "extractor_matches": true,
             "finished_at": "\u003cfinished_at\u003e",
             "indexer": "graphvein",
-            "indexer_version": "extractors-72"
+            "indexer_version": "extractors-73"
           },
           "reused": true,
           "state": "fresh",
@@ -3972,7 +3991,7 @@
         "labels": {
           "flag:prefix_unresolved": "no full path: the route is served below a prefix the code does not fix; prefix_unknown shows the known part with \"…\" for the unknown prefix, never a full path",
           "freshness:fresh": "no file added, changed or deleted since the last index (same scan and ignore rules as indexing), as of checked_at",
-          "login_check:none_seen": "Graphvein read the handler and everything that runs before it and found no login check",
+          "login_check:none_seen": "Graphvein read all code of the repository on the way to this route and found no login check",
           "path:prefix_unknown": "a path whose prefix the code does not fix: \"…\" stands for the unknown prefix and the rest is proven; never a full path",
           "precision:best_effort": "no precision rule covers this scope (row D or a refusal): facts are still facts, absence is not proven"
         },
@@ -4046,8 +4065,9 @@
             "by_status": {
               "ambiguous": 4,
               "linked": 10,
+              "possible_route": 5,
               "test_only": 1,
-              "unmatched": 9
+              "unmatched": 4
             },
             "edges_from_unlinked": 0,
             "linked_without_edge": 0,
@@ -4074,8 +4094,9 @@
               "by_status": {
                 "ambiguous": 4,
                 "linked": 10,
+                "possible_route": 5,
                 "test_only": 1,
-                "unmatched": 9
+                "unmatched": 4
               },
               "manifest": "go.mod",
               "root": ".",

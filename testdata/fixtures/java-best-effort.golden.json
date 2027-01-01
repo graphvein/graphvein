@@ -3,7 +3,7 @@
     {
       "code": "syntax_error",
       "file": "src/main/java/com/acme/app/Broken.java",
-      "message": "tree-sitter recovered from invalid syntax",
+      "message": "Graphvein can't read some of this file's syntax yet",
       "severity": "warning",
       "type": "diagnostic"
     },
@@ -38,21 +38,21 @@
     {
       "code": "syntax_error",
       "file": "src/main/java/com/acme/app/Missing.java",
-      "message": "tree-sitter recovered from invalid syntax",
+      "message": "Graphvein can't read some of this file's syntax yet",
       "severity": "warning",
       "type": "diagnostic"
     },
     {
       "code": "syntax_error",
       "file": "src/main/java/com/acme/secret/Vault.java",
-      "message": "tree-sitter recovered from invalid syntax",
+      "message": "Graphvein can't read some of this file's syntax yet",
       "severity": "warning",
       "type": "diagnostic"
     },
     {
       "code": "syntax_error",
       "file": "tools/Scratch.java",
-      "message": "tree-sitter recovered from invalid syntax",
+      "message": "Graphvein can't read some of this file's syntax yet",
       "severity": "warning",
       "type": "diagnostic"
     }
@@ -1669,6 +1669,9 @@
     {
       "attributes": {
         "precision": "best_effort",
+        "role_signs": {
+          "program": true
+        },
         "unresolved_calls_external": 0,
         "unresolved_calls_unknown": 0,
         "unresolved_unknown_call_sites": []

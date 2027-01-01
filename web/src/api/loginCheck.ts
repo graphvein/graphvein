@@ -278,6 +278,8 @@ export function parseAssumed(value: unknown): Map<string, LoginAssumption[]> {
 /** AccessRow is one route of the whole list. */
 export interface AccessRow extends LoginCheck {
   id: string;
+  /** Its own among all rows: a route with several paths has a row for each. */
+  key: string;
   /** False: what stands in front of path was not read. */
   pathKnown: boolean;
   /** The handler as the index names it, "" when it has no name. */
@@ -298,6 +300,7 @@ export function parseAccess(value: unknown): AccessReport {
     rows: each(o.rows, "access.rows", (r, p) => ({
       ...parseLoginCheck(r, p),
       id: text(r.id, `${p}.id`),
+      key: optional(r.key, `${p}.key`) ?? text(r.id, `${p}.id`),
       pathKnown: r.path_known !== false,
       handler: optional(r.handler, `${p}.handler`) ?? "",
       file: text(r.file, `${p}.file`),

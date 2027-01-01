@@ -36,9 +36,12 @@ type fileIndex struct {
 	signatures map[int]signature
 	typed      map[string]facts.EffectType
 	// inner are the type names that a function declares.
-	inner   map[string]bool
-	keyed   map[string][]facts.EffectKeyed
-	classes map[string]facts.RouteExpr
+	inner map[string]bool
+	keyed map[string][]facts.EffectKeyed
+	// arguments maps the end of a call to the argument it is.
+	arguments map[int]place
+	parts     map[string]facts.EffectPart
+	classes   map[string]facts.RouteExpr
 }
 
 // signature is where a function starts and its parameters.
@@ -131,6 +134,10 @@ func (l *linker) index(file string) *fileIndex {
 	for _, name := range x.effect.Inner {
 		x.inner[name] = true
 	}
+	x.parts = map[string]facts.EffectPart{}
+	for _, p := range x.effect.Parts {
+		x.parts[scoped(p.Scope, p.Name)] = p
+	}
 	for _, k := range x.effect.Keyed {
 		x.keyed[scoped(k.Scope, k.Name)] = append(x.keyed[scoped(k.Scope, k.Name)], k)
 	}
@@ -165,6 +172,10 @@ func (l *linker) eval(file string, scope int, e facts.RouteExpr) value {
 	case "non_null_expression", "as_expression", "satisfies_expression":
 		if inner, ok := l.unwrap(file, e); ok {
 			return l.eval(file, scope, inner)
+		}
+	case "ternary_expression":
+		if l.http && len(e.Args) == 2 {
+			return choice(l.eval(file, scope, e.Args[0]), l.eval(file, scope, e.Args[1]))
 		}
 	case "object":
 		return value{kind: object, file: file, scope: scope, expr: e}
@@ -336,6 +347,9 @@ func (l *linker) resolve(file string, scope int, name string) value {
 	}
 	l.running[key] = true
 	v := l.bound(file, at, name, b)
+	if l.http {
+		v = l.httpBound(file, at, name, b, v)
+	}
 	delete(l.running, key)
 	l.names[key] = v
 	return v
@@ -370,7 +384,7 @@ func (l *linker) held(file string, at int, name string, b facts.RouteBinding) va
 	identity := fmt.Sprintf("%s#%d.%s", file, at, name)
 	if super, ok := x.classes[name]; ok && at == 0 && b.Value.Kind != "function" {
 		switch v := l.eval(file, 0, super); v.kind {
-		case definition, groupValue:
+		case definition, groupValue, serverPart:
 			return v
 		case maker:
 			return l.service(identity, v, x.effect.Shapes[name], file)
@@ -379,6 +393,9 @@ func (l *linker) held(file string, at int, name string, b facts.RouteBinding) va
 	}
 	switch b.Value.Kind {
 	case "":
+		if p, ok := x.parts[scoped(at, name)]; ok && l.http {
+			return l.member(l.eval(file, at, p.Source), p.Key)
+		}
 		return value{}
 	case "function":
 		if b.Generator {
@@ -499,17 +516,23 @@ func (l *linker) shape(identity string) value {
 			return value{}
 		case v.kind == client:
 			out, read = v, i
-		case v.kind == object && i.effectful && out.kind != client:
+		case v.kind == httpClient && out.kind == httpClient && !out.http.address.same(v.http.address):
+			return value{}
+		case v.kind == httpClient:
+			out, read = v, i
+		case v.kind == apiClient && len(s.implementations) == 1:
+			out, read = v, i
+		case (v.kind == object || v.kind == either) && i.effectful && out.kind != client:
 			objects++
 			out, read = v, i
 		}
 	}
-	if objects > 1 && out.kind == object {
+	if objects > 1 && (out.kind == object || out.kind == either) {
 		return value{}
 	}
 	for n := range s.implementations {
 		i := &s.implementations[n]
-		if i != read && (out.kind != client || l.provided(i).kind != client) {
+		if i != read && (out.kind != client && out.kind != httpClient && out.kind != apiClient || l.provided(i).kind != out.kind) {
 			other = i
 			break
 		}
@@ -642,7 +665,33 @@ func (l *linker) member(v value, name string) value {
 	case client:
 		v.path = append(append([]string(nil), v.path...), name)
 		return v
+	case passedIn:
+		if serverKeepers[name] || name == "middleware" {
+			inner := v
+			return value{kind: method, name: name, inner: &inner}
+		}
+	case either:
+		all := make([]value, len(v.either))
+		for i, one := range v.either {
+			all[i] = l.member(one, name)
+		}
+		return choice(all...)
+	case apiClient:
+		return v.api.member(name)
+	case method:
+		if v.inner != nil && v.inner.kind == serverPart {
+			return v.inner.server.part(v.name, name)
+		}
+	case httpClient, serverPart, toolValue, toolkitValue:
+		inner := v
+		return value{kind: method, name: name, inner: &inner}
 	case typed:
+		if l.http && v.inner != nil {
+			// The type says nothing about an address; the value does.
+			if out := l.member(*v.inner, name); out.kind != unknown {
+				return out
+			}
+		}
 		if t, ok := v.typ.Props[name]; ok {
 			out := l.evalType(v.file, v.scope, t)
 			switch {
@@ -708,6 +757,30 @@ func (l *linker) result(v value, file string, scope int, e facts.RouteExpr) valu
 		if v.inner == nil {
 			return l.run(v.name, file, scope, e)
 		}
+		if v.inner.kind == httpClient {
+			return value{}
+		}
+		if v.inner.kind == passedIn {
+			// endpoint.addError(...) of a function's parameter is still what
+			// the caller gives, for the path and the name.
+			out := *v.inner
+			if v.name == "middleware" && len(e.Args) == 1 {
+				h := *out.http
+				h.middleware = append(slices.Clone(h.middleware), clients.Compact(e.Args[0].Text))
+				out.http = &h
+			}
+			if v.name == "annotate" && len(e.Args) == 2 && l.eval(file, scope, e.Args[0]).name == enabledWhen {
+				h := *out.http
+				h.filtered, out.http = true, &h
+			}
+			return out
+		}
+		if v.inner.kind == toolValue || v.inner.kind == toolkitValue {
+			return l.toolStep(*v.inner, v.name, file, scope, e)
+		}
+		if v.inner.kind == serverPart {
+			return l.serverStep(*v.inner, v.name, file, scope, e)
+		}
 		if v.inner.kind == service {
 			if len(e.Args) != 1 {
 				return value{}
@@ -725,13 +798,32 @@ func (l *linker) result(v value, file string, scope int, e facts.RouteExpr) valu
 			return value{kind: maker, file: file, scope: scope, expr: e.Args[n-1]}
 		}
 		return v
+	case serverPart:
+		if v.server.endpoint != nil && v.server.endpoint.pathless {
+			return l.tagged(*v.server.endpoint, file, scope, e.Args)
+		}
 	case fnMaker:
 		return l.effectFunction(file, scope, e.Args)
+	case requestMaker:
+		if len(e.Args) > 0 {
+			return value{kind: httpRequest, http: &httpValue{root: siteOf(file, e)}}
+		}
+	case httpStep:
+		if len(e.Args) == 1 {
+			return l.applied(v.step, l.eval(file, scope, e.Args[0]))
+		}
 	case function:
 		if p := l.definitions[fmt.Sprintf("%s:%d", file, end(e))]; p != nil {
 			return value{kind: definition, def: p}
 		}
 		out := l.built(l.returned(v.fn), file, scope, e)
+		if l.http {
+			args := make([]value, len(e.Args))
+			for i, a := range e.Args {
+				args[i] = l.eval(file, scope, a)
+			}
+			out = l.given(v.fn, args, out)
+		}
 		if v.declared {
 			out = out.byType()
 		}
@@ -827,6 +919,11 @@ func (l *linker) keeps(file string, scope int, step facts.RouteExpr) bool {
 
 // piped reads base.pipe(steps...).
 func (l *linker) piped(base value, file string, scope int, steps []facts.RouteExpr) value {
+	if l.http {
+		if v, ok := l.httpPiped(base, file, scope, steps); ok {
+			return v
+		}
+	}
 	v := base
 	if v.kind != effect && v.kind != service {
 		return value{}
@@ -873,6 +970,11 @@ func (l *linker) mapped(name, file string, scope int, f facts.RouteExpr) value {
 // library reads a call of a function of an Effect package.
 func (l *linker) library(v value, file string, scope int, e facts.RouteExpr) value {
 	args := e.Args
+	if l.http {
+		if out, ok := l.httpCall(v, file, scope, e); ok {
+			return out
+		}
+	}
 	switch v.name {
 	case "rpc.Rpc.make", "rpc.Rpc.fromTaggedRequest":
 		if p := l.definitions[fmt.Sprintf("%s:%d", file, end(e))]; p != nil && p.tag != "" {

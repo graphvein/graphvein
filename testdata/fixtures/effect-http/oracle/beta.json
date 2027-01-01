@@ -1,0 +1,9 @@
+{
+ "sends": {
+  "requests.ts#sendBeta": {
+   "sent": [
+    "PUT https://beta.example/items"
+   ]
+  }
+ }
+}

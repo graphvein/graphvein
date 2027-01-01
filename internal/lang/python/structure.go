@@ -244,9 +244,10 @@ func refuse(f facts.Facts, file, form string) facts.Facts {
 	// claim pass reads no claim from it).
 	rejectEntry(f.Python, refused, form)
 	return facts.Facts{
-		Exports:     map[string]string{},
-		Diagnostics: diagnostics,
-		Python:      refused,
+		Exports:      map[string]string{},
+		Diagnostics:  diagnostics,
+		Python:       refused,
+		CallsNotRead: len(f.Calls),
 	}
 }
 

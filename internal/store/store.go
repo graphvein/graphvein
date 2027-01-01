@@ -17,6 +17,11 @@ var ErrInvalid = errors.New("invalid graph record")
 // next index run upgrades it, and nothing reads it before.
 var ErrOlderStore = errors.New("this index was made by an earlier version: run graphvein index once")
 
+// ErrCacheDamaged reports a parse cache that could not be read. The store has
+// removed it and holds nothing less: the same run succeeds when it is started
+// again, and parses every file.
+var ErrCacheDamaged = errors.New("the parse cache was damaged and has been removed")
+
 // OlderStoreText is ErrOlderStore as status shows it.
 const OlderStoreText = "This index was made by an earlier version. Run graphvein index once."
 
@@ -213,6 +218,15 @@ type Store interface {
 	// entry point payload (EntryCachePath). Ingestion drops a payload row
 	// whose file no longer has a row of the same hash and version.
 	SaveFactCacheRows(ctx context.Context, repository, hash, version string, rows []FactCacheRow) error
+	// DropFactCache removes the rows of paths from repository's cache.
+	DropFactCache(ctx context.Context, repository string, paths []string) error
+	// LocalSize is the size of the index when it is a file of this computer
+	// with its parse cache beside it, without the cache; local is false for a
+	// database that others share.
+	LocalSize(ctx context.Context) (bytes int64, local bool, err error)
+	// Tidy does the upkeep of the store's files that an index run starts with,
+	// under the index lock. No other command calls it.
+	Tidy(ctx context.Context) error
 	// PromoteFactCache moves the entries of repository listed in entries
 	// (path and content hash) from version from to version to, in one
 	// transaction, leaving their payloads as they are. An entry whose
@@ -305,6 +319,11 @@ type FactCacheRow struct {
 	Path    string
 	Payload []byte
 }
+
+// HiddenRangesPath is the fact cache path of the ranges of a repository's files
+// that no answer may show (ADR 0157), under the version of the rules that made
+// them. No scanned path starts with "/".
+const HiddenRangesPath = "/hidden-ranges"
 
 // EntryCachePrefix starts every EntryCachePath. No scanned path starts with
 // "/".

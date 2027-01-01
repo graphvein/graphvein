@@ -1,4 +1,8 @@
-// The Architecture section (T026, combination X+, ADR 0079):
+// The Architecture section. The map stands in layers by role (ADR 0156,
+// layers/); a chain of functions named by the page address is drawn as before,
+// on opened cards (MapView, chain.ts).
+//
+// The parts of the first design (T026, combination X+, ADR 0079):
 // the component map with its line chips, the Show toggles and Hidden
 // note, the inspector, and the Links tab. The map's canvas is a lazy chunk
 // (MapView: React Flow and the ELK worker); the header, the inspector and
@@ -17,6 +21,7 @@ import { CircleHelp, ExternalLink, Layers, X } from "lucide-react";
 import { Suspense, lazy, useCallback, useEffect, useMemo, useRef, useState } from "react";
 
 import { httpArchitectureClient, type ArchitectureClient, type ArchitectureResponse, type ChainDirection } from "@/api/architecture";
+import { NotReadNote } from "@/components/NotReadLine";
 import { ParseFailedNotice } from "@/components/ParseFailedNotice";
 import { Skeleton } from "@/components/ui/skeleton";
 import { useApiRequest } from "@/hooks/useApiRequest";
@@ -25,6 +30,7 @@ import { depthSourceText, useDepth } from "@/hooks/useDepth";
 import { useLabelStyle } from "@/hooks/useLabels";
 import type { StatusView } from "@/hooks/useStatus";
 import { BUILT_IN_DEPTH } from "@/lib/depthChoice";
+import { formatCount } from "@/lib/count";
 import { label } from "@/lib/labels";
 import { cn } from "@/lib/utils";
 import { replaceHash, useHash } from "@/router";
@@ -41,8 +47,12 @@ import { LinksTab } from "@/sections/architecture/LinksTab";
 import type { LayoutRunner } from "@/sections/architecture/MapView";
 import { bandHoverNodes, buildMap, componentNodeId, databaseTitle, focusOf, selectionMarks, type Mark, type ShowOptions } from "@/sections/architecture/model";
 import { archHash, parseArchParams, type ArchParams } from "@/sections/architecture/params";
+import { LayerView, ownerOf } from "@/sections/architecture/layers/LayerView";
+import { buildParts, nodeOfEnd, type PartsModel } from "@/sections/architecture/layers/parts";
+import { stepsOf } from "@/sections/architecture/layers/steps";
+import { useProject } from "@/shell/project";
 import { buildRows } from "@/sections/architecture/rows";
-import { useDetails } from "@/sections/architecture/useDetails";
+import { useDetails, type DetailState } from "@/sections/architecture/useDetails";
 
 const MapView = lazy(() => import("@/sections/architecture/MapView"));
 
@@ -66,24 +76,25 @@ function useWidth(ref: React.RefObject<HTMLElement | null>): number | null {
   return w;
 }
 
-function Toggle({ on, onChange, children, count, title }: { on: boolean; onChange: (on: boolean) => void; children: string; count?: number; title: string }) {
+function Toggle({ on, onChange, children, count, title, disabled = false }: { on: boolean; onChange: (on: boolean) => void; children: string; count?: number; title: string; disabled?: boolean }) {
   return (
     <button
       type="button"
       aria-pressed={on}
       title={title}
-      className={cn("inline-flex h-7 items-center gap-1 rounded-md border px-2 text-[13px] whitespace-nowrap outline-none focus-visible:ring-2 focus-visible:ring-ring", on ? "border-brand/50 bg-brand-soft text-brand-text" : "bg-card hover:bg-accent")}
+      disabled={disabled}
+      className={cn("inline-flex h-7 disabled:opacity-50 items-center gap-1 rounded-md border px-2 text-[13px] whitespace-nowrap outline-none focus-visible:ring-2 focus-visible:ring-ring", on ? "border-brand/50 bg-brand-soft text-brand-text" : "bg-card hover:bg-accent")}
       onClick={() => {
         onChange(!on);
       }}
     >
       {children}
-      {count !== undefined && count > 0 && <span className="text-xs opacity-75">{count}</span>}
+      {count !== undefined && count > 0 && <span className="text-xs opacity-75 tabular-nums">{formatCount(count)}</span>}
     </button>
   );
 }
 
-function Crumbs({ data, params, itemName }: { data: ArchitectureResponse | null; params: ArchParams; itemName: string | null }) {
+function Crumbs({ opened, item, itemName }: { opened: string | null; item: string | null; itemName: string | null }) {
   const style = useLabelStyle();
   const tag = (n: number) => {
     const l = label(style, "levelTag", n);
@@ -93,21 +104,19 @@ function Crumbs({ data, params, itemName }: { data: ArchitectureResponse | null;
       </span>
     );
   };
-  const comp = params.expanded !== null ? (data?.components.find((c) => c.id === params.expanded) ?? null) : null;
-  const item = params.item;
   const file = item !== null ? item.slice(item.indexOf(":") + 1, item.includes("#") ? item.indexOf("#") : undefined) : null;
   return (
     <nav aria-label="Level" className="flex min-w-0 items-center gap-1.5 text-[15px] whitespace-nowrap" data-testid="arch-crumbs">
       {tag(1)}
       <h1 className="flex-none text-[19px] font-semibold tracking-tight">Architecture</h1>
-      {comp !== null && (
+      {opened !== null && (
         <>
           <span className="text-muted-foreground">/</span>
           {tag(2)}
-          <span className="min-w-0 truncate font-medium">{comp.name}</span>
+          <span className="min-w-0 truncate font-medium">{opened}</span>
         </>
       )}
-      {comp !== null && file !== null && (
+      {opened !== null && file !== null && (
         <>
           <span className="text-muted-foreground">/</span>
           {tag(3)}
@@ -133,6 +142,22 @@ export interface ArchitectureSectionProps {
 }
 
 /** ArchitectureSection is the #/architecture page. */
+/** partOfAddress reads a selected part from an address, also one written
+ * before the layered map: a package was "lib:<folder>". */
+function partOfAddress(m: PartsModel, node: string | null): string | null {
+  const now = node?.startsWith("lib:") === true ? `c:${node.slice(4)}` : null;
+  return now !== null && m.byId.has(now) ? now : node;
+}
+
+/** linkOfAddress is the same for a link, "e:<end>|<end>" before: the link of
+ * the two parts, the one with the most calls. */
+function linkOfAddress(m: PartsModel, edge: string | null): string | null {
+  if (edge === null || m.links.some((l) => l.id === edge) || !edge.startsWith("e:")) return edge;
+  const [a, b] = edge.slice(2).split("|").map((x) => partOfAddress(m, x));
+  const found = m.links.filter((l) => (l.source === a && l.target === b) || (l.source === b && l.target === a)).sort((x, y) => y.count - x.count);
+  return found[0]?.id ?? edge;
+}
+
 export function ArchitectureSection({ status, client = httpArchitectureClient, elk }: ArchitectureSectionProps) {
   const hash = useHash();
   const params = useMemo(() => parseArchParams(hash), [hash]);
@@ -144,12 +169,23 @@ export function ArchitectureSection({ status, client = httpArchitectureClient, e
   const [reloadedFor, setReloadedFor] = useState<string | null>(null);
   const scope = params.show.tests ? "all" : "production";
   const { requestEditor } = useEditor();
-  const overview = useApiRequest(JSON.stringify(["architecture", scope, reload, requestEditor ?? null]), (signal) => client.overview(scope, { signal, ...withEditor(requestEditor) }), requestEditor === undefined);
+  // The whole project, unless the address names something of one member.
+  const project = useProject();
+  const canWhole = client.whole !== undefined;
+  const members = project?.project.members;
+  const whole = useMemo(() => {
+    if (project?.whole !== true || !canWhole) return false;
+    const ids = [params.node, params.expanded, params.chain].filter((x) => x !== null).map((x) => x.replace(/^c:/, ""));
+    return ids.every((id) => id.startsWith("external:") || (members ?? []).some((m) => id.startsWith(`${m.repository}:`))) || params.item !== null;
+  }, [project?.whole, canWhole, members, params.node, params.expanded, params.chain, params.item]);
+  const overview = useApiRequest(JSON.stringify(["architecture", whole, scope, reload, requestEditor ?? null]), (signal) => (whole && client.whole !== undefined ? client.whole(scope, { signal, ...withEditor(requestEditor) }) : client.overview(scope, { signal, ...withEditor(requestEditor) })), requestEditor === undefined);
   // The answer of the other scope stays on screen while a toggle loads.
   const [last, setLast] = useState<ArchitectureResponse | null>(null);
   const fresh = overview.state.kind === "ok" ? overview.state.data : null;
   if (fresh !== null && fresh !== last) setLast(fresh);
-  const data = fresh ?? last;
+  // Never one repository's answer under the project's name, or the other way.
+  const held = last !== null && (last.whole !== null) === whole ? last : null;
+  const data = fresh ?? held;
 
   // A newer index run than the answer's: request everything again, once
   // per run (as the API section, D9).
@@ -159,6 +195,16 @@ export function ArchitectureSection({ status, client = httpArchitectureClient, e
     setReloadedFor(statusRun);
     setReload((r) => r + 1);
   }
+
+  // The layered map. A chain of functions named by the address has no part of
+  // its own: it is drawn on the opened cards of MapView below.
+  const layered = useMemo(() => (data === null ? null : buildParts(data, params.show)), [data, params.show]);
+  // The Links tab lists the links the map draws: those of the folders for a
+  // repository opened into them.
+  const listed = useMemo(() => (data === null || data.folders === null ? data : { ...data, components: data.folders.components, links: data.folders.links, databases: data.folders.databases, external_systems: data.folders.external_systems, ghosts: data.folders.ghosts }), [data]);
+  const chainPart = params.chain !== null && layered !== null ? (layered.byId.get(nodeOfEnd(params.chain)) ?? null) : null;
+  const [layerNode, layerEdge] = layered === null ? [params.node, params.edge] : [partOfAddress(layered, params.node), linkOfAddress(layered, params.edge)];
+  const classic = params.chain !== null && layered !== null && chainPart === null && params.item === null;
 
   // The band's "+ n more libraries" chip opens the rest (not in the hash).
   const [bandAll, setBandAll] = useState(false);
@@ -191,12 +237,14 @@ export function ArchitectureSection({ status, client = httpArchitectureClient, e
   // pending, so the chain is requested once.
   const chainDepth = useDepth("chain", params.depth);
   const depth = chainDepth.depth;
-  const chainKey = params.chain !== null && data !== null && depth !== null ? JSON.stringify(["chain", params.chain, params.dir, depth, scope, reload, requestEditor ?? null]) : null;
-  const chainReq = useApiRequest(chainKey, (signal) => client.chain({ id: params.chain ?? "", direction: params.dir, scope, depth: depth ?? BUILT_IN_DEPTH.chain, ...withEditor(requestEditor) }, { signal }));
+  const openedPart = params.expanded !== null ? (layered?.byId.get(nodeOfEnd(params.expanded)) ?? null) : null;
+  const chainRepository = data !== null && data.whole !== null ? (openedPart?.repository ?? null) : null;
+  const chainKey = params.chain !== null && chainPart === null && layered !== null && data !== null && depth !== null ? JSON.stringify(["chain", params.chain, params.dir, depth, scope, reload, requestEditor ?? null]) : null;
+  const chainReq = useApiRequest(chainKey, (signal) => client.chain({ id: params.chain ?? "", direction: params.dir, scope, depth: depth ?? BUILT_IN_DEPTH.chain, ...(chainRepository !== null ? { repository: chainRepository } : {}), ...withEditor(requestEditor) }, { signal }));
   const chainData = chainReq.state.kind === "ok" && chainKey !== null ? chainReq.state.data : null;
   const view = useMemo(() => (chainData === null ? null : chainView(chainData)), [chainData]);
   const chainState: ChainState | null =
-    params.chain === null ? null : view !== null ? { kind: "ok", view } : chainReq.state.kind === "failed" ? { kind: "failed", error: chainReq.state.error.message, retry: chainReq.retry } : { kind: "loading" };
+    params.chain === null || chainPart !== null ? null : view !== null ? { kind: "ok", view } : chainReq.state.kind === "failed" ? { kind: "failed", error: chainReq.state.error.message, retry: chainReq.retry } : { kind: "loading" };
   const chained = useMemo(() => {
     if (baseModel === null || view === null) return null;
     if (view.componentLevel) return { model: baseModel, focus: componentChainFocus(baseModel, view), numbers: chainNumbersOnCards(baseModel, view) };
@@ -209,6 +257,21 @@ export function ArchitectureSection({ status, client = httpArchitectureClient, e
   // the selected line.
   const wanted = useMemo(() => {
     const ids = new Set<string>();
+    if (layered !== null && !classic) {
+      const component = (id: string) => {
+        const part = layered.byId.get(id);
+        const owner = part === undefined ? null : ownerOf(layered, part);
+        if (owner !== null) ids.add(owner);
+      };
+      if (params.expanded !== null) component(nodeOfEnd(params.expanded));
+      if (layerNode !== null && layered.byId.get(layerNode)?.of.type === "component") component(layerNode);
+      const link = layerEdge === null ? undefined : layered.links.find((l) => l.id === layerEdge);
+      if (link?.link != null && link.link.members.length > 0) {
+        component(link.source);
+        component(link.target);
+      }
+      return [...ids];
+    }
     if (params.expanded !== null) ids.add(params.expanded);
     if (model !== null && params.node?.startsWith("c:") === true) ids.add(params.node.slice(2));
     if (model !== null && params.edge !== null) {
@@ -216,8 +279,23 @@ export function ArchitectureSection({ status, client = httpArchitectureClient, e
       for (const l of e?.links ?? []) for (const id of [l.source, l.target]) if (data?.components.some((c) => c.id === id) === true) ids.add(id);
     }
     return [...ids];
-  }, [params.expanded, params.node, params.edge, model, data]);
-  const details = useDetails(client, wanted, reload);
+  }, [params.expanded, params.node, params.edge, model, data, layered, classic, layerNode, layerEdge]);
+  // In a whole project a component is asked for by its member and folder.
+  const detailClient = useMemo((): ArchitectureClient => {
+    if (data === null || data.whole === null) return client;
+    return {
+      ...client,
+      component: (q, options) => {
+        const c = data.components.find((x) => x.id === q.id);
+        return client.component(c === undefined || c.repository === null ? q : { ...q, id: c.directory, repository: c.repository }, options);
+      },
+    };
+  }, [client, data]);
+  const details = useDetails(detailClient, wanted, reload);
+  const steps = useMemo(() => {
+    const at = params.item === null ? ((params.node !== null ? layered?.byId.get(params.node) : undefined) ?? chainPart) : null;
+    return layered === null || at === null ? null : stepsOf(at.id, layered.links, params.dir, depth ?? BUILT_IN_DEPTH.chain);
+  }, [layered, chainPart, params.node, params.item, params.dir, depth]);
 
   const expandedRows: ExpandedRows = useMemo(() => {
     if (params.expanded === null || data === null) return { kind: "loading" };
@@ -292,7 +370,7 @@ export function ArchitectureSection({ status, client = httpArchitectureClient, e
   // Arrow keys walk the chain's members, Escape clears it (X+-2).
   const order = useMemo(() => (view !== null ? chainOrder(view) : []), [view]);
   useEffect(() => {
-    if (params.chain === null || params.tab !== "map") return;
+    if (!classic || params.tab !== "map") return;
     const onKey = (e: KeyboardEvent) => {
       const t = e.target;
       if (t instanceof HTMLElement && (t.tagName === "INPUT" || t.tagName === "TEXTAREA" || t.tagName === "SELECT" || t.isContentEditable)) return;
@@ -311,7 +389,7 @@ export function ArchitectureSection({ status, client = httpArchitectureClient, e
     return () => {
       window.removeEventListener("keydown", onKey);
     };
-  }, [params.chain, params.tab, params.at, order, update]);
+  }, [classic, params.tab, params.at, order, update]);
 
   const setShow = (patch: Partial<ShowOptions>) => {
     update({ show: { ...params.show, ...patch } });
@@ -329,21 +407,22 @@ export function ArchitectureSection({ status, client = httpArchitectureClient, e
     );
   }
 
+  const testLinks = data !== null && data.scope === "production" ? Object.values(data.hidden.test_edges).reduce((a, b) => a + b, 0) : 0;
   const counts = {
-    libraries: data?.components.filter((c) => c.visibility === "folded").length ?? 0,
-    tests: data?.components.filter((c) => c.visibility === "hidden" && c.hidden_by === "tests").length ?? 0,
+    packages: layered?.parts.filter((x) => x.layer === "packages").length ?? 0,
     docs: data?.components.filter((c) => c.visibility === "hidden" && c.hidden_by === "docs").length ?? 0,
     configured: data?.components.filter((c) => c.visibility === "hidden" && c.hidden_by !== "tests" && c.hidden_by !== "docs").length ?? 0,
   };
   const anyHidden = model !== null && Object.values(model.hidden).some((n) => n > 0);
   const hiddenLabel = model !== null && anyHidden ? label(style, "hiddenNote", model.hidden) : null;
-  const expDetail = params.expanded !== null ? details.get(params.expanded) : null;
+  const expOwner = openedPart !== null && layered !== null && !classic ? ownerOf(layered, openedPart) : params.expanded;
+  const expDetail = expOwner !== null ? details.get(expOwner) : null;
   const itemNode =
     params.item !== null && expDetail?.kind === "ok"
-      ? ([...expDetail.data.routes, ...expDetail.data.calls, ...expDetail.data.commands, ...expDetail.data.tables].find((n) => n.identity === params.item) ?? null)
+      ? ([...expDetail.data.routes, ...expDetail.data.calls, ...expDetail.data.commands, ...expDetail.data.procedures, ...expDetail.data.tables].find((n) => n.identity === params.item) ?? null)
       : null;
   const itemName = itemNode !== null ? itemTitle(itemNode) : null;
-  const expandedName = params.expanded !== null ? (data?.components.find((c) => c.id === params.expanded)?.name ?? params.expanded) : null;
+  const expandedName = openedPart !== null ? openedPart.name : params.expanded !== null ? (data?.components.find((c) => c.id === params.expanded)?.name ?? params.expanded) : null;
   const startMember = view?.member.get(view.response.start.id);
   const chainStartName =
     params.chain === null
@@ -392,6 +471,9 @@ export function ArchitectureSection({ status, client = httpArchitectureClient, e
     ) : undefined;
   const flowTo = view !== null && view.response.map.open_in_flow ? flowTarget(view, params.at) : null;
 
+  const itemClose = () => {
+    update({ item: null, chain: null, at: null });
+  };
   const inspector =
     data !== null && model !== null ? (
       <Inspector
@@ -400,7 +482,7 @@ export function ArchitectureSection({ status, client = httpArchitectureClient, e
         node={params.node}
         edge={params.edge}
         item={params.item}
-        expanded={params.expanded}
+        expanded={params.item !== null && openedPart !== null && layered !== null ? ownerOf(layered, openedPart) : params.expanded}
         detail={details.get}
         chain={chainPanel}
         chainTitle={chainOnly ? chainStartName : null}
@@ -415,7 +497,9 @@ export function ArchitectureSection({ status, client = httpArchitectureClient, e
           update({ expanded: c, item: null, node: c !== null ? componentNodeId(c) : params.node, edge: null });
         }}
         onClose={
-          narrow
+          !classic
+            ? itemClose
+            : narrow
             ? () => {
                 update({ node: null, edge: null, item: null, chain: null, at: null });
               }
@@ -428,7 +512,7 @@ export function ArchitectureSection({ status, client = httpArchitectureClient, e
     <ChipLinksProvider value={data?.places ?? null}>
     <section ref={boxRef} className="-mx-5 -my-4 flex min-h-[560px] min-w-0 flex-1 flex-col overflow-hidden bg-card max-[1400px]:-mx-4 max-[1400px]:-my-3" aria-label="Architecture" data-testid="arch-section" data-layout-ms={layoutMs !== null ? Math.round(layoutMs) : undefined}>
       <header className="flex flex-none flex-wrap items-center gap-x-4 gap-y-2 border-b px-5 py-2.5">
-        <Crumbs data={data} params={params} itemName={itemName} />
+        <Crumbs opened={expandedName} item={params.item} itemName={itemName} />
         <div className="inline-flex rounded-lg bg-muted p-0.5" role="tablist" aria-label="Architecture view">
           {(["map", "links"] as const).map((t) => (
             <button
@@ -442,27 +526,27 @@ export function ArchitectureSection({ status, client = httpArchitectureClient, e
               }}
             >
               {t === "map" ? "Map" : "Links"}
-              {t === "links" && data !== null && <span className="ml-1.5 text-xs text-muted-foreground tabular-nums">{data.links.length}</span>}
+              {t === "links" && listed !== null && <span className="ml-1.5 text-xs text-muted-foreground tabular-nums">{formatCount(listed.links.length)}</span>}
             </button>
           ))}
         </div>
         <div className="flex flex-wrap items-center gap-1.5" role="group" aria-label="Show">
           <span className="mr-0.5 text-[13px] text-muted-foreground">Show</span>
-          <Toggle on={params.show.libraries} count={counts.libraries} onChange={(on) => { setShow({ libraries: on }); }} title="Workspace libraries in the band below the cards (AG4)">
-            Libraries
+          <Toggle on={params.show.libraries && counts.packages > 0} count={counts.packages} disabled={counts.packages === 0} onChange={(on) => { setShow({ libraries: on }); }} title={counts.packages === 0 ? "No packages in this layer" : "Show the layer of packages"}>
+            Packages
           </Toggle>
-          <Toggle on={params.show.tests} count={counts.tests} onChange={(on) => { setShow({ tests: on }); }} title="Test components and test-scope links (AG10)">
+          <Toggle on={params.show.tests} count={testLinks} onChange={(on) => { setShow({ tests: on }); }} title={params.show.tests ? "Links from test files are counted" : testLinks > 0 ? `${formatCount(testLinks)} links from test files are hidden` : "Count links from test files"}>
             Tests
           </Toggle>
-          <Toggle on={params.show.docs} count={counts.docs} onChange={(on) => { setShow({ docs: on }); }} title="Docs-site components (O1)">
+          <Toggle on={params.show.docs} count={counts.docs} onChange={(on) => { setShow({ docs: on }); }} title="Show documentation sites">
             Docs
           </Toggle>
           {counts.configured > 0 && (
-            <Toggle on={params.show.configured} count={counts.configured} onChange={(on) => { setShow({ configured: on }); }} title="Components hidden by architecture.hide in graphvein.yaml">
+            <Toggle on={params.show.configured} count={counts.configured} onChange={(on) => { setShow({ configured: on }); }} title="Show the components that architecture.hide in graphvein.yaml hides">
               Configured
             </Toggle>
           )}
-          <Toggle on={params.show.sdk} onChange={(on) => { setShow({ sdk: on }); }} title="SDK import chips on the cards, one per component (AG5)">
+          <Toggle on={params.show.sdk} onChange={(on) => { setShow({ sdk: on }); }} title="Show the number of external packages on each component">
             SDK imports
           </Toggle>
         </div>
@@ -480,15 +564,24 @@ export function ArchitectureSection({ status, client = httpArchitectureClient, e
       </header>
       {data !== null && data.notice !== null && <div className="border-b bg-dynamic-soft px-5 py-1.5 text-[13px] text-dynamic">{data.notice}</div>}
       {data !== null && <ParseFailedNotice count={data.parse_failed} className="border-b bg-dynamic-soft px-5 py-1.5" />}
+      {data !== null && (classic || params.tab === "links") && <NotReadNote value={data.frameworks_not_read} place="architecture" className="flex-none border-b px-5 py-1.5" />}
       {data === null || model === null || actions === null ? (
         <div className="grid flex-1 place-items-center" aria-label="Loading the architecture">
           <Skeleton className="h-48 w-96" />
         </div>
       ) : params.tab === "links" ? (
         <LinksTab
-          data={data}
+          data={listed ?? data}
           chain={
-            view !== null && chainStartName !== null
+            chainPart !== null && steps !== null
+              ? {
+                  ids: new Set([...steps.links].map((id) => id.replace(/~back$/, ""))),
+                  name: chainPart.label,
+                  onClear: () => {
+                    update({ chain: null, at: null, node: null, item: null });
+                  },
+                }
+              : view !== null && chainStartName !== null
               ? {
                   ids: chainLinkIds(data, view),
                   name: chainStartName,
@@ -498,6 +591,52 @@ export function ArchitectureSection({ status, client = httpArchitectureClient, e
                 }
               : null
           }
+        />
+      ) : !classic && layered !== null ? (
+        <LayerView
+          data={data}
+          model={layered}
+          show={params.show}
+          node={layerNode ?? (params.item === null ? (chainPart?.id ?? null) : null)}
+          edge={layerEdge}
+          expanded={openedPart?.id ?? null}
+          item={params.expanded !== null ? params.item : null}
+          steps={steps}
+          chain={view}
+          itemPanel={inspector}
+          direction={params.dir}
+          depth={depth}
+          depthTitle={depthSourceText("chain", chainDepth)}
+          detail={details.get}
+          flowHref={flowOfPart(layered, params.node, details.get, archHash(params))}
+          onRetry={details.retry}
+          onSelect={(id) => {
+            const part = id === null ? undefined : layered.byId.get(id);
+            update({ node: id, edge: null, item: null, chain: part?.of.type === "component" || part?.of.type === "folder" ? part.end : null, at: null });
+          }}
+          onSelectLink={(id) => {
+            update({ node: null, edge: params.edge === id ? null : id, item: null, chain: null, at: null });
+          }}
+          onOpen={(id) => {
+            update({ expanded: id === null ? null : (layered.byId.get(id)?.end ?? null), item: null, node: null, edge: null, chain: null, at: null });
+          }}
+          onItem={(identity) => {
+            update(params.item === identity ? { item: null, chain: null, at: null } : { node: null, edge: null, item: identity, chain: identity, at: null });
+          }}
+          onDirection={(d) => {
+            update({ dir: d, at: null });
+          }}
+          onDepth={(d) => {
+            chainDepth.choose(d);
+            update({ depth: d, at: null });
+          }}
+          onLinks={() => {
+            update({ tab: "links", chain: params.node !== null ? (layered.byId.get(params.node)?.end ?? null) : null });
+          }}
+          onClear={() => {
+            update({ node: null, edge: null, item: null, chain: null, at: null });
+          }}
+          onLayout={setLayoutMs}
         />
       ) : (
         <div className={cn("grid min-h-0 flex-1", narrow ? "grid-cols-1" : "grid-cols-[minmax(0,1fr)_380px] max-[1400px]:grid-cols-[minmax(0,1fr)_350px]")}>
@@ -544,6 +683,17 @@ export function ArchitectureSection({ status, client = httpArchitectureClient, e
     </section>
     </ChipLinksProvider>
   );
+}
+
+/** flowOfPart is the Flow tab's address of a component's first endpoint, null
+ * while its content isn't there or when it has none. */
+function flowOfPart(model: PartsModel, node: string | null, detail: (id: string) => DetailState, back: string): string | null {
+  const part = node === null ? undefined : model.byId.get(node);
+  if (part?.of.type !== "component" || part.repository !== null) return null;
+  const d = detail(part.end);
+  if (d.kind !== "ok") return null;
+  const first = [...d.data.routes, ...d.data.commands, ...d.data.procedures].find((n) => n.attributes.scope !== "test");
+  return first === undefined ? null : flowHash(first.identity, null, back);
 }
 
 /** ChainBar is the map's chain line (X+): what is drawn, "Open in Flow

@@ -119,7 +119,10 @@ func standFor(ctx context.Context, s Reader, repository string, rows []Row, rout
 }
 
 func passedBy(n *contract.Node) passed {
-	out := passed{id: n.Identity, paths: productionPaths(n), sites: map[site]bool{}}
+	out := passed{id: n.Identity, sites: map[site]bool{}}
+	for _, p := range productionPaths(n) {
+		out.paths = append(out.paths, p.stored)
+	}
 	out.known = len(out.paths) > 0
 	var check logincheck.Result
 	data, _ := json.Marshal(n.Attributes[logincheck.AttributeKey])

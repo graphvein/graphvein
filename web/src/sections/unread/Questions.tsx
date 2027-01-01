@@ -85,7 +85,7 @@ export function gainWords(q: Question): string {
       // parts, worded like the outside-service question.
       if (p.calls_external !== undefined || p.calls_declared !== undefined || p.calls_examples !== undefined) return unplacedGainWords(p, plural);
       const links = n("links_added") + n("links_changed");
-      return links > 0 ? `makes ${plural(links, "link", "links")} exact` : `${plural(n("calls"), "call", "calls")} build on it`;
+      return links > 0 ? `makes ${plural(links, "link", "links")} exact` : `gives ${plural(n("calls"), "call its", "calls their")} address`;
     }
     case "client_wrapper":
       return `adds up to ${plural(n("calls_added"), "call", "calls")}`;
@@ -156,9 +156,9 @@ function FolderFiles({ files, look }: { files: readonly CodePlace[]; look: Looki
       <p className="m-0 text-[12px] text-muted-foreground">{files.length === 1 ? "A file in this folder:" : "Files in this folder:"}</p>
       <ul className="m-0 list-none p-0">
         {files.map((f) => (
-          <li key={placeName(f)} className="flex h-6 items-center gap-2">
+          <li key={placeName(f)} className="group/mrow flex h-6 items-center gap-2">
             <span className="min-w-0 flex-1 truncate font-mono text-[12px]" title={f.file}>{f.file}</span>
-            <PlacePair place={f} ide={look.ide} peek={look.peek ?? null} />
+            <PlacePair place={f} ide={look.ide} peek={look.peek ?? null} inRow />
           </li>
         ))}
       </ul>
@@ -177,7 +177,7 @@ function PlaceSwitch({ places: list, at, onAt, look }: { places: readonly CodePl
     <div className="ml-auto flex h-6 min-w-0 items-center gap-1 text-[12px] text-muted-foreground" data-testid="help-code-places">
       <span className="min-w-0 truncate font-mono" title={placeName(place)} dir="rtl"><bdi dir="ltr">{placeName(place)}</bdi></span>
       <button type="button" aria-label="Previous place" disabled={at === 0} onClick={() => { onAt(at - 1); }} className={STEP_BUTTON}>‹</button>
-      <span className="flex-none tabular-nums" aria-live="polite">{at + 1} of {list.length}</span>
+      <span className="flex-none tabular-nums" aria-live="polite">{at + 1} of {formatCount(list.length)}</span>
       <button type="button" aria-label="Next place" disabled={at === list.length - 1} onClick={() => { onAt(at + 1); }} className={STEP_BUTTON}>›</button>
       <PlacePair place={place} ide={look.ide} peek={look.peek ?? null} />
     </div>
@@ -318,7 +318,7 @@ export function StepBox({ q, mode, client, look, onDone, onClose }: { q: Questio
         </div>
       )}
       <div className="min-h-0 flex-1 overflow-auto px-3 py-2 text-[13px]">
-        {folder && (asking || (step.kind === "preview" && mode === "include")) && <FolderFiles files={files} look={look} />}
+        {folder && !(q.kind === "ignore_folder" && !q.key.endsWith("/")) && (asking || (step.kind === "preview" && mode === "include")) && <FolderFiles files={files} look={look} />}
         {step.kind === "answer" && direct && <p className="m-0 text-muted-foreground">{mode === "remove" ? "Previewing the removal…" : "Previewing the line for .graphveinignore…"}</p>}
         {step.kind === "answer" && !direct && (
           <fieldset className="m-0 grid gap-1.5 border-0 p-0">
@@ -576,7 +576,7 @@ export function QuestionRow({ q, columns, active, onAnswer, client, look, onDone
         <span className="min-w-0 flex-1 truncate" title={under} data-testid={q.declared === null ? "help-place" : "help-answered"}>
           {under}
         </span>
-        {first !== undefined && <PlacePair place={first} ide={look.ide} peek={look.peek ?? null} />}
+        {first !== undefined && <PlacePair place={first} ide={look.ide} peek={look.peek ?? null} inRow />}
       </div>
       {active !== null && <StepBox key={active} q={q} mode={active} client={client} look={look} onDone={onDone} onClose={onClose} />}
     </li>
@@ -597,11 +597,11 @@ export function Environments({ a }: { a: QuestionsAnswer }) {
   return (
     <details className="rounded-md border px-3 py-1.5" data-testid="help-environments">
       <summary className="cursor-pointer text-[13px] font-medium">
-        Environments <span className="font-normal text-muted-foreground">· {env.files.length} {env.files.length === 1 ? "file" : "files"} · links use {env.use}</span>
+        Environments <span className="font-normal text-muted-foreground">· {formatCount(env.files.length)} {env.files.length === 1 ? "file" : "files"} · links use {env.use}</span>
       </summary>
       <div className="mt-1.5 grid gap-1.5 text-[12.5px]">
         <p className="m-0 text-muted-foreground">
-          {env.files.map((f) => `${f.label}: ${f.file}${f.example ? " (example)" : ""}${f.state !== "read" ? ` (${f.state === "changed" ? "changed since this index, not read" : "not found"})` : ""}${f.not_listed > 0 ? `, ${String(f.not_listed)} more ${f.not_listed === 1 ? "variable" : "variables"} not read` : ""}`).join(" · ")}
+          {env.files.map((f) => `${f.label}: ${f.file}${f.example ? " (example)" : ""}${f.state !== "read" ? ` (${f.state === "changed" ? "changed since this index, not read" : "not found"})` : ""}${f.not_listed > 0 ? `, ${formatCount(f.not_listed)} more ${f.not_listed === 1 ? "variable" : "variables"} not read` : ""}`).join(" · ")}
         </p>
         {env.rows.length > 0 && (
           <table className="w-full border-collapse text-left">
@@ -623,7 +623,7 @@ export function Environments({ a }: { a: QuestionsAnswer }) {
                       </div>
                     ))}
                   </td>
-                  <td className="py-0.5 tabular-nums">{r.used_by > 0 ? `${String(r.used_by)} calls` : "–"}</td>
+                  <td className="py-0.5 tabular-nums">{r.used_by > 0 ? `${r.used_by.toLocaleString("en-US")} calls` : "–"}</td>
                 </tr>
               ))}
             </tbody>
@@ -745,7 +745,7 @@ export function AddHelper({ asked, helpers, client, source, onDone, onClose }: {
         {found !== null && (
           <ul className="m-0 list-none p-0">
             {items.map((h) => (
-              <li key={h.function} className="flex items-center border-b border-dashed pr-3 hover:bg-accent" ref={peek.place !== null && placeName(peek.place) === placeName(h) ? (el) => { if (el !== null && "scrollIntoView" in el) el.scrollIntoView({ block: "nearest" }); } : undefined}>
+              <li key={h.function} className="group/mrow flex items-center border-b border-dashed pr-3 hover:bg-accent" ref={peek.place !== null && placeName(peek.place) === placeName(h) ? (el) => { if (el !== null && "scrollIntoView" in el) el.scrollIntoView({ block: "nearest" }); } : undefined}>
                 <button
                   type="button"
                   disabled={h.read && !h.declared}
@@ -773,7 +773,7 @@ export function AddHelper({ asked, helpers, client, source, onDone, onClose }: {
                     )}
                   </span>
                 </button>
-                <PlacePair place={h} ide={ide} peek={peek} />
+                <PlacePair place={h} ide={ide} peek={peek} inRow />
               </li>
             ))}
           </ul>

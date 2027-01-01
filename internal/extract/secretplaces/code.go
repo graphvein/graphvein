@@ -63,6 +63,9 @@ func (r *reader) code() {
 	ext := strings.ToLower(path.Ext(exampleEnds.ReplaceAllString(r.file, "")))
 	c := &codeReader{reader: r, ts: tokenize(r.readable(), l, r.worker.tokens[:0]), used: map[int]bool{}, arrow: ext == ".php" || ext == ".rb" || ext == ".exs" || ext == ".ex", keys: ext == ".php", php: ext == ".php", markup: l.markup}
 	r.worker.tokens = c.ts
+	if r.hides != nil {
+		c.hide(l)
+	}
 	for i := range c.ts {
 		c.environmentCall(i)
 		c.environmentMember(i)
@@ -212,10 +215,12 @@ func (c *codeReader) setting7(at int, name, setting string) {
 		return
 	}
 	if local, replace, ok := c.address(v.text); ok {
+		c.hides.literal(c, at, c.secret)
 		c.add(Place{Row: "SO-7", Form: Address, Name: name, Line: v.line, Setting: setting, Local: local, ToReplace: replace}, c.from)
 		return
 	}
 	if (secretSetting(name) || secretSetting(setting)) && c.value(setting, v.text, true) {
+		c.hides.literal(c, at, "")
 		c.add(Place{Row: "SO-7", Form: FixedValue, Name: name, Line: v.line, Setting: setting, ToReplace: toBeReplaced.MatchString(v.text)}, c.from)
 	}
 }
@@ -293,10 +298,21 @@ func (c *codeReader) given(i int) {
 	if name.kind == sign || !c.secretName(name.text) || name.hole {
 		return
 	}
-	if c.markup && !name.gap && c.is(i-1, ":", "@", "-") {
-		return // a bound attribute: the text is an expression
+	k, ok := c.assigned(i, name)
+	if !ok {
+		return
 	}
-	k := i + 1
+	c.from, c.object = c.member(name), c.is(k, ":", "=>") && !settingsMap.MatchString(c.file)
+	attribute := c.is(k, "=") && !c.at(k).gap && !c.at(k+1).gap
+	c.expression(k+1, name.text, attribute)
+}
+
+// assigned is the sign that gives the name at i a value.
+func (c *codeReader) assigned(i int, name token) (k int, ok bool) {
+	if c.markup && !name.gap && c.is(i-1, ":", "@", "-") {
+		return 0, false // a bound attribute: the text is an expression
+	}
+	k = i + 1
 	if c.is(k, "]") {
 		k++
 	}
@@ -312,7 +328,7 @@ func (c *codeReader) given(i int) {
 	case c.is(k, "=>") && c.arrow && (!c.keys || name.kind == literal):
 	case c.is(k, ":"):
 		if c.branch(i) {
-			return
+			return 0, false
 		}
 		// A type stands between the name and its value.
 		for n := k + 1; n < k+10 && c.at(n).line == name.line && c.at(n).kind != literal; n++ {
@@ -325,11 +341,9 @@ func (c *codeReader) given(i int) {
 			}
 		}
 	default:
-		return
+		return 0, false
 	}
-	c.from, c.object = c.member(name), c.is(k, ":", "=>") && !settingsMap.MatchString(c.file)
-	attribute := c.is(k, "=") && !c.at(k).gap && !c.at(k+1).gap
-	c.expression(k+1, name.text, attribute)
+	return k, true
 }
 
 // branch reports a name that is the first branch of a condition, or a case:
@@ -453,10 +467,12 @@ func (c *codeReader) fixed(at int, name string, condition bool) {
 		row = "SO-5"
 	}
 	if local, replace, ok := c.address(v.text); ok {
+		c.hides.literal(c, at, c.secret)
 		c.add(Place{Row: "SO-3", Form: Address, Name: name, Line: v.line, Condition: condition, Local: local, ToReplace: replace}, c.from)
 		return
 	}
-	if c.value(name, v.text, false) {
+	if !(condition && c.saysNone(v.text)) && c.value(name, v.text, false) {
+		c.hides.literal(c, at, "")
 		c.add(Place{Row: row, Form: FixedValue, Name: name, Line: v.line, Condition: condition, ToReplace: toBeReplaced.MatchString(v.text)}, c.from)
 	}
 }
@@ -474,6 +490,7 @@ func (c *codeReader) addressAt(i int) {
 	if !ok {
 		return
 	}
+	c.hides.literal(c, i, c.secret)
 	name, from := "", noMember
 	if c.is(i-1, "=", ":", ":=", "=>") {
 		k := i - 2
@@ -512,6 +529,50 @@ var (
 	passwordIn = regexp.MustCompile(`(?i)password|passwd|passphrase|pwd|pass$|secret`)
 )
 
+// androidDebug is the password of the key every Android tool signs debug builds
+// with. It is the same everywhere and public.
+const androidDebug = "android"
+
+var (
+	gradleFile = regexp.MustCompile(`\.gradle(?:\.kts)?$`)
+	// mediaType is a media type with a structured suffix: at+jwt.
+	mediaType = regexp.MustCompile(`^[a-z0-9]+(?:[-./][a-z0-9]+)*\+(?:jwt|json|xml|cbor|cwt|zip|yaml|sd-jwt)$`)
+	// capitals is a text written like a constant or a setting: words joined by
+	// underscores. ACME2024SECRET is none, and may be a password.
+	capitals = regexp.MustCompile(`^[A-Z][A-Z0-9]*(?:_[A-Z0-9]+)*_(?:SECRET|TOKEN|KEY|PASSWORD|CREDENTIALS?)$`)
+	// scheme is a word that says which algorithm or version a key is of.
+	scheme = regexp.MustCompile(`^(?:[A-Z]+|ED25519|X25519|ED448|[EPRH]S?(?:256|384|512)|SHA(?:1|256|512)|AES(?:128|256)?|RSA(?:2048|4096)?|SECP256K1|V[0-9]{1,2})$`)
+)
+
+// namesEntry reports a value that is a name and no secret: a media type, the
+// name of a setting, the name under which a key is stored (CLOUD_PRIVATE_KEY =
+// "cloud-ed25519-private-key"), or one word where a header has a scheme and a
+// login.
+func namesEntry(name string, words []string, v string) bool {
+	last := words[len(words)-1]
+	switch {
+	case mediaType.MatchString(v):
+		return true
+	case passwordEnd.MatchString(name) || madeUp.MatchString(v):
+		return last == "AUTHORIZATION" && lowerOnly.MatchString(v)
+	case capitals.MatchString(v) && !secretclass.RandomText(v):
+		return true
+	case last != "KEY" && last != "TOKEN" || !strings.ContainsAny(v, "-_.:/"):
+		return false
+	}
+	// Every word of the name stands in the value in its order, and what
+	// stands beside them is a word or an algorithm.
+	i := 0
+	for _, w := range secretclass.KeyWords(v) {
+		if i < len(words) && w == words[i] {
+			i++
+		} else if !scheme.MatchString(w) || secretclass.RandomText(strings.ToLower(w)) {
+			return false
+		}
+	}
+	return i == len(words) && len(words) > 1
+}
+
 // value decides a literal of a program (SO-4). A program names many texts by
 // a secret word that are none: a field, a message key, a header, a selector.
 // setting says that the name is a setting's: there the text is the value the
@@ -520,7 +581,7 @@ func (c *codeReader) value(name, v string, setting bool) bool {
 	if len(v) < 4 || !strings.ContainsAny(v, "abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789") {
 		return false
 	}
-	if isMarker(v) || noValue.MatchString(v) || reference.MatchString(v) || hashText.MatchString(v) || pathText.MatchString(v) || settingWord.MatchString(v) || strings.Contains(v, "://") || codeText.MatchString(v) || c.toFillIn(v) {
+	if isMarker(v) || noValue.MatchString(v) || reference.MatchString(v) || hashText.MatchString(v) || pathText.MatchString(v) || settingWord.MatchString(v) || strings.Contains(v, "://") || codeText.MatchString(v) || c.toFillIn(v) || c.pretendValue(name, v) || setting && c.saysNone(v) {
 		return false
 	}
 	if limitText.MatchString(v) || keptWord.MatchString(v) && !passwordEnd.MatchString(name) || connection(v) {
@@ -544,7 +605,7 @@ func (c *codeReader) value(name, v string, setting bool) bool {
 		return true
 	}
 	words := secretclass.KeyWords(name)
-	if len(words) == 0 {
+	if len(words) == 0 || namesEntry(name, words, v) || v == androidDebug && gradleFile.MatchString(c.file) {
 		return false
 	}
 	if otherWords[words[len(words)-1]] && !secretclass.RandomText(v) && !(words[len(words)-1] == "PASS" && strings.ContainsAny(v, "0123456789!@#%")) {
@@ -573,15 +634,15 @@ func (c *codeReader) value(name, v string, setting bool) bool {
 		if words[len(words)-1] == "SECRET" && len(v) < 6 {
 			return false
 		}
-		if c.object && c.group != GroupTest && !passwordEnd.MatchString(name) && !settingShape.MatchString(name) {
+		if c.object && c.group != GroupTest && c.hides == nil && !passwordEnd.MatchString(name) && !settingShape.MatchString(name) {
 			return false // a word a request sends; the made-up secret of a test is one
 		}
-		return (passwordEnd.MatchString(name) || words[len(words)-1] == "SECRET") && lowerOnly.MatchString(v) && !secretclass.SecretWord(v)
+		return (passwordEnd.MatchString(name) || words[len(words)-1] == "SECRET") && lowerOnly.MatchString(v) && !secretclass.NamesSecret(v)
 	}
-	if identifier.MatchString(v) && secretclass.SecretWord(v) && !madeUp.MatchString(v) && !strings.ContainsAny(v, "0123456789") {
+	if identifier.MatchString(v) && secretclass.NamesSecret(v) && !madeUp.MatchString(v) && !strings.ContainsAny(v, "0123456789") {
 		return false
 	}
-	if m := numbered.FindStringSubmatch(v); m != nil && !strings.ContainsAny(m[1], "0123456789") && secretclass.SecretWord(m[1]) && !madeUp.MatchString(v) && !passwordIn.MatchString(name) {
+	if m := numbered.FindStringSubmatch(v); m != nil && !strings.ContainsAny(m[1], "0123456789") && secretclass.NamesSecret(m[1]) && !madeUp.MatchString(v) && !passwordIn.MatchString(name) {
 		return false
 	}
 	if passwordIn.MatchString(name) {

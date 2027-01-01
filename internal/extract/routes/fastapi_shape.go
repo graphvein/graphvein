@@ -277,7 +277,6 @@ type routeBuild struct {
 	returned   []routeshape.Response
 	refs       []string
 	pathNames  map[string]bool
-	scopes     bool // a Security() with scopes= was seen
 	// override says why the declared success response may be bypassed
 	// (a Response returned directly, a Response parameter changed).
 	override []string
@@ -611,7 +610,6 @@ func (r *routeBuild) dependencyList(list dependencyList, frame routeshape.Frame)
 			}
 			continue
 		}
-		r.checkScopes(ref.expr)
 		if c, ok := r.dependencyTarget(ref.file, ref.scope, target, site, frame); ok {
 			calls = append(calls, c)
 		}
@@ -628,16 +626,6 @@ func compactCall(e facts.RouteExpr) string {
 		t = t[:77] + "..."
 	}
 	return t
-}
-
-// checkScopes records a Security(..., scopes=...) declaration: the
-// requirement's scopes are not read (row SH-F33's refusal).
-func (r *routeBuild) checkScopes(call facts.RouteExpr) {
-	for _, k := range call.Keywords() {
-		if k.Name == "scopes" {
-			r.scopes = true
-		}
-	}
 }
 
 // dependencyTarget resolves a dependency callable: a repository function

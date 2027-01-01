@@ -1,0 +1,918 @@
+{
+  "axum GET /all": {
+    "checks": null,
+    "reasons": null,
+    "state": "none_seen",
+    "steps": null,
+    "why": "Graphvein read the handler and everything that runs before it and found no login check."
+  },
+  "axum GET /drafts": {
+    "checks": null,
+    "reasons": [
+      "condition: from_fn(require_user) (rusttwice/src/main.rs:28) runs only under a condition, so it may not run for this route."
+    ],
+    "state": "not_known",
+    "steps": [
+      "from_fn(require_user)"
+    ],
+    "why": "from_fn(require_user) (rusttwice/src/main.rs:28) runs only under a condition, so it may not run for this route."
+  },
+  "axum GET /items": {
+    "checks": null,
+    "reasons": [
+      "some_ways: from_fn(require_user) (rusttwice/src/main.rs:54) runs on only some of the routers that lead to this route."
+    ],
+    "state": "not_known",
+    "steps": [
+      "from_fn(require_user)"
+    ],
+    "why": "from_fn(require_user) (rusttwice/src/main.rs:54) runs on only some of the routers that lead to this route."
+  },
+  "axum GET /list": {
+    "checks": [
+      "require_user rusttwice/src/main.rs:56 router LC-3 401"
+    ],
+    "reasons": null,
+    "state": "seen",
+    "steps": [
+      "require_user"
+    ],
+    "why": ""
+  },
+  "axum GET /none/plain": {
+    "checks": null,
+    "reasons": null,
+    "state": "none_seen",
+    "steps": null,
+    "why": "Graphvein read the handler and everything that runs before it and found no login check."
+  },
+  "axum GET /posts": {
+    "checks": [
+      "require_user rusttwice/src/main.rs:24 router LC-3 401"
+    ],
+    "reasons": null,
+    "state": "seen",
+    "steps": [
+      "require_user"
+    ],
+    "why": ""
+  },
+  "axum GET /seen/function_of_error": {
+    "checks": [
+      "function_of_error rustown/src/main.rs:39 handler LC-3 401"
+    ],
+    "reasons": null,
+    "state": "seen",
+    "steps": [
+      "function_of_error"
+    ],
+    "why": ""
+  },
+  "axum GET /seen/if_let": {
+    "checks": [
+      "if_let rustown/src/main.rs:61 handler LC-3 401"
+    ],
+    "reasons": null,
+    "state": "seen",
+    "steps": [
+      "if_let"
+    ],
+    "why": ""
+  },
+  "axum GET /seen/mapped": {
+    "checks": [
+      "mapped rustown/src/main.rs:76 handler LC-3 401"
+    ],
+    "reasons": null,
+    "state": "seen",
+    "steps": [
+      "mapped"
+    ],
+    "why": ""
+  },
+  "axum GET /seen/own_method": {
+    "checks": [
+      "own_method rustown/src/main.rs:31 handler LC-3 401"
+    ],
+    "reasons": null,
+    "state": "seen",
+    "steps": [
+      "own_method"
+    ],
+    "why": ""
+  },
+  "axum GET /seen/status_of_error": {
+    "checks": [
+      "status_of_error rustown/src/main.rs:47 handler LC-3 401"
+    ],
+    "reasons": null,
+    "state": "seen",
+    "steps": [
+      "status_of_error"
+    ],
+    "why": ""
+  },
+  "axum GET /tags": {
+    "checks": null,
+    "reasons": null,
+    "state": "none_seen",
+    "steps": null,
+    "why": "Graphvein read the handler and everything that runs before it and found no login check."
+  },
+  "axum GET /unknown/kept": {
+    "checks": null,
+    "reasons": [
+      "function: Line 70 calls render_error, which may refuse a request without a login. Graphvein couldn't read its code to the end."
+    ],
+    "state": "not_known",
+    "steps": [
+      "render_error"
+    ],
+    "why": "Line 70 calls render_error, which may refuse a request without a login. Graphvein couldn't read its code to the end."
+  },
+  "axum GET /unknown/layer": {
+    "checks": null,
+    "reasons": [
+      "status: layer (rustown/src/main.rs:123) may refuse a request without a login. Its answer is only decided while the program runs."
+    ],
+    "state": "not_known",
+    "steps": [
+      "layer"
+    ],
+    "why": "layer (rustown/src/main.rs:123) may refuse a request without a login. Its answer is only decided while the program runs."
+  },
+  "axum GET /unknown/mapped_unread": {
+    "checks": null,
+    "reasons": [
+      "status: mapped_unread (rustown/src/main.rs:80) may refuse a request without a login. Its answer is only decided while the program runs."
+    ],
+    "state": "not_known",
+    "steps": [
+      "mapped_unread"
+    ],
+    "why": "mapped_unread (rustown/src/main.rs:80) may refuse a request without a login. Its answer is only decided while the program runs."
+  },
+  "axum GET /unknown/notes": {
+    "checks": null,
+    "reasons": [
+      "mount: Graphvein found no place that serves this route's router. A login check there isn't listed."
+    ],
+    "state": "not_known",
+    "steps": null,
+    "why": "Graphvein found no place that serves this route's router. A login check there isn't listed."
+  },
+  "axum GET /unknown/trait_method": {
+    "checks": null,
+    "reasons": [
+      "function: Line 56 calls render_error, which may refuse a request without a login. Graphvein couldn't read its code to the end."
+    ],
+    "state": "not_known",
+    "steps": [
+      "render_error"
+    ],
+    "why": "Line 56 calls render_error, which may refuse a request without a login. Graphvein couldn't read its code to the end."
+  },
+  "axum GET /unknown/unread_function": {
+    "checks": null,
+    "reasons": [
+      "status: unread_function (rustown/src/main.rs:90) may refuse a request without a login. Its answer is only decided while the program runs."
+    ],
+    "state": "not_known",
+    "steps": [
+      "unread_function"
+    ],
+    "why": "unread_function (rustown/src/main.rs:90) may refuse a request without a login. Its answer is only decided while the program runs."
+  },
+  "axum GET /unknown/unread_headers": {
+    "checks": null,
+    "reasons": [
+      "status: unread_headers (rustown/src/main.rs:85) may refuse a request without a login. Its answer is only decided while the program runs."
+    ],
+    "state": "not_known",
+    "steps": [
+      "unread_headers"
+    ],
+    "why": "unread_headers (rustown/src/main.rs:85) may refuse a request without a login. Its answer is only decided while the program runs."
+  },
+  "axum GET /unknown/unread_value": {
+    "checks": null,
+    "reasons": [
+      "status: unread_value (rustown/src/main.rs:95) may refuse a request without a login. Its answer is only decided while the program runs."
+    ],
+    "state": "not_known",
+    "steps": [
+      "unread_value"
+    ],
+    "why": "unread_value (rustown/src/main.rs:95) may refuse a request without a login. Its answer is only decided while the program runs."
+  },
+  "chi GET /none/open": {
+    "checks": null,
+    "reasons": null,
+    "state": "none_seen",
+    "steps": null,
+    "why": "Graphvein read the handler and everything that runs before it and found no login check."
+  },
+  "chi GET /seen/status": {
+    "checks": [
+      "status chirender/main.go:26 handler LC-3 401"
+    ],
+    "reasons": null,
+    "state": "seen",
+    "steps": [
+      "status"
+    ],
+    "why": ""
+  },
+  "chi GET /unknown/rendered": {
+    "checks": null,
+    "reasons": [
+      "status: rendered (chirender/main.go:17) may refuse a request without a login. Its answer is only decided while the program runs."
+    ],
+    "state": "not_known",
+    "steps": [
+      "rendered"
+    ],
+    "why": "rendered (chirender/main.go:17) may refuse a request without a login. Its answer is only decided while the program runs."
+  },
+  "chi GET /unknown/users": {
+    "checks": null,
+    "reasons": [
+      "some_ways: requireUser (gotwice/main.go:40) runs on only some of the routers that lead to this route."
+    ],
+    "state": "not_known",
+    "steps": [
+      "requireUser"
+    ],
+    "why": "requireUser (gotwice/main.go:40) runs on only some of the routers that lead to this route."
+  },
+  "chi GET /unknown/visitors": {
+    "checks": null,
+    "reasons": [
+      "some_ways: requireUser (gotwice/main.go:40) runs on only some of the routers that lead to this route."
+    ],
+    "state": "not_known",
+    "steps": [
+      "requireUser"
+    ],
+    "why": "requireUser (gotwice/main.go:40) runs on only some of the routers that lead to this route."
+  },
+  "echo GET /unknown/converted": {
+    "checks": null,
+    "reasons": [
+      "status: converted (echoown/main.go:50) may refuse a request without a login. Its answer is only decided while the program runs."
+    ],
+    "state": "not_known",
+    "steps": [
+      "converted"
+    ],
+    "why": "converted (echoown/main.go:50) may refuse a request without a login. Its answer is only decided while the program runs."
+  },
+  "echo GET /unknown/library": {
+    "checks": null,
+    "reasons": [
+      "function: Line 45 calls problems.Unauthorized, which may refuse a request without a login. Graphvein couldn't read its code to the end."
+    ],
+    "state": "not_known",
+    "steps": [
+      "problems.Unauthorized"
+    ],
+    "why": "Line 45 calls problems.Unauthorized, which may refuse a request without a login. Graphvein couldn't read its code to the end."
+  },
+  "echo GET /unknown/ownError": {
+    "checks": null,
+    "reasons": [
+      "status: ownError (echoown/main.go:36) may refuse a request without a login. Its answer is only decided while the program runs."
+    ],
+    "state": "not_known",
+    "steps": [
+      "ownError"
+    ],
+    "why": "ownError (echoown/main.go:36) may refuse a request without a login. Its answer is only decided while the program runs."
+  },
+  "echo GET /unknown/unreadHeader": {
+    "checks": null,
+    "reasons": [
+      "status: unreadHeader (echoown/main.go:61) may refuse a request without a login. Its answer is only decided while the program runs."
+    ],
+    "state": "not_known",
+    "steps": [
+      "unreadHeader"
+    ],
+    "why": "unreadHeader (echoown/main.go:61) may refuse a request without a login. Its answer is only decided while the program runs."
+  },
+  "echo GET /unknown/variable": {
+    "checks": null,
+    "reasons": [
+      "status: variable (echoown/main.go:29) may refuse a request without a login. Its answer is only decided while the program runs."
+    ],
+    "state": "not_known",
+    "steps": [
+      "variable"
+    ],
+    "why": "variable (echoown/main.go:29) may refuse a request without a login. Its answer is only decided while the program runs."
+  },
+  "express GET /seen/deny": {
+    "checks": [
+      "\u003cinline handler\u003e expressown/app.js:6 handler LC-3 401"
+    ],
+    "reasons": null,
+    "state": "seen",
+    "steps": [
+      "\u003cinline handler\u003e"
+    ],
+    "why": ""
+  },
+  "express GET /seen/prop": {
+    "checks": [
+      "\u003cinline handler\u003e expressown/app.js:12 handler LC-3 401"
+    ],
+    "reasons": null,
+    "state": "seen",
+    "steps": [
+      "\u003cinline handler\u003e"
+    ],
+    "why": ""
+  },
+  "express GET /seen/table": {
+    "checks": [
+      "\u003cinline handler\u003e expressown/app.js:7 handler LC-3 401"
+    ],
+    "reasons": null,
+    "state": "seen",
+    "steps": [
+      "\u003cinline handler\u003e"
+    ],
+    "why": ""
+  },
+  "express GET /unknown/bare": {
+    "checks": null,
+    "reasons": [
+      "function: Line 9 calls reply.unauthorized, which may refuse a request without a login. Graphvein couldn't read its code to the end."
+    ],
+    "state": "not_known",
+    "steps": [
+      "reply.unauthorized"
+    ],
+    "why": "Line 9 calls reply.unauthorized, which may refuse a request without a login. Graphvein couldn't read its code to the end."
+  },
+  "express GET /unknown/boom": {
+    "checks": null,
+    "reasons": [
+      "function: Line 13 calls res.boom.unauthorized, which may refuse a request without a login. Graphvein couldn't read its code to the end."
+    ],
+    "state": "not_known",
+    "steps": [
+      "res.boom.unauthorized"
+    ],
+    "why": "Line 13 calls res.boom.unauthorized, which may refuse a request without a login. Graphvein couldn't read its code to the end."
+  },
+  "express GET /unknown/header": {
+    "checks": null,
+    "reasons": [
+      "function: Line 11 calls reply.check, which may refuse a request without a login. Graphvein couldn't read its code to the end."
+    ],
+    "state": "not_known",
+    "steps": [
+      "reply.check"
+    ],
+    "why": "Line 11 calls reply.check, which may refuse a request without a login. Graphvein couldn't read its code to the end."
+  },
+  "express GET /unknown/headers": {
+    "checks": null,
+    "reasons": [
+      "function: Line 10 calls reply.check, which may refuse a request without a login. Graphvein couldn't read its code to the end."
+    ],
+    "state": "not_known",
+    "steps": [
+      "reply.check"
+    ],
+    "why": "Line 10 calls reply.check, which may refuse a request without a login. Graphvein couldn't read its code to the end."
+  },
+  "express GET /unknown/lib": {
+    "checks": null,
+    "reasons": [
+      "status: The function at expressown/app.js:8 may refuse a request without a login. Its answer is only decided while the program runs."
+    ],
+    "state": "not_known",
+    "steps": [
+      "\u003cinline handler\u003e"
+    ],
+    "why": "The function at expressown/app.js:8 may refuse a request without a login. Its answer is only decided while the program runs."
+  },
+  "express GET /unknown/own": {
+    "checks": null,
+    "reasons": [
+      "status: The function at expressown/app.js:5 may refuse a request without a login. Its answer is only decided while the program runs."
+    ],
+    "state": "not_known",
+    "steps": [
+      "\u003cinline handler\u003e"
+    ],
+    "why": "The function at expressown/app.js:5 may refuse a request without a login. Its answer is only decided while the program runs."
+  },
+  "express GET /unknown/throws": {
+    "checks": null,
+    "reasons": [
+      "status: The function at expressown/app.js:14 may refuse a request without a login. Its answer is only decided while the program runs."
+    ],
+    "state": "not_known",
+    "steps": [
+      "\u003cinline handler\u003e"
+    ],
+    "why": "The function at expressown/app.js:14 may refuse a request without a login. Its answer is only decided while the program runs."
+  },
+  "fastapi GET /seen/raised": {
+    "checks": [
+      "raised pyown/main.py:28 handler LC-3 401"
+    ],
+    "reasons": null,
+    "state": "seen",
+    "steps": [
+      "raised"
+    ],
+    "why": ""
+  },
+  "fastapi GET /unknown/constant": {
+    "checks": null,
+    "reasons": [
+      "status: constant (pyown/main.py:20) may refuse a request without a login. Its answer is only decided while the program runs."
+    ],
+    "state": "not_known",
+    "steps": [
+      "constant"
+    ],
+    "why": "constant (pyown/main.py:20) may refuse a request without a login. Its answer is only decided while the program runs."
+  },
+  "fastapi GET /unknown/headers": {
+    "checks": null,
+    "reasons": [
+      "function: Line 64 calls check, which may refuse a request without a login. Graphvein couldn't read its code to the end."
+    ],
+    "state": "not_known",
+    "steps": [
+      "check"
+    ],
+    "why": "Line 64 calls check, which may refuse a request without a login. Graphvein couldn't read its code to the end."
+  },
+  "fastapi GET /unknown/headersvalue": {
+    "checks": null,
+    "reasons": [
+      "function: Line 70 calls check, which may refuse a request without a login. Graphvein couldn't read its code to the end."
+    ],
+    "state": "not_known",
+    "steps": [
+      "check"
+    ],
+    "why": "Line 70 calls check, which may refuse a request without a login. Graphvein couldn't read its code to the end."
+  },
+  "fastapi GET /unknown/imported": {
+    "checks": null,
+    "reasons": [
+      "status: imported (pyown/main.py:56) may refuse a request without a login. Its answer is only decided while the program runs."
+    ],
+    "state": "not_known",
+    "steps": [
+      "imported"
+    ],
+    "why": "imported (pyown/main.py:56) may refuse a request without a login. Its answer is only decided while the program runs."
+  },
+  "fastapi GET /unknown/made": {
+    "checks": null,
+    "reasons": [
+      "function: Line 51 calls make, which may refuse a request without a login. Graphvein couldn't read its code to the end."
+    ],
+    "state": "not_known",
+    "steps": [
+      "make"
+    ],
+    "why": "Line 51 calls make, which may refuse a request without a login. Graphvein couldn't read its code to the end."
+  },
+  "fastapi GET /unknown/problem": {
+    "checks": null,
+    "reasons": [
+      "function: Line 43 calls to_response, which may refuse a request without a login. Graphvein couldn't read its code to the end."
+    ],
+    "state": "not_known",
+    "steps": [
+      "to_response"
+    ],
+    "why": "Line 43 calls to_response, which may refuse a request without a login. Graphvein couldn't read its code to the end."
+  },
+  "fastapi GET /unknown/table": {
+    "checks": null,
+    "reasons": [
+      "status: table (pyown/main.py:34) may refuse a request without a login. Its answer is only decided while the program runs."
+    ],
+    "state": "not_known",
+    "steps": [
+      "table"
+    ],
+    "why": "table (pyown/main.py:34) may refuse a request without a login. Its answer is only decided while the program runs."
+  },
+  "fastapi GET /unknown/tuple": {
+    "checks": null,
+    "reasons": [
+      "status: tuple_ (pyown/main.py:75) may refuse a request without a login. Its answer is only decided while the program runs."
+    ],
+    "state": "not_known",
+    "steps": [
+      "tuple_"
+    ],
+    "why": "tuple_ (pyown/main.py:75) may refuse a request without a login. Its answer is only decided while the program runs."
+  },
+  "gin GET /seen/ownRender": {
+    "checks": [
+      "ownRender ginown/main.go:45 handler LC-3 401"
+    ],
+    "reasons": null,
+    "state": "seen",
+    "steps": [
+      "ownRender"
+    ],
+    "why": ""
+  },
+  "gin GET /unknown/aborts": {
+    "checks": null,
+    "reasons": [
+      "library: Line 38 calls problems.Abort, which is from the package example.com/other/problems. Graphvein doesn't know whether it refuses a request without a login."
+    ],
+    "state": "not_known",
+    "steps": [
+      "problems.Abort"
+    ],
+    "why": "Line 38 calls problems.Abort, which is from the package example.com/other/problems. Graphvein doesn't know whether it refuses a request without a login."
+  },
+  "gin GET /unknown/header": {
+    "checks": null,
+    "reasons": [
+      "status: header (ginown/main.go:12) may refuse a request without a login. Its answer is only decided while the program runs."
+    ],
+    "state": "not_known",
+    "steps": [
+      "header"
+    ],
+    "why": "header (ginown/main.go:12) may refuse a request without a login. Its answer is only decided while the program runs."
+  },
+  "gin GET /unknown/method": {
+    "checks": null,
+    "reasons": [
+      "status: method (ginown/main.go:28) may refuse a request without a login. Its answer is only decided while the program runs."
+    ],
+    "state": "not_known",
+    "steps": [
+      "method"
+    ],
+    "why": "method (ginown/main.go:28) may refuse a request without a login. Its answer is only decided while the program runs."
+  },
+  "gin GET /unknown/one": {
+    "checks": null,
+    "reasons": [
+      "some_ways: ginUser (gotwice/main.go:51) runs on only some of the routers that lead to this route."
+    ],
+    "state": "not_known",
+    "steps": [
+      "ginUser"
+    ],
+    "why": "ginUser (gotwice/main.go:51) runs on only some of the routers that lead to this route."
+  },
+  "gin GET /unknown/problem": {
+    "checks": null,
+    "reasons": [
+      "status: problem (ginown/main.go:52) may refuse a request without a login. Its answer is only decided while the program runs."
+    ],
+    "state": "not_known",
+    "steps": [
+      "problem"
+    ],
+    "why": "problem (ginown/main.go:52) may refuse a request without a login. Its answer is only decided while the program runs."
+  },
+  "gin GET /unknown/two": {
+    "checks": null,
+    "reasons": [
+      "some_ways: ginUser (gotwice/main.go:51) runs on only some of the routers that lead to this route."
+    ],
+    "state": "not_known",
+    "steps": [
+      "ginUser"
+    ],
+    "why": "ginUser (gotwice/main.go:51) runs on only some of the routers that lead to this route."
+  },
+  "gin GET /unknown/writer": {
+    "checks": null,
+    "reasons": [
+      "status: writer (ginown/main.go:20) may refuse a request without a login. Its answer is only decided while the program runs."
+    ],
+    "state": "not_known",
+    "steps": [
+      "writer"
+    ],
+    "why": "writer (ginown/main.go:20) may refuse a request without a login. Its answer is only decided while the program runs."
+  },
+  "net/http ANY /unknown/header": {
+    "checks": null,
+    "reasons": [
+      "some_cases: header (httpown/main.go:42) refuses a request without a login in some cases. Graphvein couldn't read in which."
+    ],
+    "state": "not_known",
+    "steps": [
+      "header"
+    ],
+    "why": "header (httpown/main.go:42) refuses a request without a login in some cases. Graphvein couldn't read in which."
+  },
+  "net/http ANY /unknown/headerErr": {
+    "checks": null,
+    "reasons": [
+      "status: headerErr (httpown/main.go:49) may refuse a request without a login. Its answer is only decided while the program runs."
+    ],
+    "state": "not_known",
+    "steps": [
+      "headerErr"
+    ],
+    "why": "headerErr (httpown/main.go:49) may refuse a request without a login. Its answer is only decided while the program runs."
+  },
+  "net/http ANY /unknown/method": {
+    "checks": null,
+    "reasons": [
+      "status: method (httpown/main.go:33) may refuse a request without a login. Its answer is only decided while the program runs."
+    ],
+    "state": "not_known",
+    "steps": [
+      "method"
+    ],
+    "why": "method (httpown/main.go:33) may refuse a request without a login. Its answer is only decided while the program runs."
+  },
+  "net/http ANY /unknown/wrapped": {
+    "checks": null,
+    "reasons": [
+      "status: wrap (httpown/main.go:18) may refuse a request without a login. Its answer is only decided while the program runs."
+    ],
+    "state": "not_known",
+    "steps": [
+      "wrap"
+    ],
+    "why": "wrap (httpown/main.go:18) may refuse a request without a login. Its answer is only decided while the program runs."
+  },
+  "nextjs GET /api/none/trace": {
+    "checks": null,
+    "reasons": null,
+    "state": "none_seen",
+    "steps": null,
+    "why": "Graphvein read the handler and everything that runs before it and found no login check."
+  },
+  "nextjs GET /api/seen/member": {
+    "checks": [
+      "GET nextown/app/api/seen/member/route.ts:3 handler LC-3 401"
+    ],
+    "reasons": null,
+    "state": "seen",
+    "steps": [
+      "GET"
+    ],
+    "why": ""
+  },
+  "nextjs GET /api/unknown/constant": {
+    "checks": null,
+    "reasons": [
+      "status: GET (nextown/app/api/unknown/constant/route.ts:3) may refuse a request without a login. Its answer is only decided while the program runs."
+    ],
+    "state": "not_known",
+    "steps": [
+      "GET"
+    ],
+    "why": "GET (nextown/app/api/unknown/constant/route.ts:3) may refuse a request without a login. Its answer is only decided while the program runs."
+  },
+  "nextjs GET /api/unknown/headers": {
+    "checks": null,
+    "reasons": [
+      "function: Line 2 calls reply.check, which may refuse a request without a login. Graphvein couldn't read its code to the end."
+    ],
+    "state": "not_known",
+    "steps": [
+      "reply.check"
+    ],
+    "why": "Line 2 calls reply.check, which may refuse a request without a login. Graphvein couldn't read its code to the end."
+  },
+  "nextjs GET /api/unknown/headersfn": {
+    "checks": null,
+    "reasons": [
+      "function: Line 3 calls reply.check, which may refuse a request without a login. Graphvein couldn't read its code to the end."
+    ],
+    "state": "not_known",
+    "steps": [
+      "reply.check"
+    ],
+    "why": "Line 3 calls reply.check, which may refuse a request without a login. Graphvein couldn't read its code to the end."
+  },
+  "nextjs GET /api/unknown/later": {
+    "checks": null,
+    "reasons": [
+      "function: Line 3 calls reply.no, which may refuse a request without a login. Graphvein couldn't read its code to the end."
+    ],
+    "state": "not_known",
+    "steps": [
+      "reply.no"
+    ],
+    "why": "Line 3 calls reply.no, which may refuse a request without a login. Graphvein couldn't read its code to the end."
+  },
+  "nextjs GET /api/unknown/member": {
+    "checks": null,
+    "reasons": [
+      "credential: GET (nextown/app/api/unknown/member/route.ts:5) may answer 403. Graphvein couldn't read whether it looks for a login."
+    ],
+    "state": "not_known",
+    "steps": [
+      "GET"
+    ],
+    "why": "GET (nextown/app/api/unknown/member/route.ts:5) may answer 403. Graphvein couldn't read whether it looks for a login."
+  },
+  "nextjs GET /api/unknown/problem": {
+    "checks": null,
+    "reasons": [
+      "function: Line 3 calls toResponse, which may refuse a request without a login. Graphvein couldn't read its code to the end."
+    ],
+    "state": "not_known",
+    "steps": [
+      "toResponse"
+    ],
+    "why": "Line 3 calls toResponse, which may refuse a request without a login. Graphvein couldn't read its code to the end."
+  },
+  "nextjs GET /api/unknown/status": {
+    "checks": null,
+    "reasons": [
+      "status: GET (nextown/app/api/unknown/status/route.ts:3) may refuse a request without a login. Its answer is only decided while the program runs."
+    ],
+    "state": "not_known",
+    "steps": [
+      "GET"
+    ],
+    "why": "GET (nextown/app/api/unknown/status/route.ts:3) may refuse a request without a login. Its answer is only decided while the program runs."
+  },
+  "nextjs GET /api/unknown/store": {
+    "checks": null,
+    "reasons": [
+      "some_cases: GET (nextown/app/api/unknown/store/route.ts:5) refuses a request without a login in some cases. Graphvein couldn't read in which."
+    ],
+    "state": "not_known",
+    "steps": [
+      "GET"
+    ],
+    "why": "GET (nextown/app/api/unknown/store/route.ts:5) refuses a request without a login in some cases. Graphvein couldn't read in which."
+  },
+  "nextjs_pages ANY /api/trpc/{trpc}": {
+    "checks": null,
+    "reasons": [
+      "procedures: createNextApiHandler (trpcways/src/pages/api/trpc/[trpc].ts:4) hands the request to tRPC procedures. Each procedure is listed with its own login check."
+    ],
+    "state": "not_known",
+    "steps": [
+      "createNextApiHandler"
+    ],
+    "why": "createNextApiHandler (trpcways/src/pages/api/trpc/[trpc].ts:4) hands the request to tRPC procedures. Each procedure is listed with its own login check."
+  },
+  "trpc trpctrace/src/server/root.ts none.ping": {
+    "checks": null,
+    "reasons": null,
+    "state": "none_seen",
+    "steps": [
+      "createContext",
+      "withLabel",
+      "withSpan"
+    ],
+    "why": "createContext (trpctrace/src/server/trpc.ts:7) reads the login and lets a request without one through."
+  },
+  "trpc trpctrace/src/server/root.ts seen.secret": {
+    "checks": [
+      "requireUser trpctrace/src/server/trpc.ts:29 router LC-13 401"
+    ],
+    "reasons": null,
+    "state": "seen",
+    "steps": [
+      "createContext",
+      "withLabel",
+      "withSpan",
+      "requireUser"
+    ],
+    "why": ""
+  },
+  "trpc trpcways/src/server/root.ts none.audited": {
+    "checks": null,
+    "reasons": null,
+    "state": "none_seen",
+    "steps": [
+      "createContext",
+      "countVisits"
+    ],
+    "why": "createContext (trpcways/src/server/trpc.ts:4) reads the login and lets a request without one through."
+  },
+  "trpc trpcways/src/server/root.ts none.named": {
+    "checks": null,
+    "reasons": null,
+    "state": "none_seen",
+    "steps": [
+      "createContext",
+      "countVisits"
+    ],
+    "why": "createContext (trpcways/src/server/trpc.ts:4) reads the login and lets a request without one through."
+  },
+  "trpc trpcways/src/server/root.ts seen.audited": {
+    "checks": [
+      "requireUser trpcways/src/server/trpc.ts:9 router LC-13 401"
+    ],
+    "reasons": null,
+    "state": "seen",
+    "steps": [
+      "createContext",
+      "requireUser"
+    ],
+    "why": ""
+  },
+  "trpc trpcways/src/server/root.ts seen.first.list": {
+    "checks": [
+      "requireUser trpcways/src/server/trpc.ts:9 router LC-13 401"
+    ],
+    "reasons": null,
+    "state": "seen",
+    "steps": [
+      "createContext",
+      "requireUser"
+    ],
+    "why": ""
+  },
+  "trpc trpcways/src/server/root.ts seen.guarded": {
+    "checks": [
+      "the handler trpcways/src/server/audited.ts:16 handler LC-13 401"
+    ],
+    "reasons": null,
+    "state": "seen",
+    "steps": [
+      "createContext",
+      "countVisits",
+      "the handler"
+    ],
+    "why": ""
+  },
+  "trpc trpcways/src/server/root.ts seen.named": {
+    "checks": [
+      "requireUser trpcways/src/server/trpc.ts:9 router LC-13 401"
+    ],
+    "reasons": null,
+    "state": "seen",
+    "steps": [
+      "createContext",
+      "requireUser"
+    ],
+    "why": ""
+  },
+  "trpc trpcways/src/server/root.ts seen.own": {
+    "checks": [
+      "the handler trpcways/src/server/audited.ts:5 handler LC-13 403"
+    ],
+    "reasons": null,
+    "state": "seen",
+    "steps": [
+      "createContext",
+      "countVisits",
+      "the handler"
+    ],
+    "why": ""
+  },
+  "trpc trpcways/src/server/root.ts unknown.closed.list": {
+    "checks": null,
+    "reasons": [
+      "some_ways: requireUser (trpcways/src/server/trpc.ts:9) runs on only some of the builders used for this procedure."
+    ],
+    "state": "not_known",
+    "steps": [
+      "createContext",
+      "requireUser",
+      "countVisits"
+    ],
+    "why": "requireUser (trpcways/src/server/trpc.ts:9) runs on only some of the builders used for this procedure."
+  },
+  "trpc trpcways/src/server/root.ts unknown.either": {
+    "checks": null,
+    "reasons": [
+      "some_ways: requireUser (trpcways/src/server/trpc.ts:9) runs on only some of the builders used for this procedure."
+    ],
+    "state": "not_known",
+    "steps": [
+      "createContext",
+      "countVisits",
+      "requireUser"
+    ],
+    "why": "requireUser (trpcways/src/server/trpc.ts:9) runs on only some of the builders used for this procedure."
+  },
+  "trpc trpcways/src/server/root.ts unknown.handedOn": {
+    "checks": null,
+    "reasons": [
+      "function: Line 33 calls report.write, which may refuse a request without a login. Graphvein couldn't read its code to the end."
+    ],
+    "state": "not_known",
+    "steps": [
+      "createContext",
+      "countVisits",
+      "report.write"
+    ],
+    "why": "Line 33 calls report.write, which may refuse a request without a login. Graphvein couldn't read its code to the end."
+  }
+}

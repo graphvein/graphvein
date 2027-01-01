@@ -2,6 +2,7 @@ package routes
 
 import (
 	"fmt"
+	"maps"
 	"sort"
 	"strings"
 
@@ -71,6 +72,10 @@ type axumLinker struct {
 	// unknown are the routers nested below a prefix that is not a
 	// constant (T029 FU-3, axum_mounts.go).
 	unknown []axumUnknownMount
+	// within is the call whose function is read with the router it got.
+	within string
+	// only keeps the chains that make this path, "" keeps all.
+	only string
 }
 
 func (r *axumLinker) diagnostic(file, code, expression string, span contract.Span) {
@@ -193,7 +198,10 @@ func (r *axumLinker) expression(file, owner string, e facts.RustExpr, env []map[
 			return axumObject{key, e.Conditional}
 		}
 		if b.Identity != "" && !b.Ambiguous {
-			return r.function(b.Identity)
+			if o, taken := r.given(file, owner, e, b.Identity, env); taken {
+				return o
+			}
+			return r.called(file, e, r.function(b.Identity))
 		}
 		return axumObject{}
 	}
@@ -204,7 +212,7 @@ func (r *axumLinker) expression(file, owner string, e facts.RustExpr, env []map[
 	if o.key == "" {
 		return o
 	}
-	key := fmt.Sprintf("%s:%d:%d:%s", file, e.Span.StartLine, e.Span.StartColumn, e.Name)
+	key := fmt.Sprintf("%s%s:%d:%d:%s", r.within, file, e.Span.StartLine, e.Span.StartColumn, e.Name)
 	if r.processed[key] {
 		return o
 	}
@@ -265,11 +273,9 @@ func (r *axumLinker) expression(file, owner string, e facts.RustExpr, env []map[
 				}
 			}
 			r.diagnostic(file, "route_mount_unresolved", e.Args[index].Text, e.Span)
-			if e.Name == "nest_service" {
-				// The service may wrap routers: they are served below
-				// the prefix, not at the root (T029 FU-3d).
-				r.consumeWithin(file, owner, e.Args[index], env)
-			}
+			// It may wrap routers: they are served below the prefix, not at
+			// the root (T029 FU-3d).
+			r.consumeWithin(file, owner, e.Args[index], env)
 			return o
 		}
 		r.consumed[target.key] = true
@@ -284,6 +290,7 @@ func (r *axumLinker) expression(file, owner string, e facts.RustExpr, env []map[
 		}
 		r.mounts = append(r.mounts, mount{from: o.key, to: target.key, prefix: value, resolution: resolution, conditional: conditional || target.conditional, scope: testscope.Classify(file, r.rules)})
 		r.edge(o.key, target.key, e.Name)
+		r.edges[len(r.edges)-1].prefix = strings.TrimPrefix(value, serviceMark)
 	case "layer", "route_layer":
 		r.layer(file, o.key, e)
 	}
@@ -320,6 +327,119 @@ func (r *axumLinker) statements(file, owner string, statements []facts.RustState
 		}
 	}
 	return returned
+}
+
+// called is the router that the call e gives: each call of a function makes
+// a router of its own with the routes of the function's. A layer, route or
+// nest that the caller adds to it changes no other call's.
+func (r *axumLinker) called(file string, e facts.RustExpr, o axumObject) axumObject {
+	if o.key == "" {
+		return o
+	}
+	own := axumObject{key: fmt.Sprintf("call:%s:%d", file, e.Offset), conditional: o.conditional}
+	if !r.objects[own.key] {
+		r.objects[own.key], r.objectFiles[own.key] = true, file
+		r.consumed[o.key] = true
+		r.mounts = append(r.mounts, mount{from: own.key, to: o.key, resolution: "literal", scope: testscope.Classify(file, r.rules)})
+		r.edge(own.key, o.key, "return")
+	}
+	return own
+}
+
+// keepsRoutes are the methods of a router that leave its routes and their paths
+// as they are.
+var keepsRoutes = map[string]bool{"layer": true, "route_layer": true, "with_state": true, "fallback": true, "method_not_allowed_fallback": true, "clone": true, "reset_fallback": true}
+
+// given reads the call of a function that gets a router and says it gives one
+// back: protect(items()). One that only adds layers is read with the router of
+// this call. What any other one makes of it is not read, so the routes have no
+// path (as row EX-R1 of Express).
+func (r *axumLinker) given(file, owner string, e facts.RustExpr, identity string, env []map[string]axumObject) (axumObject, bool) {
+	f, ok := r.functions[identity]
+	if !ok || len(f.syntax.Params) == 0 {
+		return axumObject{}, false
+	}
+	key := fmt.Sprintf("%sgiven:%s:%d", r.within, file, e.Offset)
+	if r.objects[key] {
+		return axumObject{key: key}, true
+	}
+	var got axumObject
+	name, routers := "", 0
+	for i, a := range e.Args {
+		if o := r.expression(file, owner, a, env); o.key != "" {
+			routers++
+			if got = o; i < len(f.syntax.Params) {
+				name = f.syntax.Params[i]
+			}
+		}
+	}
+	if routers == 0 {
+		return axumObject{}, false
+	}
+	if routers > 1 || name == "" || r.active[identity] || !onlyKeeps(f.syntax.Body, map[string]bool{name: true}) {
+		for _, a := range e.Args {
+			r.consumeWithin(file, owner, a, env)
+		}
+		return axumObject{}, false
+	}
+	own := axumObject{key: key, conditional: got.conditional}
+	r.objects[key], r.objectFiles[key], r.consumed[got.key] = true, file, true
+	r.mounts = append(r.mounts, mount{from: key, to: got.key, resolution: "literal", scope: testscope.Classify(file, r.rules)})
+	r.edge(key, got.key, "return")
+	outer := r.within
+	r.within, r.active[identity] = key+" ", true
+	r.statements(f.file, identity, f.syntax.Body, []map[string]axumObject{{name: own}})
+	r.within = outer
+	delete(r.active, identity)
+	return own, true
+}
+
+// onlyKeeps reports a body whose every value is the router it got, with layers.
+func onlyKeeps(body []facts.RustStatement, routers map[string]bool) bool {
+	is := func(e facts.RustExpr) bool {
+		for e.Kind == "method" && e.Object != nil && keepsRoutes[e.Name] {
+			e = *e.Object
+		}
+		return e.Kind == "path" && routers[e.Name]
+	}
+	found := false
+	for _, s := range body {
+		if s.Kind == "block" {
+			if !onlyKeeps(s.Children, routers) {
+				return false
+			}
+			found = true
+			continue
+		}
+		switch {
+		case s.Kind == "statement" && !is(s.Expr):
+			// A log line or the like: it doesn't get the router.
+			if rustMentions(s.Expr, routers) {
+				return false
+			}
+		case s.Kind == "let" && !is(s.Expr) && !rustMentions(s.Expr, routers):
+		case !is(s.Expr):
+			return false
+		default:
+			found = true
+			if s.Kind == "let" || s.Kind == "assign" {
+				routers[strings.TrimPrefix(s.Name, "mut ")] = true
+			}
+		}
+	}
+	return found
+}
+
+func rustMentions(e facts.RustExpr, names map[string]bool) bool {
+	if e.Kind == "path" && names[e.Name] || e.Object != nil && rustMentions(*e.Object, names) {
+		return true
+	}
+	for _, a := range e.Args {
+		if rustMentions(a, names) {
+			return true
+		}
+	}
+	return false
 }
 
 func (r *axumLinker) function(identity string) axumObject {
@@ -413,7 +533,7 @@ func LinkAxumShapes(files map[string]facts.Facts, modules *rust.ModuleResolver, 
 			value = serviceMark + value
 		}
 		r.mounts = append(r.mounts, mount{from: p.from, to: target.key, prefix: value, resolution: resolution, conditional: p.conditional || target.conditional, scope: testscope.Classify(p.file, r.rules)})
-		r.edges = append(r.edges, axumEdge{from: p.from, to: target.key, seq: p.seq, via: p.via})
+		r.edges = append(r.edges, axumEdge{from: p.from, to: target.key, seq: p.seq, via: p.via, prefix: strings.TrimPrefix(value, serviceMark)})
 	}
 	adjacent := map[string][]mount{}
 	for _, m := range r.mounts {
@@ -421,6 +541,7 @@ func LinkAxumShapes(files map[string]facts.Facts, modules *rust.ModuleResolver, 
 	}
 	relative := axumRelative(r.unknown, adjacent)
 	paths := map[string][]pathEntry{}
+	var server []Server
 	var visit func(string, string, bool, string, testscope.Scope, map[string]bool)
 	visit = func(key, prefix string, conditional bool, resolution string, scope testscope.Scope, seen map[string]bool) {
 		if seen[key] {
@@ -428,7 +549,7 @@ func LinkAxumShapes(files map[string]facts.Facts, modules *rust.ModuleResolver, 
 		}
 		seen[key] = true
 		defer delete(seen, key)
-		paths[key] = append(paths[key], pathEntry{Template: prefix, Conditional: conditional, Resolution: resolution, Scope: scope})
+		paths[key] = append(paths[key], pathEntry{Template: prefix, Conditional: conditional, Resolution: resolution, Scope: scope, servers: server})
 		for _, m := range adjacent[key] {
 			visit(m.to, axumJoinPrefix(prefix, m.prefix), conditional || m.conditional, weaker(resolution, m.resolution), chainScope(scope, m.scope), seen)
 		}
@@ -441,6 +562,7 @@ func LinkAxumShapes(files map[string]facts.Facts, modules *rust.ModuleResolver, 
 	}
 	sort.Strings(roots)
 	for _, root := range roots {
+		server = objectServer(root, r.objectFiles[root])
 		visit(root, "", false, "literal", testscope.Classify(r.objectFiles[root], r.rules), map[string]bool{})
 	}
 	mountsAbove := axumHopsAbove(r.unknown, relative, paths)
@@ -510,6 +632,7 @@ func LinkAxumShapes(files map[string]facts.Facts, modules *rust.ModuleResolver, 
 				p.Conditional = p.Conditional || reg.object.conditional
 				key := fastapiPathKey{p.Template, p.TrailingSlash}
 				if old, ok := unique[key]; ok {
+					p.servers = uniteServers(old.servers, p.servers)
 					p.Conditional = p.Conditional && old.Conditional
 					p.Scope = mergedScope(p.Scope, old.Scope)
 					if strength(old.Resolution) > strength(p.Resolution) {
@@ -579,6 +702,25 @@ func LinkAxumShapes(files map[string]facts.Facts, modules *rust.ModuleResolver, 
 		}
 		handlerID, _ := attrs["handler"].(string)
 		logincheck.Store(attrs, r.loginWay(shaper, reg, attrs, handlerID, len(entries) > 0))
+		if each := severalPaths(entries); each != nil {
+			var by []logincheck.PathResult
+			for _, p := range each {
+				r.only = p
+				one := maps.Clone(attrs)
+				delete(one, "layers")
+				delete(one, "layers_unknown")
+				layers, unknown := r.routeLayers(reg)
+				if len(layers) > 0 {
+					one["layers"] = layers
+				}
+				if len(unknown) > 0 {
+					one["layers_unknown"] = unknown
+				}
+				by = append(by, logincheck.PathResult{Path: p, Check: r.loginWay(shaper, reg, one, handlerID, true)})
+			}
+			r.only = ""
+			logincheck.StoreByPath(attrs, by)
+		}
 		if shape, built, err := shaper.shapeOf(reg, handlerID, entries, attrs); err == nil {
 			routeshape.Store(attrs, shape)
 			// Model-type uses (row MT-7).

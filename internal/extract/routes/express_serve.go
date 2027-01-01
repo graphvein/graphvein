@@ -6,16 +6,20 @@ import (
 )
 
 // site is the entry site of an Express call: its function body (the
-// nearest function scope) and its start.
+// nearest function scope) and its start. A function that runs at once in the
+// module's own order (row CJ-E7) is module code.
 func (r *resolver) site(file string, c facts.RouteCall) entrySite {
 	at := c.Scope
 	if data := r.files[file].Routes; data != nil {
-		for at > 0 && at < len(data.Scopes) && !data.Scopes[at].Function {
+		for at > 0 && at < len(data.Scopes) && (!data.Scopes[at].Function || atOnce(data.Scopes[at])) {
 			at = data.Scopes[at].Parent
 		}
 	}
 	return entrySite{file: file, domain: at, line: c.Span.StartLine, column: c.Span.StartColumn}
 }
+
+// atOnce reports the scope of a function that runs at once and waits for nothing.
+func atOnce(s facts.RouteScope) bool { return s.Module && !s.Async }
 
 // nodeHTTPModules are the Node modules whose createServer serves a
 // request listener at its own root.

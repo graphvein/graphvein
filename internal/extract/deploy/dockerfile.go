@@ -37,6 +37,7 @@ type stage struct {
 	image, platform     string
 	fromStage           string
 	expose, interpolate []string
+	ownStart            bool // an ENTRYPOINT or CMD of its own
 }
 
 // readDockerfile reads one Dockerfile (row DC-F1): the `FROM` image of each
@@ -66,6 +67,9 @@ func readDockerfile(file string, source []byte) (contract.Node, error) {
 			if len(stages) == 0 {
 				return contract.Node{}, fmt.Errorf("line %d: %s before the first FROM", in.line, strings.ToUpper(in.word))
 			}
+			if in.word == "entrypoint" || in.word == "cmd" {
+				stages[len(stages)-1].ownStart = true
+			}
 			if in.word == "expose" {
 				s := stages[len(stages)-1]
 				for _, port := range strings.Fields(in.rest) {
@@ -92,6 +96,9 @@ func readDockerfile(file string, source []byte) (contract.Node, error) {
 			if interpolated(s.platform) {
 				s.interpolate = append(s.interpolate, "platform")
 			}
+		}
+		if s.ownStart {
+			entry["own_start"] = true
 		}
 		if s.fromStage != "" {
 			tag("DC-F1/stage")

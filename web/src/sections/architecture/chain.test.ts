@@ -44,7 +44,7 @@ describe("chain answer guard", () => {
 describe("chainView", () => {
   it("numbers the steps top to bottom over both directions (AG16)", () => {
     const v = chainView(chainGolden(ROUTE));
-    // Up 4 steps (furthest first), the start, down 2 steps.
+    // Up 4 steps (furthest first), the start, down 3 steps.
     expect(v.positions.map((p) => [p.number, p.side, p.step])).toEqual([
       [1, "up", 4],
       [2, "up", 3],
@@ -53,11 +53,12 @@ describe("chainView", () => {
       [5, "start", 0],
       [6, "down", 1],
       [7, "down", 2],
+      [8, "down", 3],
     ]);
     expect(v.numberOf.get(ROUTE)).toBe(5);
     expect(v.numberOf.get(TABLE)).toBe(7);
     // The upstream end line (CH11) and the downstream DI line are kept.
-    expect(v.ends.map((e) => e.row)).toEqual(["CH11", "CH11", "CH11"]);
+    expect(v.ends.map((e) => e.row)).toEqual(["CH11", "CH11", "CH11", "CH11"]);
     // Up step 4 (Page) is past the third step but alone and joined to a
     // drawn parent: the server draws it rather than "+ 1 more".
     expect(v.folded).toBe(0);
@@ -67,9 +68,11 @@ describe("chainView", () => {
 
   it("lists the edges into a step with their wording and tier (link quality per step)", () => {
     const v = chainView(chainGolden(ROUTE));
-    const last = v.positions.at(-1);
+    const last = v.positions.at(-2);
     expect(last?.edges.filter((e) => e.to === TABLE).map((e) => `${e.wording} ${e.tier}`).sort()).toEqual(["builds a query on inferred 0.9", "reads fact", "writes fact"]);
-    expect(last?.edges).toHaveLength(7);
+    expect(last?.edges).toHaveLength(8);
+    // The class that the handler creates runs its constructor (CH18).
+    expect(v.positions.at(-1)?.edges.map((e) => e.wording)).toEqual(["runs its constructor"]);
   });
 });
 

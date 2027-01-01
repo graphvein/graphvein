@@ -63,7 +63,7 @@ func TestIndexRefusedWhileLocked(t *testing.T) {
 		if err := lease.Release(); err != nil {
 			t.Fatal(err)
 		}
-		if code := run([]string{"index", root, "--repository", "fixture"}, &out, &errOut); code != 0 {
+		if code := run([]string{"index", root, "--repository", "fixture", "--force"}, &out, &errOut); code != 0 {
 			t.Fatal(code, errOut.String())
 		}
 		if after := runs(); after != before+1 {

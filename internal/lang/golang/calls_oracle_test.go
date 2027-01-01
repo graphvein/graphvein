@@ -134,17 +134,17 @@ func (o *callsOracle) checkFiles(dir string, files []*ast.File) *types.Package {
 
 // calls lists what every call of the build reaches: "" for a call of a
 // variable, a type, a builtin or a method of an interface, and no entry
-// where the name does not resolve (the build does not compile).
+// where the name does not resolve (the build does not compile). The names in
+// the place of an argument or of a literal's field or element are listed the
+// same way, by their own span: the function or method each one stands for
+// (rows HV-1 and HV-2 of docs/lang/callers.md).
 func (o *callsOracle) calls() map[string]string {
 	out := map[string]string{}
 	for p, f := range o.parsed {
-		ast.Inspect(f, func(n ast.Node) bool {
-			c, ok := n.(*ast.CallExpr)
-			if !ok {
-				return true
-			}
+		var add func(at, name ast.Expr)
+		add = func(at, name ast.Expr) {
 			var id *ast.Ident
-			called := ast.Unparen(c.Fun)
+			called := ast.Unparen(name)
 			switch g := called.(type) {
 			case *ast.IndexExpr:
 				called = ast.Unparen(g.X)
@@ -159,10 +159,10 @@ func (o *callsOracle) calls() map[string]string {
 			}
 			obj := o.info.Uses[id]
 			if id == nil || obj == nil {
-				return true
+				return
 			}
 			target := ""
-			if fn, ok := obj.(*types.Func); ok && o.byDir[path.Dir(o.position(fn).Filename)] != nil {
+			if fn, ok := obj.(*types.Func); ok && o.parsed[o.position(fn).Filename] != nil {
 				name := fn.Name()
 				recv := fn.Type().(*types.Signature).Recv()
 				if recv != nil {
@@ -184,8 +184,24 @@ func (o *callsOracle) calls() map[string]string {
 					target = facts.ID(kind, o.position(fn).Filename, name)
 				}
 			}
-			a, b := o.fset.PositionFor(c.Pos(), false), o.fset.PositionFor(c.End(), false)
+			a, b := o.fset.PositionFor(at.Pos(), false), o.fset.PositionFor(at.End(), false)
 			out[callSite(p, contract.Span{StartLine: a.Line, StartColumn: a.Column - 1, EndLine: b.Line, EndColumn: b.Column - 1})] = target
+		}
+		ast.Inspect(f, func(n ast.Node) bool {
+			switch n := n.(type) {
+			case *ast.CallExpr:
+				add(n, n.Fun)
+				for _, a := range n.Args {
+					add(a, a)
+				}
+			case *ast.CompositeLit:
+				for _, e := range n.Elts {
+					if kv, ok := e.(*ast.KeyValueExpr); ok {
+						e = kv.Value
+					}
+					add(e, e)
+				}
+			}
 			return true
 		})
 	}
@@ -211,11 +227,11 @@ func callSite(file string, s contract.Span) string {
 	return fmt.Sprintf("%s:%d:%d-%d:%d", file, s.StartLine, s.StartColumn, s.EndLine, s.EndColumn)
 }
 
-// callClaims are the calls edges of a run by call site.
+// callClaims are the calls and passes_function edges of a run by site.
 func callClaims(run *structureRun, prefix string) map[string]string {
 	claims := map[string]string{}
 	for _, e := range run.edges {
-		if e.Kind != "calls" {
+		if e.Kind != "calls" && e.Kind != "passes_function" {
 			continue
 		}
 		for _, v := range e.Evidence {
@@ -235,6 +251,8 @@ func callClaims(run *structureRun, prefix string) map[string]string {
 // reach one declaration of the fixture in every build and are not claimed
 // are listed exactly: each is a refusal the contract names.
 func TestGoCallsOracle(t *testing.T) {
+	fset := token.NewFileSet()
+	std := importer.ForCompiler(fset, "source", nil) // the fixtures read sync
 	for _, c := range []struct {
 		name, prefix, alone string
 		root                string
@@ -242,6 +260,7 @@ func TestGoCallsOracle(t *testing.T) {
 	}{
 		{"go-structure", "calls/", "calls/builds/gen.go", copyStructureFixture(t), notClaimedStructure},
 		{"go-calls", "", "builds/gen.go", callsFixture, notClaimedCalls},
+		{"go-callers", "", "", callersFixture, notClaimedCallers}, // rows HV-1 and HV-2, and GS-T7
 	} {
 		t.Run(c.name, func(t *testing.T) {
 			run := runStructure(t, c.root)
@@ -259,13 +278,16 @@ func TestGoCallsOracle(t *testing.T) {
 					for tested := range dirs {
 						o := newCallsOracle(t, run, port, tags)
 						o.tested = tested
+						o.fset, o.std = fset, std
 						for dir := range dirs {
 							if dir != "" {
 								o.check(dir)
 							}
 						}
 						// A file no build selects is built alone, as `go run gen.go`.
-						o.checkFiles(path.Join(path.Dir(c.alone), "gen"), []*ast.File{o.parse(c.alone)})
+						if c.alone != "" {
+							o.checkFiles(path.Join(path.Dir(c.alone), "gen"), []*ast.File{o.parse(c.alone)})
+						}
 						for site, target := range o.calls() {
 							if !strings.HasPrefix(site, c.prefix) {
 								continue
@@ -311,6 +333,15 @@ func TestGoCallsOracle(t *testing.T) {
 	}
 }
 
+const callersFixture = "../../../testdata/fixtures/go-callers"
+
+// notClaimedCallers are the names handed over that go/types knows and the
+// rows refuse.
+var notClaimedCallers = []string{
+	// A method expression takes its receiver as an argument.
+	"main.go:63 method:main.go#server.list",
+}
+
 const callsFixture = "../../../testdata/fixtures/go-calls"
 
 // notClaimedStructure and notClaimedCalls are the calls of the fixtures with
@@ -321,22 +352,13 @@ var notClaimedStructure = []string{
 }
 
 var notClaimedCalls = []string{
-	// Method expressions (audit row M11) and calls of package variables' literals (C2).
-	"calls.go:39 method:types.go#A.Run",
-	"calls.go:40 function:scopes.go#helper",
+	// Method expressions (audit row M11).
 	"calls.go:6 method:types.go#A.Twin",
 	"calls.go:7 method:types.go#A.Run",
 	"calls.go:8 method:sub/s.go#Store.Load",
 	// A folder with two packages (P4).
 	"broken/use.go:7 function:broken/two/a.go#New",
 	"broken/use.go:7 method:broken/two/a.go#T.Run",
-	// The value of a package variable is no call of a function.
-	"builds/b_linux.go:13 function:builds/b_linux.go#open",
-	"builds/b_other.go:11 function:builds/b_other.go#open",
-	"sub/s.go:24 function:sub/s.go#Open",
-	"values.go:19 function:scopes.go#pair",
-	"values.go:21 function:sub/s.go#Open",
-	"values.go:22 method:types.go#B.Run",
 	// An embedded type of another module may have the method at a smaller depth (M3).
 	"embed.go:43 method:embed.go#Deepest.Low",
 	// The type is a type parameter's argument (G2).
@@ -344,12 +366,6 @@ var notClaimedCalls = []string{
 	"generic.go:31 method:types.go#A.Run",
 	"generic.go:32 method:types.go#A.Run",
 	"generic.go:33 method:types.go#B.Only",
-	// The parser does not know methods with type parameters: the file's other declarations are lost too.
-	"method.go:11 method:types.go#A.Run",
-	"method.go:7 method:generic.go#Box.Get",
-	"method.go:7 method:method.go#Box.Map",
-	"method.go:8 method:generic.go#Box.Get",
-	"method.go:8 method:method.go#Box.Map",
 	// The package's own new (S11).
 	"predeclared/p.go:17 method:predeclared/p.go#U.Run",
 	// Types declared in a function (S8, S9).
@@ -375,16 +391,13 @@ var notClaimedCalls = []string{
 	"predeclared/p.go:27 method:predeclared/p.go#rune.Run",
 	"dot/two.go:9 function:sub/s.go#Open",
 	"dot/two.go:10 function:named/n.go#New",
-	// The parser reads new's argument as a type and loses the calls in it (V2); range over a function and an integer (V7); operators and builtins (V9).
+	// Range over a function and an integer (V7); operators and builtins (V9).
 	"values.go:146 method:types.go#B.Run",
 	"values.go:149 method:values.go#Level.Name",
 	"values.go:154 method:values.go#Level.Name",
 	"values.go:155 method:values.go#Level.Name",
 	"values.go:156 method:types.go#B.Run",
 	"values.go:158 method:types.go#B.Run",
-	"values.go:58 function:scopes.go#newB",
-	"values.go:101 function:scopes.go#newB",
-	"values.go:102 method:values.go#Maker.One",
 }
 
 // TestGoCallsCorpusOracle compares every calls edge of the repositories in

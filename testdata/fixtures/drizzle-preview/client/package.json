@@ -1,0 +1,11 @@
+{
+  "name": "preview-client",
+  "private": true,
+  "type": "module",
+  "dependencies": {
+    "drizzle-orm": "1.0.0-rc.5"
+  },
+  "devDependencies": {
+    "drizzle-kit": "1.0.0-rc.5"
+  }
+}

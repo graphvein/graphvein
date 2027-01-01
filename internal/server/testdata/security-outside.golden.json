@@ -35,16 +35,6 @@
     "calls_not_known": [
       {
         "client": "fetch",
-        "file": "src/calls.ts",
-        "group": "code",
-        "helper": true,
-        "id": "client_call:src/calls.ts#ping.DYNAMIC%20host",
-        "key": "SO-11:src/calls.ts:: ",
-        "line": 14,
-        "row": "SO-11"
-      },
-      {
-        "client": "fetch",
         "file": "src/own/page.ts",
         "group": "code",
         "id": "client_call:src/own/page.ts#unknown.GET%20%22http%22%2B%28secure%3F%22s%22%3A%22%22%29%2B%22%3A%2F%2F%22%2Bhost%2B%22%2Fa%22",
@@ -126,6 +116,15 @@
         "row": "SO-11"
       },
       {
+        "client": "fetch",
+        "file": "src/server.ts",
+        "group": "code",
+        "id": "client_call:src/server.ts#DYNAMIC%20req.params.host",
+        "key": "SO-11:src/server.ts:: ",
+        "line": 15,
+        "row": "SO-11"
+      },
+      {
         "base_class": "ExternalAPI",
         "class": "MediaAPI",
         "file": "src/api/media.ts",
@@ -194,7 +193,8 @@
             "line": 1,
             "method": "GET",
             "origin": "http://ads.planted-banner.com",
-            "path": "/slot"
+            "path": "/slot",
+            "source": "file:web/legacy.js#web%2Flegacy.js"
           }
         ],
         "routes": [],

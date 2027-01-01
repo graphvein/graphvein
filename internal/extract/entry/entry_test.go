@@ -80,7 +80,7 @@ func TestBuilder(t *testing.T) {
 			t.Error("subcommand edge to an inferred child refused")
 		}
 		for _, bad := range []entry.Inference{
-			{Assumes: []string{"EA-9"}, Confidence: 0.5, Evidence: entry.EvidenceChecked},
+			{Assumes: []string{"EA-99"}, Confidence: 0.5, Evidence: entry.EvidenceChecked},
 			{Assumes: []string{"EA-3", "EA-3"}, Confidence: 0.5, Evidence: entry.EvidenceChecked},
 			{Assumes: []string{"EA-2"}, Confidence: 0.5, Evidence: entry.EvidenceUnchecked},
 			{Assumes: []string{"EA-3"}, VersionRead: "m@v1", Confidence: 0.5, Evidence: entry.EvidenceChecked},
@@ -366,8 +366,8 @@ func TestAssumptionEA7(t *testing.T) {
 	if !ok || text != "The program runs as its source reads: its build steps, module loading and launchers do not change which code runs or in what order." {
 		t.Errorf("EA-7 text %q (%v)", text, ok)
 	}
-	if last := entry.Assumptions[len(entry.Assumptions)-1]; last.ID != "EA-7" {
-		t.Errorf("last assumption %s", last.ID)
+	if last := entry.Assumptions[len(entry.Assumptions)-1]; last.ID != "EA-9" || last.Text != "The program runs this command: of those that stand below no other, the one with the most subcommands." {
+		t.Errorf("last assumption %s: %q", last.ID, last.Text)
 	}
 	if texts, _ := entry.AssumptionTextsRead("EA-7", []string{"commander@15.1.0", "yargs@18.2.0"}); len(texts) != 1 || texts[0] != text {
 		t.Errorf("EA-7 texts %q", texts)

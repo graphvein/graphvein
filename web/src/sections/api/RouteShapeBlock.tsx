@@ -14,6 +14,7 @@ import { shapeFields, type FieldLine } from "@/sections/explorer/items";
 import { ShapeSections } from "@/sections/explorer/ShapeSections";
 import { depthCapChains, routeShapeViews, type RouteFacts } from "@/sections/api/shapeView";
 import { DEFAULT_SCHEMA_PARAMS, groupKeyOf, schemaHash } from "@/sections/schema/params";
+import { formatCount } from "@/lib/count";
 
 /** tableHash opens a model table in the Schema view. */
 export function tableHash(t: RouteModelTable): string {
@@ -85,7 +86,7 @@ export function RouteShapeBlock({ shape, shapeError, facts, links = null, modelT
       ) : null}
       {capped.length > 0 && (
         <p className="m-0 rounded-md border border-stale/50 bg-stale/10 px-3 py-2 text-[12.5px]" data-testid="shape-depth-cap">
-          <b className="font-semibold">{shape !== null ? depthCapText(shape.follow.depth_limit) : ""}</b> ({capped.length} chain{capped.length === 1 ? "" : "s"}:{" "}
+          <b className="font-semibold">{shape !== null ? depthCapText(shape.follow.depth_limit) : ""}</b> ({formatCount(capped.length)} chain{capped.length === 1 ? "" : "s"}:{" "}
           {capped.map((c) => (c.at !== null ? `${c.at.function} ${c.at.file}:${String(c.at.line)}` : SECTION_TITLE[c.section])).join(", ")})
         </p>
       )}

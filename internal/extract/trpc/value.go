@@ -85,8 +85,10 @@ type value struct {
 	// promise marks the result of an async function that is not awaited.
 	promise bool
 	// steps are the middleware of a builder or a middleware, in the order
-	// they run; unsure says that the code makes the builder in several ways.
+	// they run; others are those of the other ways in which the code makes the
+	// builder, and unsure says that there are more ways than are kept.
 	steps  []logincheck.ProcedureStep
+	others [][]logincheck.ProcedureStep
 	unsure bool
 	// made is the function call that made a procedure, "" outside one: the
 	// same source gives another procedure in each call.
@@ -139,13 +141,19 @@ type procedure struct {
 	// resolver is the argument of .query() and the like, read in scope.
 	resolver *facts.RouteExpr
 	scope    int
-	steps    []logincheck.ProcedureStep
-	unsure   bool
+	// within is the function of a helper that calls resolver, nil when the
+	// procedure runs resolver itself.
+	within *logincheck.Within
+	steps  []logincheck.ProcedureStep
+	others [][]logincheck.ProcedureStep
+	unsure bool
 	// The rest is set when the procedure is found in a router.
 	identity string
 	key      string
 	paths    map[string]bool
 	at       contract.Span
+	// builders are those of the call that gives each path.
+	builders map[string]logincheck.Builders
 }
 
 // router is one router: the entries of a router literal, or the merged
@@ -190,7 +198,9 @@ type entry struct {
 // below which something was not read ("" for the router itself).
 type flat struct {
 	procedures map[string]*procedure
-	unread     []string
+	// builders are what the call that gives each path makes it with.
+	builders map[string]logincheck.Builders
+	unread   []string
 	// mounted are the routers reached below this one.
 	mounted map[*router]bool
 	// loaded are the paths of the lazy routers, which only later releases

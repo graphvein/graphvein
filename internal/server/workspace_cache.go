@@ -52,8 +52,9 @@ const (
 	cacheEntryLimit       = 4 << 20
 )
 
-// cacheHeader reports hit, miss or bypass (the fingerprint could not be
-// read) on every answer of a cached path.
+// cacheHeader reports hit, saved (kept with the index by a run), miss, joined (another request was already having
+// the answer made) or bypass (the fingerprint could not be read) on every
+// answer of a cached path.
 const cacheHeader = "X-Graphvein-Cache"
 
 // cacheBudget is the bytes cached by every index of one server.
@@ -112,44 +113,76 @@ func (c *answerCache) invalidate() {
 	c.entries, c.size = map[string]*cachedAnswer{}, 0
 }
 
-// serve answers r from the cache or through h, storing a 200 answer.
+// serve answers r from the cache or through h, storing a 200 answer. The
+// answer is finished and stored also when r's client is gone meanwhile, and
+// a request for it that comes before it is ready waits for it (flights.go).
+//
+// An answer that was made from files of the checkout is served again once these
+// were read again and are the same. That can be thousands of files, so with
+// wait=false it is served as it was made, for the run it describes.
 func (c *answerCache) serve(w http.ResponseWriter, r *http.Request, h http.Handler) {
+	wait, err := waitParam(r.URL.Query())
+	if err != nil {
+		writeError(w, http.StatusBadRequest, "bad_request", err.Error())
+		return
+	}
 	fp, err := c.ih.fingerprint(r.Context())
 	if err != nil {
 		w.Header().Set(cacheHeader, "bypass")
 		h.ServeHTTP(w, r)
 		return
 	}
-	key := r.URL.Path + "?" + r.URL.Query().Encode()
+	key := answerKey(r)
 	c.mu.Lock()
 	gen, a := c.generation, c.entries[key]
 	c.mu.Unlock()
-	if a != nil && a.fingerprint == fp && a.files.unchanged() {
+	state := "hit"
+	if a == nil || a.fingerprint != fp {
+		// Also when another process has run since: its run saved its answers.
+		if saved := c.load(r.Context(), key, fp, gen, wait); saved != nil {
+			a, state = saved, "saved"
+		}
+	}
+	if a != nil && a.fingerprint == fp && (state == "saved" || !wait || a.files.unchanged()) {
 		c.mu.Lock()
 		c.tick++
 		a.used = c.tick
 		c.mu.Unlock()
-		body, header := a.body, a.header
-		for k, v := range header {
+		for k, v := range a.header {
 			w.Header()[k] = v
 		}
-		w.Header().Set(cacheHeader, "hit")
+		w.Header().Set(cacheHeader, state)
+		limitWrite(w)
 		w.WriteHeader(http.StatusOK)
-		w.Write(body)
+		w.Write(a.body)
 		return
 	}
-	rec := &captureWriter{header: http.Header{}, status: http.StatusOK}
-	files := &filesRead{}
-	h.ServeHTTP(rec, r.WithContext(context.WithValue(r.Context(), filesReadKey{}, files)))
-	if rec.status == http.StatusOK && rec.body.Len() <= cacheEntryLimit && r.Context().Err() == nil {
-		c.put(key, fp, gen, rec.header.Clone(), bytes.Clone(rec.body.Bytes()), files)
+	fs := c.ih.flights
+	f, joined, ok := fs.join(r, fmt.Sprintf("%s\x00%s\x00%d", key, fp, gen), http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		rec := w.(*captureWriter)
+		h.ServeHTTP(rec, r)
+		if rec.status == http.StatusOK && rec.body.Len() <= cacheEntryLimit && r.Context().Err() == nil {
+			c.put(key, fp, gen, rec.header.Clone(), bytes.Clone(rec.body.Bytes()), filesReadOf(r.Context()))
+		}
+	}))
+	if !ok {
+		writeError(w, http.StatusServiceUnavailable, "unavailable", "the index is being closed; try again")
+		return
 	}
-	for k, v := range rec.header {
-		w.Header()[k] = v
+	if !fs.wait(r.Context(), f) {
+		cancelled(w, r.Context())
+		return
 	}
-	w.Header().Set(cacheHeader, "miss")
-	w.WriteHeader(rec.status)
-	w.Write(rec.body.Bytes())
+	if joined && wait && !f.files.unchanged() {
+		// A file it read before this request came has changed since.
+		c.serve(w, r, h)
+		return
+	}
+	state = "miss"
+	if joined {
+		state = "joined"
+	}
+	f.rec.writeTo(w, state)
 }
 
 // put stores an answer computed in generation gen, evicting this cache's
@@ -233,7 +266,7 @@ func (ih *indexHandler) fingerprint(ctx context.Context) (string, error) {
 			return "", err
 		}
 		if !ih.opt.noCheckout {
-			if err := fileHash(&b, filepath.Join(ih.opt.Root, config.File)); err != nil {
+			if err := fileHash(&b, config.File, filepath.Join(ih.opt.Root, config.File)); err != nil {
 				return "", err
 			}
 		}
@@ -251,7 +284,7 @@ func (ih *indexHandler) fingerprint(ctx context.Context) (string, error) {
 			return "", err
 		}
 		if m.Checkout {
-			if err := fileHash(&b, filepath.Join(m.Path, config.File)); err != nil {
+			if err := fileHash(&b, m.Repository+"/"+config.File, filepath.Join(m.Path, config.File)); err != nil {
 				return "", err
 			}
 		}
@@ -266,17 +299,19 @@ func (ih *indexHandler) fingerprint(ctx context.Context) (string, error) {
 	return digest(b.String()), nil
 }
 
-// fileHash adds the content hash of path ("none" when it does not exist).
-func fileHash(b *strings.Builder, path string) error {
+// fileHash adds the content hash of path ("none" when it does not exist) under
+// name. The path itself has no place in a fingerprint: a run in the terminal can
+// spell the same folder in another way than the server does.
+func fileHash(b *strings.Builder, name, path string) error {
 	data, err := os.ReadFile(path)
 	if errors.Is(err, fs.ErrNotExist) {
-		b.WriteString(path + "\x00none\n")
+		b.WriteString(name + "\x00none\n")
 		return nil
 	}
 	if err != nil {
 		return fmt.Errorf("reading %s: %w", path, err)
 	}
-	b.WriteString(path + "\x00" + digest(string(data)) + "\n")
+	b.WriteString(name + "\x00" + digest(string(data)) + "\n")
 	return nil
 }
 

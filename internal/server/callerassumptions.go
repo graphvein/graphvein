@@ -7,6 +7,7 @@ import (
 	"github.com/graphvein/graphvein/internal/contract"
 	"github.com/graphvein/graphvein/internal/extract/clients"
 	"github.com/graphvein/graphvein/internal/query"
+	"github.com/graphvein/graphvein/internal/uncalled"
 )
 
 // callerAssumption is one assumption the links of a route's callers rest
@@ -91,6 +92,48 @@ func placeLinks(p *presenter, links map[string]*query.IDELink, places []string) 
 		links[at] = link
 	}
 	return links
+}
+
+// listedPlaces are the places the lists of an endpoint's page name: the entry
+// points that share code with it, and the calls that could not be followed. A
+// call of another repository is left out, since the links are of this one.
+func listedPlaces(shares *sharesCode, u *uncalled.Result) []string {
+	var out []string
+	if shares != nil {
+		for _, e := range shares.Entries {
+			if e.Line != nil {
+				out = append(out, shapeLinkKey(e.File, *e.Line))
+			}
+		}
+	}
+	if u != nil {
+		for _, list := range [][]uncalled.Call{u.Possible, u.UnknownAddress} {
+			for _, c := range list {
+				if c.Repository == "" {
+					out = append(out, shapeLinkKey(c.File, c.Line))
+				}
+			}
+		}
+	}
+	return out
+}
+
+// linksOf are the editor links of places by "file:line", with their state;
+// nil and nil when none has a link.
+func (h *apiHandler) linksOf(rd *reader, editor *editorChoice, places []string) (*ideStatus, map[string]*query.IDELink, error) {
+	if len(places) == 0 {
+		return nil, nil, nil
+	}
+	hashes, err := rd.fileHashes()
+	if err != nil {
+		return nil, nil, err
+	}
+	p := h.newPresenter(hashes, editor)
+	links := placeLinks(p, nil, places)
+	if links == nil {
+		return nil, nil, nil
+	}
+	return &p.ide, links, nil
 }
 
 // assumptionPlaces are the editor links of the places the assumptions of an

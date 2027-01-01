@@ -37,7 +37,7 @@ function columnsOf(writes: boolean, further: boolean): string {
 const KIND_WORD: Record<string, string> = { server_action: "ACTION", rpc_procedure: "RPC" };
 
 function keeps(r: AccessRow, p: SecurityParams, keys: ReadonlySet<string> | null): boolean {
-  if (keys !== null) return keys.has(r.id);
+  if (keys !== null) return keys.has(r.key);
   if (p.state !== null && r.state !== p.state) return false;
   if (p.writes && r.tables.length === 0) return false;
   if (p.leaveOpen && openOnPurpose(r)) return false;
@@ -122,7 +122,7 @@ function Panel({ row, apiClient, loginClient, onChanged, onClose }: { row: Acces
         </p>
         <ChipLinksProvider value={detail.kind === "ok" ? { status: detail.data.ide, links: detail.data.shape_links } : null}>
         <LoginDetails
-          key={row.id}
+          key={row.key}
           check={row}
           client={loginClient}
           onChanged={onChanged}
@@ -169,16 +169,18 @@ export interface LoginTableProps {
   entry: FirstEntry | null;
   params: SecurityParams;
   onParams: (p: Partial<SecurityParams>) => void;
+  /** Why no route is listed, when routes were found and not read. */
+  notRead: string | null;
   onChanged: () => void;
   apiClient?: ApiClient | undefined;
   loginClient?: LoginClient | undefined;
 }
 
-export function LoginTable({ rows, entry, params, onParams, onChanged, apiClient = httpClient, loginClient = httpLoginClient }: LoginTableProps) {
+export function LoginTable({ rows, entry, params, onParams, notRead, onChanged, apiClient = httpClient, loginClient = httpLoginClient }: LoginTableProps) {
   const box = useRef<HTMLDivElement>(null);
   const shown = useMemo(() => shownRoutes(rows, params, entry), [rows, params, entry]);
-  const items = useMemo(() => shown.map((r) => ({ kind: "row" as const, key: r.id, row: r })), [shown]);
-  const assumed = useMemo(() => new Map<string, readonly LoginAssumption[]>(rows.map((r) => [r.id, restsOn(r)] as const).filter(([, on]) => on.length > 0)), [rows]);
+  const items = useMemo(() => shown.map((r) => ({ kind: "row" as const, key: r.key, row: r })), [shown]);
+  const assumed = useMemo(() => new Map<string, readonly LoginAssumption[]>(rows.map((r) => [r.key, restsOn(r)] as const).filter(([, on]) => on.length > 0)), [rows]);
   const by = (s: AccessRow["state"]) => rows.filter((r) => r.state === s).length;
   const open = rows.filter(openOnPurpose).length;
   const behind = rows.filter(onlyBehind).length;
@@ -186,7 +188,7 @@ export function LoginTable({ rows, entry, params, onParams, onChanged, apiClient
   // What holds for every route is said once, below the rows.
   const writesRead = rows.length === 0 || rows.some((r) => r.tables.length > 0 || r.tablesComplete);
   const columns = columnsOf(writesRead, further);
-  const chosen = params.key === null ? undefined : shown.find((r) => r.id === params.key);
+  const chosen = params.key === null ? undefined : shown.find((r) => r.key === params.key || r.id === params.key);
   const noun = nounOf(rows.map((r) => r.kind));
   const clear = { state: null, writes: false, leaveOpen: false, behind: false, q: "", entry: null } satisfies Partial<SecurityParams>;
   const filtered = entry !== null || params.state !== null || params.writes || params.leaveOpen || params.behind || params.q !== "";
@@ -240,7 +242,7 @@ export function LoginTable({ rows, entry, params, onParams, onChanged, apiClient
             {(open > 0 || params.leaveOpen) && checkbox("Leave out opened on purpose", open, params.leaveOpen, (on) => { onParams({ leaveOpen: on, entry: null }); }, "security-leave-open")}
           </>
         }
-        said={<AssumedLine rows={shown.map((r) => r.id)} assumed={assumed} />}
+        said={<AssumedLine rows={shown.map((r) => r.key)} assumed={assumed} />}
         columns={columns}
         names={["", noun.one === "route" ? "Route" : noun.one.charAt(0).toUpperCase() + noun.one.slice(1), "Login check", ...(writesRead ? ["Writes to"] : []), ...(further ? ["Further check"] : [])]}
         footer={
@@ -254,7 +256,7 @@ export function LoginTable({ rows, entry, params, onParams, onChanged, apiClient
           items={items}
           rowHeight={ROW}
           headerHeight={ROW}
-          selectedKey={chosen?.id ?? null}
+          selectedKey={chosen?.key ?? null}
           onSelect={(key) => { onParams({ key }); }}
           optionId={optionId}
           optionLabel={(i) => `${i.row.method} ${i.row.path}, ${STATE_TITLE[i.row.state].toLowerCase()}`.trim()}
@@ -279,7 +281,7 @@ export function LoginTable({ rows, entry, params, onParams, onChanged, apiClient
               )}
             </div>
           )}
-          empty={rows.length === 0 ? <NoRows text="No routes seen, so there are no login checks to show." /> : <NoRows text="No row matches this filter." onClear={filtered ? () => { onParams(clear); } : undefined} />}
+          empty={rows.length === 0 ? <NoRows text={notRead ?? "No routes seen, so there are no login checks to show."} /> : <NoRows text="No row matches this filter." onClear={filtered ? () => { onParams(clear); } : undefined} />}
         />
         {chosen !== undefined && <Panel row={chosen} apiClient={apiClient} loginClient={loginClient} onChanged={onChanged} onClose={close} />}
       </Frame>

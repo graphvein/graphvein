@@ -118,7 +118,16 @@ func Link(in Input) ([]contract.Node, []contract.Diagnostic) {
 				// pom.xml, else its build.gradle.
 				continue
 			}
-			m, reason = readJavaBuild(b)
+			if m, reason = readJavaBuild(b); m != nil {
+				if mains := jvmMainFiles(in.Sources, files, path.Dir(file)); len(mains) > 0 {
+					m.attrs["main_files"] = mains
+				}
+				text := in.Sources[file]
+				if m.ecosystem == "gradle" && (androidApp.Match(text) || androidAlias(in.Sources, file, text)) {
+					m.attrs["android_app"] = true
+				}
+				addBuildSigns(m, in.Sources, files, path.Dir(file), text)
+			}
 		case "setup.py", "setup.cfg":
 			legacy = append(legacy, file)
 			continue
@@ -154,6 +163,8 @@ func Link(in Input) ([]contract.Node, []contract.Diagnostic) {
 			found = append(found, *m)
 		}
 	}
+	addStarts(found, in.Sources, files)
+	addRanges(found, in.Sources)
 	nodes := make([]contract.Node, 0, len(found))
 	for _, m := range found {
 		n, err := node(m, in.Sources[m.file])

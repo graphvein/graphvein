@@ -1,0 +1,167 @@
+{
+  "computed-folder": {
+    "paths": [],
+    "state": "not_known",
+    "why": "Graphvein found no place that serves this route's router. A login check there isn't listed."
+  },
+  "computed-join": {
+    "paths": [],
+    "state": "not_known",
+    "why": "Graphvein found no place that serves this route's router. A login check there isn't listed."
+  },
+  "computed-name": {
+    "paths": [],
+    "state": "not_known",
+    "why": "Graphvein found no place that serves this route's router. A login check there isn't listed."
+  },
+  "computed-template": {
+    "paths": [],
+    "state": "not_known",
+    "why": "Graphvein found no place that serves this route's router. A login check there isn't listed."
+  },
+  "dynamic-import": {
+    "paths": [],
+    "state": "not_known",
+    "why": "Graphvein found no place that serves this route's router. A login check there isn't listed."
+  },
+  "exported-function": {
+    "paths": [
+      "/admin/db"
+    ],
+    "state": "none_seen",
+    "why": "Graphvein read the handler and everything that runs before it and found no login check."
+  },
+  "given-both": {
+    "paths": [],
+    "state": "not_known",
+    "why": "Graphvein found no place that serves this route's router. A login check there isn't listed."
+  },
+  "given-mounted": {
+    "paths": [],
+    "state": "not_known",
+    "why": "Graphvein found no place that serves this route's router. A login check there isn't listed."
+  },
+  "inline-require": {
+    "paths": [
+      "/admin/db"
+    ],
+    "state": "none_seen",
+    "why": "Graphvein read the handler and everything that runs before it and found no login check."
+  },
+  "late-start": {
+    "paths": [
+      "/db"
+    ],
+    "state": "none_seen",
+    "why": "Graphvein read the handler and everything that runs before it and found no login check."
+  },
+  "list": {
+    "paths": [],
+    "state": "not_known",
+    "why": "Graphvein found no place that serves this route's router. A login check there isn't listed."
+  },
+  "login-above": {
+    "paths": [],
+    "state": "not_known",
+    "why": "Graphvein found no place that serves this route's router. A login check there isn't listed."
+  },
+  "lone": {
+    "paths": [
+      "/db"
+    ],
+    "state": "none_seen",
+    "why": "Graphvein read the handler and everything that runs before it and found no login check."
+  },
+  "own-method": {
+    "paths": [],
+    "state": "not_known",
+    "why": "Graphvein found no place that serves this route's router. A login check there isn't listed."
+  },
+  "read": {
+    "paths": [
+      "/admin/db"
+    ],
+    "state": "not_known",
+    "why": "(req,res,next)=\u003e(req.headers.authorization?next():res.status(401).end()) (read/app.js:4) runs on only some of the routers that lead to this route."
+  },
+  "server-file": {
+    "paths": [
+      "/db"
+    ],
+    "state": "none_seen",
+    "why": "Graphvein read the handler and everything that runs before it and found no login check."
+  },
+  "serverless": {
+    "paths": [
+      "/db"
+    ],
+    "state": "none_seen",
+    "why": "Graphvein read the handler and everything that runs before it and found no login check."
+  },
+  "setup-call": {
+    "paths": [
+      "/db"
+    ],
+    "state": "none_seen",
+    "why": "Graphvein read the handler and everything that runs before it and found no login check."
+  },
+  "start-firebase": {
+    "paths": [
+      "/db"
+    ],
+    "state": "none_seen",
+    "why": "Graphvein read the handler and everything that runs before it and found no login check."
+  },
+  "start-function": {
+    "paths": [
+      "/db"
+    ],
+    "state": "none_seen",
+    "why": "Graphvein read the handler and everything that runs before it and found no login check."
+  },
+  "start-http": {
+    "paths": [
+      "/db"
+    ],
+    "state": "none_seen",
+    "why": "Graphvein read the handler and everything that runs before it and found no login check."
+  },
+  "start-list": {
+    "paths": [
+      "/db"
+    ],
+    "state": "none_seen",
+    "why": "Graphvein read the handler and everything that runs before it and found no login check."
+  },
+  "start-options": {
+    "paths": [
+      "/db"
+    ],
+    "state": "none_seen",
+    "why": "Graphvein read the handler and everything that runs before it and found no login check."
+  },
+  "start-spdy": {
+    "paths": [
+      "/db"
+    ],
+    "state": "none_seen",
+    "why": "Graphvein read the handler and everything that runs before it and found no login check."
+  },
+  "start-values": {
+    "paths": [
+      "/db"
+    ],
+    "state": "none_seen",
+    "why": "Graphvein read the handler and everything that runs before it and found no login check."
+  },
+  "unread-prefix": {
+    "paths": [],
+    "state": "not_known",
+    "why": "Graphvein found no place that serves this route's router. A login check there isn't listed."
+  },
+  "vhost": {
+    "paths": [],
+    "state": "not_known",
+    "why": "Graphvein found no place that serves this route's router. A login check there isn't listed."
+  }
+}

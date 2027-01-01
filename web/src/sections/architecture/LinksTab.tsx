@@ -312,7 +312,7 @@ export function LinksTab({ data, chain = null, exportClient }: { data: Architect
                   <Fragment key={g.title}>
                     <tr className="bg-muted/60">
                       <td colSpan={5} className="px-3 py-1.5 text-[11.5px] font-semibold tracking-wide text-muted-foreground uppercase">
-                        {g.title} · {g.links.length}
+                        {g.title} · {formatCount(g.links.length)}
                       </td>
                     </tr>
                     {g.links.map((l) => (
@@ -332,7 +332,7 @@ export function LinksTab({ data, chain = null, exportClient }: { data: Architect
                 <>
                   <tr className="bg-muted/60">
                     <td colSpan={5} className="px-3 py-1.5 text-[11.5px] font-semibold tracking-wide text-muted-foreground uppercase">
-                      SDK imports · no call proven · {stubs.length}
+                      SDK imports · no call proven · {formatCount(stubs.length)}
                     </td>
                   </tr>
                   {stubs.map((st) => {
@@ -355,7 +355,7 @@ export function LinksTab({ data, chain = null, exportClient }: { data: Architect
                 <>
                   <tr className="bg-muted/60">
                     <td colSpan={5} className="px-3 py-1.5 text-[11.5px] font-semibold tracking-wide text-muted-foreground uppercase">
-                      Documents · no map line · {docs.length}
+                      Documents · no map line · {formatCount(docs.length)}
                     </td>
                   </tr>
                   {docs.map((d) => (

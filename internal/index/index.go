@@ -6,12 +6,10 @@ import (
 	"errors"
 	"fmt"
 	"io"
-	"maps"
-	"os"
 	"path"
-	"path/filepath"
 	"slices"
 	"sort"
+	"strings"
 	"time"
 
 	"github.com/graphvein/graphvein/internal/config"
@@ -24,9 +22,11 @@ import (
 	"github.com/graphvein/graphvein/internal/extract/clientsnotread"
 	"github.com/graphvein/graphvein/internal/extract/deploy"
 	"github.com/graphvein/graphvein/internal/extract/effectrpc"
+	"github.com/graphvein/graphvein/internal/extract/electron"
 	"github.com/graphvein/graphvein/internal/extract/entry"
 	"github.com/graphvein/graphvein/internal/extract/identity"
 	"github.com/graphvein/graphvein/internal/extract/listeners"
+	"github.com/graphvein/graphvein/internal/extract/localdeps"
 	"github.com/graphvein/graphvein/internal/extract/models/diesel"
 	"github.com/graphvein/graphvein/internal/extract/models/drizzle"
 	"github.com/graphvein/graphvein/internal/extract/models/gorm"
@@ -51,6 +51,7 @@ import (
 	"github.com/graphvein/graphvein/internal/extract/supabase"
 	"github.com/graphvein/graphvein/internal/extract/tableaccess"
 	"github.com/graphvein/graphvein/internal/extract/tauri"
+	"github.com/graphvein/graphvein/internal/extract/testcode"
 	"github.com/graphvein/graphvein/internal/extract/trpc"
 	"github.com/graphvein/graphvein/internal/lang/besteffort"
 	"github.com/graphvein/graphvein/internal/lang/csharp"
@@ -62,6 +63,7 @@ import (
 	"github.com/graphvein/graphvein/internal/lang/rust"
 	"github.com/graphvein/graphvein/internal/lang/template"
 	"github.com/graphvein/graphvein/internal/lang/typescript"
+	"github.com/graphvein/graphvein/internal/outside"
 	"github.com/graphvein/graphvein/internal/parse"
 	"github.com/graphvein/graphvein/internal/precision"
 	"github.com/graphvein/graphvein/internal/routeservice"
@@ -72,7 +74,7 @@ import (
 )
 
 // Version invalidates cached facts when any language or asset semantics change.
-const Version = "extractors-72"
+const Version = "extractors-73"
 
 func supported(language string) bool {
 	return language == "typescript" || language == "tsx" || language == "javascript" || language == "go" || language == "python" || language == "rust" || language == "html" || bestEffort(language)
@@ -134,6 +136,10 @@ type Options struct {
 	// each phase and, in the countable phases, after each file. It must
 	// return quickly. It never changes the output.
 	Progress func(Progress)
+	// Unchanged, when set, is asked after the scan whether the run whose
+	// record it holds read the same inputs; when it says so, Emit ends with
+	// ErrUnchanged and writes nothing.
+	Unchanged func(now Inputs, files []scan.File) bool
 }
 
 // Emit's phases, in order. Linking runs until Emit returns, so it also
@@ -186,6 +192,10 @@ type Summary struct {
 	// IncludedEmpty are folders .graphveinignore includes in which Git tracks
 	// no file.
 	IncludedEmpty []string
+	// Inputs is what the run read, for the next run's Options.Unchanged. nil
+	// when a run with the same inputs may read more: a file could not be
+	// parsed, or a time limit cut a pass short.
+	Inputs *Inputs
 }
 
 // unparsedFiles are the files with a diagnostic that says the index did not
@@ -216,6 +226,19 @@ func emitWithPipeline(ctx context.Context, root string, s store.Store, output io
 	configRoot := root
 	if options.ConfigRoot != "" {
 		configRoot = options.ConfigRoot
+	}
+	// Read before the configuration: a change between the two reads leaves
+	// the older text in the record, so the next run reads everything again.
+	configText := configDigest(configRoot)
+	beside := outside.Record(root)
+	defer beside.Stop()
+	settled := true
+	parseAll := pipeline
+	pipeline = func(ctx context.Context, jobs []parse.Job, o parse.Options, consume func(int, parse.Result)) error {
+		return parseAll(ctx, jobs, o, func(i int, r parse.Result) {
+			settled = settled && r.Err == nil
+			consume(i, r)
+		})
 	}
 	cfg, inputs, err := config.LoadIndexInputs(configRoot)
 	if err != nil {
@@ -258,6 +281,18 @@ func emitWithPipeline(ctx context.Context, root string, s store.Store, output io
 			summary.LeftOut = append(summary.LeftOut, f)
 		}
 	}
+	now := newInputs(configText, summary.ShapeDepth, version, scanned)
+	if options.Unchanged != nil && options.Unchanged(now, scanned.Files) {
+		summary.Files = len(scanned.Files)
+		summary.Total = time.Since(started)
+		if options.CacheFallback == "" {
+			// An older index has no ranges, or those of older rules.
+			if before, err := keptRanges(ctx, s, options.Repository); err == nil && before == nil {
+				keepHiddenRanges(ctx, s, options.Repository, scanned.Files)
+			}
+		}
+		return summary, ErrUnchanged
+	}
 	facts := map[string]typescript.Facts{}
 	templates := map[string]template.Facts{}
 	templateSyntax := map[string]typescript.TemplateSyntax{}
@@ -272,7 +307,7 @@ func emitWithPipeline(ctx context.Context, root string, s store.Store, output io
 	replayed := map[string]bool{}
 	servedBy := map[string]string{}
 	// deferred maps a replayed file whose entry point payload was left out
-	// of its facts (entryMark) to the repository whose fact cache holds it.
+	// of its facts (splitMark) to the repository whose fact cache holds it.
 	deferred := map[string]string{}
 	dropped := map[string]contract.Diagnostic{}
 	drop := func(file string, record any, err error) {
@@ -433,6 +468,11 @@ func emitWithPipeline(ctx context.Context, root string, s store.Store, output io
 		servedBy[p] = options.Repository
 		st.stage(p, f.Record.ContentHash, f.Source, value)
 	}
+	paths := make([]string, len(scanned.Files))
+	for i, f := range scanned.Files {
+		paths[i] = f.Record.Path
+	}
+	electronTrees := electron.NewTrees(paths, func(i int) []byte { return scanned.Files[i].Source })
 	if len(jobs) > 0 {
 		e := pipeline(ctx, jobs, options.Parser, func(i int, result parse.Result) {
 			f := scanned.Files[pending[i]]
@@ -460,6 +500,7 @@ func emitWithPipeline(ctx context.Context, root string, s store.Store, output io
 				}
 				return
 			}
+			electronTrees.Add(f.Record.Path, f.Record.Language, result.Root)
 			if f.Record.Language == "html" {
 				captured, e := captureHTML(f.Source, result.Root)
 				if e != nil {
@@ -498,7 +539,7 @@ func emitWithPipeline(ctx context.Context, root string, s store.Store, output io
 				}
 			}
 			if result.SyntaxError {
-				extracted.Diagnostics = append(extracted.Diagnostics, contract.Diagnostic{Type: "diagnostic", File: f.Record.Path, Severity: "warning", Code: "syntax_error", Message: "tree-sitter recovered from invalid syntax"})
+				extracted.Diagnostics = append(extracted.Diagnostics, contract.Diagnostic{Type: "diagnostic", File: f.Record.Path, Severity: "warning", Code: "syntax_error", Message: "Graphvein can't read some of this file's syntax yet"})
 				if isTypeScript(f.Record.Language) {
 					// Row TS-F2 (O-S3-1 (a)): nothing beyond the file node.
 					extracted = typescript.RefuseSyntaxError(extracted)
@@ -676,7 +717,10 @@ func emitWithPipeline(ctx context.Context, root string, s store.Store, output io
 	var linkedDiagnostics []contract.Diagnostic
 	var angularAttributes map[string]map[string]any
 	var clientsNotRead map[string][]clientsnotread.Record
+	var unlistedRoutes map[string]routes.Unlisted
 	var baseClassAddresses map[string][]any
+	var roleSigns map[string]map[string]any
+	var entryPointTables map[string][]effectrpc.Table
 	var secretFiles map[string]secretplaces.File
 	var tableAccessAttributes map[string]map[string]any
 	// linkedValid reports that the last link pass found every linked node
@@ -753,17 +797,6 @@ func emitWithPipeline(ctx context.Context, root string, s store.Store, output io
 				tsFiles[f.Record.Path] = facts[f.Record.Path]
 			}
 		}
-		// The places of passwords, tokens and private keys (ADR 0142): name,
-		// form and line, never a value. Read anew from the retained sources
-		// on every link pass, so nothing of it is cached. It needs nothing
-		// else and gives nothing to another pass, so it runs beside the first
-		// ones; no pass changes sources.
-		var secretDiagnostics []contract.Diagnostic
-		secretsRead := make(chan struct{})
-		go func() {
-			defer close(secretsRead)
-			secretFiles, secretDiagnostics = secretplaces.Link(sources, cfg.Tests, cfg.Docs)
-		}()
 		// A dropped file is on disk but unread, as the scanner's skipped
 		// entries: a require that Node would resolve to one of them before
 		// a scanned file gives no value (row CJ-U1).
@@ -773,26 +806,57 @@ func emitWithPipeline(ctx context.Context, root string, s store.Store, output io
 		}
 		moduleResolver := typescript.NewModuleResolver(tsFiles, sources, typescript.WithSvelteKit(svelteKit, unreadPaths), typescript.WithBuildConfigs(buildConfigs)).WithUnread(unreadPaths)
 		external, edges, linkedDiagnostics = typescript.LinkWithResolver(tsFiles, moduleResolver)
-		routeNodes, routeEdges, routeDiagnostics := routes.LinkWithResolver(tsFiles, moduleResolver, cfg.Tests)
+		// The files that the repository itself shows to be test code, before any
+		// pass asks whether one is.
+		var testFiles []testcode.File
+		testNodes, _, testDiagnostics := linkGuarded("test code", func() ([]contract.Node, []contract.Edge, []contract.Diagnostic) {
+			testFiles = testcode.Find(testcode.Input{Sources: sources, Edges: edges, Go: goFiles, GoModules: golang.ModulePaths(sources), Tests: cfg.Tests})
+			if n, ok := testcode.Node(testFiles); ok {
+				return []contract.Node{n}, nil, nil
+			}
+			return nil, nil, nil
+		})
+		tests := cfg.Tests.WithFiles(testcode.Paths(testFiles))
+		external = append(external, testNodes...)
+		linkedDiagnostics = append(linkedDiagnostics, testDiagnostics...)
+		// The places of passwords, tokens and private keys (ADR 0142): name,
+		// form and line, never a value. Read anew from the retained sources
+		// on every link pass, so nothing of it is cached. It needs nothing
+		// else and gives nothing to another pass, so it runs beside the first
+		// ones; no pass changes sources.
+		var secretDiagnostics []contract.Diagnostic
+		secretsRead := make(chan struct{})
+		go func() {
+			defer close(secretsRead)
+			secretFiles, secretDiagnostics = secretplaces.Link(sources, tests, cfg.Docs)
+		}()
+		routeNodes, routeEdges, routeDiagnostics := routes.LinkWithResolver(tsFiles, moduleResolver, tests)
 		external = append(external, routeNodes...)
 		edges = append(edges, routeEdges...)
 		linkedDiagnostics = append(linkedDiagnostics, routeDiagnostics...)
 		// Next.js route handlers and Pages Router API files (ADR 0077) join
 		// before any HTTP consumer reads the node list.
-		nextNodes, nextEdges, nextDiagnostics := routes.LinkNext(tsFiles, moduleResolver, sources, cfg.Tests)
+		nextNodes, nextEdges, nextDiagnostics := routes.LinkNext(tsFiles, moduleResolver, sources, tests)
 		// Express and Pages Router API request and response shape (T029
 		// SH-E) attaches to the route nodes before anything reads them.
-		linkedDiagnostics = append(linkedDiagnostics, routes.LinkShapes(routeNodes, tsFiles, moduleResolver, summary.ShapeDepth, cfg.Tests)...)
-		linkedDiagnostics = append(linkedDiagnostics, routes.LinkShapes(nextNodes, tsFiles, moduleResolver, summary.ShapeDepth, cfg.Tests)...)
+		linkedDiagnostics = append(linkedDiagnostics, routes.LinkShapes(routeNodes, tsFiles, moduleResolver, summary.ShapeDepth, tests)...)
+		linkedDiagnostics = append(linkedDiagnostics, routes.LinkShapes(nextNodes, tsFiles, moduleResolver, summary.ShapeDepth, tests)...)
 		external = append(external, nextNodes...)
 		edges = append(edges, nextEdges...)
 		linkedDiagnostics = append(linkedDiagnostics, nextDiagnostics...)
+		// The routes of Effect servers (ADR 0153).
+		effectRoutes, effectRouteEdges, effectRouteDiagnostics := linkGuarded("Effect routes", func() ([]contract.Node, []contract.Edge, []contract.Diagnostic) {
+			return effectrpc.Routes(effectrpc.Input{TypeScript: tsFiles, Modules: moduleResolver, Sources: sources, Tests: tests, Routes: nextNodes})
+		})
+		external = append(external, effectRoutes...)
+		edges = append(edges, effectRouteEdges...)
+		linkedDiagnostics = append(linkedDiagnostics, effectRouteDiagnostics...)
 		vendorFiles := goVendorFiles(root, sources)
 		goExternal, goEdges, goDiagnostics := golang.Link(goFiles, golang.ModulePaths(sources), golang.Repository{Unread: unreadPaths, Sources: sources, Vendor: vendorFiles})
 		// Go routes (ADR 0076) read the cached router payload and go.mod.
 		var goRouteForms map[string]map[string]int
 		goRoutes, goRouteEdges, goRouteDiagnostics := linkGuarded("Go routes", func() ([]contract.Node, []contract.Edge, []contract.Diagnostic) {
-			nodes, edges, diagnostics, forms := routes.LinkGoCounted(goFiles, sources, vendorFiles, summary.ShapeDepth, cfg.Tests)
+			nodes, edges, diagnostics, forms := routes.LinkGoCounted(goFiles, sources, vendorFiles, summary.ShapeDepth, tests)
 			goRouteForms = forms
 			return nodes, edges, diagnostics
 		})
@@ -801,7 +865,7 @@ func emitWithPipeline(ctx context.Context, root string, s store.Store, output io
 		goDiagnostics = append(goDiagnostics, goRouteDiagnostics...)
 		pythonResolver := python.NewModuleResolver(pyFiles, sources).WithSkipped(unreadPaths).WithDirectories(scanned.Dirs)
 		pyExternal, pyEdges, pyDiagnostics := python.LinkWithResolver(pyFiles, pythonResolver)
-		pyRoutes, pyRouteEdges, pyRouteDiagnostics := routes.LinkFastAPI(pyFiles, sources, pythonResolver, summary.ShapeDepth, cfg.Tests)
+		pyRoutes, pyRouteEdges, pyRouteDiagnostics := routes.LinkFastAPI(pyFiles, sources, pythonResolver, summary.ShapeDepth, tests)
 		pyExternal = append(pyExternal, pyRoutes...)
 		pyEdges = append(pyEdges, pyRouteEdges...)
 		pyDiagnostics = append(pyDiagnostics, pyRouteDiagnostics...)
@@ -810,21 +874,21 @@ func emitWithPipeline(ctx context.Context, root string, s store.Store, output io
 		// repository root (a `.git` directory; a submodule's `.git` file
 		// is not), and cargo configurations are read from disk whatever
 		// the ignore rules (for this check only).
-		gitInfo, gitErr := os.Lstat(filepath.Join(root, ".git"))
+		gitInfo, gitErr := outside.Lstat(root, ".git")
 		rustResolver := rust.NewModuleResolver(rsFiles, sources).WithRepositoryRoot(gitErr == nil && gitInfo.IsDir())
 		for _, dir := range rust.CargoConfigDirs(sources) {
 			for _, name := range []string{"config", "config.toml"} {
-				full := filepath.Join(root, filepath.FromSlash(dir), ".cargo", name)
-				if _, err := os.Lstat(full); err != nil {
+				file := path.Join(dir, ".cargo", name)
+				if _, err := outside.Lstat(root, file); err != nil {
 					continue
 				}
-				content, err := os.ReadFile(full)
+				content, err := outside.ReadFile(root, file)
 				rustResolver.WithCargoConfig(dir, string(content), err == nil)
 			}
 		}
 		rsExternal, rsEdges, rsDiagnostics := rust.LinkWithResolver(rsFiles, rustResolver)
 		rsDiagnostics = append(rsDiagnostics, labelUnrooted(scanned.Files, rsFiles, rustResolver)...)
-		rsRoutes, rsRouteEdges, rsRouteDiagnostics := routes.LinkAxumShapes(rsFiles, rustResolver, sources, summary.ShapeDepth, cfg.Tests)
+		rsRoutes, rsRouteEdges, rsRouteDiagnostics := routes.LinkAxumShapes(rsFiles, rustResolver, sources, summary.ShapeDepth, tests)
 		rsExternal = append(rsExternal, rsRoutes...)
 		rsEdges = append(rsEdges, rsRouteEdges...)
 		rsDiagnostics = append(rsDiagnostics, rsRouteDiagnostics...)
@@ -841,7 +905,7 @@ func emitWithPipeline(ctx context.Context, root string, s store.Store, output io
 		// controllers become routes (ADR 0118).
 		javaExternal, javaEdges, javaDiagnostics := java.Link(javaFiles)
 		springNodes, springEdges, springDiagnostics := linkGuarded("Spring routes", func() ([]contract.Node, []contract.Edge, []contract.Diagnostic) {
-			return routes.LinkSpring(javaFiles, sources, identityNodes, summary.ShapeDepth, cfg.Tests)
+			return routes.LinkSpring(javaFiles, sources, identityNodes, summary.ShapeDepth, tests)
 		})
 		javaExternal = append(javaExternal, springNodes...)
 		javaEdges = append(javaEdges, springEdges...)
@@ -866,7 +930,30 @@ func emitWithPipeline(ctx context.Context, root string, s store.Store, output io
 		// Servlets and JSP pages are found in the code, not in a manifest.
 		codeDiagnostics, codeEntries := notread.LinkCode(routes.Servlets(javaFiles, sources), sources)
 		linkedDiagnostics = append(linkedDiagnostics, codeDiagnostics...)
-		maps.Copy(notReadEntries, codeEntries)
+		// The files that import such a library: every linker has made its
+		// `imports` edges by now.
+		// The messages between the windows and the main process of Electron
+		// apps (ADR 0155) are read before, so that only the files with a
+		// channel that is not read are named there.
+		var electronRead map[string]bool
+		hashes := make(map[string]string, len(digests))
+		for file, d := range digests {
+			hashes[file] = fmt.Sprintf("%s %t", d.Hash, d.Extracted)
+		}
+		electronNodes, electronEdges, electronDiagnostics := linkGuarded("Electron", func() ([]contract.Node, []contract.Edge, []contract.Diagnostic) {
+			r := electron.Link(electron.Input{TypeScript: tsFiles, Modules: moduleResolver, Sources: sources, Tests: tests, Cache: linkCache, Hashes: hashes, Trees: electronTrees})
+			electronRead = r.Read
+			return r.Nodes, r.Edges, r.Diagnostics
+		})
+		importDiagnostics, importEntries := notread.LinkImports(notread.ImportInput{Sources: sources, Python: pyFiles, MessagesRead: electronRead,
+			Edges: [][]contract.Edge{edges, goEdges, pyEdges, rsEdges, javaEdges}})
+		linkedDiagnostics = append(linkedDiagnostics, importDiagnostics...)
+		for _, more := range []map[string][]notread.Entry{codeEntries, importEntries} {
+			for file, entries := range more {
+				notReadEntries[file] = append(notReadEntries[file], entries...)
+			}
+		}
+		roleSigns = packages.Signs(sources)
 		<-secretsRead
 		linkedDiagnostics = append(linkedDiagnostics, secretDiagnostics...)
 		// Deploy configuration (T026, ADR 0079) is read per file
@@ -884,17 +971,20 @@ func emitWithPipeline(ctx context.Context, root string, s store.Store, output io
 		for p := range digests {
 			indexed = append(indexed, p)
 		}
-		declared := OutboundDeclarations(cfg, identityNodes, indexed)
+		declared := OutboundDeclarations(cfg, identityNodes, indexed).WithTests(tests)
 		// The ports the code listens on, before any pass places a call.
 		identityNodes = append(identityNodes, listeners.Link(listeners.Input{TypeScript: tsFiles, Go: goFiles, Python: pycalls.Listeners(pyFiles, pythonResolver),
-			Folders: identity.AppFolders(sources), Tests: cfg.Tests})...)
+			Folders: identity.AppFolders(sources), Tests: tests})...)
 		goModules := golang.ModulePaths(sources)
 		goPrograms := golang.Programs(goFiles, goModules, golang.ModuleReplaces(sources, goModules))
+		// What the route readers could not read of the program's own servers.
+		unreadRoutes := routes.UnreadRoutes(tests, linkedDiagnostics, goDiagnostics, pyDiagnostics, rsDiagnostics, javaDiagnostics)
 		openapiStarted := time.Now()
-		specNodes, specEdges, specDiagnostics := openapi.Link(sources, cfg.OpenAPI, cfg.Tests, openapi.LinkOptions{Matcher: clients.NewRouteMatcher(tsFiles, moduleResolver, external), BasePaths: cfg.OpenAPIBasePaths,
+		specNodes, specEdges, specDiagnostics := openapi.Link(sources, cfg.OpenAPI, tests, openapi.LinkOptions{Matcher: clients.NewRouteMatcher(tsFiles, moduleResolver, external), BasePaths: cfg.OpenAPIBasePaths,
 			// Mapped shape items from linked committed operations (T029
 			// SH-O) join the route shapes every framework stored above.
-			Routes: external, ShapeDepth: summary.ShapeDepth, Programs: clients.NewOpenRoutes(external, sources, goPrograms)})
+			Routes: external, ShapeDepth: summary.ShapeDepth, Programs: clients.NewOpenRoutes(external, sources, goPrograms, unreadRoutes),
+			Files: indexed, Listeners: openapi.ListenerFiles(identityNodes)})
 		summary.OpenAPI += time.Since(openapiStarted)
 		external = append(external, specNodes...)
 		edges = append(edges, specEdges...)
@@ -902,8 +992,17 @@ func emitWithPipeline(ctx context.Context, root string, s store.Store, output io
 		// JSX renders, passed functions and react-router routes (T026)
 		// read the cached bridge syntax through the module resolver; the
 		// client pass reads which component an element shows (row HP-3).
-		bridgeNodes, bridgeEdges := typescript.LinkBridges(tsFiles, moduleResolver)
-		clientNodes, clientEdges, clientDiagnostics := clients.LinkWithRoot(tsFiles, moduleResolver, external, edges, clients.Options{BasePaths: cfg.Clients.BasePaths, LinkGeneratedOutput: cfg.Clients.LinkGeneratedOutput, Wrappers: cfg.Clients.Wrappers, WrapperProblems: cfg.Clients.WrapperProblems, EnvBases: cfg.Clients.EnvBases, GoPrograms: goPrograms, Unparsed: unparsedFiles(diagnostics), Bridges: bridgeEdges}, sources, root, cfg.Tests)
+		bridgeNodes, bridgeEdges, bridgeDiagnostics := typescript.LinkBridges(tsFiles, moduleResolver)
+		linkedDiagnostics = append(linkedDiagnostics, bridgeDiagnostics...)
+		// The requests of Effect's HTTP client (ADR 0153): clients and
+		// requests are values there, so its own reader finds them.
+		var effectRequests map[string]clients.EffectRequest
+		_, _, effectRequestDiagnostics := linkGuarded("Effect requests", func() ([]contract.Node, []contract.Edge, []contract.Diagnostic) {
+			effectRequests = effectrpc.Requests(effectrpc.Input{TypeScript: tsFiles, Modules: moduleResolver, Sources: sources, Tests: tests})
+			return nil, nil, nil
+		})
+		linkedDiagnostics = append(linkedDiagnostics, effectRequestDiagnostics...)
+		clientNodes, clientEdges, clientDiagnostics := clients.LinkWithRoot(tsFiles, moduleResolver, external, edges, clients.Options{BasePaths: cfg.Clients.BasePaths, LinkGeneratedOutput: cfg.Clients.LinkGeneratedOutput, Wrappers: cfg.Clients.Wrappers, WrapperProblems: cfg.Clients.WrapperProblems, EnvBases: cfg.Clients.EnvBases, GoPrograms: goPrograms, UnreadRoutes: unreadRoutes, Unparsed: unparsedFiles(diagnostics), Bridges: bridgeEdges, Effect: effectRequests}, sources, root, tests)
 		linkedDiagnostics = append(linkedDiagnostics, clientDiagnostics...)
 		// What a call provably sends (T029 W4, rows SD-1..SD-5 of
 		// docs/contract/claims/shape-differences.md); the server compares
@@ -929,7 +1028,7 @@ func emitWithPipeline(ctx context.Context, root string, s store.Store, output io
 			return summary, e
 		}
 		pageCalls, pageEdges := angularjs.Link(angularjs.Input{Scripts: tsFiles, Sources: sources, Inline: inline, Calls: clientNodes,
-			Nodes: append(append([]contract.Node{}, external...), identityNodes...), Tests: cfg.Tests, Declared: declared})
+			Nodes: append(append([]contract.Node{}, external...), identityNodes...), Tests: tests, Declared: declared})
 		clientNodes, clientEdges = append(clientNodes, pageCalls...), append(clientEdges, pageEdges...)
 		external = append(external, tsServer.External...)
 		external = append(external, clientNodes...)
@@ -940,16 +1039,16 @@ func emitWithPipeline(ctx context.Context, root string, s store.Store, output io
 		// only to the routes of the endpoint their base names. Cached in
 		// the shared re-index cache (pass outbound).
 		pyCallNodes, pyCallEdges, pyCallDiagnostics := pycalls.Link(pycalls.Input{Python: pyFiles, Modules: pythonResolver,
-			Nodes: append(append([]contract.Node{}, external...), identityNodes...), Tests: cfg.Tests, Digests: digests, Cache: linkCache, Version: version,
+			Nodes: append(append([]contract.Node{}, external...), identityNodes...), Tests: tests, Digests: digests, Cache: linkCache, Version: version,
 			Declared: declared, Source: indexedSource(root, digests)})
 		external = append(external, pyCallNodes...)
 		edges = append(edges, pyCallEdges...)
 		linkedDiagnostics = append(linkedDiagnostics, pyCallDiagnostics...)
-		attrs, angularNodes, angularEdges, angularDiagnostics := angular.Link(tsFiles, moduleResolver, templateSyntax, declarations, templates, sources, edges, root, cfg.Tests, injections, routers)
+		attrs, angularNodes, angularEdges, angularDiagnostics := angular.Link(tsFiles, moduleResolver, templateSyntax, declarations, templates, sources, edges, root, tests, injections, routers)
 		angularAttributes = attrs
 		edges = append(edges, angularEdges...)
 		linkedDiagnostics = append(linkedDiagnostics, angularDiagnostics...)
-		orvalNodes, orvalEdges, orvalDiagnostics := clients.LinkOrval(tsFiles, moduleResolver, sources, specNodes, external, root, goPrograms, edges, cfg.Tests)
+		orvalNodes, orvalEdges, orvalDiagnostics := clients.LinkOrval(tsFiles, moduleResolver, sources, specNodes, external, root, goPrograms, unreadRoutes, edges, tests)
 		external = append(external, orvalNodes...)
 		// ui_route nodes join after every HTTP consumer has read the node list.
 		external = append(external, angularNodes...)
@@ -957,27 +1056,31 @@ func emitWithPipeline(ctx context.Context, root string, s store.Store, output io
 		edges = append(edges, bridgeEdges...)
 		edges = append(edges, orvalEdges...)
 		linkedDiagnostics = append(linkedDiagnostics, orvalDiagnostics...)
+		linkedDiagnostics = append(linkedDiagnostics, clients.GeneratedMissing(sources, clients.ModelledClients(orvalDiagnostics))...)
 		// Tauri IPC nodes are a separate transport; no HTTP consumer reads them.
-		tauriNodes, tauriEdges, tauriDiagnostics := tauri.Link(tauri.Input{Rust: rsFiles, Resolver: rustResolver, TypeScript: tsFiles, Modules: moduleResolver, Sources: sources, Tests: cfg.Tests})
+		tauriNodes, tauriEdges, tauriDiagnostics := tauri.Link(tauri.Input{Rust: rsFiles, Resolver: rustResolver, TypeScript: tsFiles, Modules: moduleResolver, Sources: sources, Tests: tests})
 		external = append(external, tauriNodes...)
 		edges = append(edges, tauriEdges...)
 		linkedDiagnostics = append(linkedDiagnostics, tauriDiagnostics...)
+		external = append(external, electronNodes...)
+		edges = append(edges, electronEdges...)
+		linkedDiagnostics = append(linkedDiagnostics, electronDiagnostics...)
 		// Server actions (T024b, ADR 0077) are a third transport; no HTTP
 		// consumer reads them.
-		actionNodes, actionEdges, actionDiagnostics := actions.Link(actions.Input{TypeScript: tsFiles, Modules: moduleResolver, Sources: sources, Tests: cfg.Tests})
+		actionNodes, actionEdges, actionDiagnostics := actions.Link(actions.Input{TypeScript: tsFiles, Modules: moduleResolver, Sources: sources, Tests: tests})
 		// Server action arguments and results (T029 SH-N27..SH-N29) use the
 		// route shape model on the server_action node.
-		actionDiagnostics = append(actionDiagnostics, routes.LinkShapes(actionNodes, tsFiles, moduleResolver, summary.ShapeDepth, cfg.Tests)...)
+		actionDiagnostics = append(actionDiagnostics, routes.LinkShapes(actionNodes, tsFiles, moduleResolver, summary.ShapeDepth, tests)...)
 		external = append(external, actionNodes...)
 		edges = append(edges, actionEdges...)
 		linkedDiagnostics = append(linkedDiagnostics, actionDiagnostics...)
 		// tRPC procedures and their calls (ADR 0104) are one more transport;
 		// no HTTP consumer reads them.
 		procedureNodes, procedureEdges, procedureDiagnostics := linkGuarded("tRPC", func() ([]contract.Node, []contract.Edge, []contract.Diagnostic) {
-			r := trpc.Read(trpc.Input{TypeScript: tsFiles, Modules: moduleResolver, Sources: sources, Tests: cfg.Tests})
+			r := trpc.Read(trpc.Input{TypeScript: tsFiles, Modules: moduleResolver, Sources: sources, Tests: tests})
 			// Their login checks follow what the reader found of the builders
 			// and the adapters (row LC-13).
-			return r.Nodes, r.Edges, append(r.Diagnostics, routes.LinkProcedureLogins(r.Nodes, r.Procedures, external, tsFiles, moduleResolver, cfg.Tests)...)
+			return r.Nodes, r.Edges, append(r.Diagnostics, routes.LinkProcedureLogins(r.Nodes, r.Procedures, external, tsFiles, moduleResolver, tests)...)
 		})
 		external = append(external, procedureNodes...)
 		edges = append(edges, procedureEdges...)
@@ -985,11 +1088,18 @@ func emitWithPipeline(ctx context.Context, root string, s store.Store, output io
 		// Effect RPC procedures, handlers and calls (ADR 0137) are records of
 		// the same transport.
 		effectNodes, effectEdges, effectDiagnostics := linkGuarded("Effect RPC", func() ([]contract.Node, []contract.Edge, []contract.Diagnostic) {
-			return effectrpc.Link(effectrpc.Input{TypeScript: tsFiles, Modules: moduleResolver, Sources: sources, Tests: cfg.Tests})
+			return effectrpc.Link(effectrpc.Input{TypeScript: tsFiles, Modules: moduleResolver, Sources: sources, Tests: tests})
 		})
 		external = append(external, effectNodes...)
 		edges = append(edges, effectEdges...)
 		linkedDiagnostics = append(linkedDiagnostics, effectDiagnostics...)
+		// The constant objects whose keys are these entry points (ADR 0154),
+		// for a table of permissions that graphvein.yaml names.
+		_, _, tableDiagnostics := linkGuarded("entry point tables", func() ([]contract.Node, []contract.Edge, []contract.Diagnostic) {
+			entryPointTables = effectrpc.Tables(effectrpc.Input{TypeScript: tsFiles, Modules: moduleResolver, Sources: sources, Tests: tests}, effectrpc.EntryPoints(external))
+			return nil, nil, nil
+		})
+		linkedDiagnostics = append(linkedDiagnostics, tableDiagnostics...)
 		// The entry point passes run after every other linker (below); their
 		// edges and diagnostics take this place in the lists.
 		entryEdgesAt, entryDiagnosticsAt := len(edges), len(linkedDiagnostics)
@@ -1001,7 +1111,7 @@ func emitWithPipeline(ctx context.Context, root string, s store.Store, output io
 				schemaPython[p] = f.Python
 			}
 		}
-		schemaNodes, schemaEdges, schemaDiagnostics := schema.Link(schema.Input{Sources: sources, Root: root, Tests: cfg.Tests, Python: schemaPython, PyModules: pythonResolver,
+		schemaNodes, schemaEdges, schemaDiagnostics := schema.Link(schema.Input{Sources: sources, Root: root, Tests: tests, Python: schemaPython, PyModules: pythonResolver,
 			Dropped: func(file string) bool { _, bad := dropped[file]; return bad }})
 		summary.Schema += time.Since(schemaStarted)
 		external = append(external, schemaNodes...)
@@ -1015,12 +1125,12 @@ func emitWithPipeline(ctx context.Context, root string, s store.Store, output io
 		// own copies, not tables of today's schema (row SA-R1).
 		modelFiles, revisionModels := schema.WithoutRevisionModels(sources, pyFiles)
 		linkedDiagnostics = append(linkedDiagnostics, revisionModels...)
-		saResult := sqlalchemy.Link(sqlalchemy.Input{Python: modelFiles, Resolver: pythonResolver, Sources: sources, Tests: cfg.Tests, Migrations: schemaNodes, Edges: schemaEdges})
+		saResult := sqlalchemy.Link(sqlalchemy.Input{Python: modelFiles, Resolver: pythonResolver, Sources: sources, Tests: tests, Migrations: schemaNodes, Edges: schemaEdges})
 		external = append(external, saResult.Nodes...)
 		edges = append(edges, saResult.Edges...)
 		linkedDiagnostics = append(linkedDiagnostics, saResult.Diagnostics...)
 		// Model tables (ADR 0054) compare with, never merge into, migration sets.
-		modelNodes, modelEdges, modelDiagnostics := sqlmodel.Link(sqlmodel.Input{Python: modelFiles, Resolver: pythonResolver, Sources: sources, Tests: cfg.Tests, Migrations: schemaNodes, Edges: schemaEdges,
+		modelNodes, modelEdges, modelDiagnostics := sqlmodel.Link(sqlmodel.Input{Python: modelFiles, Resolver: pythonResolver, Sources: sources, Tests: tests, Migrations: schemaNodes, Edges: schemaEdges,
 			ReadElsewhere: func(file string, line int) bool { return saResult.Read[sqlalchemy.ReadKey(file, line)] }})
 		external = append(external, modelNodes...)
 		edges = append(edges, modelEdges...)
@@ -1040,7 +1150,7 @@ func emitWithPipeline(ctx context.Context, root string, s store.Store, output io
 		linkedDiagnostics = append(linkedDiagnostics, drizzleDiagnostics...)
 		// Sequelize models (ADR 0061) read the same cached payloads and the
 		// retained package.json, lockfile and config sources.
-		sequelizeNodes, sequelizeEdges, sequelizeDiagnostics := sequelize.Link(sequelize.Input{TypeScript: tsFiles, Models: modelPayloads, Resolver: moduleResolver, Sources: sources, Tests: cfg.Tests, Migrations: schemaNodes, Edges: schemaEdges})
+		sequelizeNodes, sequelizeEdges, sequelizeDiagnostics := sequelize.Link(sequelize.Input{TypeScript: tsFiles, Models: modelPayloads, Resolver: moduleResolver, Sources: sources, Tests: tests, Migrations: schemaNodes, Edges: schemaEdges})
 		external = append(external, sequelizeNodes...)
 		edges = append(edges, sequelizeEdges...)
 		linkedDiagnostics = append(linkedDiagnostics, sequelizeDiagnostics...)
@@ -1063,7 +1173,7 @@ func emitWithPipeline(ctx context.Context, root string, s store.Store, output io
 		// A panic outside its own isolated steps becomes a diagnostic
 		// (Revision 4 C1).
 		typeormNodes, typeormEdges, typeormDiagnostics := linkGuarded("TypeORM", func() ([]contract.Node, []contract.Edge, []contract.Diagnostic) {
-			return typeorm.Link(typeorm.Input{TypeScript: tsFiles, Models: modelPayloads, Resolver: moduleResolver, Sources: sources, Tests: cfg.Tests, Migrations: schemaNodes, Edges: schemaEdges})
+			return typeorm.Link(typeorm.Input{TypeScript: tsFiles, Models: modelPayloads, Resolver: moduleResolver, Sources: sources, Tests: tests, Migrations: schemaNodes, Edges: schemaEdges})
 		})
 		external = append(external, typeormNodes...)
 		edges = append(edges, typeormEdges...)
@@ -1086,14 +1196,25 @@ func emitWithPipeline(ctx context.Context, root string, s store.Store, output io
 		// hold. The code-to-table pass links client calls to them.
 		var supabaseProjects []*supabase.Project
 		supabaseNodes, supabaseEdges, supabaseDiagnostics := linkGuarded("Supabase projects", func() ([]contract.Node, []contract.Edge, []contract.Diagnostic) {
-			r := supabase.Link(supabase.Input{Sources: sources, TypeScript: tsFiles, Modules: moduleResolver, Schema: schemaNodes, Tests: cfg.Tests, Withheld: withheld})
+			r := supabase.Link(supabase.Input{Sources: sources, TypeScript: tsFiles, Modules: moduleResolver, Schema: schemaNodes, Tests: tests, Withheld: withheld})
 			supabaseProjects = r.Projects
 			return r.Nodes, r.Edges, r.Diagnostics
 		})
 		external = append(external, supabaseNodes...)
 		edges = append(edges, supabaseEdges...)
 		linkedDiagnostics = append(linkedDiagnostics, supabaseDiagnostics...)
-		tableAccess := safeTableAccess(tableaccess.Input{Owners: withheld, Rust: rsFiles, Python: pyFiles, Resolver: pythonResolver, Sources: sources, Schema: schemaNodes, SchemaEdges: schemaEdges, Models: append(append([]contract.Node(nil), saResult.Nodes...), modelNodes...), TypeScript: tsFiles, Prisma: prismaNodes, Drizzle: drizzleNodes, DrizzleModels: modelPayloads, Modules: moduleResolver, SupabaseTypes: typesNodes, Supabase: supabaseProjects, Tests: cfg.Tests})
+		tableAccess := safeTableAccess(tableaccess.Input{Owners: withheld, Rust: rsFiles, Python: pyFiles, Resolver: pythonResolver, Sources: sources, Schema: schemaNodes, SchemaEdges: schemaEdges, Models: append(append([]contract.Node(nil), saResult.Nodes...), modelNodes...), TypeScript: tsFiles, Prisma: prismaNodes, Drizzle: drizzleNodes, DrizzleModels: modelPayloads, Modules: moduleResolver, SupabaseTypes: typesNodes, Supabase: supabaseProjects, Tests: tests})
+		// A package whose Prisma calls are read through another package's
+		// client misses no schema.
+		linkedDiagnostics = slices.DeleteFunc(linkedDiagnostics, func(d contract.Diagnostic) bool {
+			return d.Code == "schema_model_not_proven" && path.Base(d.File) == "package.json" && slices.Contains(tableAccess.PrismaClients, path.Dir(d.File)) && strings.Contains(d.Message, "no Prisma schema is proven")
+		})
+		// SQL files that create tables and that no reader above read.
+		migrationDiagnostics, migrationEntries := notread.LinkMigrations(sources, foldersOf(schemaNodes, "migration"))
+		linkedDiagnostics = append(linkedDiagnostics, migrationDiagnostics...)
+		for file, entries := range migrationEntries {
+			notReadEntries[file] = append(notReadEntries[file], entries...)
+		}
 		edges = append(edges, tableAccess.Edges...)
 		tableAccessAttributes = tableAccess.Attributes
 		linkedDiagnostics = append(linkedDiagnostics, tableAccess.Diagnostics...)
@@ -1108,8 +1229,8 @@ func emitWithPipeline(ctx context.Context, root string, s store.Store, output io
 		// folder (row PL-L8 inside the repository).
 		outboundResolver := identity.NewResolver(identity.NewModel(identityNodes).Declare(declared))
 		outboundNodes, outboundEdges, outboundDiagnostics := linkGuarded("Go outbound HTTP", func() ([]contract.Node, []contract.Edge, []contract.Diagnostic) {
-			return outboundgo.Link(outboundgo.Input{Files: goFiles, Modules: golang.ModulePaths(sources), Routes: goRoutes,
-				Resolver: outboundResolver, AllRoutes: routeKinds(external), Tests: cfg.Tests, Declared: declared})
+			return outboundgo.Link(outboundgo.Input{Files: goFiles, Unread: unreadPaths, Modules: golang.ModulePaths(sources), Routes: goRoutes,
+				Resolver: outboundResolver, AllRoutes: routeKinds(external), Tests: tests, Declared: declared})
 		})
 		external = append(external, outboundNodes...)
 		edges = append(edges, outboundEdges...)
@@ -1120,7 +1241,7 @@ func emitWithPipeline(ctx context.Context, root string, s store.Store, output io
 		// and matched only against the routes of their endpoint.
 		rsOutNodes, rsOutEdges, rsOutDiagnostics := linkGuarded("Rust outbound HTTP", func() ([]contract.Node, []contract.Edge, []contract.Diagnostic) {
 			return outboundrs.Link(outboundrs.Input{Files: rsFiles, Modules: rustResolver,
-				Resolver: outboundResolver, AllRoutes: routeKinds(external), Tests: cfg.Tests, Declared: declared})
+				Resolver: outboundResolver, AllRoutes: routeKinds(external), Tests: tests, Declared: declared})
 		})
 		external = append(external, rsOutNodes...)
 		edges = append(edges, rsOutEdges...)
@@ -1130,7 +1251,7 @@ func emitWithPipeline(ctx context.Context, root string, s store.Store, output io
 		// Addresses that a class hands to its base class, which sends the
 		// requests (rows SO-26 and SO-27 of the security overview).
 		baseClassNodes, baseClassEdges, baseClassDiagnostics := linkGuarded("base class addresses", func() ([]contract.Node, []contract.Edge, []contract.Diagnostic) {
-			list := clients.BaseClassAddresses(tsFiles, moduleResolver, sources, unparsedFiles(diagnostics), cfg.Tests)
+			list := clients.BaseClassAddresses(tsFiles, moduleResolver, sources, unparsedFiles(diagnostics), tests)
 			if len(list) == 0 {
 				baseClassAddresses = nil
 				return nil, nil, nil
@@ -1143,6 +1264,12 @@ func emitWithPipeline(ctx context.Context, root string, s store.Store, output io
 		external = append(external, baseClassNodes...)
 		edges = append(edges, baseClassEdges...)
 		linkedDiagnostics = append(linkedDiagnostics, baseClassDiagnostics...)
+		// Registrations behind a router, app or function of the project: no
+		// reader lists them, so their number is stored on the file that makes
+		// them (rows UR-1 to UR-D of docs/extract/routes.md).
+		unlistedDiagnostics, unlisted := routes.LinkUnlisted(routes.UnlistedInput{Scripts: tsFiles, Go: goFiles, Sources: sources, Nodes: external, Edges: [][]contract.Edge{edges, goEdges, pyEdges, rsEdges}, Tests: cfg.Tests})
+		unlistedRoutes = unlisted
+		linkedDiagnostics = append(linkedDiagnostics, unlistedDiagnostics...)
 		// Model-type edges (T029 W2, docs/contract/claims/route-model-types.md):
 		// a route's model uses whose declaration node is emitted become
 		// uses_model edges; the others are dropped from the route.
@@ -1157,18 +1284,24 @@ func emitWithPipeline(ctx context.Context, root string, s store.Store, output io
 		// documentation file get the scope "documentation" after every
 		// linker matched them as production calls, so links stay as they
 		// are and production answers can leave them out.
-		labelDocumentationCalls(external, cfg.Docs, cfg.Tests)
+		labelDocumentationCalls(external, cfg.Docs, tests)
 		sort.Slice(external, func(i, j int) bool { return external[i].Identity < external[j].Identity })
 		edges = append(append(edges, goEdges...), pyEdges...)
 		edges = append(edges, rsEdges...)
 		edges = append(edges, javaEdges...)
 		edges = append(edges, csEdges...)
 		edges = append(edges, dartEdges...)
+		// A dependency that a manifest takes from a folder of the repository
+		// is no package from outside. The passes above read the edge as the
+		// name of the library, which a local copy keeps.
+		var localDiagnostics []contract.Diagnostic
+		external, edges, entryEdgesAt, localDiagnostics = localdeps.Drop(sources, external, edges, entryEdgesAt)
+		linkedDiagnostics = append(linkedDiagnostics, localDiagnostics...)
 		// HTTP client code no pass above reads (ADR 0114): after every pass
 		// that makes client calls, so a request one of them read is left
 		// out. Stored on the file nodes below and on the request helpers.
 		clientsUnread, clientsUnreadDiagnostics := clientsnotread.Link(clientsnotread.Input{TypeScript: tsFiles, Sources: sources, Calls: external, Edges: edges,
-			Tests: cfg.Tests, Docs: cfg.Docs, Evidence: testscope.DocEvidenceOf(external, cfg.Tests)})
+			Tests: tests, Docs: cfg.Docs, Evidence: testscope.DocEvidenceOf(external, tests)})
 		clientsNotRead = clientsUnread
 		linkedDiagnostics = append(linkedDiagnostics, clientsUnreadDiagnostics...)
 		// CLI commands and MCP tools (T104, ADR 0103) are two more
@@ -1178,9 +1311,20 @@ func emitWithPipeline(ctx context.Context, root string, s store.Store, output io
 		// TypeScript facts, and hold the entry point payloads of the files
 		// in their view, so the route syntax makes room for them (ADR 0094
 		// Revision 3). Nothing below may read facts.RouteFacts.
+		// The commands and tools of Effect programs are read from the route syntax.
+		var effectCommands []entry.EffectCommand
+		var effectTools []entry.EffectTool
+		var effectUnlisted, effectUnserved []entry.EffectUnlisted
+		_, _, effectCommandDiagnostics := linkGuarded("Effect commands and tools", func() ([]contract.Node, []contract.Edge, []contract.Diagnostic) {
+			effectIn := effectrpc.Input{TypeScript: tsFiles, Modules: moduleResolver, Sources: sources, Tests: tests}
+			effectCommands, effectUnlisted = effectrpc.Commands(effectIn)
+			effectTools, effectUnserved = effectrpc.Tools(effectIn)
+			return nil, nil, nil
+		})
+		linkedDiagnostics = append(linkedDiagnostics, effectCommandDiagnostics...)
 		released.release(facts)
 		entryNodes, entryEdges, entryDiagnostics := entry.Link(entry.Input{TypeScript: tsFiles, Modules: moduleResolver, Python: pyFiles, PyModules: pythonResolver,
-			Go: goFiles, Rust: rsFiles, RustModules: rustResolver, Sources: sources, Packages: packageNodes, Tests: cfg.Tests,
+			Go: goFiles, Rust: rsFiles, RustModules: rustResolver, Sources: sources, Packages: packageNodes, Tests: tests, EffectCommands: effectCommands, EffectUnlisted: effectUnlisted, EffectTools: effectTools, EffectUnserved: effectUnserved,
 			GoVendor: vendorFiles, Unread: unreadPaths, Dirs: scanned.Dirs, Digests: digests, Version: version, Cache: linkCache, Restore: linkCache.restore, PyEntry: linkCache.pyEntry})
 		if linkCache.err != nil {
 			return summary, linkCache.err
@@ -1192,10 +1336,14 @@ func emitWithPipeline(ctx context.Context, root string, s store.Store, output io
 			return decision.Link(decision.LinkInput{Files: scanned.Files, Skipped: scanned.Skipped, Nodes: external, Accepted: cfg.AcceptedFolders,
 				Dropped: func(file string) bool { _, bad := dropped[file]; return bad }})
 		})
+		settled = settled && !decision.CutShort(decisionNodes)
 		external = append(external, decisionNodes...)
 		sort.Slice(external, func(i, j int) bool { return external[i].Identity < external[j].Identity })
 		edges = slices.Insert(edges, entryEdgesAt, entryEdges...)
 		edges = append(edges, decisionEdges...)
+		// Every record of a registration is there: a function written in
+		// place of one gives its calls to that record.
+		edges = typescript.InPlaceCallers(tsFiles, external, edges)
 		linkedDiagnostics = slices.Insert(linkedDiagnostics, entryDiagnosticsAt, entryDiagnostics...)
 		sort.Slice(edges, func(i, j int) bool {
 			a, b := edges[i], edges[j]
@@ -1222,6 +1370,11 @@ func emitWithPipeline(ctx context.Context, root string, s store.Store, output io
 				unresolvedCalls[d.File] = d
 			}
 		}
+		readers := []map[string]typescript.Facts{tsFiles, goFiles, pyFiles, rsFiles}
+		names := make([]map[string]bool, len(readers))
+		for i, inventory := range readers {
+			names[i] = langfacts.CallableNames(inventory)
+		}
 		for _, f := range scanned.Files {
 			if _, bad := dropped[f.Record.Path]; bad {
 				continue
@@ -1234,8 +1387,15 @@ func emitWithPipeline(ctx context.Context, root string, s store.Store, output io
 				fmt.Sscanf(d.Message, "%d calls could not be resolved without a type checker (external=%d, unknown=%d)", &total, &ext, &unknown)
 			}
 			sites := []langfacts.UnknownSite{}
-			for _, inventory := range []map[string]typescript.Facts{tsFiles, goFiles, pyFiles, rsFiles} {
-				sites = append(sites, inventory[f.Record.Path].UnknownSites...)
+			notLinked := 0
+			for i, inventory := range readers {
+				own := inventory[f.Record.Path].UnknownSites
+				sites = append(sites, own...)
+				for _, site := range own {
+					if site.Name == nil || names[i][*site.Name] {
+						notLinked++
+					}
+				}
 			}
 			sort.SliceStable(sites, func(i, j int) bool {
 				a, b := sites[i].Span, sites[j].Span
@@ -1247,6 +1407,19 @@ func emitWithPipeline(ctx context.Context, root string, s store.Store, output io
 			fileNode.Attributes["unresolved_unknown_call_sites"] = sites
 			fileNode.Attributes["unresolved_calls_external"] = ext
 			fileNode.Attributes["unresolved_calls_unknown"] = unknown
+			if notLinked > 0 {
+				fileNode.Attributes[langfacts.CallsNotLinkedAttribute] = notLinked
+			}
+			// What the functions it hands over as a value are handed to.
+			for _, inventory := range []map[string]langfacts.Facts{tsFiles, goFiles} {
+				if list := inventory[f.Record.Path].HandedOver; len(list) > 0 {
+					fileNode.Attributes[langfacts.HandedOverAttribute] = list
+				}
+			}
+			// Calls in code no row reads: callers may be missing.
+			if n := facts[f.Record.Path].CallsNotRead; n > 0 {
+				fileNode.Attributes[langfacts.CallsNotReadAttribute] = n
+			}
 			// What its inferred imports and calls edges rest on (rows MA-3,
 			// WS-3 and WS-4, and row PS-I8 of Python), by the lines of
 			// their sites.
@@ -1265,6 +1438,14 @@ func emitWithPipeline(ctx context.Context, root string, s store.Store, output io
 			if entries := notReadEntries[f.Record.Path]; len(entries) > 0 {
 				fileNode.Attributes[notread.Attribute] = notread.Value(entries)
 			}
+			// What a workspace or Wrangler file does for its folder's role.
+			if signs := roleSigns[f.Record.Path]; len(signs) > 0 {
+				fileNode.Attributes[packages.SignsAttribute] = signs
+			}
+			// The registrations its own router or function hides.
+			if u, ok := unlistedRoutes[f.Record.Path]; ok {
+				fileNode.Attributes[routes.UnlistedAttribute] = routes.UnlistedValue(u)
+			}
 			// The file's HTTP client code no pass reads (ADR 0114).
 			if records := clientsNotRead[f.Record.Path]; len(records) > 0 {
 				fileNode.Attributes[clientsnotread.Attribute] = clientsnotread.Value(records)
@@ -1272,6 +1453,9 @@ func emitWithPipeline(ctx context.Context, root string, s store.Store, output io
 			// The addresses its classes hand to their base classes.
 			if records := baseClassAddresses[f.Record.Path]; len(records) > 0 {
 				fileNode.Attributes[clients.BaseClassAttribute] = records
+			}
+			if tables := entryPointTables[f.Record.Path]; len(tables) > 0 {
+				fileNode.Attributes[effectrpc.TableAttribute] = tables
 			}
 			// Where the file holds a password, a token or a private key
 			// (ADR 0142).
@@ -1360,7 +1544,7 @@ func emitWithPipeline(ctx context.Context, root string, s store.Store, output io
 		}
 		if staged[f.Record.Path] {
 			promote = append(promote, store.FactCacheKey{Path: f.Record.Path, ContentHash: f.Record.ContentHash})
-			if fx := facts[f.Record.Path]; stagedPayloads[f.Record.Path] && fx.Python != nil {
+			if stagedPayloads[f.Record.Path] {
 				promote = append(promote, store.FactCacheKey{Path: store.EntryCachePath(f.Record.Path), ContentHash: f.Record.ContentHash})
 			}
 			continue
@@ -1388,6 +1572,9 @@ func emitWithPipeline(ctx context.Context, root string, s store.Store, output io
 
 	if e := linkCache.flush(records); e != nil {
 		return summary, e
+	}
+	if options.CacheFallback == "" {
+		keepHiddenRanges(ctx, s, options.Repository, scanned.Files)
 	}
 
 	diagnostics = append(diagnostics, linkedDiagnostics...)
@@ -1475,6 +1662,10 @@ func emitWithPipeline(ctx context.Context, root string, s store.Store, output io
 		summary.Diagnostics++
 	}
 	err = writer.Close()
+	if settled && now.Build != "" {
+		now.Beside, now.BesideDigest = beside.Probes()
+		summary.Inputs = &now
+	}
 	summary.Total = time.Since(started)
 	return summary, err
 }
@@ -1517,7 +1708,7 @@ func goVendorFiles(root string, sources map[string][]byte) map[string][]byte {
 			continue
 		}
 		dir := path.Dir(file)
-		data, err := os.ReadFile(filepath.Join(root, filepath.FromSlash(dir), "vendor", "modules.txt"))
+		data, err := outside.ReadFile(root, path.Join(dir, "vendor", "modules.txt"))
 		if err == nil {
 			out[dir] = data
 		}
@@ -1618,60 +1809,6 @@ func extractFile(file string, source []byte, root *parse.Node, language string) 
 		facts = typescript.Extract(file, source, root)
 	}
 	return facts, nil
-}
-
-// Freshness includes added, modified and deleted files, using the same ignore rules.
-func Freshness(ctx context.Context, root, repo string, s store.Store) ([]string, error) {
-	changed, _, err := FreshnessWithHashes(ctx, root, repo, s)
-	return changed, err
-}
-
-// FreshnessWithHashes also returns the stored hash of every indexed file, which
-// IDE presentation compares with current source. Indexed hashes come from file
-// records, including external snapshots without file nodes, and are read from
-// the files table's hash column rather than by decoding the whole graph.
-func FreshnessWithHashes(ctx context.Context, root, repo string, s store.Store) ([]string, map[string]string, error) {
-	scanned, err := scan.Walk(ctx, root)
-	if err != nil {
-		return nil, nil, err
-	}
-	// Only a walk failure makes the scan incomplete; an entry the walk
-	// deliberately skips (scan.DeliberateSkip: a symlink, an image, a FIFO,
-	// a non-UTF-8 file) is not indexed either, so it cannot be stale.
-	for _, d := range scanned.Diagnostics {
-		if !scan.DeliberateSkip(d.Code) {
-			return nil, nil, fmt.Errorf("freshness scan incomplete: %s", d.Message)
-		}
-	}
-	old, err := s.FileHashes(ctx, repo)
-	if err != nil {
-		return nil, nil, err
-	}
-	changed := []string{}
-	seen := map[string]bool{}
-	for _, f := range scanned.Files {
-		if old[f.Record.Path] != f.Record.ContentHash {
-			changed = append(changed, f.Record.Path)
-		}
-		seen[f.Record.Path] = true
-	}
-	for p := range old {
-		if !seen[p] {
-			changed = append(changed, p)
-		}
-	}
-	sort.Strings(changed)
-	if i, found := slices.BinarySearch(changed, config.File); found {
-		// Row ST-51: a service named in graphvein.yaml changes no fact.
-		runs, err := s.Runs(ctx, repo)
-		if err != nil {
-			return nil, nil, err
-		}
-		if run := store.LatestRun(runs); run != nil && config.OnlyServicesChanged(run.Settings, root) {
-			changed = slices.Delete(changed, i, i+1)
-		}
-	}
-	return changed, old, nil
 }
 
 // linkGuarded runs one model front end's Link and turns a panic that
@@ -1901,4 +2038,15 @@ func labelDocumentationCalls(nodes []contract.Node, rules, tests testscope.Rules
 		}
 		testscope.LabelDocs(nodes[i].Attributes, nodes[i].File, rules, evidence)
 	}
+}
+
+// foldersOf are the folders that hold the files of the nodes of a kind.
+func foldersOf(nodes []contract.Node, kind string) map[string]bool {
+	out := map[string]bool{}
+	for _, n := range nodes {
+		if n.Kind == kind {
+			out[path.Dir(n.File)] = true
+		}
+	}
+	return out
 }

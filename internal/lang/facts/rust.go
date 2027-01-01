@@ -159,4 +159,7 @@ type RustFunction struct {
 	Scope       int
 	Body        []RustStatement
 	Conditional bool
+	// Params are the names of a function that says it gives a Router back, in
+	// order, "" for a pattern; nil for every other function.
+	Params []string `json:",omitempty"`
 }

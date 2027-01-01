@@ -3,11 +3,15 @@ package access
 import (
 	"bytes"
 	"context"
+	"maps"
+	"slices"
 	"strings"
 	"testing"
 
+	"github.com/graphvein/graphvein/internal/config"
 	"github.com/graphvein/graphvein/internal/contract"
 	"github.com/graphvein/graphvein/internal/extract/logincheck"
+	"github.com/graphvein/graphvein/internal/store"
 )
 
 // TestCSV writes one row and keeps a spreadsheet from running a value.
@@ -153,6 +157,176 @@ func TestWordsOfAProcedure(t *testing.T) {
 		}
 		if row.State != logincheck.NotKnown || len(row.Reasons) != 1 || row.Reasons[0].Text != want {
 			t.Errorf("%s: %s %+v, want %q", kind, row.State, row.Reasons, want)
+		}
+	}
+}
+
+// pathNodes is a store with one route and one procedure, each with two paths
+// whose login checks differ (row LC-53).
+type pathNodes struct{ Reader }
+
+func (pathNodes) Nodes(_ context.Context, _ string, q store.Query) ([]contract.Node, error) {
+	seen := logincheck.Result{Version: logincheck.ModelVersion, State: logincheck.Seen, Checks: []logincheck.Check{{Step: logincheck.Step{Name: "auth", File: "a.ts", Line: 3}, Rule: "LC-3", Answers: []string{"401"}, Confidence: 1}}}
+	none := logincheck.Result{Version: logincheck.ModelVersion, State: logincheck.NoneSeen}
+	both := logincheck.Join(seen, none)
+	node := func(kind, id string, paths any, open, closed string) contract.Node {
+		n := contract.Node{Identity: id, Kind: kind, File: "a.ts", Attributes: map[string]any{"framework": "express", "method": "GET", "pattern": "/items", "status": "rooted", "path": closed, "paths": paths}}
+		logincheck.Store(n.Attributes, both)
+		logincheck.StoreByPath(n.Attributes, []logincheck.PathResult{{Path: closed, Check: seen}, {Path: open, Check: none}})
+		return n
+	}
+	entry := func(path, scope string) map[string]any { return map[string]any{"template": path, "scope": scope} }
+	switch q.Kind {
+	case "route":
+		return []contract.Node{node("route", "route:a.ts#GET%20%2Fitems", []any{entry("/admin/items", "production"), entry("/open/items", "production"), entry("/test/items", "test")}, "/open/items", "/admin/items")}, nil
+	case "rpc_procedure":
+		return []contract.Node{node("rpc_procedure", "rpc_procedure:a.ts#list", []string{"admin.list", "open.list"}, "open.list", "admin.list")}, nil
+	}
+	return nil, nil
+}
+
+func (pathNodes) Runs(context.Context, string) ([]store.Run, error) { return nil, nil }
+
+func (pathNodes) Edges(context.Context, string, []string, []string, store.Direction) ([]contract.Edge, error) {
+	return nil, nil
+}
+
+func (pathNodes) NodesByIdentity(context.Context, string, []string) ([]contract.Node, error) {
+	return nil, nil
+}
+
+// TestOneRowPerPath: a route or procedure has a row for each path outside
+// tests, with the login check of that path, and counts once, with what is known of
+// its paths together.
+func TestOneRowPerPath(t *testing.T) {
+	rep, err := Read(context.Background(), pathNodes{}, "r", Options{})
+	if err != nil {
+		t.Fatal(err)
+	}
+	got, keys := map[string]logincheck.State{}, map[string]bool{}
+	for _, r := range rep.Rows {
+		got[r.Path] = r.State
+		keys[r.Own()] = true
+	}
+	want := map[string]logincheck.State{"/admin/items": logincheck.Seen, "/open/items": logincheck.NoneSeen, "admin.list": logincheck.Seen, "open.list": logincheck.NoneSeen}
+	if !maps.Equal(got, want) || len(keys) != 4 || rep.Counts[logincheck.NotKnown] != 2 || len(rep.EntryPoints()) != 2 {
+		t.Errorf("rows %v, %d keys, counts %v", got, len(keys), rep.Counts)
+	}
+}
+
+// slashNodes are routes of which some are served with a slash at the end.
+type slashNodes struct{ pathNodes }
+
+func (slashNodes) Nodes(_ context.Context, _ string, q store.Query) ([]contract.Node, error) {
+	if q.Kind != "route" {
+		return nil, nil
+	}
+	node := func(id string, paths ...any) contract.Node {
+		return contract.Node{Kind: "route", Identity: "route:" + id, Attributes: map[string]any{"method": "GET", "pattern": "/", "framework": "fastapi", "paths": paths}}
+	}
+	path := func(template string, slash bool) any {
+		return map[string]any{"template": template, "resolution": "literal", "trailing_slash": slash}
+	}
+	return []contract.Node{node("items", path("/items", true)), node("users", path("/users", false)), node("both", path("/both", false), path("/both", true)),
+		node("a", path("/pair", false)), node("b", path("/pair", true)), node("root", path("/", true))}, nil
+}
+
+// TestSlashAtTheEnd: a row has the path the route is served at, and an entry of
+// access.open may be written with or without its slash when one route fits.
+func TestSlashAtTheEnd(t *testing.T) {
+	for _, c := range []struct {
+		entries []string
+		open    []string
+		unused  int
+	}{
+		{[]string{"/items/", "/users"}, []string{"/items/", "/users"}, 0},
+		{[]string{"/items", "/users/", "/both/"}, []string{"/both", "/items/", "/users"}, 0},
+		{[]string{"/items", "/items/"}, []string{"/items/"}, 0},
+		{[]string{"/pair"}, []string{"/pair"}, 0},
+		{[]string{"/gone/"}, nil, 1},
+	} {
+		var a config.Access
+		for _, e := range c.entries {
+			a.Open = append(a.Open, config.AccessOpen{Route: "GET " + e})
+		}
+		rep, err := Read(context.Background(), slashNodes{}, "r", Options{Access: a})
+		if err != nil {
+			t.Fatal(err)
+		}
+		var open, all []string
+		for _, r := range rep.Rows {
+			all = append(all, r.Path)
+			if r.OpenByYou != nil {
+				open = append(open, r.Path)
+			}
+		}
+		slices.Sort(open)
+		slices.Sort(all)
+		if !slices.Equal(open, c.open) || len(rep.Unused) != c.unused {
+			t.Errorf("%v: open %v, want %v; unused %+v", c.entries, open, c.open, rep.Unused)
+		}
+		if want := []string{"/", "/both", "/items/", "/pair", "/pair/", "/users"}; !slices.Equal(all, want) {
+			t.Errorf("paths %v, want %v", all, want)
+		}
+	}
+	// A page of one route alone does not take the entry of another.
+	nodes, _ := slashNodes{}.Nodes(context.Background(), "r", store.Query{Kind: "route"})
+	for _, n := range nodes {
+		row, err := One(context.Background(), slashNodes{}, "r", n, Options{Access: config.Access{Open: []config.AccessOpen{{Route: "GET /pair"}}}})
+		if err != nil {
+			t.Fatal(err)
+		}
+		if (row.OpenByYou != nil) != (n.Identity == "route:a") {
+			t.Errorf("%s: %v", n.Identity, row.OpenByYou)
+		}
+	}
+}
+
+// TestWholeRoute: a mark on one path of a route says nothing of its others, and
+// a table writes "…" in front of a path that isn't complete.
+func TestWholeRoute(t *testing.T) {
+	nodes, err := pathNodes{}.Nodes(context.Background(), "r", store.Query{Kind: "route"})
+	if err != nil {
+		t.Fatal(err)
+	}
+	mark := func(paths ...string) *config.AccessOpen {
+		var a config.Access
+		for _, p := range paths {
+			a.Open = append(a.Open, config.AccessOpen{Route: "GET " + p})
+		}
+		row, err := One(context.Background(), pathNodes{}, "r", nodes[0], Options{Access: a})
+		if err != nil {
+			t.Fatal(err)
+		}
+		return row.OpenByYou
+	}
+	if mark("/admin/items") != nil || mark("/open/items") != nil || mark("/admin/items", "/open/items") == nil {
+		t.Error("the mark of one path stands for the route")
+	}
+	n := contract.Node{Kind: "route", Attributes: map[string]any{"method": "GET", "pattern": "GET /db"}}
+	if row := routeOf(&n); row.Listed() != "…/db" || row.Path != "/db" {
+		t.Errorf("listed as %q", row.Listed())
+	}
+}
+
+// TestDecidingReason: the reason a route shows first is the one that decides,
+// however many routes the others keep from being known.
+func TestDecidingReason(t *testing.T) {
+	step := func(cause logincheck.Cause, name string, place logincheck.Place) logincheck.Reason {
+		return logincheck.Reason{Cause: cause, Name: name, File: "a.py", Line: 1, Place: place}
+	}
+	rep := &Report{Counts: map[logincheck.State]int{}}
+	for range 3 {
+		rep.Rows = append(rep.Rows, Row{State: logincheck.NotKnown, Reasons: []logincheck.Reason{
+			step(logincheck.CauseStatus, "RequestBodyLimitMiddleware", logincheck.PlaceApp),
+			step(logincheck.CauseFunction, "tracing", logincheck.PlaceApp),
+		}})
+	}
+	rep.Rows[0].Reasons = append(rep.Rows[0].Reasons, step(logincheck.CauseOverride, "requires_user", logincheck.PlaceDependency))
+	finish(rep)
+	for i, want := range []string{"requires_user", "tracing", "tracing"} {
+		if got := rep.Rows[i].Reasons[0].Name; got != want {
+			t.Errorf("row %d: %s, want %s", i, got, want)
 		}
 	}
 }

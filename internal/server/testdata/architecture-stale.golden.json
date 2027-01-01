@@ -24,10 +24,19 @@
       "kinds": [
         "unassigned_files"
       ],
+      "layer": "other",
       "manifests": [],
       "markers": [],
       "name": "unassigned",
       "reason": "files under no package manifest Graphvein reads",
+      "role": {
+        "evidence": [
+          "Holds 1 file with program code in the top folder"
+        ],
+        "id": "unknown",
+        "label": "Role not known",
+        "row": "CR-UD"
+      },
       "rows": [
         "CK7"
       ],
@@ -57,6 +66,7 @@
       "kinds": [
         "unknown"
       ],
+      "layer": "other",
       "manifests": [
         {
           "ecosystem": null,
@@ -69,17 +79,27 @@
       "markers": [],
       "name": "a",
       "reason": "manifest unread: kind unknown",
+      "role": {
+        "evidence": [
+          "Its manifest could not be read"
+        ],
+        "id": "unknown",
+        "label": "Role not known",
+        "row": "CR-U1"
+      },
       "rows": [],
       "state": "unread",
       "visibility": "shown"
     }
   ],
   "databases": [],
+  "declared": [],
   "documents": [],
   "frameworks_not_read": {
     "complete": false,
     "frameworks": [],
     "known": false,
+    "lines": [],
     "read_in_part": [],
     "reason": "external_indexer"
   },
@@ -98,6 +118,48 @@
       "version": "old"
     }
   },
+  "layers": [
+    {
+      "id": "apps",
+      "title": "Apps"
+    },
+    {
+      "id": "client_packages",
+      "title": "Client packages"
+    },
+    {
+      "id": "backend",
+      "title": "Backend"
+    },
+    {
+      "id": "packages",
+      "title": "Packages"
+    },
+    {
+      "id": "data",
+      "title": "Databases and queues"
+    },
+    {
+      "id": "external",
+      "title": "External systems"
+    },
+    {
+      "id": "cli_infrastructure",
+      "title": "CLI and infrastructure"
+    },
+    {
+      "id": "native_modules",
+      "title": "Native modules"
+    },
+    {
+      "id": "tooling",
+      "title": "Tooling and tests"
+    },
+    {
+      "id": "other",
+      "title": "Other components"
+    }
+  ],
   "libraries": {
     "components": [],
     "links_in": 0,
@@ -118,5 +180,6 @@
   "notice": "this index states no package manifests; re-index with a Graphvein indexer that reads them",
   "repository": "archstale",
   "scope": "production",
+  "services": [],
   "stubs": []
 }

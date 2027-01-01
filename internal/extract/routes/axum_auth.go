@@ -49,6 +49,8 @@ type axumLayer struct {
 type axumEdge struct {
 	from, to, via string
 	seq           int
+	// prefix is the one of the nest, "" for the others.
+	prefix string
 }
 
 // maxAxumChains bounds the mount chains read per route.
@@ -219,6 +221,8 @@ func (r *axumLinker) classify(file string, e facts.RustExpr) map[string]any {
 type axumLevel struct {
 	object string
 	seq    int
+	// path is what the route's path has in front of it so far.
+	path string
 }
 
 // axumChains returns the chains from the route's router up to every root.
@@ -239,14 +243,14 @@ func (r *axumLinker) axumChains(object string, seq int) ([][]axumLevel, bool) {
 			}
 			parents++
 			seen[e.from] = true
-			walk(append(chain, axumLevel{e.from, e.seq}), seen)
+			walk(append(chain, axumLevel{e.from, e.seq, e.prefix + "/" + top.path}), seen)
 			delete(seen, e.from)
 		}
 		if parents == 0 {
 			out = append(out, append([]axumLevel(nil), chain...))
 		}
 	}
-	walk([]axumLevel{{object, seq}}, map[string]bool{object: true})
+	walk([]axumLevel{{object, seq, ""}}, map[string]bool{object: true})
 	return out, ok
 }
 
@@ -254,6 +258,17 @@ func (r *axumLinker) axumChains(object string, seq int) ([][]axumLevel, bool) {
 // every chain, innermost (applied first) first, and unknown entries.
 func (r *axumLinker) routeLayers(reg axumRegistration) ([]map[string]any, []map[string]any) {
 	chains, ok := r.axumChains(reg.object.key, reg.seq)
+	if r.only != "" {
+		var made [][]axumLevel
+		for _, chain := range chains {
+			if pattern, _, _ := r.modules.Prefix(reg.file, reg.pattern); samePath(chain[len(chain)-1].path+"/"+pattern, r.only) {
+				made = append(made, chain)
+			}
+		}
+		if len(made) > 0 {
+			chains = made
+		}
+	}
 	var unknown []map[string]any
 	if !ok {
 		tagAuth("DA-X1/chain-cap")

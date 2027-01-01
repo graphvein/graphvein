@@ -15,6 +15,7 @@ import { parseBeforeHandler, parseRouteShape, parseRouteShapeSummary, type Befor
 import { parseShapeDifferences, type ShapeDifferences } from "@/api/shapeDifferences";
 import { API_VERSION } from "@/api/status";
 import { parseUncalled, type Uncalled } from "@/api/uncalled";
+import { formatCount } from "@/lib/count";
 
 /** The call transports, fixed by node kind on the server: HTTP routes,
  * Tauri IPC commands, Next.js server actions (T024b) and the remote
@@ -182,6 +183,9 @@ interface EndpointRowBase {
   /** The key of the service or folder the row belongs to (ADR 0116);
    * absent while the routes are not split by service. */
   service?: string;
+  /** What tells a route from another one with its method and path: its
+   * application folder, or its file (row RS-21). */
+  place?: string;
   /** ADR 0131: the login check, your marks applied; absent where the server
    * reads none (Tauri commands, server actions, an older server). */
   login_check?: LoginBrief;
@@ -202,6 +206,9 @@ export interface RoutePrefixUnknown {
   hop: string | null;
   /** How many unknown-prefix paths the route has. */
   count: number;
+  /** The ids of the assumptions the shown path rests on; their texts stand once
+   * in the transport's path_assumptions. */
+  assumptions: string[];
 }
 
 export interface HttpEndpointRow extends EndpointRowBase {
@@ -281,6 +288,26 @@ export interface TransportSummary {
    * ("possibly called (ambiguous across repositories)"); excluded from
    * never_called_in_project. null on a single-repository server. */
   possibly_called_in_project: number | null;
+  /** What was found and not read when no endpoint is listed (row FN-S13):
+   * the list is then "not read", never "none found". Absent: nothing. */
+  not_read?: NotReadHere;
+  /** What the rows' paths with an unknown prefix rest on, each text once. */
+  path_assumptions?: { id: string; text: string }[];
+}
+
+/** NotReadHere is what a list leaves out: the names of what was found, the
+ * sentence, and the cause of "Couldn't read" that has the files. */
+export interface NotReadHere {
+  names: string[];
+  text: string;
+  cause: string;
+}
+
+/** parseNotReadHere reads not_read; undefined when it is absent. */
+export function parseNotReadHere(value: unknown, path: string): NotReadHere | undefined {
+  if (value === undefined || value === null) return undefined;
+  const o = object(value, path);
+  return { names: strings(o.names, `${path}.names`), text: str(o, "text", path), cause: str(o, "cause", path) };
 }
 
 /** CliEndpointRow is one CLI command (row EF-23): command is null for a
@@ -388,10 +415,10 @@ export const EVIDENCE_ORDER: EntryEvidence[] = ["checked", "limited", "unchecked
 export function evidenceLabel(evidence: EntryEvidence | null, adjudicated: number | null): string {
   const n = adjudicated ?? 0;
   const claims = n === 1 ? "claim" : "claims";
-  if (evidence === "limited") return `limited evidence: checked on ${String(n)} ${claims}`;
+  if (evidence === "limited") return `limited evidence: checked on ${formatCount(n)} ${claims}`;
   if (evidence === null) return "evidence not recorded";
   if (n <= 0) return "not yet checked on real code";
-  return `checked on ${String(n)} ${claims}`;
+  return `checked on ${formatCount(n)} ${claims}`;
 }
 
 /** EntryAssumption is one assumption with the text users see. */
@@ -464,10 +491,9 @@ export interface EntrySummary {
    * Go", never a bare "none". */
   languages_read: string[];
   languages_not_read: string[];
-  /** Row EF-129: the commands or tools found in the code and not read, in
-   * the server's sentence; null when there are none (and from an older
-   * server). The transport is then never "none found". */
-  registrations_not_read: string | null;
+  /** Rows EF-129 and FN-S13: the commands or tools found and not read;
+   * null when there are none. The transport is then never "none found". */
+  not_read: NotReadHere | null;
 }
 
 export interface EndpointsResponse {
@@ -779,6 +805,9 @@ export interface GapCall {
   owner: Owner | null;
   targets: string[];
   reasons: Reason[];
+  /** The routes that fit the part of the address that is read, at most ten;
+   * none is linked. A name is empty in an index of an earlier version. */
+  possible_routes?: { id: string; name: string }[];
   /** T022 B9 (serve --project, HTTP calls): the call's project links and
    * link pass outcomes; null on a single-repository server. */
   project: CallProject | null;
@@ -966,6 +995,7 @@ export function parsePrefixUnknown(value: unknown, path: string): RoutePrefixUnk
     reason_text: str(o, "reason_text", path),
     hop: strOrNull(o, "hop", path),
     count: count(o, "count", path),
+    assumptions: o.assumptions === undefined ? [] : strings(o.assumptions, `${path}.assumptions`),
   };
 }
 
@@ -986,6 +1016,7 @@ function parseRow(value: unknown, t: Transport, path: string): EndpointRow {
       obj.documentation_caller_count === undefined || obj.documentation_caller_count === null ? null : count(obj, "documentation_caller_count", path),
     flags: strings(obj.flags, `${path}.flags`),
     ...(obj.service === undefined ? {} : { service: str(obj, "service", path) }),
+    ...(obj.place === undefined ? {} : { place: str(obj, "place", path) }),
     ...(obj.login_check === undefined || obj.login_check === null ? {} : { login_check: parseLoginBrief(obj.login_check, `${path}.login_check`) }),
   };
   if (t === "http") {
@@ -1126,6 +1157,13 @@ function parseEvidence(value: unknown, path: string): EntryEvidence | null {
   throw new ApiFormatError(`${path} is not an evidence band: ${JSON.stringify(value)}`);
 }
 
+/** parseRegistrations reads registrations_not_read, which alone is known of an
+ * index of an earlier version. */
+function parseRegistrations(value: unknown, path: string): NotReadHere | null {
+  if (value === undefined || value === null) return null;
+  return { names: [], text: `${str(object(value, path), "text", path)}.`, cause: "source_in_part" };
+}
+
 function parseEntrySummary(obj: JSONObject, t: EntryTransport, path: string): EntrySummary {
   if (obj.calls_modelled !== false) throw new ApiFormatError(`${path}.calls_modelled is not false for transport ${t}`);
   const endpoints = array(obj.endpoints, `${path}.endpoints`).map((r, i) => parseEntryRow(r, t, `${path}.endpoints[${String(i)}]`));
@@ -1143,10 +1181,7 @@ function parseEntrySummary(obj: JSONObject, t: EntryTransport, path: string): En
     partial: obj.partial === undefined || obj.partial === null ? null : str(obj, "partial", path),
     languages_read: obj.languages_read === undefined || obj.languages_read === null ? [] : strings(obj.languages_read, `${path}.languages_read`),
     languages_not_read: obj.languages_not_read === undefined || obj.languages_not_read === null ? [] : strings(obj.languages_not_read, `${path}.languages_not_read`),
-    registrations_not_read:
-      obj.registrations_not_read === undefined || obj.registrations_not_read === null
-        ? null
-        : str(object(obj.registrations_not_read, `${path}.registrations_not_read`), "text", `${path}.registrations_not_read`),
+    not_read: parseNotReadHere(obj.not_read, `${path}.not_read`) ?? parseRegistrations(obj.registrations_not_read, `${path}.registrations_not_read`),
   };
 }
 
@@ -1158,7 +1193,18 @@ function parseTransportSummary(value: unknown, path: string): TransportSummary {
     const o = object(obj.openapi, `${path}.openapi`);
     openapi = { specs: count(o, "specs", `${path}.openapi`), documented_endpoints: count(o, "documented_endpoints", `${path}.openapi`) };
   }
+  const notRead = parseNotReadHere(obj.not_read, `${path}.not_read`);
   return {
+    ...(notRead !== undefined ? { not_read: notRead } : {}),
+    ...(obj.path_assumptions === undefined
+      ? {}
+      : {
+          path_assumptions: array(obj.path_assumptions, `${path}.path_assumptions`).map((a, i) => {
+            const at = `${path}.path_assumptions[${String(i)}]`;
+            const o = object(a, at);
+            return { id: str(o, "id", at), text: str(o, "text", at) };
+          }),
+        }),
     transport: t,
     frameworks: strings(obj.frameworks, `${path}.frameworks`),
     endpoint_count: count(obj, "endpoint_count", path),
@@ -1457,6 +1503,15 @@ export function parseCalls(value: unknown): CallsResponse {
         node: parseNode(co.node, `${q}.node`),
         owner: parseOwner(co.owner, `${q}.owner`),
         targets: strings(co.targets, `${q}.targets`),
+        ...(co.possible_routes === undefined
+          ? {}
+          : {
+              possible_routes: array(co.possible_routes, `${q}.possible_routes`).map((x, j) => {
+                const at = `${q}.possible_routes[${String(j)}]`;
+                const r = object(x, at);
+                return { id: str(r, "id", at), name: str(r, "name", at) };
+              }),
+            }),
         reasons: parseReasons(co.reasons, `${q}.reasons`),
         project: parseCallProject(co.project, `${q}.project`),
       };

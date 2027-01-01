@@ -16,11 +16,11 @@
         "index": {
           "commit": null,
           "contract_version": 1,
-          "extractor_current": "extractors-72",
+          "extractor_current": "extractors-73",
           "extractor_matches": true,
           "finished_at": "\u003cfinished_at\u003e",
           "indexer": "graphvein",
-          "indexer_version": "extractors-72"
+          "indexer_version": "extractors-73"
         },
         "state": "fresh"
       },
@@ -28,7 +28,7 @@
         "claim:no stored caller": "caller_count 0: no stored call edge reaches it in this scope; never 'dead' or 'not called'",
         "flag:handler_inline": "the handler is an inline function",
         "freshness:fresh": "no file added, changed or deleted since the last index (same scan and ignore rules as indexing), as of checked_at",
-        "login_check:none_seen": "Graphvein read the handler and everything that runs before it and found no login check",
+        "login_check:none_seen": "Graphvein read all code of the repository on the way to this route and found no login check",
         "precision:best_effort": "no precision rule covers this scope (row D or a refusal): facts are still facts, absence is not proven",
         "uncalled:address_not_known": "no caller among the calls whose path is known; other calls have an address that is not known at all",
         "uncalled:clients_not_read": "no linked caller, but HTTP client code that is not read may hold one: not known whether it is called",
@@ -378,11 +378,11 @@
         "index": {
           "commit": null,
           "contract_version": 1,
-          "extractor_current": "extractors-72",
+          "extractor_current": "extractors-73",
           "extractor_matches": true,
           "finished_at": "\u003cfinished_at\u003e",
           "indexer": "graphvein",
-          "indexer_version": "extractors-72"
+          "indexer_version": "extractors-73"
         },
         "reused": true,
         "state": "fresh",
@@ -392,7 +392,7 @@
         "claim:no stored caller": "caller_count 0: no stored call edge reaches it in this scope; never 'dead' or 'not called'",
         "flag:handler_inline": "the handler is an inline function",
         "freshness:fresh": "no file added, changed or deleted since the last index (same scan and ignore rules as indexing), as of checked_at",
-        "login_check:none_seen": "Graphvein read the handler and everything that runs before it and found no login check",
+        "login_check:none_seen": "Graphvein read all code of the repository on the way to this route and found no login check",
         "precision:best_effort": "no precision rule covers this scope (row D or a refusal): facts are still facts, absence is not proven",
         "uncalled:possible_callers": "no linked caller, but calls that could not be followed fit the route: it may be called, and is never reported as uncalled"
       },
@@ -663,11 +663,11 @@
         "index": {
           "commit": null,
           "contract_version": 1,
-          "extractor_current": "extractors-72",
+          "extractor_current": "extractors-73",
           "extractor_matches": true,
           "finished_at": "\u003cfinished_at\u003e",
           "indexer": "graphvein",
-          "indexer_version": "extractors-72"
+          "indexer_version": "extractors-73"
         },
         "reused": true,
         "state": "fresh",
@@ -677,7 +677,7 @@
         "claim:no stored caller": "caller_count 0: no stored call edge reaches it in this scope; never 'dead' or 'not called'",
         "flag:handler_inline": "the handler is an inline function",
         "freshness:fresh": "no file added, changed or deleted since the last index (same scan and ignore rules as indexing), as of checked_at",
-        "login_check:none_seen": "Graphvein read the handler and everything that runs before it and found no login check",
+        "login_check:none_seen": "Graphvein read all code of the repository on the way to this route and found no login check",
         "precision:best_effort": "no precision rule covers this scope (row D or a refusal): facts are still facts, absence is not proven",
         "uncalled:no_caller": "no caller among the client calls Graphvein reads; this does not say that nothing calls the route",
         "uncalled:possible_callers": "no linked caller, but calls that could not be followed fit the route: it may be called, and is never reported as uncalled"
@@ -925,11 +925,11 @@
         "index": {
           "commit": null,
           "contract_version": 1,
-          "extractor_current": "extractors-72",
+          "extractor_current": "extractors-73",
           "extractor_matches": true,
           "finished_at": "\u003cfinished_at\u003e",
           "indexer": "graphvein",
-          "indexer_version": "extractors-72"
+          "indexer_version": "extractors-73"
         },
         "reused": true,
         "state": "fresh",
@@ -1078,11 +1078,11 @@
         "index": {
           "commit": null,
           "contract_version": 1,
-          "extractor_current": "extractors-72",
+          "extractor_current": "extractors-73",
           "extractor_matches": true,
           "finished_at": "\u003cfinished_at\u003e",
           "indexer": "graphvein",
-          "indexer_version": "extractors-72"
+          "indexer_version": "extractors-73"
         },
         "reused": true,
         "state": "fresh",
@@ -1126,11 +1126,11 @@
         "index": {
           "commit": null,
           "contract_version": 1,
-          "extractor_current": "extractors-72",
+          "extractor_current": "extractors-73",
           "extractor_matches": true,
           "finished_at": "\u003cfinished_at\u003e",
           "indexer": "graphvein",
-          "indexer_version": "extractors-72"
+          "indexer_version": "extractors-73"
         },
         "reused": true,
         "state": "fresh",
@@ -1169,11 +1169,11 @@
         "index": {
           "commit": null,
           "contract_version": 1,
-          "extractor_current": "extractors-72",
+          "extractor_current": "extractors-73",
           "extractor_matches": true,
           "finished_at": "\u003cfinished_at\u003e",
           "indexer": "graphvein",
-          "indexer_version": "extractors-72"
+          "indexer_version": "extractors-73"
         },
         "reused": true,
         "state": "fresh",
@@ -1185,7 +1185,7 @@
         "handler:inline": "the handler is an inline function",
         "item_kind:fact": "a typed declaration the framework enforces at run time",
         "item_kind:read_in_handler": "the name is read in the handler or a function it calls; its type is not read",
-        "login_check:none_seen": "Graphvein read the handler and everything that runs before it and found no login check",
+        "login_check:none_seen": "Graphvein read all code of the repository on the way to this route and found no login check",
         "precision:best_effort": "no precision rule covers this scope (row D or a refusal): facts are still facts, absence is not proven",
         "shape:complete": "every item is known (declared by the framework or a committed spec)",
         "shape:none_found": "the handler was read to its end and uses nothing here; the reason says whether the middleware before it was read too. Not a proof that the route takes none",
@@ -1461,11 +1461,11 @@
         "index": {
           "commit": null,
           "contract_version": 1,
-          "extractor_current": "extractors-72",
+          "extractor_current": "extractors-73",
           "extractor_matches": true,
           "finished_at": "\u003cfinished_at\u003e",
           "indexer": "graphvein",
-          "indexer_version": "extractors-72"
+          "indexer_version": "extractors-73"
         },
         "reused": true,
         "state": "fresh",
@@ -1476,7 +1476,7 @@
         "freshness:fresh": "no file added, changed or deleted since the last index (same scan and ignore rules as indexing), as of checked_at",
         "handler:inline": "the handler is an inline function",
         "item_kind:read_in_handler": "the name is read in the handler or a function it calls; its type is not read",
-        "login_check:none_seen": "Graphvein read the handler and everything that runs before it and found no login check",
+        "login_check:none_seen": "Graphvein read all code of the repository on the way to this route and found no login check",
         "precision:best_effort": "no precision rule covers this scope (row D or a refusal): facts are still facts, absence is not proven",
         "shape:none_found": "the handler was read to its end and uses nothing here; the reason says whether the middleware before it was read too. Not a proof that the route takes none",
         "shape:not_read": "this part of the request or response was not read: no claim either way",
@@ -1733,11 +1733,11 @@
         "index": {
           "commit": null,
           "contract_version": 1,
-          "extractor_current": "extractors-72",
+          "extractor_current": "extractors-73",
           "extractor_matches": true,
           "finished_at": "\u003cfinished_at\u003e",
           "indexer": "graphvein",
-          "indexer_version": "extractors-72"
+          "indexer_version": "extractors-73"
         },
         "reused": true,
         "state": "fresh",
@@ -1779,7 +1779,7 @@
       "request": {
         "cursor": "",
         "depth": 2,
-        "depth_note": "a route's callers are its client calls (step 1) and the code that makes them (step 2): depth raised to 2",
+        "depth_note": "Callers of a route are its calls (step 1) and the code that makes them (step 2)",
         "limit": 50,
         "match": "served_path",
         "resolved": "route:user/server.js#DELETE%20%2Fsessions%2F%3Aid",
@@ -1865,11 +1865,11 @@
         "index": {
           "commit": null,
           "contract_version": 1,
-          "extractor_current": "extractors-72",
+          "extractor_current": "extractors-73",
           "extractor_matches": true,
           "finished_at": "\u003cfinished_at\u003e",
           "indexer": "graphvein",
-          "indexer_version": "extractors-72"
+          "indexer_version": "extractors-73"
         },
         "reused": true,
         "state": "fresh",
@@ -1911,7 +1911,7 @@
       "request": {
         "cursor": "",
         "depth": 2,
-        "depth_note": "a route's callers are its client calls (step 1) and the code that makes them (step 2): depth raised to 2",
+        "depth_note": "Callers of a route are its calls (step 1) and the code that makes them (step 2)",
         "limit": 50,
         "match": "served_path",
         "resolved": "route:user/server.js#PATCH%20%2Fprofile",
@@ -1995,11 +1995,11 @@
         "index": {
           "commit": null,
           "contract_version": 1,
-          "extractor_current": "extractors-72",
+          "extractor_current": "extractors-73",
           "extractor_matches": true,
           "finished_at": "\u003cfinished_at\u003e",
           "indexer": "graphvein",
-          "indexer_version": "extractors-72"
+          "indexer_version": "extractors-73"
         },
         "reused": true,
         "state": "fresh",
@@ -2105,6 +2105,11 @@
           "text": "no unresolved call site names a reached function (name-matched blind spots; calls the indexer did not record are not covered)"
         },
         {
+          "kind": "unknown_calls_in_result_files",
+          "row": "MC-16",
+          "text": "20 unresolved call sites in the files of these results; none names a reached function"
+        },
+        {
           "data": {
             "unfiltered": [
               "bounds",
@@ -2143,11 +2148,11 @@
         "index": {
           "commit": null,
           "contract_version": 1,
-          "extractor_current": "extractors-72",
+          "extractor_current": "extractors-73",
           "extractor_matches": true,
           "finished_at": "\u003cfinished_at\u003e",
           "indexer": "graphvein",
-          "indexer_version": "extractors-72"
+          "indexer_version": "extractors-73"
         },
         "reused": true,
         "state": "fresh",
@@ -2155,7 +2160,7 @@
       },
       "labels": {
         "call_status:dynamic": "the call's URL is not evaluated: not linked",
-        "call_status:unmatched": "no endpoint matches the call's method and path: not linked",
+        "call_status:unmatched": "no route or command fits what Graphvein read of the address: not linked",
         "call_status:wrapper": "the call is inside a client wrapper whose callers make the real requests",
         "claim:no stored caller": "caller_count 0: no stored call edge reaches it in this scope; never 'dead' or 'not called'",
         "flag:handler_inline": "the handler is an inline function",
@@ -2221,7 +2226,7 @@
             "/files/{path}"
           ],
           "status": "unmatched",
-          "why": "No route with a known full path matches this method and path"
+          "why": "No route matches this method and path"
         },
         {
           "at": "client/sessions.ts:10",
@@ -2364,11 +2369,11 @@
             },
             {
               "cause": "unknown_calls",
-              "text": "13 function calls lead to an unknown function."
+              "text": "3 calls were not linked to a function of this repository."
             }
           ],
           "how": "call unresolved with cause for the whole list behind one",
-          "text": "Graphvein read this repository, except for 3 things. Other views show what depends on them as unknown."
+          "text": "3 gaps. Other views show what depends on them as unknown."
         },
         "precision": {
           "label": "best_effort",

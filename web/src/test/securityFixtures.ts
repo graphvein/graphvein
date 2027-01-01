@@ -9,8 +9,9 @@ type Raw = Record<string, unknown>;
 
 const BY_NAME = { id: "passwords.by_name", confidence: 0.9, right: 57, judged: 60, count: 4, text: "Graphvein recognises passwords by their name and form, so a place may hold something else." };
 const inferred = { provenance: "inferred", confidence: 0.9, assumption: "passwords.by_name" };
+const SOURCE = "file:compose.yml#compose.yml";
 const ide = (line: number) => ({ link: `vscode://file/shop/compose.yml:${String(line)}:1`, line, column: 1, exact: true });
-const place = (name: string, line: number, more: Raw = {}) => ({ ...inferred, key: `SO-6:compose.yml:${name}`, row: "SO-6", group: "deployment", file: "compose.yml", line, name, form: "fixed_value", ide: ide(line), ...more });
+const place = (name: string, line: number, more: Raw = {}) => ({ ...inferred, key: `SO-6:compose.yml:${name}`, row: "SO-6", group: "deployment", file: "compose.yml", line, name, form: "fixed_value", source: SOURCE, ide: ide(line), ...more });
 const read = (left_out: Raw[] = []) => ({ files: 214, not_read: [], left_out });
 
 const LOGIN = { none_seen: 4, not_known: 1, seen: 2, declared: 0, open_on_purpose: 0, only_behind_checks: 1, writes: 2, writes_complete: true };
@@ -71,8 +72,8 @@ export const RAW_SECURITY: Raw = {
         { id: "ports.unset", count: 1, text: "A variable without a default decides the port, its address or the network." },
       ],
       rows: [
-        { key: "db", row: "SO-12", group: "deployment", file: "compose.yml", line: 14, service: "db", image: "postgres:18", published: "5432", target: "5432", protocol: "tcp", opened: "every_address", notes: ["ports.no_address"], ide: ide(14) },
-        { key: "web", row: "SO-12", group: "deployment", file: "compose.yml", line: 20, service: "web", image: "", built_here: true, published: "", target: "80", protocol: "tcp", opened: "not_known", unset: ["WEB_PORT"], notes: ["ports.unset"], ide: ide(20) },
+        { key: "db", row: "SO-12", group: "deployment", file: "compose.yml", line: 14, service: "db", image: "postgres:18", published: "5432", target: "5432", protocol: "tcp", opened: "every_address", notes: ["ports.no_address"], source: SOURCE, ide: ide(14) },
+        { key: "web", row: "SO-12", group: "deployment", file: "compose.yml", line: 20, service: "web", image: "", built_here: true, published: "", target: "80", protocol: "tcp", opened: "not_known", unset: ["WEB_PORT"], notes: ["ports.unset"], source: SOURCE, ide: ide(20) },
       ],
     },
     {

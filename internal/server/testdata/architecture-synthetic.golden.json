@@ -21,13 +21,40 @@
       "frameworks": [],
       "hidden_by": null,
       "id": ".",
+      "inside": {
+        "items": [
+          {
+            "count": 4,
+            "name": "db"
+          },
+          {
+            "count": 3,
+            "name": "deploy"
+          },
+          {
+            "count": 3,
+            "name": "env"
+          }
+        ],
+        "kind": "folders",
+        "total": 3
+      },
       "kinds": [
         "schema_source"
       ],
+      "layer": "other",
       "manifests": [],
       "markers": [],
       "name": "unassigned",
       "reason": "files under no package manifest Graphvein reads",
+      "role": {
+        "evidence": [
+          "Holds program code in db"
+        ],
+        "id": "unknown",
+        "label": "Role not known",
+        "row": "CR-UD"
+      },
       "rows": [
         "CK4"
       ],
@@ -54,11 +81,22 @@
       "frameworks": [],
       "hidden_by": null,
       "id": "app",
+      "inside": {
+        "items": [
+          {
+            "count": 1,
+            "name": "draft"
+          }
+        ],
+        "kind": "procedures",
+        "total": 1
+      },
       "kinds": [
         "server",
         "tauri_core",
         "binary"
       ],
+      "layer": "backend",
       "manifests": [
         {
           "ecosystem": "cargo",
@@ -81,12 +119,31 @@
         "tRPC"
       ],
       "reason": null,
+      "role": {
+        "assumptions": [
+          {
+            "id": "role_server",
+            "text": "The role assumes that it answers requests."
+          }
+        ],
+        "evidence": [
+          "Handles 1 procedure",
+          "Handles 1 IPC command",
+          "Holds a program (app/src/main.rs)"
+        ],
+        "id": "server",
+        "label": "Server",
+        "row": "CR-S1"
+      },
       "rows": [
         "CK13",
         "CK2",
         "CK5"
       ],
       "state": "read",
+      "technology": [
+        "tRPC"
+      ],
       "visibility": "shown"
     },
     {
@@ -111,9 +168,20 @@
       ],
       "hidden_by": null,
       "id": "pay",
+      "inside": {
+        "items": [
+          {
+            "count": 1,
+            "name": "POST /pay"
+          }
+        ],
+        "kind": "routes",
+        "total": 1
+      },
       "kinds": [
         "server"
       ],
+      "layer": "backend",
       "manifests": [],
       "markers": [
         {
@@ -125,10 +193,28 @@
       ],
       "name": "pay",
       "reason": "no package manifest Graphvein reads; Compose service pay (deploy/compose.yml) builds from this folder",
+      "role": {
+        "assumptions": [
+          {
+            "id": "role_server",
+            "text": "The role assumes that it answers requests."
+          }
+        ],
+        "evidence": [
+          "Serves 1 route",
+          "deploy/compose.yml builds it as pay"
+        ],
+        "id": "server",
+        "label": "Server",
+        "row": "CR-S1"
+      },
       "rows": [
         "CK1"
       ],
       "state": "deploy_service",
+      "technology": [
+        "Flask"
+      ],
       "visibility": "shown"
     },
     {
@@ -154,6 +240,7 @@
       "kinds": [
         "deploy_service"
       ],
+      "layer": "backend",
       "manifests": [],
       "markers": [
         {
@@ -165,6 +252,20 @@
       ],
       "name": "worker",
       "reason": "no package manifest Graphvein reads; Compose service worker (deploy/compose.yml) builds from this folder",
+      "role": {
+        "assumptions": [
+          {
+            "id": "role_service",
+            "text": "The role assumes that it keeps running as a service."
+          }
+        ],
+        "evidence": [
+          "deploy/compose.yml builds it as worker"
+        ],
+        "id": "service",
+        "label": "Service",
+        "row": "CR-S4"
+      },
       "rows": [
         "CK12"
       ],
@@ -222,9 +323,36 @@
           "text": "ingress TLS at router svc-https as configured in deploy/compose.yml (service svc)"
         }
       ],
+      "inside": {
+        "items": [
+          {
+            "count": 1,
+            "name": "GET /l"
+          },
+          {
+            "count": 1,
+            "name": "GET /m"
+          },
+          {
+            "count": 1,
+            "name": "GET /x"
+          },
+          {
+            "count": 1,
+            "name": "GET /y"
+          },
+          {
+            "count": 1,
+            "name": "GET /z"
+          }
+        ],
+        "kind": "routes",
+        "total": 5
+      },
       "kinds": [
         "server"
       ],
+      "layer": "backend",
       "manifests": [
         {
           "ecosystem": "npm",
@@ -263,10 +391,30 @@
       ],
       "name": "svc",
       "reason": null,
+      "role": {
+        "assumptions": [
+          {
+            "id": "role_server",
+            "text": "The role assumes that it answers requests."
+          }
+        ],
+        "evidence": [
+          "Serves 5 routes",
+          "deploy/compose.deploy.yml builds it as svc"
+        ],
+        "id": "server",
+        "label": "Server",
+        "row": "CR-S1"
+      },
       "rows": [
         "CK1"
       ],
       "state": "read",
+      "technology": [
+        "Axum",
+        "Express",
+        "FastAPI"
+      ],
       "visibility": "shown"
     },
     {
@@ -289,9 +437,20 @@
       "frameworks": [],
       "hidden_by": null,
       "id": "ui",
+      "inside": {
+        "items": [
+          {
+            "count": 1,
+            "name": "src"
+          }
+        ],
+        "kind": "folders",
+        "total": 1
+      },
       "kinds": [
         "client"
       ],
+      "layer": "backend",
       "manifests": [
         {
           "ecosystem": "npm",
@@ -343,6 +502,20 @@
       ],
       "name": "ui",
       "reason": null,
+      "role": {
+        "assumptions": [
+          {
+            "id": "role_service",
+            "text": "The role assumes that it keeps running as a service."
+          }
+        ],
+        "evidence": [
+          "deploy/compose.override.yml builds it as multi"
+        ],
+        "id": "service",
+        "label": "Service",
+        "row": "CR-S4"
+      },
       "rows": [
         "CK3"
       ],
@@ -470,6 +643,20 @@
       "tool": "sql"
     }
   ],
+  "declared": [
+    {
+      "id": "declared:app-\u003edatabase:db",
+      "kinds": [
+        "depends_on"
+      ],
+      "row": "CE12",
+      "source": "app",
+      "target": "database:db",
+      "texts": [
+        "depends_on in deploy/compose.yml"
+      ]
+    }
+  ],
   "documents": [
     {
       "by_kind": {
@@ -528,6 +715,7 @@
     "complete": false,
     "frameworks": [],
     "known": false,
+    "lines": [],
     "read_in_part": [],
     "reason": "external_indexer"
   },
@@ -567,6 +755,48 @@
       "version": "t026"
     }
   },
+  "layers": [
+    {
+      "id": "apps",
+      "title": "Apps"
+    },
+    {
+      "id": "client_packages",
+      "title": "Client packages"
+    },
+    {
+      "id": "backend",
+      "title": "Backend"
+    },
+    {
+      "id": "packages",
+      "title": "Packages"
+    },
+    {
+      "id": "data",
+      "title": "Databases and queues"
+    },
+    {
+      "id": "external",
+      "title": "External systems"
+    },
+    {
+      "id": "cli_infrastructure",
+      "title": "CLI and infrastructure"
+    },
+    {
+      "id": "native_modules",
+      "title": "Native modules"
+    },
+    {
+      "id": "tooling",
+      "title": "Tooling and tests"
+    },
+    {
+      "id": "other",
+      "title": "Other components"
+    }
+  ],
   "libraries": {
     "components": [],
     "links_in": 0,
@@ -1234,15 +1464,6 @@
       "kind": "service_not_mapped",
       "reason": "image only, no build",
       "row": "CD3",
-      "service": "docs",
-      "text": "? not mapped: compose service docs (deploy/compose.yml): image only, no build"
-    },
-    {
-      "count": 1,
-      "file": "deploy/compose.yml",
-      "kind": "service_not_mapped",
-      "reason": "image only, no build",
-      "row": "CD3",
       "service": "edge",
       "text": "? not mapped: compose service edge (deploy/compose.yml): image only, no build"
     },
@@ -1254,15 +1475,6 @@
       "row": "CD3",
       "service": "mig",
       "text": "? not mapped: compose service mig (deploy/compose.yml): Dockerfile db/migrate/Dockerfile is in no component directory"
-    },
-    {
-      "count": 1,
-      "file": "env/compose.yml",
-      "kind": "service_not_mapped",
-      "reason": "image only, no build",
-      "row": "CD3",
-      "service": "proxy",
-      "text": "? not mapped: compose service proxy (env/compose.yml): image only, no build"
     },
     {
       "count": 1,
@@ -1286,5 +1498,89 @@
   "notice": null,
   "repository": "archsynth",
   "scope": "production",
+  "services": [
+    {
+      "database": "database:ledger",
+      "files": [
+        "deploy/compose.yml"
+      ],
+      "id": "service:cache",
+      "images": [
+        "docker.io/library/mysql:8.0"
+      ],
+      "layer": "data",
+      "name": "cache",
+      "role": {
+        "evidence": [
+          "Runs the image docker.io/library/mysql:8.0",
+          "Defined in deploy/compose.yml"
+        ],
+        "id": "database",
+        "label": "Database",
+        "row": "CR-D2"
+      }
+    },
+    {
+      "database": "database:db",
+      "files": [
+        "deploy/compose.yml"
+      ],
+      "id": "service:db",
+      "images": [
+        "postgres:17"
+      ],
+      "layer": "data",
+      "name": "db",
+      "role": {
+        "evidence": [
+          "Runs the image postgres:17",
+          "Defined in deploy/compose.yml"
+        ],
+        "id": "database",
+        "label": "Database",
+        "row": "CR-D2"
+      }
+    },
+    {
+      "files": [
+        "deploy/compose.yml"
+      ],
+      "id": "service:docs",
+      "images": [
+        "mongo"
+      ],
+      "layer": "data",
+      "name": "docs",
+      "role": {
+        "evidence": [
+          "Runs the image mongo",
+          "Defined in deploy/compose.yml"
+        ],
+        "id": "database",
+        "label": "Database",
+        "row": "CR-D2"
+      }
+    },
+    {
+      "files": [
+        "env/compose.yml"
+      ],
+      "id": "service:proxy",
+      "images": [
+        "traefik:v3"
+      ],
+      "layer": "backend",
+      "name": "proxy",
+      "role": {
+        "evidence": [
+          "Runs the image traefik:v3",
+          "Defined in env/compose.yml"
+        ],
+        "id": "gateway",
+        "label": "Gateway",
+        "row": "CR-D2"
+      }
+    }
+  ],
   "stubs": []
 }

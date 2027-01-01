@@ -22,10 +22,25 @@
     "frameworks": [],
     "hidden_by": null,
     "id": "crates/app",
+    "inside": {
+      "items": [
+        {
+          "count": 1,
+          "name": "migrations"
+        },
+        {
+          "count": 1,
+          "name": "src"
+        }
+      ],
+      "kind": "folders",
+      "total": 2
+    },
     "kinds": [
       "schema_source",
       "binary"
     ],
+    "layer": "apps",
     "manifests": [
       {
         "ecosystem": "cargo",
@@ -52,6 +67,14 @@
     ],
     "name": "t026-app, t026-app-ui",
     "reason": null,
+    "role": {
+      "evidence": [
+        "Built with Tauri (crates/app/tauri.conf.json)"
+      ],
+      "id": "desktop_app",
+      "label": "Desktop app",
+      "row": "CR-A1"
+    },
     "rows": [
       "CK4",
       "CK5"
@@ -87,7 +110,7 @@
     "finished_at": "2026-11-03T14:32:05.123Z",
     "indexer": {
       "name": "graphvein",
-      "version": "extractors-72"
+      "version": "extractors-73"
     }
   },
   "procedures": [],

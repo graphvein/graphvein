@@ -1,0 +1,13 @@
+openapi: 3.0.3
+info: {title: Articles, version: 1.0.0}
+paths:
+  /t212/articles:
+    get: {tags: [articles], operationId: getArticles, responses: {'200': {description: ok}}}
+  /t212/articles/{slug}:
+    get:
+      tags: [articles]
+      operationId: getArticle
+      parameters: [{name: slug, in: path, required: true, schema: {type: string}}]
+      responses: {'200': {description: ok}}
+  /t212/cards:
+    get: {tags: [cards], operationId: getCards, responses: {'200': {description: ok}}}

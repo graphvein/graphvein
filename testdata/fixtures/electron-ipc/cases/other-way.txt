@@ -1,0 +1,10 @@
+A channel that is handled for the other way to send.
+-- main.js --
+const { ipcMain } = require("electron");
+ipcMain.on("heard", () => 1);
+ipcMain.handle("answered", () => 1);
+-- preload.js --
+const { ipcRenderer } = require("electron");
+exports.call1 = () => ipcRenderer.invoke("heard");
+exports.call2 = () => ipcRenderer.send("answered");
+exports.call3 = () => ipcRenderer.send("heard");

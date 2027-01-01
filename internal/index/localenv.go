@@ -2,8 +2,6 @@ package index
 
 import (
 	"bytes"
-	"os"
-	"path/filepath"
 	"slices"
 	"unicode/utf8"
 
@@ -11,6 +9,7 @@ import (
 	"github.com/graphvein/graphvein/internal/contract"
 	"github.com/graphvein/graphvein/internal/extract/entry"
 	"github.com/graphvein/graphvein/internal/extract/outbound"
+	"github.com/graphvein/graphvein/internal/outside"
 	"github.com/graphvein/graphvein/internal/routeservice"
 )
 
@@ -27,12 +26,11 @@ func localEnvReader(root string, sources map[string][]byte) func(string) ([]byte
 		if _, retained := sources[p]; retained {
 			return nil, false
 		}
-		full := filepath.Join(root, filepath.FromSlash(p))
-		info, err := os.Lstat(full)
+		info, err := outside.Lstat(root, p)
 		if err != nil || !info.Mode().IsRegular() || info.Size() > maxLocalEnv {
 			return nil, false
 		}
-		raw, err := os.ReadFile(full)
+		raw, err := outside.ReadFile(root, p)
 		if err != nil || !utf8.Valid(raw) || bytes.IndexByte(raw, 0) >= 0 {
 			return nil, false
 		}
@@ -68,7 +66,7 @@ func indexedSource(root string, digests map[string]entry.FileDigest) func(string
 		if !ok {
 			return nil, false
 		}
-		raw, err := os.ReadFile(filepath.Join(root, filepath.FromSlash(p)))
+		raw, err := outside.ReadFile(root, p)
 		if err != nil || contract.ContentHash(raw) != d.Hash {
 			return nil, false
 		}

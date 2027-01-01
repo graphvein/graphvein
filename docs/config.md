@@ -67,7 +67,7 @@ the query commands keep reading the last committed run while
 the folder's own store folder in the per-user stores folder, or
 `<repo>/.graphvein/` for a store kept inside the repository, which the scanner
 ignores but Git lists unless an ignore file covers it; ADR 0093) SQLite keeps
-two sidecar files:
+two sidecar files (`index.db-cache` below has its own):
 
 - While any Graphvein process has the store open: `index.db-wal` and
   `index.db-shm`. During a fresh index of a large repository the `-wal` file
@@ -86,7 +86,18 @@ When `graphvein index` exits while `serve` is inside a read, it waits up to
 first; if the read is still running, it logs a warning and exits, leaving
 the committed run in `index.db-wal` for the next checkpoint.
 
-A third file, `index.db-lock`, is the index lock
+`index.db-cache` holds the parse cache: the facts of every file, so that the
+next run parses only what changed, and, when `index.db` has 64 MB or more, the
+finished answers of the Overview.
+It is several times as large as the index. Nothing in it is needed: while no
+index run is going on it can be deleted at any time, and the next run that has
+something to do parses every file once
+([ADR 0150](adr/0150-parse-cache-in-its-own-file.md)). To back an index up,
+copy `index.db` (with its `-wal` file while `serve` runs). Up to v0.4.4 this
+cache was part of `index.db`; the first `graphvein index` of a later version
+removes it there. With Postgres it is a table of the database.
+
+`index.db-lock` is the index lock
 ([ADR 0052](adr/0052-reindex-endpoint-and-index-lock.md)): an empty SQLite
 file that `graphvein index` and a re-index started from `serve` hold an OS
 lock on for the whole run, so only one index run uses the store at a time.
@@ -96,6 +107,31 @@ on Linux and macOS a second run could then lock a new file next to the
 running one (the run checks the file before it commits and fails if it was
 replaced). A `-journal` file next to it after a crash is removed by the
 next run.
+
+### When nothing has changed
+
+A run that would read exactly what the last run read ends after its scan. It
+keeps the stored index and says so:
+
+```
+No changes since the index of 2026-12-30 15:40 (11,947 files checked in 1.4s)
+To re-index anyway: graphvein index --force .
+```
+
+It compares the content of every file, the files and folders left out and
+why, `graphvein.yaml`, the options, the commit and what Git tracks, the
+program itself, and the few files a run reads although an ignore rule leaves
+them out (such as a local `.env`, `vendor/modules.txt` or
+`.cargo/config.toml`). `--force` does all the work in any case, and so does a
+run with `--emit`, a run after another indexer's, and a run after one that
+could not parse a file. In the app, Re-index does the same and offers "Force
+re-index". Design: [ADR 0149](adr/0149-answers-that-survive.md).
+
+### What a run shows
+
+In a terminal `graphvein index` writes one line for each stage on standard
+error, with the counts and the time it took (`Parsing 412 files  12.3s`).
+Without a terminal (a pipe, a file, a build server) it writes none.
 
 ### Temporary snapshot
 
@@ -125,8 +161,8 @@ run; it is safe to delete once no index run is active.
 
 Never delete `index.db-wal` or `index.db-shm` on their own, and never delete
 or replace `index.db` while any Graphvein process has it open. To reset a
-store, stop `serve` and delete `index.db`, `index.db-wal` and `index.db-shm`
-together. Copying only `index.db` while an `index.db-wal` exists copies an
+store, stop `serve` and delete `index.db` and `index.db-cache` together, each
+with its `-wal` and `-shm` where there is one. Copying only `index.db` while an `index.db-wal` exists copies an
 older snapshot.
 
 Network filesystems (SMB or NFS shares, mapped network drives) are not
@@ -775,7 +811,7 @@ the server's re-index and the runs of `graphvein changes`), graphvein
 also lowers the collector's target (`GOGC`) from Go's default of 100, so
 the heap grows less over the live data before the collector runs: to 25
 for a first index (a run that parses at least half of the files it
-scans) and to 50 for a re-index, which replays most files from the fact
+scans) and to 35 for a re-index, which replays most files from the fact
 cache. The server returns to its previous target when the run ends. This
 lowers the peak memory of large index runs by about a quarter to two
 fifths, for some extra indexing time
@@ -886,6 +922,10 @@ access:
   open:
     - route: POST /api/send
       reason: tracker requests come from visitors
+  tables:
+    - table: REQUIRED_SCOPES
+      file: src/auth/scopes.ts
+      open: ['"public"']
 ```
 
 Optional `access.checks` names functions you know to be a
@@ -896,9 +936,19 @@ optional: it is the function's content hash when it was marked, and the page
 says when the code changed since.
 
 Optional `access.open` names routes that are open on purpose, by method and
-path; `reason` is optional.
+path as the API page shows them; `reason` is optional. A slash at the end may be left
+out or added when that leads to one route only.
 
-Neither feeds the index: a change applies at once. Each list holds at most 2,000
+Optional `access.tables` names constant objects that say what the caller of each
+procedure or route needs ([ADR 0154](adr/0154-permission-table-declared.md)):
+`table` is the name of the constant and `file` its path. The keys are the names of
+procedures (`notes.save`) or a method and a path (`GET /api/notes`). `open` is
+optional and lists the values that need no login, as the table writes them. An
+entry counts as a login check declared by you when its value is a text, a constant,
+a list or a call; an empty value changes nothing. The login check answer lists the
+entries it doesn't use.
+
+None of these feeds the index: a change applies at once. Each list holds at most 2,000
 entries, and a repeated entry is refused.
 
 ## Changes

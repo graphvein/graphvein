@@ -116,6 +116,9 @@ type requireSite struct {
 	bindings   map[string]string
 	constDecl  bool
 	statement  *parse.Node
+	// body is the body of the function that runs at once around the statement (row
+	// CJ-E7), nil for the module.
+	body *parse.Node
 }
 
 // requireCallee reports a call of the identifier require.
@@ -202,7 +205,8 @@ func esmSyntax(root *parse.Node) bool {
 // at the head of its chain. Bindings (row RQ-5): `x = require("s")`
 // binds x to the module value ("*"), `x = require("s").a` to member a,
 // `{ a, b: c } = require("s")` a and c to members a and b; any other
-// pattern element binds nothing.
+// pattern element binds nothing. The statements of a function that runs at once
+// (row CJ-E7) are statements of the program too.
 func requireSites(file string, root *parse.Node) []requireSite {
 	if root == nil {
 		return nil
@@ -214,6 +218,9 @@ func requireSites(file string, root *parse.Node) []requireSite {
 		return nil
 	}
 	var out []requireSite
+	// in is the body of the function that runs at once around the statement (row
+	// CJ-E7), nil for the module.
+	var in *parse.Node
 	add := func(statement, expr, decl, name *parse.Node, constDecl bool) {
 		call := requireHead(expr)
 		if call == nil {
@@ -223,7 +230,7 @@ func requireSites(file string, root *parse.Node) []requireSite {
 		if !ok {
 			return
 		}
-		site := requireSite{call: call, decl: decl, module: module, constDecl: constDecl, statement: statement}
+		site := requireSite{body: in, call: call, decl: decl, module: module, constDecl: constDecl, statement: statement}
 		value := stripParens(expr)
 		switch {
 		case name == nil:
@@ -249,7 +256,7 @@ func requireSites(file string, root *parse.Node) []requireSite {
 		}
 		out = append(out, site)
 	}
-	for _, statement := range root.Children {
+	read := func(statement *parse.Node) {
 		switch statement.Kind {
 		case "lexical_declaration", "variable_declaration":
 			constDecl := hasToken(statement, "const")
@@ -271,6 +278,15 @@ func requireSites(file string, root *parse.Node) []requireSite {
 			}
 		}
 	}
+	for _, statement := range root.Children {
+		read(statement)
+	}
+	for _, b := range moduleBodies(root) {
+		in = b.block
+		for _, statement := range b.statements {
+			read(statement)
+		}
+	}
 	return out
 }
 
@@ -278,16 +294,30 @@ func requireSites(file string, root *parse.Node) []requireSite {
 // bindings (row TSX-27) in the module scope, before the write check: a
 // name another declaration of the scope repeats stays opaque (TSX-16).
 // It returns, per name, the site index and the export it reads.
-func bindRequires(sites []requireSite, module *lexScope) map[string]facts.CJSRef {
+// In a function that runs at once (row CJ-E7) the names are those of its body's
+// scope, in bodies; one that the module binds too is left out, because calls are
+// read by the name.
+func bindRequires(sites []requireSite, module *lexScope, bodies map[*parse.Node]*lexScope) map[string]facts.CJSRef {
 	refs := map[string]facts.CJSRef{}
 	for i, site := range sites {
+		scope := module
+		if site.body != nil {
+			scope = bodies[site.body]
+		}
 		for local, exported := range site.bindings {
-			b, ok := module.names[local]
+			if scope == nil {
+				delete(site.bindings, local)
+				continue
+			}
+			b, ok := scope.names[local]
+			if _, taken := refs[local]; taken && b.row != "TSX-16" {
+				ok = false
+			}
 			if !ok || b.decl != site.decl || b.row == "TSX-16" {
 				delete(site.bindings, local)
 				continue
 			}
-			module.names[local] = binding{kind: bindImport, decl: site.decl, row: "TSX-27", mutable: !site.constDecl, pattern: b.pattern}
+			scope.names[local] = binding{kind: bindImport, decl: site.decl, row: "TSX-27", mutable: !site.constDecl, pattern: b.pattern}
 			refs[local] = facts.CJSRef{Require: i + 1, Export: exported}
 		}
 	}
@@ -297,16 +327,20 @@ func bindRequires(sites []requireSite, module *lexScope) map[string]facts.CJSRef
 // commonJSBindings is row RQ-5's reading of the file's CommonJS exports
 // (rows CJ-E1..CJ-E3 and CJ-E5 of docs/extract/routes.md, cached by
 // cacheCommonJS): what the module value and each member name, when that
-// is an identifier the module scope binds to a never-written function
+// is an identifier the module scope (that of the function that runs at once, row
+// CJ-E7) binds to a never-written function
 // declaration or function-valued declarator (TSX-3, TSX-8) or to a
 // require binding (TSX-27). Members written onto a function value never
 // name `name`, `length`, `caller` or `arguments`: a function's own
 // properties of those names cannot be replaced by assignment.
-func commonJSBindings(exports *facts.CommonJSExports, module *lexScope, requires map[string]facts.CJSRef) *facts.CJSBindings {
-	if exports == nil || exports.Unread || module.uncertain {
+func commonJSBindings(exports *facts.CommonJSExports, module *lexScope, requires map[string]facts.CJSRef, classes map[int]string) *facts.CJSBindings {
+	if exports == nil || exports.Unread || module == nil || module.uncertain {
 		return nil
 	}
 	ref := func(e facts.RouteExpr) facts.CJSRef {
+		if q := classes[e.Offset]; q != "" && e.Kind != "identifier" {
+			return facts.CJSRef{Q: q} // module.exports = class X { ... }
+		}
 		if e.Kind != "identifier" {
 			return facts.CJSRef{}
 		}
@@ -315,7 +349,7 @@ func commonJSBindings(exports *facts.CommonJSExports, module *lexScope, requires
 			return facts.CJSRef{}
 		}
 		switch {
-		case b.kind == bindNamed && (b.row == "TSX-3" || b.row == "TSX-8"):
+		case b.kind == bindNamed && (b.row == "TSX-3" || b.row == "TSX-7" || b.row == "TSX-8"):
 			return facts.CJSRef{Q: b.q}
 		case b.kind == bindImport && b.row == "TSX-27":
 			return requires[e.Name]
@@ -872,6 +906,16 @@ func (r *ModuleResolver) LineAt(file string, offset int) int {
 	return bytes.Count(source[:offset], []byte("\n")) + 1
 }
 
+// PositionAt is the line (from 1) and the column in bytes (from 0) of a byte
+// offset in a scanned file; both are 0 when its source is not known.
+func (r *ModuleResolver) PositionAt(file string, offset int) (line, column int) {
+	if line = r.LineAt(file, offset); line == 0 {
+		return 0, 0
+	}
+	source := r.sources[file][:offset]
+	return line, len(source) - (bytes.LastIndexByte(source, '\n') + 1)
+}
+
 // RequireAliasAt is RequireAlias for a require on line (0: unknown).
 func (r *ModuleResolver) RequireAliasAt(file, spec string, line int) (target string, aliased, refused bool) {
 	return r.requireAlias(file, spec, line, false)
@@ -1079,7 +1123,7 @@ func (r *ModuleResolver) ResolveRequire(file, module string, line int) ModuleRes
 		return v
 	}
 	v := r.resolveRequire(file, module, line)
-	if v.Refusal == unreadWorkspaceEntry || v.Refusal == unreadRequireUnscanned {
+	if v.Refusal == unreadWorkspaceEntry || v.Refusal == unreadRequireUnscanned || v.NotFound() {
 		// Row WS-4: the entry may be the output of a build the
 		// repository's configuration names (an output on disk the scan
 		// skipped is one too).
@@ -1480,7 +1524,7 @@ func (r *ModuleResolver) cjsRef(target string, ref facts.CJSRef, seen map[string
 	switch {
 	case ref.Q != "":
 		for _, n := range f.Nodes {
-			if n.QualifiedName == ref.Q && (n.Kind == "function" || n.Kind == "method") {
+			if n.QualifiedName == ref.Q && (n.Kind == "function" || n.Kind == "method" || n.Kind == "class") {
 				return ExportBinding{File: target, Name: ref.Q, Identity: n.Identity}
 			}
 		}

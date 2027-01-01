@@ -6,8 +6,9 @@ import { useId } from "react";
 
 import type { AddressPreset, AnsweredBase, CallAt, LinkEffect } from "@/api/serviceNames";
 import { DeclaredMark } from "@/components/DeclaredLink";
+import { formatCount } from "@/lib/count";
 
-const callsText = (n: number) => (n === 0 ? "no calls" : `${String(n)} call${n === 1 ? "" : "s"}`);
+const callsText = (n: number) => (n === 0 ? "no calls" : `${formatCount(n)} call${n === 1 ? "" : "s"}`);
 const at = (c: { file: string | null; line: number | null }) => (c.file === null ? "" : `${c.file}${c.line === null ? "" : `:${String(c.line)}`}`);
 
 export interface AddressMessage {
@@ -57,7 +58,7 @@ export function AddressField({
               <span className="truncate text-[12.5px] text-muted-foreground" title={p.calls.map(at).join("\n")}>
                 {p.file !== null && "address from "}
                 <span className="font-mono text-[11.5px]">{p.file !== null ? at(p) : p.calls[0] !== undefined ? at(p.calls[0]) : ""}</span>
-                {p.file === null && p.calls.length > 1 && ` and ${String(p.calls.length - 1)} more`}
+                {p.file === null && p.calls.length > 1 && ` and ${formatCount(p.calls.length - 1)} more`}
               </span>
             </label>
           ))}

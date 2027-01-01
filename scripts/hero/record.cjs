@@ -169,36 +169,6 @@ class Recorder {
     await this.settle(300);
   }
 
-  // zoomMap zooms the React Flow canvas around a point in small wheel steps
-  // until a node of the map is drawn at the wanted width (CSS pixels).
-  async zoomMap(nodeId, width, at) {
-    const node = this.page.locator(`.react-flow__node[data-id="${nodeId}"]`);
-    const point = at || (await node.boundingBox());
-    const x = at ? at.x : point.x + point.width / 2;
-    const y = at ? at.y : point.y + point.height / 2;
-    await this.pointTo({ x, y });
-    for (let i = 0; i < 60; i++) {
-      const b = await node.boundingBox();
-      if (!b || b.width >= width) break;
-      await this.page.mouse.wheel(0, -60);
-      await this.page.waitForTimeout(30);
-    }
-    await this.page.waitForTimeout(300);
-  }
-
-  // dragMap pans the canvas by dx, dy from a point on the empty pane.
-  async dragMap(from, dx, dy) {
-    await this.pointTo(from);
-    await this.page.mouse.down();
-    await this.page.mouse.move(from.x + dx, from.y + dy, { steps: 16 });
-    await this.page.mouse.up();
-    await this.page.evaluate(([px, py]) => {
-      const p = document.getElementById('hero-pointer');
-      if (p) p.style.transform = `translate(${px}px, ${py}px)`;
-    }, [from.x + dx, from.y + dy]);
-    await this.page.waitForTimeout(300);
-  }
-
   async hidePointer() {
     await this.page.evaluate(() => document.getElementById('hero-pointer')?.classList.remove('on'));
   }
@@ -227,7 +197,7 @@ async function main() {
   const page = await context.newPage();
   const rec = new Recorder(page, base);
   if (process.env.HERO_DEBUG) {
-    for (const m of ['go', 'settle', 'pointTo', 'click', 'type', 'zoomMap', 'dragMap', 'hold']) {
+    for (const m of ['go', 'settle', 'pointTo', 'click', 'type', 'hold']) {
       const f = rec[m].bind(rec);
       rec[m] = async (...a) => {
         const t = Date.now();

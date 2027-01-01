@@ -44,7 +44,7 @@ while IFS= read -r line || [[ -n "$line" ]]; do
   fi
 done < "$temporary/SHA256SUMS"
 required=(manifest.yaml NOTICES.md UPSTREAM_NOTICES.txt LLVM-LICENSE.txt WASI-SDK-NOTICES.txt)
-for language in html angular c_sharp dart javascript typescript tsx; do
+for language in html angular c_sharp dart javascript typescript tsx go; do
   required+=("wasitter-$language.wasm" "$language-LICENSES.txt" "$language-build.json")
 done
 [[ ${#names[@]} == ${#required[@]} ]] || { echo 'Unexpected artifact inventory' >&2; exit 1; }

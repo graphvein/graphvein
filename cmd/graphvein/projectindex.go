@@ -88,8 +88,12 @@ func projectIndexCommand(command string, args []string, stdout, stderr io.Writer
 	flags.SetOutput(stderr)
 	manifest := flags.String("project", "", "project manifest (graphvein-project.yaml) or its directory")
 	workers := flags.Int("workers", 0, "parser workers (default min(4, CPUs))")
-	timeout := flags.Duration("timeout", indexrun.DefaultTimeout, "base per-file parsing timeout, scaled with file size up to 12 times (ADR 0090)")
+	timeout := flags.Duration("timeout", indexrun.DefaultTimeout, "base per-file parsing timeout, scaled with file size up to 12 times")
 	maxSize := flags.Int64("max-file-size", indexrun.DefaultMaxFileSize, "maximum file size to parse")
+	force := false
+	if command == "index" {
+		flags.BoolVar(&force, "force", false, "re-index even without changes")
+	}
 	if err := flags.Parse(args); err != nil {
 		return 2
 	}
@@ -115,7 +119,7 @@ func projectIndexCommand(command string, args []string, stdout, stderr io.Writer
 	if command == "status" {
 		return projectStatus(ctx, project, stdout, stderr)
 	}
-	return projectIndex(ctx, project, parse.Options{Workers: *workers, Timeout: *timeout}, *maxSize, emit, stdout, stderr)
+	return projectIndex(ctx, project, parse.Options{Workers: *workers, Timeout: *timeout}, *maxSize, force, emit, stdout, stderr)
 }
 
 // memberIndex is what index --project did with one member.
@@ -123,6 +127,8 @@ type memberIndex struct {
 	summary string
 	run     *store.Run
 	err     error
+	// unchanged: nothing had changed, so run is the one stored before.
+	unchanged bool
 }
 
 // projectIndexOutcome is what one project index did: each member checkout
@@ -143,7 +149,7 @@ type projectIndexOutcome struct {
 // the failure so its links show as stale. progress, when set, receives
 // each member's phases and, with an empty repository, the link pass.
 // graphvein index --project and a re-index from serve --project share it.
-func runProjectIndex(ctx context.Context, at storeAt, project config.Project, parser parse.Options, maxSize int64, emit indexrun.EmitFunc, progress func(string, indexrun.Progress)) projectIndexOutcome {
+func runProjectIndex(ctx context.Context, at storeAt, project config.Project, parser parse.Options, maxSize int64, force bool, emit indexrun.EmitFunc, progress func(string, indexrun.Progress)) projectIndexOutcome {
 	out := projectIndexOutcome{results: map[string]memberIndex{}, indexErrors: map[string]string{}}
 	for _, m := range project.Members {
 		if !m.Checkout {
@@ -153,7 +159,7 @@ func runProjectIndex(ctx context.Context, at storeAt, project config.Project, pa
 		if progress != nil {
 			report = func(p indexrun.Progress) { progress(m.Repository, p) }
 		}
-		r := indexProjectMember(ctx, at, m, parser, maxSize, emit, report)
+		r := indexProjectMember(ctx, at, m, parser, maxSize, force, emit, report)
 		out.results[m.Repository] = r
 		if r.err != nil {
 			out.indexErrors[m.Repository] = r.err.Error()
@@ -180,7 +186,7 @@ func runProjectLinkPass(ctx context.Context, at storeAt, project config.Project,
 
 // projectIndex is graphvein index --project: runProjectIndex, then its
 // report.
-func projectIndex(ctx context.Context, project config.Project, parser parse.Options, maxSize int64, emit indexrun.EmitFunc, stdout, stderr io.Writer) int {
+func projectIndex(ctx context.Context, project config.Project, parser parse.Options, maxSize int64, force bool, emit indexrun.EmitFunc, stdout, stderr io.Writer) int {
 	// The project store is located like a repository's, keyed by the
 	// manifest folder (ADR 0093).
 	loc, err := locate(project.Dir)
@@ -190,7 +196,7 @@ func projectIndex(ctx context.Context, project config.Project, parser parse.Opti
 	}
 	fmt.Fprintln(stdout, indexLine(loc, "project", project.Name))
 	defer printLines(stdout, indexTrailer(loc, "graphvein serve --project "+quoteArg(loc.Folder)))
-	outcome := runProjectIndex(ctx, commandLine(project.Dir).pinned(loc), project, parser, maxSize, emit, nil)
+	outcome := runProjectIndex(ctx, commandLine(project.Dir).pinned(loc), project, parser, maxSize, force, emit, memberProgress(stderr))
 	results, set, run, passErr := outcome.results, outcome.set, outcome.run, outcome.passErr
 	failed := len(outcome.indexErrors) > 0 || passErr != nil
 	stored := map[string]string{}
@@ -205,6 +211,8 @@ func projectIndex(ctx context.Context, project config.Project, parser parse.Opti
 		run, inStore := stored[m.Repository]
 		var line string
 		switch {
+		case r.unchanged:
+			line = r.summary
 		case indexed && r.err == nil:
 			line = "indexed: " + r.summary
 		case indexed && passErr == nil && run != "":
@@ -236,10 +244,34 @@ func projectIndex(ctx context.Context, project config.Project, parser parse.Opti
 	return 0
 }
 
+// memberProgress names each member before its stages (newProgress); nil when
+// nobody watches w.
+func memberProgress(w io.Writer) func(string, indexrun.Progress) {
+	report, end := newProgress(w)
+	if report == nil {
+		return nil
+	}
+	member := ""
+	return func(repository string, p indexrun.Progress) {
+		if repository != member {
+			end()
+			member = repository
+			if repository == "" {
+				fmt.Fprintln(w, "Link pass")
+			} else {
+				fmt.Fprintln(w, repository)
+			}
+		}
+		if repository != "" {
+			report(p)
+		}
+	}
+}
+
 // indexProjectMember indexes one member checkout into the project store
 // under the member's own index lock, as graphvein index would; the fact
 // cache is the member repository's own in the project store.
-func indexProjectMember(ctx context.Context, at storeAt, m config.Member, parser parse.Options, maxSize int64, emit indexrun.EmitFunc, progress func(indexrun.Progress)) memberIndex {
+func indexProjectMember(ctx context.Context, at storeAt, m config.Member, parser parse.Options, maxSize int64, force bool, emit indexrun.EmitFunc, progress func(indexrun.Progress)) memberIndex {
 	locker, lockName := at.locker(m.Repository)
 	defer locker.Close()
 	lease, err := locker.Acquire(ctx, indexrun.LockWait)
@@ -257,6 +289,7 @@ func indexProjectMember(ctx context.Context, at storeAt, m config.Member, parser
 		OpenStore:   at.openWriter,
 		Parser:      parser,
 		MaxFileSize: maxSize,
+		Force:       force,
 		Emit:        emit,
 		Progress:    progress,
 		SnapshotDir: at.dir(),
@@ -264,6 +297,9 @@ func indexProjectMember(ctx context.Context, at storeAt, m config.Member, parser
 	})
 	if err != nil {
 		return memberIndex{err: err}
+	}
+	if result.Unchanged {
+		return memberIndex{summary: strings.ToLower(unchangedText(result)[:1]) + unchangedText(result)[1:], run: &result.Run, unchanged: true}
 	}
 	s := result.Summary
 	line := fmt.Sprintf("files %d, nodes %d, edges %d, diagnostics %d (parsed %d, reused %d)", s.Files, s.Nodes, s.Edges, s.Diagnostics, s.Parsed, s.Reused)
@@ -364,13 +400,13 @@ func memberSettingsWords(ctx context.Context, s store.Store, m config.Member) (s
 // and every stale link. Freshness is computed from stored runs (ADR 0075
 // "Storage"); nothing is written.
 func projectStatus(ctx context.Context, project config.Project, stdout, stderr io.Writer) int {
-	if olderStore(ctx, project.Dir, stdout) {
-		return 0
-	}
-	s, err := openStore(ctx, project.Dir)
+	s, err := openStatus(ctx, project.Dir, stdout)
 	if err != nil {
 		fmt.Fprintln(stderr, err)
 		return 1
+	}
+	if s == nil {
+		return 0
 	}
 	defer s.Close()
 	view, err := projectlink.ReadView(ctx, s, project)

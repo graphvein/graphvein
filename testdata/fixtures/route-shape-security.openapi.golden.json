@@ -125,7 +125,7 @@
           ],
           "resolution": "literal",
           "route": "route:goapp/ginapp/ginapp.go#GET%20%2Fstats",
-          "rule": "Go routes, GR rows (ADR 0076)",
+          "rule": "Go routes",
           "shape": {
             "depth_cap": [],
             "depth_limit": 6,
@@ -354,7 +354,7 @@
           ],
           "resolution": "literal",
           "route": "route:express/app.js#GET%20%2Fitems",
-          "rule": "Express routes (ADR 0013, docs/extract/routes.md)",
+          "rule": "Express routes",
           "shape": {
             "depth_cap": [],
             "depth_limit": 6,
@@ -493,7 +493,7 @@
           ],
           "resolution": "literal",
           "route": "route:nextapp/app/api/open/route.ts#GET%20%2Fapi%2Fopen",
-          "rule": "Next.js routes, NX rows (ADR 0077)",
+          "rule": "Next.js routes",
           "shape": {
             "depth_cap": [],
             "depth_limit": 6,
@@ -639,7 +639,7 @@
           ],
           "resolution": "literal",
           "route": "route:nextapp/app/api/session/route.ts#GET%20%2Fapi%2Fsession",
-          "rule": "Next.js routes, NX rows (ADR 0077)",
+          "rule": "Next.js routes",
           "shape": {
             "depth_cap": [],
             "depth_limit": 6,
@@ -845,7 +845,7 @@
           ],
           "resolution": "literal",
           "route": "route:axumapp/src/extra.rs#GET%20%2Faxum-custom",
-          "rule": "Axum routes (ADR 0016)",
+          "rule": "Axum routes",
           "shape": {
             "depth_cap": [],
             "depth_limit": 6,
@@ -1047,7 +1047,7 @@
           ],
           "resolution": "literal",
           "route": "route:express/app.js#GET%20%2Fbasic",
-          "rule": "Express routes (ADR 0013, docs/extract/routes.md)",
+          "rule": "Express routes",
           "shape": {
             "depth_cap": [],
             "depth_limit": 6,
@@ -1208,7 +1208,7 @@
           ],
           "resolution": "literal",
           "route": "route:goapp/chiapp/review.go#GET%20%2Fx",
-          "rule": "Go routes, GR rows (ADR 0076)",
+          "rule": "Go routes",
           "shape": {
             "depth_cap": [],
             "depth_limit": 6,
@@ -1346,7 +1346,7 @@
           ],
           "resolution": "literal",
           "route": "route:goapp/chiapp/chiapp.go#GET%20%2Fc18%2Fx",
-          "rule": "Go routes, GR rows (ADR 0076)",
+          "rule": "Go routes",
           "shape": {
             "depth_cap": [],
             "depth_limit": 6,
@@ -1500,7 +1500,7 @@
           ],
           "resolution": "literal",
           "route": "route:goapp/chiapp/chiapp.go#GET%20%2Fchi-basic",
-          "rule": "Go routes, GR rows (ADR 0076)",
+          "rule": "Go routes",
           "shape": {
             "depth_cap": [],
             "depth_limit": 6,
@@ -1646,7 +1646,7 @@
           ],
           "resolution": "literal",
           "route": "route:goapp/chiapp/chiapp.go#GET%20%2Fchi-custom",
-          "rule": "Go routes, GR rows (ADR 0076)",
+          "rule": "Go routes",
           "shape": {
             "depth_cap": [],
             "depth_limit": 6,
@@ -1791,7 +1791,7 @@
           ],
           "resolution": "literal",
           "route": "route:goapp/chiapp/chiapp.go#GET%20%2Fchi-jwt",
-          "rule": "Go routes, GR rows (ADR 0076)",
+          "rule": "Go routes",
           "shape": {
             "depth_cap": [],
             "depth_limit": 6,
@@ -2029,7 +2029,7 @@
           ],
           "resolution": "literal",
           "route": "route:express/app.js#GET%20%2Fcond%2Fjwt",
-          "rule": "Express routes (ADR 0013, docs/extract/routes.md)",
+          "rule": "Express routes",
           "shape": {
             "depth_cap": [],
             "depth_limit": 6,
@@ -2210,7 +2210,7 @@
           ],
           "resolution": "literal",
           "route": "route:goapp/ginapp/ginapp.go#GET%20%2Fmaybe",
-          "rule": "Go routes, GR rows (ADR 0076)",
+          "rule": "Go routes",
           "shape": {
             "depth_cap": [],
             "depth_limit": 6,
@@ -2412,7 +2412,7 @@
           ],
           "resolution": "literal",
           "route": "route:express/app.js#GET%20%2Fcustom",
-          "rule": "Express routes (ADR 0013, docs/extract/routes.md)",
+          "rule": "Express routes",
           "shape": {
             "depth_cap": [],
             "depth_limit": 6,
@@ -2608,7 +2608,7 @@
           ],
           "resolution": "literal",
           "route": "route:goapp/ginapp/ginapp.go#GET%20%2Fme",
-          "rule": "Go routes, GR rows (ADR 0076)",
+          "rule": "Go routes",
           "shape": {
             "depth_cap": [],
             "depth_limit": 6,
@@ -2772,7 +2772,7 @@
           ],
           "resolution": "literal",
           "route": "route:axumapp/src/extra.rs#GET%20%2Ffrom-fn",
-          "rule": "Axum routes (ADR 0016)",
+          "rule": "Axum routes",
           "shape": {
             "depth_cap": [],
             "depth_limit": 6,
@@ -2906,7 +2906,7 @@
           ],
           "resolution": "literal",
           "route": "route:goapp/ginapp/ginapp.go#GET%20%2Fitems",
-          "rule": "Go routes, GR rows (ADR 0076)",
+          "rule": "Go routes",
           "shape": {
             "depth_cap": [],
             "depth_limit": 6,
@@ -3054,7 +3054,7 @@
           ],
           "resolution": "literal",
           "route": "route:goapp/ginapp/ginapp.go#GET%20%2Fgin-open",
-          "rule": "Go routes, GR rows (ADR 0076)",
+          "rule": "Go routes",
           "shape": {
             "depth_cap": [],
             "depth_limit": 6,
@@ -3210,7 +3210,7 @@
           ],
           "resolution": "literal",
           "route": "route:goapp/ginapp/ginapp.go#GET%20%2Finline",
-          "rule": "Go routes, GR rows (ADR 0076)",
+          "rule": "Go routes",
           "shape": {
             "depth_cap": [],
             "depth_limit": 6,
@@ -3434,7 +3434,7 @@
           ],
           "resolution": "literal",
           "route": "route:express/app.js#GET%20%2Fjwt",
-          "rule": "Express routes (ADR 0013, docs/extract/routes.md)",
+          "rule": "Express routes",
           "shape": {
             "depth_cap": [],
             "depth_limit": 6,
@@ -3642,7 +3642,7 @@
           ],
           "resolution": "literal",
           "route": "route:express/app.js#GET%20%2Fjwt-custom",
-          "rule": "Express routes (ADR 0013, docs/extract/routes.md)",
+          "rule": "Express routes",
           "shape": {
             "depth_cap": [],
             "depth_limit": 6,
@@ -3869,7 +3869,7 @@
           ],
           "resolution": "literal",
           "route": "route:express/app.js#GET%20%2Fjwt-optional",
-          "rule": "Express routes (ADR 0013, docs/extract/routes.md)",
+          "rule": "Express routes",
           "shape": {
             "depth_cap": [],
             "depth_limit": 6,
@@ -4029,7 +4029,7 @@
           ],
           "resolution": "literal",
           "route": "route:goapp/ginapp/ginapp.go#GET%20%2Fafter",
-          "rule": "Go routes, GR rows (ADR 0076)",
+          "rule": "Go routes",
           "shape": {
             "depth_cap": [],
             "depth_limit": 6,
@@ -4177,7 +4177,7 @@
           ],
           "resolution": "literal",
           "route": "route:goapp/ginapp/ginapp.go#GET%20%2Fbefore",
-          "rule": "Go routes, GR rows (ADR 0076)",
+          "rule": "Go routes",
           "shape": {
             "depth_cap": [],
             "depth_limit": 6,
@@ -4343,7 +4343,7 @@
           ],
           "resolution": "literal",
           "route": "route:axumapp/src/lib.rs#GET%20%2Flayer",
-          "rule": "Axum routes (ADR 0016)",
+          "rule": "Axum routes",
           "shape": {
             "depth_cap": [],
             "depth_limit": 6,
@@ -4526,7 +4526,7 @@
           ],
           "resolution": "literal",
           "route": "route:axumapp/src/lib.rs#GET%20%2Flayer-basic",
-          "rule": "Axum routes (ADR 0016)",
+          "rule": "Axum routes",
           "shape": {
             "depth_cap": [],
             "depth_limit": 6,
@@ -4683,7 +4683,7 @@
           ],
           "resolution": "literal",
           "route": "route:goapp/ginapp/ginapp.go#GET%20%2Flazy-x",
-          "rule": "Go routes, GR rows (ADR 0076)",
+          "rule": "Go routes",
           "shape": {
             "depth_cap": [],
             "depth_limit": 6,
@@ -4866,7 +4866,7 @@
           ],
           "resolution": "literal",
           "route": "route:axumapp/src/extra.rs#GET%20%2Flogin-required",
-          "rule": "Axum routes (ADR 0016)",
+          "rule": "Axum routes",
           "shape": {
             "depth_cap": [],
             "depth_limit": 6,
@@ -5031,7 +5031,7 @@
           ],
           "resolution": "literal",
           "route": "route:goapp/ginapp/jump.go#GET%20%2Fx%402",
-          "rule": "Go routes, GR rows (ADR 0076)",
+          "rule": "Go routes",
           "shape": {
             "depth_cap": [],
             "depth_limit": 6,
@@ -5171,7 +5171,7 @@
           ],
           "resolution": "literal",
           "route": "route:goapp/ginapp/jump.go#GET%20%2Fx",
-          "rule": "Go routes, GR rows (ADR 0076)",
+          "rule": "Go routes",
           "shape": {
             "depth_cap": [],
             "depth_limit": 6,
@@ -5438,7 +5438,7 @@
           ],
           "resolution": "literal",
           "route": "route:express/app.js#GET%20%2Fmany",
-          "rule": "Express routes (ADR 0013, docs/extract/routes.md)",
+          "rule": "Express routes",
           "shape": {
             "depth_cap": [],
             "depth_limit": 6,
@@ -5576,7 +5576,7 @@
           ],
           "resolution": "literal",
           "route": "route:axumapp/src/lib.rs#GET%20%2Fmaybe",
-          "rule": "Axum routes (ADR 0016)",
+          "rule": "Axum routes",
           "shape": {
             "depth_cap": [],
             "depth_limit": 6,
@@ -5840,7 +5840,7 @@
           ],
           "resolution": "literal",
           "route": "route:express/app.js#GET%20%2Fmixed",
-          "rule": "Express routes (ADR 0013, docs/extract/routes.md)",
+          "rule": "Express routes",
           "shape": {
             "depth_cap": [],
             "depth_limit": 6,
@@ -6134,7 +6134,7 @@
           ],
           "resolution": "literal",
           "route": "route:express/app.js#GET%20%2Foauth",
-          "rule": "Express routes (ADR 0013, docs/extract/routes.md)",
+          "rule": "Express routes",
           "shape": {
             "depth_cap": [],
             "depth_limit": 6,
@@ -6382,7 +6382,7 @@
           ],
           "resolution": "literal",
           "route": "route:express/app.js#GET%20%2Foauth-optional",
-          "rule": "Express routes (ADR 0013, docs/extract/routes.md)",
+          "rule": "Express routes",
           "shape": {
             "depth_cap": [],
             "depth_limit": 6,
@@ -6632,7 +6632,7 @@
           ],
           "resolution": "literal",
           "route": "route:express/app.js#GET%20%2Foidc",
-          "rule": "Express routes (ADR 0013, docs/extract/routes.md)",
+          "rule": "Express routes",
           "shape": {
             "assumptions": [
               {
@@ -6888,7 +6888,7 @@
           ],
           "resolution": "literal",
           "route": "route:express/app.js#GET%20%2Foidc-check",
-          "rule": "Express routes (ADR 0013, docs/extract/routes.md)",
+          "rule": "Express routes",
           "shape": {
             "assumptions": [
               {
@@ -7079,7 +7079,7 @@
           ],
           "resolution": "literal",
           "route": "route:axumapp/src/lib.rs#GET%20%2Fopen",
-          "rule": "Axum routes (ADR 0016)",
+          "rule": "Axum routes",
           "shape": {
             "depth_cap": [],
             "depth_limit": 6,
@@ -7208,7 +7208,7 @@
           ],
           "resolution": "literal",
           "route": "route:goapp/chiapp/chiapp.go#GET%20%2Foptional",
-          "rule": "Go routes, GR rows (ADR 0076)",
+          "rule": "Go routes",
           "shape": {
             "depth_cap": [],
             "depth_limit": 6,
@@ -7463,7 +7463,7 @@
           ],
           "resolution": "literal",
           "route": "route:express/app.js#GET%20%2Fp-anon",
-          "rule": "Express routes (ADR 0013, docs/extract/routes.md)",
+          "rule": "Express routes",
           "shape": {
             "depth_cap": [],
             "depth_limit": 6,
@@ -7702,7 +7702,7 @@
           ],
           "resolution": "literal",
           "route": "route:express/app.js#GET%20%2Fp-anon-name",
-          "rule": "Express routes (ADR 0013, docs/extract/routes.md)",
+          "rule": "Express routes",
           "shape": {
             "depth_cap": [],
             "depth_limit": 6,
@@ -7948,7 +7948,7 @@
           ],
           "resolution": "literal",
           "route": "route:express/app.js#GET%20%2Fp-session",
-          "rule": "Express routes (ADR 0013, docs/extract/routes.md)",
+          "rule": "Express routes",
           "shape": {
             "depth_cap": [],
             "depth_limit": 6,
@@ -8165,7 +8165,7 @@
           ],
           "resolution": "literal",
           "route": "route:express/app.js#GET%20%2Fpassport-basic",
-          "rule": "Express routes (ADR 0013, docs/extract/routes.md)",
+          "rule": "Express routes",
           "shape": {
             "depth_cap": [],
             "depth_limit": 6,
@@ -8385,7 +8385,7 @@
           ],
           "resolution": "literal",
           "route": "route:express/app.js#GET%20%2Fpassport-bearer",
-          "rule": "Express routes (ADR 0013, docs/extract/routes.md)",
+          "rule": "Express routes",
           "shape": {
             "depth_cap": [],
             "depth_limit": 6,
@@ -8645,7 +8645,7 @@
           ],
           "resolution": "literal",
           "route": "route:express/app.js#GET%20%2Fpassport-body",
-          "rule": "Express routes (ADR 0013, docs/extract/routes.md)",
+          "rule": "Express routes",
           "shape": {
             "depth_cap": [],
             "depth_limit": 6,
@@ -8885,7 +8885,7 @@
           ],
           "resolution": "literal",
           "route": "route:express/app.js#GET%20%2Fpassport-callback",
-          "rule": "Express routes (ADR 0013, docs/extract/routes.md)",
+          "rule": "Express routes",
           "shape": {
             "depth_cap": [],
             "depth_limit": 6,
@@ -9108,7 +9108,7 @@
           ],
           "resolution": "literal",
           "route": "route:express/app.js#GET%20%2Fpassport-header",
-          "rule": "Express routes (ADR 0013, docs/extract/routes.md)",
+          "rule": "Express routes",
           "shape": {
             "depth_cap": [],
             "depth_limit": 6,
@@ -9333,7 +9333,7 @@
           ],
           "resolution": "literal",
           "route": "route:express/app.js#GET%20%2Fpassport-jwt",
-          "rule": "Express routes (ADR 0013, docs/extract/routes.md)",
+          "rule": "Express routes",
           "shape": {
             "depth_cap": [],
             "depth_limit": 6,
@@ -9558,7 +9558,7 @@
           ],
           "resolution": "literal",
           "route": "route:express/app.js#GET%20%2Fpassport-query",
-          "rule": "Express routes (ADR 0013, docs/extract/routes.md)",
+          "rule": "Express routes",
           "shape": {
             "depth_cap": [],
             "depth_limit": 6,
@@ -9778,7 +9778,7 @@
           ],
           "resolution": "literal",
           "route": "route:express/app.js#GET%20%2Fpassport-unknown",
-          "rule": "Express routes (ADR 0013, docs/extract/routes.md)",
+          "rule": "Express routes",
           "shape": {
             "depth_cap": [],
             "depth_limit": 6,
@@ -10017,7 +10017,7 @@
           ],
           "resolution": "literal",
           "route": "route:express/app.js#GET%20%2Fpassport-upper",
-          "rule": "Express routes (ADR 0013, docs/extract/routes.md)",
+          "rule": "Express routes",
           "shape": {
             "depth_cap": [],
             "depth_limit": 6,
@@ -10187,7 +10187,7 @@
           ],
           "resolution": "literal",
           "route": "route:goapp/chiapp/chiapp.go#GET%20%2Fpublic",
-          "rule": "Go routes, GR rows (ADR 0076)",
+          "rule": "Go routes",
           "shape": {
             "depth_cap": [],
             "depth_limit": 6,
@@ -10329,7 +10329,7 @@
           ],
           "resolution": "literal",
           "route": "route:goapp/chiapp/chiapp.go#GET%20%2F",
-          "rule": "Go routes, GR rows (ADR 0076)",
+          "rule": "Go routes",
           "shape": {
             "depth_cap": [],
             "depth_limit": 6,
@@ -10479,7 +10479,7 @@
           ],
           "resolution": "literal",
           "route": "route:goapp/chiapp/chiapp.go#GET%20%2F",
-          "rule": "Go routes, GR rows (ADR 0076)",
+          "rule": "Go routes",
           "shape": {
             "depth_cap": [],
             "depth_limit": 6,
@@ -10629,7 +10629,7 @@
           ],
           "resolution": "literal",
           "route": "route:goapp/ginapp/ginapp.go#GET%20%2Finfo",
-          "rule": "Go routes, GR rows (ADR 0076)",
+          "rule": "Go routes",
           "shape": {
             "depth_cap": [],
             "depth_limit": 6,
@@ -10781,7 +10781,7 @@
           ],
           "resolution": "literal",
           "route": "route:goapp/chiapp/served.go#GET%20%2Fserved",
-          "rule": "Go routes, GR rows (ADR 0076)",
+          "rule": "Go routes",
           "shape": {
             "depth_cap": [],
             "depth_limit": 6,
@@ -10955,7 +10955,7 @@
           ],
           "resolution": "literal",
           "route": "route:goapp/ginapp/ginapp.go#GET%20%2Fdone",
-          "rule": "Go routes, GR rows (ADR 0076)",
+          "rule": "Go routes",
           "shape": {
             "depth_cap": [],
             "depth_limit": 6,
@@ -11103,7 +11103,7 @@
           ],
           "resolution": "literal",
           "route": "route:goapp/ginapp/ginapp.go#GET%20%2Fshared",
-          "rule": "Go routes, GR rows (ADR 0076)",
+          "rule": "Go routes",
           "shape": {
             "depth_cap": [],
             "depth_limit": 6,
@@ -11243,7 +11243,7 @@
           ],
           "resolution": "literal",
           "route": "route:goapp/ginapp/ginapp.go#GET%20%2Fshared",
-          "rule": "Go routes, GR rows (ADR 0076)",
+          "rule": "Go routes",
           "shape": {
             "depth_cap": [],
             "depth_limit": 6,
@@ -11472,7 +11472,7 @@
           ],
           "resolution": "literal",
           "route": "route:express/app.js#GET%20%2Fstacked",
-          "rule": "Express routes (ADR 0013, docs/extract/routes.md)",
+          "rule": "Express routes",
           "shape": {
             "depth_cap": [],
             "depth_limit": 6,
@@ -11622,7 +11622,7 @@
           ],
           "resolution": "literal",
           "route": "route:axumapp/src/lib.rs#GET%20%2Ftyped",
-          "rule": "Axum routes (ADR 0016)",
+          "rule": "Axum routes",
           "shape": {
             "depth_cap": [],
             "depth_limit": 6,
@@ -11804,7 +11804,7 @@
           ],
           "resolution": "literal",
           "route": "route:axumapp/src/lib.rs#GET%20%2Ftyped-basic",
-          "rule": "Axum routes (ADR 0016)",
+          "rule": "Axum routes",
           "shape": {
             "depth_cap": [],
             "depth_limit": 6,

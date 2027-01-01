@@ -42,7 +42,7 @@
     "unknown_calls_in_result_files": 0
   },
   {
-    "blind_spot_data": false,
+    "blind_spot_data": true,
     "bounds": [],
     "candidates": [],
     "caps": [],
@@ -70,8 +70,23 @@
       "indexed": true
     },
     "nodes": [],
-    "possibly_missing_call_sites": [],
-    "possibly_missing_callers": 0,
+    "possibly_missing_call_sites": [
+      {
+        "caller": "function:blind.py#blind",
+        "file": "blind.py",
+        "matches": [
+          "function:pkg/util.py#help"
+        ],
+        "name": "help",
+        "span": {
+          "end_column": 14,
+          "end_line": 2,
+          "start_column": 4,
+          "start_line": 2
+        }
+      }
+    ],
+    "possibly_missing_callers": 1,
     "results": [
       {
         "distance": 1,

@@ -1,0 +1,23 @@
+Two listeners of which one is added.
+-- main.js --
+require("electron");
+exports.sendUp = (window) => window.webContents.send("up");
+exports.sendDown = (window) => window.webContents.send("down");
+exports.sendBoth = (window) => window.webContents.send("both");
+exports.sendSome = (window) => window.webContents.send("some");
+-- preload.js --
+const { ipcRenderer } = require("electron");
+const main = process.argv.length > 99;
+if (main) ipcRenderer.on("up", () => 1);
+else ipcRenderer.on("up", () => 2);
+function start() {
+  if (main) {
+    ipcRenderer.on("down", () => 1);
+    return;
+  }
+  ipcRenderer.on("down", () => 2);
+}
+start();
+ipcRenderer.on("both", () => 1);
+ipcRenderer.on("both", () => 2);
+if (main) ipcRenderer.on("some", () => 1);

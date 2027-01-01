@@ -205,6 +205,9 @@ type pass struct {
 	endpoints map[string][]*provider
 	links     map[store.ProjectLinkKey]store.ProjectLink
 	outcomes  []Outcome
+	// generated holds, per API description, the other members that the calls
+	// generated from it are linked to (row PL-L5).
+	generated map[document]map[*Member]bool
 	// deployment is the project's deployment tree (PL-L8 across members).
 	deployment *DeploymentLoader
 	// deploymentNote is why the deployment files placed the current
@@ -212,10 +215,66 @@ type pass struct {
 	deploymentNote string
 }
 
+// document is one API description file of one member.
+type document struct{ repository, file string }
+
+// generatedFrom returns the description a client call is generated from: the
+// file of the operation the clients extractor stored on an Orval call.
+func (p *pass) generatedFrom(m *Member, call contract.Node) (document, bool) {
+	operation, _ := call.Attributes["operation"].(string)
+	if library, _ := call.Attributes["library"].(string); library != "orval" || operation == "" {
+		return document{}, false
+	}
+	for _, n := range m.Nodes {
+		if n.Kind == "api_operation" && n.Identity == operation {
+			return document{m.Repository, n.File}, true
+		}
+	}
+	return document{}, false
+}
+
+// describedBy returns the one other member that the calls generated from s's
+// description are linked to, or nil.
+func (p *pass) describedBy(s source) *Member {
+	reached := p.generated[document{s.member.Repository, s.node.File}]
+	if len(reached) != 1 {
+		return nil
+	}
+	for m := range reached {
+		return m
+	}
+	return nil
+}
+
+// unplaced records row PL-R17, with the routes of other members that have the
+// operation's method and path: they are named, never linked.
+func (p *pass) unplaced(s source) {
+	o := p.record(s.kind, s.member, s.node, s.template, RowSpecUnplaced)
+	var linked []string
+	for m := range p.generated[document{s.member.Repository, s.node.File}] {
+		linked = append(linked, m.Repository)
+	}
+	sort.Strings(linked)
+	o.Reason = SpecUnplacedReason(linked)
+	var same []matched
+	for _, other := range p.members {
+		if other.Repository == s.member.Repository || other.Run == "" {
+			continue
+		}
+		for _, e := range p.endpoints[other.Repository] {
+			c := candidate{provider: e}
+			if r := match(c, s); r.Status == "linked" || r.Status == "ambiguous" {
+				same = append(same, matched{c, r})
+			}
+		}
+	}
+	listCandidates(o, same)
+}
+
 // Link runs the project link pass over in. It never fails: a source whose
 // stored attributes it cannot read gets PL-U and no link.
 func Link(in Input) Result {
-	p := &pass{whole: map[string]*provider{}, endpoints: map[string][]*provider{}, links: map[store.ProjectLinkKey]store.ProjectLink{}, deployment: in.Deployment}
+	p := &pass{whole: map[string]*provider{}, endpoints: map[string][]*provider{}, links: map[store.ProjectLinkKey]store.ProjectLink{}, generated: map[document]map[*Member]bool{}, deployment: in.Deployment}
 	set := store.ProjectLinkSet{Project: in.Project, ManifestHash: in.ManifestHash, Members: []store.ProjectMember{}, Links: []store.ProjectLink{}}
 	for i := range in.Members {
 		m := &in.Members[i]
@@ -257,12 +316,18 @@ func Link(in Input) Result {
 		}
 		p.endpoints[m.Repository] = append(p.endpoints[m.Repository], newProvider(m, "", byScope[""], split))
 	}
+	// Calls come first: an operation without a declaration needs to know
+	// where the calls generated from its description go (row PL-L5).
 	for _, m := range p.members {
 		for _, n := range m.Nodes {
-			switch n.Kind {
-			case "client_call":
+			if n.Kind == "client_call" {
 				p.call(m, n)
-			case "api_operation":
+			}
+		}
+	}
+	for _, m := range p.members {
+		for _, n := range m.Nodes {
+			if n.Kind == "api_operation" {
 				p.operation(m, n)
 			}
 		}
@@ -408,7 +473,7 @@ func (p *pass) alternative(m *Member, n contract.Node, a callAttributes, path ca
 // and expression the in-repository linker used for it.
 func callSource(m *Member, n contract.Node, a callAttributes, path callPath, base, expression string) source {
 	s := source{kind: KindCallsRoute, member: m, node: n, template: *path.Template, baseExpression: expression}
-	s.call = clients.CallRequest{Method: *a.Method, Template: *path.Template, Scope: a.Scope, Base: base, OriginUnresolved: path.OriginResolution == "unresolved", TrailingSlash: path.TrailingSlash, LeftOut: clients.LeftOutBase{Setting: path.BaseSetting, Path: path.BasePath, File: path.BasePathFile, Removed: path.BasePathRemoved, Form: path.BaseForm}, BaseNotDropped: path.BaseNotDropped}
+	s.call = clients.CallRequest{Method: *a.Method, Template: *path.Template, Scope: a.Scope, Base: base, OriginUnresolved: path.OriginResolution == "unresolved", TrailingSlash: path.TrailingSlash, LeftOut: clients.LeftOutBase{Setting: path.BaseSetting, Path: path.BasePath, File: path.BasePathFile, Removed: path.BasePathRemoved, Form: path.BaseForm}, BaseNotDropped: path.BaseNotDropped, File: n.File}
 	if path.Origin != nil {
 		s.call.Origin = *path.Origin
 		s.literalOrigin = strings.ToLower(*path.Origin)
@@ -705,6 +770,11 @@ func (p *pass) resolve(s source) {
 			o.Reason = ServerSpecReason
 			return
 		}
+		if s.kind == KindDocumentsRoute && p.describedBy(s) == nil {
+			// PL-R17: nothing shows which member serves the description.
+			p.unplaced(s)
+			return
+		}
 		for _, other := range p.members {
 			if other.Repository == m.Repository {
 				continue
@@ -787,6 +857,10 @@ func (p *pass) resolve(s source) {
 	}
 
 	winner := possible[0]
+	if s.kind == KindDocumentsRoute && winner.entry == nil && winner.provider.member != p.describedBy(s) {
+		p.unplaced(s)
+		return
+	}
 	var id string
 	switch {
 	case winner.result.UnknownPrefix:
@@ -969,6 +1043,14 @@ func (p *pass) link(s source, consumerName string, winner matched, id string) {
 		assumption += "; " + a.Text
 		assumes = append(append([]string(nil), assumes...), a.ID)
 		confidence = min(confidence, band)
+	}
+	if s.kind == KindCallsRoute && winner.provider.member != m {
+		if doc, ok := p.generatedFrom(m, s.node); ok {
+			if p.generated[doc] == nil {
+				p.generated[doc] = map[*Member]bool{}
+			}
+			p.generated[doc][winner.provider.member] = true
+		}
 	}
 	target := winner.provider.routes[winner.result.Candidates[0]]
 	o := p.record(s.kind, m, s.node, s.template, id)

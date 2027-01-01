@@ -26,7 +26,16 @@ var moduleMembers = keySet("id filename path paths loaded hot parent require")
 // too. So does, for a
 // module value with members written onto it (row CJ-E5), any use of the
 // name that holds the value other than calling it or reading a member.
-func exportsHandedOn(root *parse.Node, out *facts.CommonJSExports, recorded map[uint32]bool) bool {
+// bodies are the functions that run at once (row CJ-E7): their parameters that get
+// the module's own objects are these objects. from is the one that holds the
+// writes, nil for the module itself: its names are where the value is held.
+func exportsHandedOn(root *parse.Node, out *facts.CommonJSExports, recorded map[uint32]bool, bodies []moduleBody, from *moduleBody) bool {
+	own := map[*parse.Node]bool{}
+	for _, b := range bodies {
+		for n := range b.own {
+			own[n] = true
+		}
+	}
 	value := ""
 	if out.Module != nil && len(out.Members) > 0 && out.Module.Kind == "identifier" {
 		value = out.Module.Name
@@ -77,7 +86,7 @@ func exportsHandedOn(root *parse.Node, out *facts.CommonJSExports, recorded map[
 		return s
 	}
 	visit = func(n *parse.Node, s scope, target bool) {
-		if n == nil || handed {
+		if n == nil || handed || own[n] {
 			return
 		}
 		switch n.Kind {
@@ -86,7 +95,7 @@ func exportsHandedOn(root *parse.Node, out *facts.CommonJSExports, recorded map[
 				s.this = true
 			}
 			for _, field := range []string{"parameters", "parameter"} {
-				patternBindings(n.Fields[field], func(name string) { s = shadow(s, name) })
+				unownedBindings(n.Fields[field], own, func(name string) { s = shadow(s, name) })
 			}
 			name := n.Fields["name"]
 			for _, c := range n.Children {
@@ -99,7 +108,7 @@ func exportsHandedOn(root *parse.Node, out *facts.CommonJSExports, recorded map[
 			s.class, s.this = true, true
 		case "statement_block", "statement":
 			for _, c := range n.Children {
-				if c.Kind != "lexical_declaration" {
+				if c.Kind != "lexical_declaration" || from != nil && n == from.block {
 					continue
 				}
 				for _, d := range c.Children {
@@ -221,6 +230,21 @@ func exportsHandedOn(root *parse.Node, out *facts.CommonJSExports, recorded map[
 	}
 	children(root, scope{}, false)
 	return handed
+}
+
+// unownedBindings are patternBindings without the parameters that are the module's
+// own objects.
+func unownedBindings(n *parse.Node, own map[*parse.Node]bool, bind func(string)) {
+	switch {
+	case n == nil || own[n]:
+	case n.Kind == "formal_parameters":
+		for _, c := range n.Children {
+			unownedBindings(c, own, bind)
+		}
+	case own[n.Fields["pattern"]]:
+	default:
+		patternBindings(n, bind)
+	}
 }
 
 // protoMember names a member whose read hands the object on or changes it.

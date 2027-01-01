@@ -63,6 +63,8 @@ export interface PasswordRow {
   toReplace: boolean;
   publicByDesign: boolean;
   inferred: Inferred | null;
+  /** The file for the source endpoint, "" when its lines can't be shown. */
+  source: string;
   ide: IdeLink | null;
 }
 
@@ -84,6 +86,7 @@ export interface PortRow {
   defaults: string[];
   unset: string[];
   notes: string[];
+  source: string;
   ide: IdeLink | null;
 }
 
@@ -108,6 +111,8 @@ export interface OutsidePlace {
   /** The stored call, or the class that hands the address on: its lines can be
    * shown; null when there is none. */
   node: string | null;
+  /** The file, for a call that is no stored node. */
+  source: string;
   inferred: Inferred | null;
   ide: IdeLink | null;
 }
@@ -143,6 +148,8 @@ export interface OutsideCall {
   className: string | null;
   /** The stored call, whose lines can be shown; null when there is none. */
   node: string | null;
+  /** The file, for a call that is no stored node. */
+  source: string;
   ide: IdeLink | null;
 }
 
@@ -260,6 +267,7 @@ const passwordRow = (o: JSONObject, p: string): PasswordRow => ({
   toReplace: o.to_replace === true,
   publicByDesign: o.public_by_design === true,
   inferred: parseInferred(o, p),
+  source: optional(o, "source", p) ?? "",
   ide: parseIde(o.ide, `${p}.ide`),
 });
 
@@ -281,6 +289,7 @@ const portRow = (o: JSONObject, p: string): PortRow => ({
   defaults: texts(o.defaults, `${p}.defaults`),
   unset: texts(o.unset, `${p}.unset`),
   notes: texts(o.notes, `${p}.notes`),
+  source: optional(o, "source", p) ?? "",
   ide: parseIde(o.ide, `${p}.ide`),
 });
 
@@ -301,6 +310,7 @@ const outsidePlace = (o: JSONObject, p: string): OutsidePlace => ({
   from: optional(o, "from", p),
   className: optional(o, "class", p),
   node: optional(o, "id", p) ?? optional(o, "node", p),
+  source: optional(o, "source", p) ?? "",
   inferred: parseInferred(o, p),
   ide: parseIde(o.ide, `${p}.ide`),
 });
@@ -333,6 +343,7 @@ const outsideCall = (o: JSONObject, p: string): OutsideCall => ({
   helper: o.helper === true,
   className: optional(o, "class", p),
   node: optional(o, "id", p) ?? optional(o, "node", p),
+  source: optional(o, "source", p) ?? "",
   ide: parseIde(o.ide, `${p}.ide`),
 });
 

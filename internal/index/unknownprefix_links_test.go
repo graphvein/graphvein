@@ -191,6 +191,10 @@ func TestUnknownPrefixLinks(t *testing.T) {
 			// TestBasePathSetting reaches it (T150).
 			continue
 		}
+		if row == "UP-27" {
+			// TestUnmountedRoutes reaches it.
+			continue
+		}
 		if row == "UP-21" {
 			// A row of the project link pass only (a declared literal
 			// origin): the projectlink fixture test

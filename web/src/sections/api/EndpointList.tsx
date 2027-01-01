@@ -7,7 +7,7 @@
 import { KeyRound, ListFilter } from "lucide-react";
 import { useMemo } from "react";
 
-import { NO_LINKED_CALLER_HINT, POSSIBLY_CALLED, TRANSPORT_LABEL, endpointNoun, isNeverRow, isPossiblyCalledRow, neverCalledLabel } from "@/api/categories";
+import { NO_LINKED_CALLER_HINT, POSSIBLY_CALLED, TRANSPORT_LABEL, endpointNoun, isNeverRow, isPossiblyCalledRow, neverCalledLabel, transportLabel } from "@/api/categories";
 import type { CliEndpointRow, EndpointRow, EntrySummary, EntryTransport, McpEndpointRow, Transport, TransportSummary } from "@/api/endpoints";
 import { ColumnIcon, MarkerColumnHeader, MarkerIcon, MarkerLegend, MarkerSlots, type LegendItem } from "@/components/markers/Markers";
 import { TooltipProvider } from "@/components/ui/tooltip";
@@ -15,8 +15,9 @@ import { VirtualList, type VirtualItem } from "@/components/VirtualList";
 import { useLabelStyle } from "@/hooks/useLabels";
 import { label } from "@/lib/labels";
 import { countWords, markerColumns, type MarkerHit, type MarkerKind } from "@/lib/markers";
-import { NO_PATH_TITLE, NO_PATH_WORDS, noPathKind } from "@/lib/routePath";
-import { frameworkName } from "@/lib/rpcFrameworks";
+import { AssumptionLine } from "@/components/Assumptions";
+import { NO_PATH_TITLE, NO_PATH_WORDS, noPathKind, pathAssumption } from "@/lib/routePath";
+import { frameworkName, frameworksBeside } from "@/lib/frameworks";
 import { namesText } from "@/lib/words";
 import { cn } from "@/lib/utils";
 import { filesWhere } from "@/sections/api/coverage";
@@ -33,6 +34,7 @@ import { serviceLabel } from "@/shell/service";
 import { groupHash } from "@/sections/changes/params";
 import { ChangeMarker } from "@/shell/ChangeMarker";
 import { useChangeMarkers } from "@/shell/markers";
+import { formatCount } from "@/lib/count";
 
 export const ROW_HEIGHT = 34;
 export const HEADER_HEIGHT = 36;
@@ -54,12 +56,14 @@ export function entryAriaLabel(row: EntryRow): string {
 
 /** filterWords names what the filter covers in this repository: a list with
  * routes and procedures says "Filter routes and procedures". */
-export function filterWords(transports: readonly Transport[], entries: readonly EntryTransport[]): string {
+export function filterWords(transports: readonly Transport[], entries: readonly EntryTransport[], frameworks: readonly string[] = []): string {
+  const electron = frameworks.includes("electron");
   const words = [
     ...(transports.includes("http") ? ["routes"] : []),
     ...(transports.includes("rpc") ? ["procedures"] : []),
     ...(transports.includes("server_action") ? ["actions"] : []),
-    ...(transports.includes("tauri_ipc") || entries.includes("cli") ? ["commands"] : []),
+    ...(transports.includes("tauri_ipc") && electron ? ["channels"] : []),
+    ...((transports.includes("tauri_ipc") && (!electron || frameworks.includes("tauri"))) || entries.includes("cli") ? ["commands"] : []),
     ...(entries.includes("mcp") ? ["tools"] : []),
   ];
   // More than two would not fit beside the login filter; the accessible name
@@ -94,11 +98,11 @@ export function rowAriaLabel(row: EndpointRow, scope: string): string {
         : neverCalledLabel(scope, undefined, row.project_caller_count !== null).toLowerCase()
       : n === 1
         ? "1 caller"
-        : `${String(n)} callers`;
+        : `${formatCount(n)} callers`;
   const project = p > 0 ? `, ${String(p)} from other repositories` : "";
   const d = row.documentation_caller_count ?? 0;
   const docs = n === 0 && d > 0 ? `, only called from documentation examples (${String(d)})` : "";
-  return `${TRANSPORT_LABEL[row.transport]} ${endpointLabel(row)}, ${callers}${project}${docs}`;
+  return `${transportLabel(row.transport, [row.framework])} ${endpointLabel(row)}${row.place === undefined ? "" : ` in ${row.place}`}, ${callers}${project}${docs}`;
 }
 
 /** MAY_BE_CALLED labels a server action without a linked use that an
@@ -161,7 +165,7 @@ export function routeHits(row: EndpointRow): MarkerHit[] {
   if (row.caller_count === 0 && docs > 0) {
     // T124 (PREB wording): only documentation examples call it. The
     // marker carries the count; the row gets no extra text.
-    out.push({ kind: "docs_only", text: `Only called from documentation examples: ${docs === 1 ? "1 caller is a code example" : `${String(docs)} callers are code examples`} in the documentation, not production code` });
+    out.push({ kind: "docs_only", text: `Only called from documentation examples: ${docs === 1 ? "1 caller is a code example" : `${formatCount(docs)} callers are code examples`} in the documentation, not production code` });
   }
   return out;
 }
@@ -240,8 +244,8 @@ function callerText(r: EndpointRow): string {
   if (r.caller_count === 0 && mayBeCalled(r)) return `${MAY_BE_CALLED}....`;
   if (isPossiblyCalledRow(r)) return `${POSSIBLY_CALLED}....`;
   const p = r.project_caller_count ?? 0;
-  if (p > 0) return `${String(r.caller_count)} +${String(p)} callers`;
-  return r.caller_count > 0 ? `${String(r.caller_count)} callers` : "0 linked.";
+  if (p > 0) return `${String(r.caller_count)} +${formatCount(p)} callers`;
+  return r.caller_count > 0 ? `${formatCount(r.caller_count)} callers` : "0 linked.";
 }
 
 /** loginAssumedHit marks a row whose login check rests on an assumption;
@@ -322,6 +326,12 @@ function Row({ row, scope, selected, mark, columns, hits, login, service, caller
               </>
             )}
           </span>
+          {/* Another file has the same route: only this tells them apart. */}
+          {row.place !== undefined && (
+            <span className="max-w-[45%] flex-none truncate font-mono text-[11.5px] text-muted-foreground" title={row.place} data-testid="row-place">
+              {row.place}
+            </span>
+          )}
           {marker}
         </span>
         {tail}
@@ -341,7 +351,7 @@ function Row({ row, scope, selected, mark, columns, hits, login, service, caller
               {row.procedure_type !== null && <span className="ml-2 font-sans text-xs text-muted-foreground">{row.procedure_type}</span>}
             </>
           ) : (
-            row.command ?? <span className="text-muted-foreground">{row.name} (entry not resolved)</span>
+            row.command ?? <span className="text-muted-foreground">{row.name} ({row.framework === "electron" ? "channel not read" : "entry not resolved"})</span>
           )}
         </span>
         {marker}
@@ -386,6 +396,7 @@ function Header({
   /** Every row of the transport when a service is chosen, else null. */
   total: number | null;
 }) {
+  const noCaller = neverCalledLabel(scope, undefined, summary.never_called_in_project !== null).toLowerCase();
   return (
     <MarkerColumnHeader
       columns={columns}
@@ -396,24 +407,26 @@ function Header({
         HEADER_EDGE[summary.transport],
       )}
     >
-      <TransportBadge transport={summary.transport} />
+      <TransportBadge transport={summary.transport} frameworks={summary.frameworks} />
       {/* The repository and frameworks are in the strip above; a narrow
           header leaves them out before its counts. */}
       <span className="truncate text-muted-foreground @max-[560px]/hdr:hidden">
         {repository}
-        {summary.frameworks.length > 0 ? ` · ${summary.frameworks.map(frameworkName).join(", ")}` : ""}
+        {frameworksBeside(summary.transport, summary.frameworks).map((f) => ` · ${f}`).join("")}
       </span>
-      <span className="ml-auto flex items-center gap-2.5 tabular-nums">
-        <span>
+      <span className="ml-auto flex min-w-0 items-center gap-2.5 whitespace-nowrap tabular-nums @max-[400px]/hdr:gap-2">
+        <span className="flex-none">
           <b className="font-semibold">{shown}</b>
           {filtered || total !== null ? <span className="text-muted-foreground"> of {total ?? summary.endpoints.length}</span> : null}{" "}
-          <span className="text-muted-foreground">{endpointNoun(summary.transport, total ?? summary.endpoints.length)}</span>
+          <span className="text-muted-foreground @max-[400px]/hdr:sr-only">{endpointNoun(summary.transport, total ?? summary.endpoints.length, summary.frameworks)}</span>
         </span>
-        <span className="text-muted-foreground" title={NO_LINKED_CALLER_HINT} data-testid="group-no-caller">
-          {never} {neverCalledLabel(scope, undefined, summary.never_called_in_project !== null).toLowerCase()}
+        {/* A narrow header leaves out where the callers were looked for: the
+            tooltip says it. */}
+        <span className="flex-none text-muted-foreground" title={`${String(never)} ${noCaller}\n${NO_LINKED_CALLER_HINT}`} data-testid="group-no-caller">
+          {never} no linked caller<span className="@max-[400px]/hdr:hidden">{noCaller.replace(/^no linked caller/, "")}</span>
         </span>
         {possibly > 0 && (
-          <span className="text-muted-foreground" data-testid="possibly-called-count">
+          <span className="truncate text-muted-foreground" title={`${String(possibly)} ${POSSIBLY_CALLED}`} data-testid="possibly-called-count">
             {possibly} {POSSIBLY_CALLED}
           </span>
         )}
@@ -475,7 +488,7 @@ function EntryHeader({ summary, shown, repository, filtered, total, columns }: {
       <EntryBadge transport={t} />
       <span className="truncate text-muted-foreground @max-[560px]/hdr:hidden">
         {repository}
-        {summary.frameworks.length > 0 ? ` · ${summary.frameworks.join(", ")}` : ""}
+        {summary.frameworks.length > 0 ? ` · ${summary.frameworks.map(frameworkName).join(", ")}` : ""}
       </span>
       <span className="ml-auto flex items-center gap-2.5 tabular-nums">
         <span title={summary.partial === null ? undefined : `${summary.partial}.`}>
@@ -487,8 +500,8 @@ function EntryHeader({ summary, shown, repository, filtered, total, columns }: {
           callers not modelled
         </span>
         {summary.inferred_count > 0 && (
-          <span className="text-dynamic" title={`${String(summary.inferred_count)} more hold only under named assumptions: listed apart on the ${ENTRY_LABEL[t]} tab, never in this list`} data-testid={`entry-group-inferred-${t}`}>
-            +{summary.inferred_count} inferred on the {ENTRY_LABEL[t]} tab
+          <span className="text-dynamic" title={`${formatCount(summary.inferred_count)} more hold only under named assumptions: listed apart on the ${ENTRY_LABEL[t]} tab, never in this list`} data-testid={`entry-group-inferred-${t}`}>
+            +{formatCount(summary.inferred_count)} inferred on the {ENTRY_LABEL[t]} tab
           </span>
         )}
       </span>
@@ -562,6 +575,18 @@ interface Mark {
   baseText: string;
 }
 
+/** restingOn are the ids that a row's path with an unknown prefix rests on. */
+function restingOn(row: EndpointRow): readonly string[] {
+  return row.transport === "http" ? (row.prefix_unknown?.assumptions ?? []) : [];
+}
+
+/** PathsLine says once, above the list, what the paths of its routes with an
+ * unknown prefix rest on and how many routes that covers. */
+function PathsLine({ items, texts }: { items: readonly (readonly string[])[]; texts: ReadonlyMap<string, string> }) {
+  const all = [...new Set(items.flat())].map((id) => ({ ...pathAssumption(id, texts.get(id) ?? null), id }));
+  return all.length === 0 ? null : <AssumptionLine place="endpoint-paths" items={items} all={all} noun={{ one: "route", many: "routes" }} className="flex-none border-b px-3 py-1.5" />;
+}
+
 /** EndpointList renders the list card. */
 export function EndpointList(props: EndpointListProps) {
   const { query, owners = null, totals = null } = props;
@@ -585,23 +610,29 @@ export function EndpointList(props: EndpointListProps) {
   // (R5-6).
   const gone = markers.kind === "ok" ? markers.items.filter((i) => i.record === "node" && (i.kind === "route" || i.kind === "ipc_command") && i.change === "removed" && (props.scope === "all" || !i.test)) : [];
   const assumed = control?.assumed ?? NOT_ASSUMED;
-  const { items, legends, shownLogin, loginRows } = useMemo(() => {
+  const pathTexts = useMemo(() => new Map(props.transports.flatMap((t) => t.path_assumptions ?? []).map((a) => [a.id, a.text])), [props.transports]);
+  const { items, legends, shownLogin, loginRows, resting } = useMemo(() => {
     const out: ListItem[] = [];
     const byKey = new Map((owners ?? []).map((o) => [o.key, o]));
     const ownerOf = (key: string | undefined): ServiceOwner | null =>
       owners === null || key === undefined ? null : (byKey.get(key) ?? { key, label: serviceLabel(key, []), known: !key.startsWith("folder:"), folder: "", file: "", line: 0, assumption: null });
     const legends: { key: string; name: string; items: LegendItem[]; noun: string; shown: number; assumed: number }[] = [];
     const kept: EndpointRow[] = [];
+    const resting: (readonly string[])[] = [];
     for (const t of transports) {
       if (t.endpoints.length === 0) continue;
       const rows = t.endpoints.filter((r) => matchesFilter(r, query) && keepsLogin(r, { state: loginState, leaveOpen, behind }));
       const login = t.endpoints.some((r) => r.login_check !== undefined);
       const hits = rows.map((r) => [...routeHits(r), ...loginAssumedHit(assumed === "failed" ? [] : (assumed.get(r.id) ?? []))]);
-      const columns = markerColumns(hits);
+      const all = markerColumns(hits);
+      // An assumption that every row shares stands in the line above alone.
+      const shared = rows.every((r) => restingOn(r).length > 0);
+      const columns = shared ? all.filter((k) => k !== "path_assumed") : all;
+      if (t.transport === "http") resting.push(...rows.map(restingOn));
       out.push({ key: `h:${t.transport}`, kind: "header", summary: t, shown: rows.length, never: rows.filter((r) => isNeverRow(r) && !mayBeCalled(r)).length, possibly: rows.filter(isPossiblyCalledRow).length, columns, login });
       const callersCh = owners === null ? 0 : Math.max(0, ...rows.map((r) => callerText(r).length));
       for (const [i, row] of rows.entries()) out.push({ key: row.id, kind: "row", row, columns, hits: hits[i] ?? [], login, service: ownerOf(row.service), callersCh });
-      legends.push({ key: t.transport, name: TRANSPORT_LABEL[t.transport], items: groupLegendItems(hits, columns.filter((k) => k !== "login_assumed")), noun: endpointNoun(t.transport, rows.length), shown: rows.length, assumed: rows.filter((r) => r.flags.includes("path_assumed")).length });
+      legends.push({ key: t.transport, name: transportLabel(t.transport, t.frameworks), items: groupLegendItems(hits, columns.filter((k) => k !== "login_assumed")), noun: endpointNoun(t.transport, rows.length, t.frameworks), shown: rows.length, assumed: rows.filter((r) => r.flags.includes("path_assumed")).length });
       if (login) kept.push(...rows);
     }
     for (const e of entries ?? []) {
@@ -613,11 +644,12 @@ export function EndpointList(props: EndpointListProps) {
       for (const row of rows) out.push({ key: row.id, kind: "row", entry: e, row, columns, service: ownerOf(row.service) });
       legends.push({ key: e.transport, name: ENTRY_LABEL[e.transport], items: groupLegendItems(hits, columns), noun: e.transport === "cli" ? "commands" : "tools", shown: rows.length, assumed: 0 });
     }
-    return { items: out, legends, shownLogin: loginCounts(kept), loginRows: kept.map((r) => r.id) };
+    return { items: out, legends, shownLogin: loginCounts(kept), loginRows: kept.map((r) => r.id), resting };
   }, [transports, entries, query, owners, loginState, leaveOpen, behind, assumed]);
   const shown = items.filter((i) => i.kind === "row").length;
   const groups = items.filter((i) => i.kind === "header").length;
-  const notReadTexts = (entries ?? []).map((e) => e.registrations_not_read).filter((x): x is string => x !== null);
+  // The page's line says what was found and not read.
+  const notRead = transports.some((t) => t.not_read !== undefined) || (entries ?? []).some((e) => e.not_read !== null);
   const emptyTransport = transports.length === 1 && transports[0]?.endpoints.length === 0 ? transports[0] : undefined;
 
   return (
@@ -628,7 +660,7 @@ export function EndpointList(props: EndpointListProps) {
           <input
             type="search"
             aria-label="Filter routes, procedures and commands"
-            placeholder={filterWords(transports.filter((t) => t.endpoints.length > 0).map((t) => t.transport), (entries ?? []).map((e) => e.transport))}
+            placeholder={filterWords(transports.filter((t) => t.endpoints.length > 0).map((t) => t.transport), (entries ?? []).map((e) => e.transport), transports.flatMap((t) => t.frameworks))}
             className="min-w-0 flex-1 bg-transparent text-foreground outline-none placeholder:text-muted-foreground"
             value={query}
             onChange={(e) => {
@@ -644,6 +676,7 @@ export function EndpointList(props: EndpointListProps) {
         )}
       </div>
       {control !== undefined && <AssumedLine rows={loginRows} assumed={assumed} />}
+      <PathsLine items={resting} texts={pathTexts} />
       <VirtualList
         items={items}
         rowHeight={ROW_HEIGHT}
@@ -676,13 +709,13 @@ export function EndpointList(props: EndpointListProps) {
         empty={
           <div className="px-4 py-8 text-center text-[13px] text-muted-foreground">
             {emptyTransport !== undefined
-              ? `${TRANSPORT_LABEL[emptyTransport.transport]}: no ${endpointNoun(emptyTransport.transport, 2)} found ${filesWhere(props.scope)}`
+              ? emptyTransport.not_read !== undefined ? `No ${endpointNoun(emptyTransport.transport, 2)} listed` : `${TRANSPORT_LABEL[emptyTransport.transport]}: no ${endpointNoun(emptyTransport.transport, 2)} found ${filesWhere(props.scope)}`
               : loginState !== null
                 ? `No route ${query !== "" ? `matches "${query}" and has` : "has"} the state “${STATE_TITLE[loginState]}”`
                 : query !== ""
                 ? `No route or command matches "${query}"`
-                : notReadTexts.length > 0
-                  ? `No route found ${filesWhere(props.scope)}. ${notReadTexts.join(". ")}.`
+                : notRead
+                  ? "No routes or commands listed"
                   : `No routes or commands found ${filesWhere(props.scope)}`}
           </div>
         }
@@ -701,7 +734,7 @@ export function EndpointList(props: EndpointListProps) {
           <>
             <span>·</span>
             <a href={groupHash(gone[0]?.group ?? "routes")} className="text-brand-text underline underline-offset-2" data-testid="endpoints-gone" title={`Endpoints the ${markers.baseText} had that the current index lacks; they are listed in Changes`}>
-              {gone.length} {gone.length === 1 ? "endpoint" : "endpoints"} no longer in the index since {markers.baseText}
+              {formatCount(gone.length)} {gone.length === 1 ? "endpoint" : "endpoints"} no longer in the index since {markers.baseText}
             </a>
           </>
         )}

@@ -34,6 +34,7 @@ var ReadPaths = []string{
 	"/api/v0/changes/items",
 	"/api/v0/changes/impact",
 	"/api/v0/project",
+	projectArchitecturePath,
 	"/api/v0/project/callers",
 	"/api/v0/project/impact",
 	"/api/v0/project/changes/impact",
@@ -95,6 +96,7 @@ type Reader struct {
 // Reader never re-indexes. Close it when done.
 func NewReader(opt Options) *Reader {
 	opt.Locker, opt.OpenWriter = nil, nil
+	opt.files = &fileChecks{}
 	var routes map[string]http.Handler
 	var stop shutdowner
 	if opt.Project != nil {

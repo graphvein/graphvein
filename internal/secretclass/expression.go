@@ -409,7 +409,7 @@ func ownName(s string) bool {
 			return true
 		}
 	}
-	return wordsOnly.MatchString(s) && SecretWord(s)
+	return wordsOnly.MatchString(s) && NamesSecret(s)
 }
 
 // operand masks the literals of a value: itself, the ones it chooses from,

@@ -30,6 +30,7 @@ import {
 } from "lucide-react";
 import { useState, type ReactNode } from "react";
 
+import { electronChannel, shownKind } from "@/api/categories";
 import type { Across, Component, Database as SchemaCard } from "@/api/architecture";
 import { Skeleton } from "@/components/ui/skeleton";
 import { useLabelStyle } from "@/hooks/useLabels";
@@ -37,7 +38,7 @@ import { formatCount } from "@/lib/count";
 import { label } from "@/lib/labels";
 import { cn } from "@/lib/utils";
 import { useMapActions } from "@/sections/architecture/context";
-import { callChips, type CountChip } from "@/sections/architecture/countWords";
+import { callChips, ipcCommands, type CountChip } from "@/sections/architecture/countWords";
 import { AssumptionChip } from "@/sections/api/entryParts";
 import type { InferredKind } from "@/api/architecture";
 import { KindTextPlain, inferredOnly, mainKind } from "@/sections/architecture/kindText";
@@ -92,7 +93,7 @@ function countChips(c: Component): CountChip[] {
   const k = c.counts;
   const out: CountChip[] = [];
   if (k.routes > 0) out.push({ text: plural(k.routes, "route", "routes") });
-  if (k.ipc_commands > 0) out.push({ text: plural(k.ipc_commands, "IPC command", "IPC commands") });
+  if (k.ipc_commands > 0) out.push({ text: ipcCommands(k) });
   if (k.rpc_procedures > 0) out.push({ text: plural(k.rpc_procedures, "procedure", "procedures") });
   out.push(...callChips(k));
   if (k.tables > 0) out.push({ text: plural(k.tables, "table", "tables") });
@@ -597,7 +598,8 @@ function MemberCard({ node }: { node: Extract<MapNode, { type: "member" }> }) {
   const ended = end !== undefined;
   const crosses = end?.row === "CH13";
   const Icon = MEMBER_ICON[m.kind] ?? Braces;
-  const kind = label(style, "nodeKind", m.kind);
+  const kindLabel = label(style, "nodeKind", m.kind);
+  const kind = { ...kindLabel, text: shownKind(kindLabel.text, m.id, a.chain?.view.positions.some((p) => p.members.some((x) => electronChannel(x.id)))) };
   const lvl = label(style, "levelTag", 4);
   const where = m.file !== null ? `${m.file.split("/").pop() ?? m.file}${m.line !== null ? `:${String(m.line)}` : ""}` : "";
   const title = memberTitle(m);

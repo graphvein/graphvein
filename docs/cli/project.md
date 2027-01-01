@@ -3,7 +3,7 @@
 ```
 graphvein project init --name NAME [--dir DIR] [REPOSITORY=]PATH...
 graphvein project add [--manifest DIR] [REPOSITORY=]PATH
-graphvein index --project MANIFEST [--workers N] [--timeout D] [--max-file-size N]
+graphvein index --project MANIFEST [--workers N] [--timeout D] [--max-file-size N] [--force]
 graphvein status --project MANIFEST
 graphvein project suggest [--manifest DIR] [--json] [--accept N]
 graphvein project forget [--manifest DIR] REPOSITORY
@@ -434,6 +434,7 @@ read only in the literal forms below. Code: `internal/projectsuggest`
 | `SG-M3` | an address no other member declares, only the member itself, or several members; any other host (a public name is never guessed) | unmatched evidence with the reason; no proposal | - |
 | `SG-M4` | an address read outside a Compose file (`SG-E1`, `SG-D2`, a proxy target) whose host is a service name of the Compose files in the address's own member checkout, every service of that name built from one other member (or one scope of it), one of them declaring that container port (`SG-C2`, `SG-C3`) | proposal | a service of that name built from no member (an image, an unread service: unmatched, the name is not proven), from several members, or only from the member itself; no service of that name declaring the port |
 | `SG-M5` | a matched address (`SG-M1`, `SG-M2`, `SG-M4`) with a base: of its base, the `SG-D1` constants reading it and its origin, none is recorded by a stored call of the consumer (in the evidence's scope) that the pass could link, or the consumer has no stored index | unmatched evidence: "no calls use this base" (or: index the project first); no proposal | - |
+| `SG-M6` | an API description (OpenAPI) of a member without routes of its own, whose server the stored link pass could not tell (row PL-R17), when exactly one other member has a route for every one of its operations that matches a route of any member | proposal without a `select`, with the question whether that member serves the API: equal methods and paths prove nothing, a gateway has them too | no operation matches, no member or several members have them all, an operation of the description is linked to another member, or an address already proposes that member |
 | `SG-U` | everything else, and every refused form above | listed as not read with the reason; nothing proposed | - |
 
 Not read at all: Kubernetes manifests, reverse-proxy configs (nginx,

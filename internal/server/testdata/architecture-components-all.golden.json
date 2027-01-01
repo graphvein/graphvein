@@ -21,13 +21,62 @@
       "frameworks": [],
       "hidden_by": null,
       "id": ".",
+      "inside": {
+        "items": [
+          {
+            "count": 3,
+            "name": "jvm-gradle"
+          },
+          {
+            "count": 2,
+            "name": "tooling"
+          },
+          {
+            "count": 1,
+            "name": "crates"
+          },
+          {
+            "count": 1,
+            "name": "jvm"
+          },
+          {
+            "count": 1,
+            "name": "nosetup"
+          },
+          {
+            "count": 1,
+            "name": "scripts"
+          },
+          {
+            "count": 1,
+            "name": "uvws"
+          }
+        ],
+        "kind": "folders",
+        "total": 7
+      },
       "kinds": [
         "unassigned_files"
       ],
+      "layer": "tooling",
       "manifests": [],
       "markers": [],
       "name": "unassigned",
       "reason": "files under no package manifest Graphvein reads",
+      "role": {
+        "assumptions": [
+          {
+            "id": "role_tooling",
+            "text": "The role assumes that it helps to build and run the other components."
+          }
+        ],
+        "evidence": [
+          "Lists the packages of the workspace (package.json)"
+        ],
+        "id": "tooling",
+        "label": "Tooling",
+        "row": "CR-T5"
+      },
       "rows": [
         "CK7"
       ],
@@ -56,9 +105,24 @@
       ],
       "hidden_by": null,
       "id": "api",
+      "inside": {
+        "items": [
+          {
+            "count": 1,
+            "name": "GET /t026/health"
+          },
+          {
+            "count": 1,
+            "name": "GET /t026/items"
+          }
+        ],
+        "kind": "routes",
+        "total": 2
+      },
       "kinds": [
         "server"
       ],
+      "layer": "backend",
       "manifests": [
         {
           "ecosystem": "npm",
@@ -71,10 +135,27 @@
       "markers": [],
       "name": "api",
       "reason": null,
+      "role": {
+        "assumptions": [
+          {
+            "id": "role_unstarted",
+            "text": "The role assumes that a program serves these routes, because the code only registers them."
+          }
+        ],
+        "evidence": [
+          "Serves 2 routes"
+        ],
+        "id": "server",
+        "label": "Server",
+        "row": "CR-S1"
+      },
       "rows": [
         "CK1"
       ],
       "state": "read",
+      "technology": [
+        "Express"
+      ],
       "visibility": "shown"
     },
     {
@@ -100,6 +181,7 @@
       "kinds": [
         "unknown"
       ],
+      "layer": "other",
       "manifests": [
         {
           "ecosystem": null,
@@ -112,6 +194,14 @@
       "markers": [],
       "name": "badgo",
       "reason": "manifest unread: kind unknown",
+      "role": {
+        "evidence": [
+          "Its manifest could not be read"
+        ],
+        "id": "unknown",
+        "label": "Role not known",
+        "row": "CR-U1"
+      },
       "rows": [],
       "state": "unread",
       "visibility": "shown"
@@ -139,6 +229,7 @@
       "kinds": [
         "unknown"
       ],
+      "layer": "other",
       "manifests": [
         {
           "ecosystem": null,
@@ -151,6 +242,14 @@
       "markers": [],
       "name": "broken",
       "reason": "manifest unread: kind unknown",
+      "role": {
+        "evidence": [
+          "Its manifest could not be read"
+        ],
+        "id": "unknown",
+        "label": "Role not known",
+        "row": "CR-U1"
+      },
       "rows": [],
       "state": "unread",
       "visibility": "shown"
@@ -175,10 +274,25 @@
       "frameworks": [],
       "hidden_by": null,
       "id": "crates/app",
+      "inside": {
+        "items": [
+          {
+            "count": 1,
+            "name": "migrations"
+          },
+          {
+            "count": 1,
+            "name": "src"
+          }
+        ],
+        "kind": "folders",
+        "total": 2
+      },
       "kinds": [
         "schema_source",
         "binary"
       ],
+      "layer": "apps",
       "manifests": [
         {
           "ecosystem": "cargo",
@@ -205,6 +319,14 @@
       ],
       "name": "t026-app, t026-app-ui",
       "reason": null,
+      "role": {
+        "evidence": [
+          "Built with Tauri (crates/app/tauri.conf.json)"
+        ],
+        "id": "desktop_app",
+        "label": "Desktop app",
+        "row": "CR-A1"
+      },
       "rows": [
         "CK4",
         "CK5"
@@ -232,9 +354,20 @@
       "frameworks": [],
       "hidden_by": null,
       "id": "crates/core",
+      "inside": {
+        "items": [
+          {
+            "count": 1,
+            "name": "src"
+          }
+        ],
+        "kind": "folders",
+        "total": 1
+      },
       "kinds": [
         "package"
       ],
+      "layer": "packages",
       "manifests": [
         {
           "ecosystem": "cargo",
@@ -247,6 +380,20 @@
       "markers": [],
       "name": "t026-core",
       "reason": null,
+      "role": {
+        "assumptions": [
+          {
+            "id": "role_package",
+            "text": "The role assumes that other programs import it."
+          }
+        ],
+        "evidence": [
+          "Offers its code to other programs (crates/core/Cargo.toml)"
+        ],
+        "id": "package",
+        "label": "Package",
+        "row": "CR-P2"
+      },
       "rows": [
         "CKD",
         "CV3"
@@ -274,9 +421,20 @@
       "frameworks": [],
       "hidden_by": "docs",
       "id": "docs-site",
+      "inside": {
+        "items": [
+          {
+            "count": 1,
+            "name": "docs"
+          }
+        ],
+        "kind": "folders",
+        "total": 1
+      },
       "kinds": [
         "docs_site"
       ],
+      "layer": "apps",
       "manifests": [
         {
           "ecosystem": "npm",
@@ -289,6 +447,20 @@
       "markers": [],
       "name": "docs-site",
       "reason": null,
+      "role": {
+        "assumptions": [
+          {
+            "id": "role_website",
+            "text": "The role assumes that it builds a site of texts."
+          }
+        ],
+        "evidence": [
+          "Depends on @docusaurus/core (docs-site/package.json)"
+        ],
+        "id": "website",
+        "label": "Website",
+        "row": "CR-A3"
+      },
       "rows": [
         "CK6",
         "CV2"
@@ -316,9 +488,20 @@
       "frameworks": [],
       "hidden_by": "tests",
       "id": "e2e",
+      "inside": {
+        "items": [
+          {
+            "count": 1,
+            "name": "tests"
+          }
+        ],
+        "kind": "folders",
+        "total": 1
+      },
       "kinds": [
         "package"
       ],
+      "layer": "tooling",
       "manifests": [
         {
           "ecosystem": "npm",
@@ -331,6 +514,14 @@
       "markers": [],
       "name": "e2e",
       "reason": null,
+      "role": {
+        "evidence": [
+          "All its files are test files"
+        ],
+        "id": "tests",
+        "label": "Tests",
+        "row": "CR-T1"
+      },
       "rows": [
         "CKD",
         "CV1"
@@ -358,9 +549,20 @@
       "frameworks": [],
       "hidden_by": null,
       "id": "gomod",
+      "inside": {
+        "items": [
+          {
+            "count": 1,
+            "name": "cmd"
+          }
+        ],
+        "kind": "folders",
+        "total": 1
+      },
       "kinds": [
         "binary"
       ],
+      "layer": "cli_infrastructure",
       "manifests": [
         {
           "ecosystem": "go",
@@ -373,6 +575,20 @@
       "markers": [],
       "name": "example.test/t026",
       "reason": null,
+      "role": {
+        "assumptions": [
+          {
+            "id": "role_cli",
+            "text": "The role assumes that people start it from a command line."
+          }
+        ],
+        "evidence": [
+          "Holds a program (gomod/cmd/main.go)"
+        ],
+        "id": "cli",
+        "label": "CLI",
+        "row": "CR-C1"
+      },
       "rows": [
         "CK5"
       ],
@@ -402,6 +618,7 @@
       "kinds": [
         "package"
       ],
+      "layer": "other",
       "manifests": [
         {
           "ecosystem": "npm",
@@ -414,6 +631,14 @@
       "markers": [],
       "name": "internal-tools",
       "reason": null,
+      "role": {
+        "evidence": [
+          "Holds 1 file with program code in the top folder"
+        ],
+        "id": "unknown",
+        "label": "Role not known",
+        "row": "CR-UD"
+      },
       "rows": [
         "CKD",
         "CV4"
@@ -441,9 +666,20 @@
       "frameworks": [],
       "hidden_by": null,
       "id": "jvm-gradle/ledger",
+      "inside": {
+        "items": [
+          {
+            "count": 1,
+            "name": "src/main"
+          }
+        ],
+        "kind": "folders",
+        "total": 1
+      },
       "kinds": [
         "package"
       ],
+      "layer": "packages",
       "manifests": [
         {
           "ecosystem": "gradle",
@@ -456,6 +692,20 @@
       "markers": [],
       "name": "ledger",
       "reason": null,
+      "role": {
+        "assumptions": [
+          {
+            "id": "role_package",
+            "text": "The role assumes that other programs import it."
+          }
+        ],
+        "evidence": [
+          "Offers its code to other programs (jvm-gradle/ledger/build.gradle)"
+        ],
+        "id": "package",
+        "label": "Package",
+        "row": "CR-P2"
+      },
       "rows": [
         "CKD",
         "CV3"
@@ -486,6 +736,7 @@
       "kinds": [
         "package"
       ],
+      "layer": "packages",
       "manifests": [
         {
           "ecosystem": "gradle",
@@ -498,6 +749,20 @@
       "markers": [],
       "name": "report",
       "reason": null,
+      "role": {
+        "assumptions": [
+          {
+            "id": "role_package",
+            "text": "The role assumes that other programs import it."
+          }
+        ],
+        "evidence": [
+          "Names 1 dependency for those who declare it (jvm-gradle/tools/report/build.gradle.kts)"
+        ],
+        "id": "package",
+        "label": "Package",
+        "row": "CR-P2"
+      },
       "rows": [
         "CKD",
         "CV3"
@@ -525,9 +790,20 @@
       "frameworks": [],
       "hidden_by": null,
       "id": "jvm/orders",
+      "inside": {
+        "items": [
+          {
+            "count": 1,
+            "name": "src/main"
+          }
+        ],
+        "kind": "folders",
+        "total": 1
+      },
       "kinds": [
         "package"
       ],
+      "layer": "packages",
       "manifests": [
         {
           "ecosystem": "maven",
@@ -540,6 +816,20 @@
       "markers": [],
       "name": "com.example.shop:orders",
       "reason": null,
+      "role": {
+        "assumptions": [
+          {
+            "id": "role_package",
+            "text": "The role assumes that other programs import it."
+          }
+        ],
+        "evidence": [
+          "Offers its code to other programs (jvm/orders/pom.xml)"
+        ],
+        "id": "package",
+        "label": "Package",
+        "row": "CR-P2"
+      },
       "rows": [
         "CKD",
         "CV3"
@@ -570,6 +860,7 @@
       "kinds": [
         "package"
       ],
+      "layer": "packages",
       "manifests": [
         {
           "ecosystem": "python",
@@ -582,6 +873,20 @@
       "markers": [],
       "name": "t026-legacy",
       "reason": null,
+      "role": {
+        "assumptions": [
+          {
+            "id": "role_package",
+            "text": "The role assumes that other programs import it."
+          }
+        ],
+        "evidence": [
+          "Offers its code to other programs (legacy/setup.py)"
+        ],
+        "id": "package",
+        "label": "Package",
+        "row": "CR-P2"
+      },
       "rows": [
         "CKD",
         "CV3"
@@ -612,6 +917,7 @@
       "kinds": [
         "package"
       ],
+      "layer": "other",
       "manifests": [
         {
           "ecosystem": "python",
@@ -624,6 +930,14 @@
       "markers": [],
       "name": "t026-legacy2",
       "reason": null,
+      "role": {
+        "evidence": [
+          "Holds 1 file"
+        ],
+        "id": "unknown",
+        "label": "Role not known",
+        "row": "CR-UD"
+      },
       "rows": [
         "CKD",
         "CV3"
@@ -651,9 +965,24 @@
       "frameworks": [],
       "hidden_by": null,
       "id": "py",
+      "inside": {
+        "items": [
+          {
+            "count": 1,
+            "name": "pkg"
+          },
+          {
+            "count": 1,
+            "name": "svc"
+          }
+        ],
+        "kind": "folders",
+        "total": 2
+      },
       "kinds": [
         "binary"
       ],
+      "layer": "cli_infrastructure",
       "manifests": [
         {
           "ecosystem": "python",
@@ -666,6 +995,20 @@
       "markers": [],
       "name": "t026-py",
       "reason": null,
+      "role": {
+        "assumptions": [
+          {
+            "id": "role_cli",
+            "text": "The role assumes that people start it from a command line."
+          }
+        ],
+        "evidence": [
+          "Installs the command t026-py (py/pyproject.toml)"
+        ],
+        "id": "cli",
+        "label": "CLI",
+        "row": "CR-C1"
+      },
       "rows": [
         "CK5"
       ],
@@ -695,6 +1038,7 @@
       "kinds": [
         "package"
       ],
+      "layer": "packages",
       "manifests": [
         {
           "ecosystem": "npm",
@@ -707,6 +1051,15 @@
       "markers": [],
       "name": "shared",
       "reason": null,
+      "role": {
+        "evidence": [
+          "Its code is used by 1 component",
+          "Declared as a dependency by 1 component"
+        ],
+        "id": "package",
+        "label": "Package",
+        "row": "CR-P2"
+      },
       "rows": [
         "CKD",
         "CV3"
@@ -737,6 +1090,7 @@
       "kinds": [
         "binary"
       ],
+      "layer": "tooling",
       "manifests": [
         {
           "ecosystem": "npm",
@@ -749,6 +1103,20 @@
       "markers": [],
       "name": "@t026/cli",
       "reason": null,
+      "role": {
+        "assumptions": [
+          {
+            "id": "role_by_name",
+            "text": "The role assumes that the name \"tools\" says what it is for."
+          }
+        ],
+        "evidence": [
+          "Stands in tools/"
+        ],
+        "id": "tooling",
+        "label": "Tooling",
+        "row": "CR-T3"
+      },
       "rows": [
         "CK5"
       ],
@@ -775,9 +1143,20 @@
       "frameworks": [],
       "hidden_by": null,
       "id": "web",
+      "inside": {
+        "items": [
+          {
+            "count": 1,
+            "name": "src"
+          }
+        ],
+        "kind": "folders",
+        "total": 1
+      },
       "kinds": [
         "client"
       ],
+      "layer": "other",
       "manifests": [
         {
           "ecosystem": "npm",
@@ -790,6 +1169,14 @@
       "markers": [],
       "name": "web",
       "reason": null,
+      "role": {
+        "evidence": [
+          "Holds program code in src"
+        ],
+        "id": "unknown",
+        "label": "Role not known",
+        "row": "CR-UD"
+      },
       "rows": [
         "CK3"
       ],
@@ -826,6 +1213,7 @@
       "tool": "sqlx"
     }
   ],
+  "declared": [],
   "documents": [
     {
       "by_kind": {
@@ -840,6 +1228,7 @@
     "complete": true,
     "frameworks": [],
     "known": true,
+    "lines": [],
     "read_in_part": [],
     "reason": null
   },
@@ -866,9 +1255,51 @@
     "finished_at": "2026-11-03T14:32:05.123Z",
     "indexer": {
       "name": "graphvein",
-      "version": "extractors-72"
+      "version": "extractors-73"
     }
   },
+  "layers": [
+    {
+      "id": "apps",
+      "title": "Apps"
+    },
+    {
+      "id": "client_packages",
+      "title": "Client packages"
+    },
+    {
+      "id": "backend",
+      "title": "Backend"
+    },
+    {
+      "id": "packages",
+      "title": "Packages"
+    },
+    {
+      "id": "data",
+      "title": "Databases and queues"
+    },
+    {
+      "id": "external",
+      "title": "External systems"
+    },
+    {
+      "id": "cli_infrastructure",
+      "title": "CLI and infrastructure"
+    },
+    {
+      "id": "native_modules",
+      "title": "Native modules"
+    },
+    {
+      "id": "tooling",
+      "title": "Tooling and tests"
+    },
+    {
+      "id": "other",
+      "title": "Other components"
+    }
+  ],
   "libraries": {
     "components": [
       "crates/core",
@@ -1130,6 +1561,7 @@
   "notice": null,
   "repository": "fixture",
   "scope": "all",
+  "services": [],
   "stubs": [
     {
       "component": "api",

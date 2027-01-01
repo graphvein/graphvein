@@ -3,7 +3,7 @@
     {
       "code": "unresolved_calls",
       "file": "other/src/notes.ts",
-      "message": "2 calls could not be resolved without a type checker (external=0, unknown=2)",
+      "message": "3 calls could not be resolved without a type checker (external=1, unknown=2)",
       "severity": "info",
       "type": "diagnostic"
     },
@@ -59,7 +59,7 @@
     {
       "code": "unresolved_calls",
       "file": "src/lib/client.ts",
-      "message": "2 calls could not be resolved without a type checker (external=2, unknown=0)",
+      "message": "6 calls could not be resolved without a type checker (external=6, unknown=0)",
       "severity": "info",
       "type": "diagnostic"
     },
@@ -87,7 +87,7 @@
     {
       "code": "unresolved_calls",
       "file": "typed/src/boards.ts",
-      "message": "8 calls could not be resolved without a type checker (external=0, unknown=8)",
+      "message": "9 calls could not be resolved without a type checker (external=1, unknown=8)",
       "severity": "info",
       "type": "diagnostic"
     }
@@ -5479,7 +5479,7 @@
     {
       "attributes": {
         "precision": "precise",
-        "unresolved_calls_external": 0,
+        "unresolved_calls_external": 1,
         "unresolved_calls_unknown": 2,
         "unresolved_unknown_call_sites": [
           {
@@ -5963,6 +5963,7 @@
       "attributes": {
         "precision": "precise",
         "unresolved_calls_external": 1,
+        "unresolved_calls_not_linked": 1,
         "unresolved_calls_unknown": 18,
         "unresolved_unknown_call_sites": [
           {
@@ -6661,7 +6662,7 @@
     {
       "attributes": {
         "precision": "precise",
-        "unresolved_calls_external": 2,
+        "unresolved_calls_external": 6,
         "unresolved_calls_unknown": 0,
         "unresolved_unknown_call_sites": []
       },
@@ -6815,7 +6816,7 @@
     {
       "attributes": {
         "precision": "precise",
-        "unresolved_calls_external": 0,
+        "unresolved_calls_external": 1,
         "unresolved_calls_unknown": 8,
         "unresolved_unknown_call_sites": [
           {
@@ -9235,7 +9236,8 @@
         ],
         "directory": "other",
         "ecosystem": "npm",
-        "name": "other"
+        "name": "other",
+        "private": true
       },
       "content_hash": "sha256:a2c8abcacf78a8e70a17994d6c86b21f5ec08c0977c5bd945f01d90b63453f5f",
       "file": "other/package.json",
@@ -9261,7 +9263,8 @@
         ],
         "directory": ".",
         "ecosystem": "npm",
-        "name": "supabase-fixture"
+        "name": "supabase-fixture",
+        "private": true
       },
       "content_hash": "sha256:784b049c425ffa59d78361675c1a2580e77c599ffd25e60e518e6ff16369ac55",
       "file": "package.json",
@@ -9285,7 +9288,8 @@
         ],
         "directory": "plain",
         "ecosystem": "npm",
-        "name": "plain"
+        "name": "plain",
+        "private": true
       },
       "content_hash": "sha256:2d75fd90e40cc768bdadec32a6829af4294aac6ad594cf9923930d363002bb14",
       "file": "plain/package.json",
@@ -9309,7 +9313,8 @@
         ],
         "directory": "typed",
         "ecosystem": "npm",
-        "name": "typed"
+        "name": "typed",
+        "private": true
       },
       "content_hash": "sha256:b3d7cde22b269b8f1053bb1ab2d66f678e009e5a027b56f5ad5df1004d1274d9",
       "file": "typed/package.json",

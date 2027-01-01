@@ -1,0 +1,23 @@
+Lists that statements fill.
+-- main.js --
+const { ipcMain } = require("electron");
+const list = [];
+list.push({ channel: "pushed", run: () => 1 });
+for (const item of list) ipcMain.handle(item.channel, item.run);
+
+const set = new Set(["first"]);
+set.add("added");
+for (const channel of set) ipcMain.handle(channel, () => channel);
+
+function all() {
+  const out = [];
+  out.push("made");
+  return out;
+}
+for (const channel of all()) ipcMain.handle(channel, () => channel);
+-- preload.js --
+const { ipcRenderer } = require("electron");
+exports.call1 = () => ipcRenderer.invoke("pushed");
+exports.call2 = () => ipcRenderer.invoke("first");
+exports.call3 = () => ipcRenderer.invoke("added");
+exports.call4 = () => ipcRenderer.invoke("made");

@@ -11,7 +11,7 @@
 
 import type { ArchitectureResponse, Component, ExternalSystem } from "@/api/architecture";
 import { formatCount } from "@/lib/count";
-import { callChips } from "@/sections/architecture/countWords";
+import { callChips, ipcCommands } from "@/sections/architecture/countWords";
 import type { Band, MapEdge, MapModel, MapNode } from "@/sections/architecture/model";
 
 /** Above this many cards the map is a large map. */
@@ -80,7 +80,7 @@ const plural = (n: number, one: string, many: string) => `${formatCount(n)} ${n 
 export function mainFact(c: Component): string {
   const k = c.counts;
   if (k.routes > 0) return plural(k.routes, "route", "routes");
-  if (k.ipc_commands > 0) return plural(k.ipc_commands, "IPC command", "IPC commands");
+  if (k.ipc_commands > 0) return ipcCommands(k);
   if (k.rpc_procedures > 0) return plural(k.rpc_procedures, "procedure", "procedures");
   const calls = callChips(k)[0];
   if (calls !== undefined) return calls.text;

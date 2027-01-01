@@ -1,0 +1,13 @@
+openapi: 3.0.3
+info: {title: User, version: 1.0.0}
+servers: [{url: "http://user"}]
+paths:
+  /t212/login:
+    get: {operationId: login, responses: {'200': {description: ok}}}
+  /t212/cards:
+    get: {operationId: getCards, responses: {'200': {description: ok}}}
+  /t212/cards/{id}:
+    delete:
+      operationId: deleteCard
+      parameters: [{name: id, in: path, required: true, schema: {type: string}}]
+      responses: {'200': {description: ok}}

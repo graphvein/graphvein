@@ -3,6 +3,7 @@ package logincheck
 import (
 	"fmt"
 	"maps"
+	"reflect"
 	"regexp"
 	"slices"
 	"sort"
@@ -82,6 +83,12 @@ type Value struct {
 	// else the request sends, such as what decrypt(undefined) gives: it is
 	// the same for every visitor and no valid login (LC-44).
 	Void bool
+	// Held marks what code that is not read made of the headers, the cookies or
+	// the session of the request: it may tell whether a login is there.
+	Held bool
+	// By is the call of code that is not read which gave the value, nil for
+	// every other one. It only names the call, so it tells no two ways apart.
+	By *Reason
 	// At is the literal an object or list was made by:
 	// every name that holds it sees what one of them changes.
 	At *facts.LoginExpr
@@ -104,7 +111,9 @@ type Function struct {
 	Fn   *facts.LoginFunction
 	// Name is how it is written where it is used; ID its identity.
 	Name, ID string
-	Env      map[string]Value
+	// Tag is the value the host gives the name of a function it can't follow.
+	Tag string
+	Env map[string]Value
 	// Self is the receiver's value.
 	Self *Value
 }
@@ -135,6 +144,8 @@ type Call struct {
 	Line   int
 	// State is the request's own store (req.user, c.Set).
 	State map[string]Value
+	// Without is that of the way so far: a login that is not there decided it.
+	Without bool
 }
 
 // Typer is a Host that knows the type an object is made of (Go's composite
@@ -218,6 +229,9 @@ type Classes interface {
 // Promises is a Host whose calls may give a promise: p.catch(f) runs f for
 // the error that p throws.
 type Promises interface{ Promises() }
+
+// Asyncer is a Host that knows which functions of libraries give a promise.
+type Asyncer interface{ Async(*Call) bool }
 
 // Catcher is a Host that knows which classes a clause catches. clause is the
 // value of the class the clause names; sure is false when it is not decided.
@@ -390,11 +404,15 @@ type End struct {
 	Touched int
 	// Broke: the way read a member of a value that is not there.
 	Broke bool
+	// Without: a condition on the way was decided by a login that is not there.
+	Without bool
+	// Guessed: the credential is only what a value may hold (Value.Held).
+	Guessed bool
 }
 
 // maxSteps bounds one run; maxFollow the calls it goes into.
 const (
-	maxSteps = 6000
+	maxSteps = 9000
 	maxEnds  = 400
 )
 
@@ -411,6 +429,8 @@ type path struct {
 	// touched is End's.
 	touched int
 	broke   bool
+	without bool
+	guessed bool
 	// asks, answered and answer are End's.
 	asks     *Question
 	answered bool
@@ -418,6 +438,9 @@ type path struct {
 	// machine: a value that only a machine sends took part.
 	machine bool
 	sent    string
+	// late is the async call that nothing waits for and that sent an answer:
+	// what comes after the call may be there first.
+	late *Reason
 	// answers: code that is not read got the response and may have sent it.
 	answers bool
 	wrote   string
@@ -443,6 +466,7 @@ func (p *path) saw(v Value) {
 	if v.Cred && p.asked == 0 {
 		p.asked = p.line
 	}
+	p.guessed = p.guessed && !v.Cred
 	p.cred, p.direct = p.cred || v.Cred, p.direct || v.Direct
 	if v.K == Several {
 		for _, t := range v.T {
@@ -489,6 +513,8 @@ type frame struct {
 	entry string
 	// onward says that the function may pass the request on.
 	onward bool
+	// loose is what happens to the promise that the function gives back.
+	loose int
 	// guarded says that every error is caught here.
 	guarded bool
 	raise   func(*path, Value)
@@ -507,6 +533,8 @@ type runner struct {
 	bare map[*facts.LoginExpr]bool
 	// known are the ways out of the calls that were followed to their end.
 	known map[string][]outcome
+	// loose is the frame.loose of the call that is made next.
+	loose int
 	// reply is what a service that is asked answers.
 	reply Reply
 	// exact: the host is Exact, and nothing its Nothing.
@@ -526,6 +554,7 @@ func (r *runner) end(p *path, e End) {
 	e.Hidden, e.Tested = p.hidden, p.tested
 	e.Asks, e.Answered, e.Answer = p.asks, p.answered, p.answer
 	e.Thrown, e.Cached, e.Guarded, e.Touched, e.Broke = p.thrown, p.cached, p.guarded, p.touched, p.broke
+	e.Without, e.Guessed = p.without, p.guessed
 	r.ends = append(r.ends, e)
 }
 
@@ -565,6 +594,10 @@ func FollowReply(host Host, fn *Function, args []Value, state map[string]Value, 
 	top := &frame{raise: func(p *path, v Value) {
 		r.end(p, End{Kind: EndRefuse, Status: thrownStatus(v)})
 	}}
+	if _, ok := host.(Decorated); ok && fn.Fn.Async == facts.LoginPlain {
+		// FastAPI awaits no coroutine that a plain function gives back.
+		r.loose = facts.LoginLoose
+	}
 	r.call(p, top, fn, args, func(p *path, v Value) {
 		status := p.sent
 		if status == "" && p.answers {
@@ -633,6 +666,8 @@ func (r *runner) tick() bool {
 
 // call runs a repository function; k gets its result.
 func (r *runner) call(p *path, from *frame, fn *Function, args []Value, k func(*path, Value)) {
+	loose := r.loose
+	r.loose = facts.LoginAwaited
 	if !r.tick() {
 		return
 	}
@@ -654,7 +689,7 @@ func (r *runner) call(p *path, from *frame, fn *Function, args []Value, k func(*
 		k(p, Value{Cred: cred})
 		return
 	}
-	if p.sent != "" && from.depth > 0 && !maySendOn(fn, args) {
+	if p.sent != "" && p.late == nil && from.depth > 0 && !maySendOn(fn, args) {
 		// The answer is on its way: what only writes its body decides nothing.
 		k(p, Value{Shown: true})
 		return
@@ -697,7 +732,7 @@ func (r *runner) call(p *path, from *frame, fn *Function, args []Value, k func(*
 	if entry != "" {
 		var b strings.Builder
 		if p.sign(&b) {
-			key = fmt.Sprintf("%p %d %s %s", fn.Fn, from.depth, entry, b.String())
+			key = fmt.Sprintf("%p %d %d %s %s", fn.Fn, from.depth, loose, entry, b.String())
 		}
 	}
 	if list, ok := r.known[key]; ok && key != "" {
@@ -745,7 +780,7 @@ func (r *runner) call(p *path, from *frame, fn *Function, args []Value, k func(*
 			ways = append(ways, outcome{q.fork(), v, raised})
 		})
 	}
-	fr := &frame{fn: fn, depth: from.depth + 1, up: from, entry: entry, onward: maySendOn(fn, args)}
+	fr := &frame{fn: fn, depth: from.depth + 1, up: from, entry: entry, loose: loose, onward: maySendOn(fn, args)}
 	leave, fail := out(false), out(true)
 	done := func(p *path, v Value) {
 		r.deferred(p, from, fr, func(p *path) { leave(p, v) })
@@ -783,10 +818,102 @@ func (r *runner) call(p *path, from *frame, fn *Function, args []Value, k func(*
 	if r.over {
 		return
 	}
+	ways = gather(ways)
 	if key != "" {
 		r.known[key] = ways
 	}
 	give(ways)
+}
+
+// maxValues is how many values a function may give back, from ways that differ
+// in nothing else, before they count as one that is not known.
+const maxValues = 3
+
+// gather makes one way of those that differ only in a value that tells nothing
+// about the visitor, such as the name of a cookie put together from settings:
+// six of these in one object are thousands of ways that all end alike.
+func gather(ways []outcome) []outcome {
+	if len(ways) <= maxValues {
+		return ways
+	}
+	groups := map[string][]int{}
+	for i, w := range ways {
+		var b strings.Builder
+		if w.raised || tells(w.v) || !w.v.plain(tells, 0) || !w.p.sign(&b) {
+			continue
+		}
+		groups[b.String()] = append(groups[b.String()], i)
+	}
+	gone := map[int]bool{}
+	out := slices.Clone(ways)
+	for _, g := range groups {
+		if len(g) <= maxValues {
+			continue
+		}
+		for _, i := range g[1:] {
+			out[g[0]].v = either(out[g[0]].v, ways[i].v, 0)
+			gone[i] = true
+		}
+	}
+	kept := out[:0]
+	for i, w := range out {
+		if !gone[i] {
+			kept = append(kept, w)
+		}
+	}
+	return kept
+}
+
+// tells reports a value that may decide whether a login is there or what is
+// answered.
+func tells(v Value) bool {
+	switch v.K {
+	case Unknown, Missing, Present, Text, Number, Several, Fields:
+	default:
+		return true
+	}
+	return v.S == answerBody || strings.HasPrefix(v.S, answerTest) || v.Cred || v.Direct || v.Open || v.Shown || v.Sent || v.Void || v.Held || v.Type != ""
+}
+
+// either is what is known of a value that is a or b.
+func either(a, b Value, depth int) Value {
+	var x, y strings.Builder
+	if a.sign(&x, 0) && b.sign(&y, 0) && x.String() == y.String() {
+		return a
+	}
+	filled := func(v Value) bool { return v.K == Present || v.K == Text && v.S != "" }
+	switch {
+	case depth > 3:
+		return Value{}
+	case a.K == Missing && b.K == Missing && a.Nil == b.Nil:
+		return Value{K: Missing, Nil: a.Nil}
+	case filled(a) && filled(b):
+		return Value{K: Present}
+	case a.K == Several && b.K == Several && len(a.T) == len(b.T):
+		out := Value{K: Several}
+		for i := range a.T {
+			out.T = append(out.T, either(a.T[i], b.T[i], depth+1))
+		}
+		return out
+	case a.K != Fields || b.K != Fields:
+		return Value{}
+	}
+	out := Value{K: Fields, P: map[string]Value{}}
+	if a.At == b.At {
+		out.At = a.At
+	}
+	for n, v := range a.P {
+		out.P[n] = Value{}
+		if w, ok := b.P[n]; ok {
+			out.P[n] = either(v, w, depth+1)
+		}
+	}
+	for n := range b.P {
+		if _, ok := a.P[n]; !ok {
+			out.P[n] = Value{}
+		}
+	}
+	return out
 }
 
 // Decorated is a Host whose functions may be wrapped where they are declared
@@ -863,7 +990,7 @@ func (v Value) plain(holds func(Value) bool, depth int) bool {
 // and what the way holds so far; "" when a part is too deep to compare.
 func (p *path) entry(fn *Function, args []Value) string {
 	var b strings.Builder
-	fmt.Fprintf(&b, "%t%t%t%d%t%q%q", p.cred, p.direct, p.machine, p.touched, p.broke, p.sent, p.wrote)
+	fmt.Fprintf(&b, "%t%t%t%t%d%t%q%q", p.without, p.cred, p.direct, p.machine, p.touched, p.broke, p.sent, p.wrote)
 	ok := len(fn.Env) <= 60
 	outside := make([]string, 0, len(fn.Env))
 	for n := range fn.Env {
@@ -929,15 +1056,56 @@ func once(k func(*path, Value)) func(*path, Value) {
 	}
 }
 
+// The sign functions write parts that can't be read as another list of parts. A
+// run signs a path after every call, so they do without package fmt.
+func signFlags(b *strings.Builder, flags ...bool) {
+	for _, f := range flags {
+		if f {
+			b.WriteByte('1')
+		} else {
+			b.WriteByte('0')
+		}
+	}
+}
+
+func signNumbers(b *strings.Builder, numbers ...int) {
+	var buf [20]byte
+	for _, n := range numbers {
+		b.Write(strconv.AppendInt(buf[:0], int64(n), 10))
+		b.WriteByte(' ')
+	}
+}
+
+func signText(b *strings.Builder, s string) {
+	signNumbers(b, len(s))
+	b.WriteString(s)
+}
+
+func signPointer[T any](b *strings.Builder, p *T) {
+	if p != nil {
+		var buf [20]byte
+		b.Write(strconv.AppendUint(buf[:0], uint64(reflect.ValueOf(p).Pointer()), 16))
+	}
+	b.WriteByte('@')
+}
+
 // sign writes all that a later step reads of a path, without its names.
 func (p *path) sign(b *strings.Builder) bool {
-	fmt.Fprintf(b, "%t%p%t%q|", p.answers, p.asks, p.answered, p.answer)
-	fmt.Fprintf(b, "%t%t%d%t|", p.thrown, p.cached, p.touched, p.broke)
-	fmt.Fprintf(b, "%t%t%d|", p.panicking, p.recovered, len(p.deferred))
-	fmt.Fprintf(b, "%t%t%t%t%t%t|%q|%q|%d|%d|%q|%v", p.cred, p.direct, p.doubt, p.hidden, p.tested, p.machine, p.sent, p.wrote, p.line, p.asked, p.assumes, p.unread)
-	fmt.Fprintf(b, "%v|", p.guarded)
+	signFlags(b, p.answers, p.answered, p.thrown, p.cached, p.broke, p.without, p.guessed, p.late != nil, p.panicking, p.recovered,
+		p.cred, p.direct, p.doubt, p.hidden, p.tested, p.machine)
+	signPointer(b, p.asks)
+	signNumbers(b, p.touched, len(p.deferred), p.line, p.asked, len(p.assumes))
+	signText(b, p.answer)
+	signText(b, p.sent)
+	signText(b, p.wrote)
+	for _, a := range p.assumes {
+		signText(b, a)
+	}
+	if len(p.unread)+len(p.guarded) > 0 {
+		fmt.Fprintf(b, "%v|%v|", p.unread, p.guarded)
+	}
 	for _, at := range p.changed {
-		fmt.Fprintf(b, "%p ", at)
+		signPointer(b, at)
 	}
 	keys := make([]string, 0, len(p.state))
 	for n := range p.state {
@@ -945,7 +1113,8 @@ func (p *path) sign(b *strings.Builder) bool {
 	}
 	sort.Strings(keys)
 	for _, n := range keys {
-		fmt.Fprintf(b, "|%q=", n)
+		b.WriteByte('|')
+		signText(b, n)
 		if !p.state[n].sign(b, 0) {
 			return false
 		}
@@ -958,14 +1127,15 @@ func (v Value) sign(b *strings.Builder, depth int) bool {
 	if depth > 4 {
 		return false
 	}
-	fmt.Fprintf(b, "(%d %q %q %q %t%t%t%t%t%t%t", v.K, v.S, v.Type, v.Nil, v.Cred, v.Direct, v.Open, v.Shown, v.Sent, v.Zero, v.Void)
-	if v.At != nil {
-		fmt.Fprintf(b, " @%p", v.At)
-	}
-	if v.F != nil {
-		// Function values differ by what they see from outside.
-		fmt.Fprintf(b, " %p", v.F)
-	}
+	b.WriteByte('(')
+	signNumbers(b, int(v.K))
+	signText(b, v.S)
+	signText(b, v.Type)
+	signText(b, v.Nil)
+	signFlags(b, v.Cred, v.Direct, v.Open, v.Shown, v.Sent, v.Zero, v.Void, v.Held)
+	signPointer(b, v.At)
+	// Function values differ by what they see from outside.
+	signPointer(b, v.F)
 	for _, t := range v.T {
 		if !t.sign(b, depth+1) {
 			return false
@@ -977,7 +1147,8 @@ func (v Value) sign(b *strings.Builder, depth int) bool {
 	}
 	sort.Strings(keys)
 	for _, n := range keys {
-		fmt.Fprintf(b, " %q:", n)
+		b.WriteByte(':')
+		signText(b, n)
 		if !v.P[n].sign(b, depth+1) {
 			return false
 		}
@@ -1014,7 +1185,7 @@ func (r *runner) block(p *path, fr *frame, list []facts.LoginStmt, k func(*path,
 }
 
 func (r *runner) stmt(p *path, fr *frame, s *facts.LoginStmt, k func(*path, ctl)) {
-	if p.sent != "" && !fr.onward && inert(s) {
+	if p.sent != "" && p.late == nil && !fr.onward && inert(s) {
 		// The answer is on its way: this only writes its body or a log line.
 		k(p, ctl{})
 		return
@@ -1043,6 +1214,7 @@ func (r *runner) stmt(p *path, fr *frame, s *facts.LoginStmt, k func(*path, ctl)
 			fr.raise(p, p.env["\x00caught"])
 			return
 		}
+		r.bare[s.X] = true
 		r.eval(p, fr, s.X, func(p *path, v Value) { fr.raise(p, v) })
 	case facts.LoginLet:
 		if s.X == nil && len(s.Xs) == 0 {
@@ -1125,8 +1297,23 @@ func (r *runner) stmt(p *path, fr *frame, s *facts.LoginStmt, k func(*path, ctl)
 				k(p, c)
 			})
 		}
+		// out is where the clauses raise to, and the body without one: finally
+		// runs first, and a return, break or continue in it takes the error.
+		out := *fr
+		if len(s.C) > 0 {
+			out.raise = func(p *path, v Value) {
+				r.block(p, fr, s.C, func(p *path, d ctl) {
+					if d.returned || d.left {
+						k(p, d)
+						return
+					}
+					fr.raise(p, v)
+				})
+			}
+			inner.raise = out.raise
+		}
 		if len(s.B) > 0 {
-			inner.raise = func(p *path, v Value) { r.caught(p, fr, s.B, v, finally) }
+			inner.raise = func(p *path, v Value) { r.caught(p, &out, s.B, v, finally) }
 			inner.guarded = has(s.B, func(c facts.LoginStmt) bool { return len(c.Xs) == 0 })
 			// Code that is not read may raise anywhere in the body.
 			if raises(s.A) {
@@ -1134,7 +1321,7 @@ func (r *runner) stmt(p *path, fr *frame, s *facts.LoginStmt, k func(*path, ctl)
 				q.unclear()
 				q.thrown = true
 				r.forget(q, s.A)
-				r.caught(q, fr, s.B, Value{K: Failure}, finally)
+				r.caught(q, &out, s.B, Value{K: Failure}, finally)
 			}
 		}
 		r.block(p, &inner, s.A, finally)
@@ -1190,6 +1377,9 @@ func (r *runner) caught(p *path, fr *frame, clauses []facts.LoginStmt, v Value, 
 		if n := r.catches(fr, &c.Xs[i], v); n == yes || n == maybe && t == no {
 			t = n
 		}
+	}
+	if v.Cred {
+		p.without = true
 	}
 	r.split(p, t, Value{}, func(p *path) {
 		for _, n := range c.N {
@@ -1531,7 +1721,7 @@ func (r *runner) cases(p *path, fr *frame, s *facts.LoginStmt, k func(*path, ctl
 						truth = maybe
 					}
 				}
-				r.split(p, truth, Value{Shown: shown}, func(p *path) { r.block(p, fr, c.A, done) }, func(p *path) { try(p, i+1) })
+				r.split(p, truth, Value{Shown: shown, Cred: subject.Cred, Held: subject.Held}, func(p *path) { r.block(p, fr, c.A, done) }, func(p *path) { try(p, i+1) })
 			})
 		}
 		try(p, 0)
@@ -1568,7 +1758,7 @@ func item(v Value, i int) Value {
 	case Missing:
 		return Value{K: Missing, Cred: v.Cred}
 	}
-	return Value{Cred: v.Cred, Void: v.Void}
+	return Value{Cred: v.Cred, Void: v.Void, Held: v.Held, By: v.By}
 }
 
 type truth int
@@ -1682,6 +1872,15 @@ func shows(a, b Value) bool {
 
 // split runs the branches a condition on v can take.
 func (r *runner) split(p *path, t truth, v Value, then, other func(*path)) {
+	switch {
+	case t != maybe:
+		p.without = p.without || v.Cred
+	case v.Held:
+		p.guessed = p.guessed || !p.cred
+		if p.cred = true; p.asked == 0 {
+			p.asked = p.line
+		}
+	}
 	switch t {
 	case yes:
 		then(p)
@@ -1724,14 +1923,14 @@ func (r *runner) when(p *path, fr *frame, x *facts.LoginExpr, then, other func(*
 		return
 	}
 	r.eval(p, fr, x, func(p *path, v Value) {
-		name, full := "", Value{K: Present, S: v.S, Cred: v.Cred}
+		name, full := "", Value{K: Present, S: v.S, Cred: v.Cred, Held: v.Held}
 		empty := Value{K: Missing, Cred: v.Cred, Nil: NilFalsy}
 		switch {
 		case x.K == facts.LoginName && v.K == Unknown:
 			name = x.N
 		case (x.K == facts.LoginEqual || x.K == facts.LoginDiffer) && x.A[0].K == facts.LoginName && x.A[1].K == facts.LoginNil && p.env[x.A[0].N].K == Unknown:
 			name = x.A[0].N
-			full.Cred, full.S = p.env[name].Cred, p.env[name].S
+			full.Cred, full.S, full.Held = p.env[name].Cred, p.env[name].S, p.env[name].Held
 			empty.Cred, empty.Nil = full.Cred, x.A[1].N
 			if x.N == "==" {
 				empty.Nil = ""
@@ -1860,7 +2059,11 @@ func (r *runner) member(v Value, name string) Value {
 			}
 		}
 	}
-	return Value{Cred: v.Cred, Shown: v.Shown, Void: v.Void}
+	if v.S == promised {
+		// A promise has no such member: what the code makes of that is not read.
+		return Value{Held: true}
+	}
+	return Value{Cred: v.Cred, Shown: v.Shown, Void: v.Void, Held: v.Held, By: v.By}
 }
 
 func (r *runner) eval(p *path, fr *frame, x *facts.LoginExpr, k func(*path, Value)) {
@@ -1946,7 +2149,7 @@ func (r *runner) eval(p *path, fr *frame, x *facts.LoginExpr, k func(*path, Valu
 					n, _ := strconv.Atoi(i.S)
 					give(p, item(o, n))
 				default:
-					give(p, Value{Cred: o.Cred})
+					give(p, Value{Cred: o.Cred, Held: Holds(o)})
 				}
 			})
 		})
@@ -2000,7 +2203,7 @@ func (r *runner) eval(p *path, fr *frame, x *facts.LoginExpr, k func(*path, Valu
 			case no:
 				give(p, literal(yes, v.Cred))
 			default:
-				give(p, Value{Cred: v.Cred, Shown: v.Shown})
+				give(p, Value{Cred: v.Cred, Shown: v.Shown, Held: v.Held})
 			}
 		})
 	case facts.LoginElse:
@@ -2062,6 +2265,7 @@ func (r *runner) eval(p *path, fr *frame, x *facts.LoginExpr, k func(*path, Valu
 			}
 			v := literal(t, vs[0].Cred || vs[1].Cred)
 			v.Shown = shows(vs[0], vs[1])
+			v.Held = t == maybe && (vs[0].Held || vs[1].Held)
 			for i := range vs {
 				if vs[i].S == answerBody {
 					v.S = answerTest + "|"
@@ -2140,7 +2344,12 @@ func (r *runner) eval(p *path, fr *frame, x *facts.LoginExpr, k func(*path, Valu
 			k(p, v)
 		})
 	case facts.LoginIs:
-		r.eval(p, fr, x.O, func(p *path, v Value) { give(p, literal(matches(v, x.N), v.Cred)) })
+		r.eval(p, fr, x.O, func(p *path, v Value) {
+			t := matches(v, x.N)
+			out := literal(t, v.Cred)
+			out.Held = t == maybe && v.Held
+			give(p, out)
+		})
 	case facts.LoginTryOp:
 		r.eval(p, fr, x.O, func(p *path, v Value) {
 			switch v.K {
@@ -2150,8 +2359,11 @@ func (r *runner) eval(p *path, fr *frame, x *facts.LoginExpr, k func(*path, Valu
 				q := p.fork()
 				p.unclear()
 				q.unclear()
+				if v.Held {
+					q.saw(Value{Cred: true, Direct: true})
+				}
 				k(p, v)
-				fr.ret(q, Value{K: Failure, S: StatusUnknown, Cred: v.Cred})
+				fr.ret(q, Value{K: Failure, S: StatusUnknown, Cred: v.Cred || v.Held, By: v.By})
 			default:
 				k(p, v)
 			}
@@ -2493,6 +2705,79 @@ func number(v Value) (int, bool) {
 }
 
 func (r *runner) callExpr(p *path, fr *frame, x *facts.LoginExpr, k func(*path, Value)) {
+	mode := x.P
+	if mode == facts.LoginHanded {
+		// The function gives the promise back: an async one passes its error on,
+		// from any other it is what the caller makes of it.
+		mode = fr.loose
+		if fr.fn != nil && fr.fn.Fn.Async != facts.LoginPlain {
+			mode = facts.LoginAwaited
+		}
+	}
+	if _, ok := r.host.(Promises); ok && mode != facts.LoginAwaited && x.O != nil && x.O.K == facts.LoginMember && (x.O.N == "then" || x.O.N == "catch" || x.O.N == "finally") {
+		r.detached(p, fr, x, mode, facts.LoginAsync, k, func(p *path, fr *frame, k func(*path, Value)) { r.called(p, fr, x, facts.LoginAwaited, k) })
+		return
+	}
+	r.called(p, fr, x, mode, k)
+}
+
+// promised tags a promise that nothing waited for.
+const promised = "\x00promise"
+
+// detached runs a call that gives a promise which its function doesn't wait for
+// (row LC-51): what it throws ends no way, and its value is the promise. kind is
+// how the function runs.
+func (r *runner) detached(p *path, fr *frame, x *facts.LoginExpr, mode, kind int, k func(*path, Value), run func(*path, *frame, func(*path, Value))) {
+	name := x.O.Dotted()
+	if name == "" && x.O != nil {
+		name = x.O.N
+	}
+	by := &Reason{Cause: CauseFunction, Name: name, File: fr.fn.File, Line: x.L, Place: PlaceHandler}
+	value := Value{K: Present, S: promised}
+	if mode == facts.LoginGiven {
+		value = Value{Held: true, By: by}
+	}
+	if kind == facts.LoginCoroutine && mode == facts.LoginLoose {
+		k(p, value)
+		return
+	}
+	before := p.fork()
+	went, asked := false, false
+	inner := *fr
+	inner.guarded = false
+	inner.raise = func(q *path, v Value) {
+		if went && (asked || !v.Cred && !q.cred) {
+			return
+		}
+		went, asked = true, v.Cred || q.cred
+		on := before.fork()
+		on.cred, on.direct = on.cred || asked, on.direct || q.direct
+		if mode == facts.LoginGiven {
+			// Who gets the promise may wait for it and pass the error on.
+			on.unclear()
+			on.unread = append(on.unread, *by)
+		}
+		k(on, value)
+	}
+	run(p, &inner, func(q *path, _ Value) {
+		if q.sent != before.sent && kind != facts.LoginAsync {
+			q.late = by
+		}
+		k(q, value)
+	})
+}
+
+// overtakes notes that the way goes on although a call that nothing waits for
+// has still to send its answer: which of them is first is not known.
+func (p *path) overtakes() {
+	if p.late == nil {
+		return
+	}
+	p.unclear()
+	p.unread, p.late = append(p.unread, *p.late), nil
+}
+
+func (r *runner) called(p *path, fr *frame, x *facts.LoginExpr, mode int, k func(*path, Value)) {
 	withArgs := func(p *path, recv *Value, callee Value, name string) {
 		r.all(p, fr, x.A, func(p *path, args []Value) {
 			args = spread(x, args)
@@ -2516,8 +2801,21 @@ func (r *runner) callExpr(p *path, fr *frame, x *facts.LoginExpr, k func(*path, 
 				k(p, Value{})
 				return
 			}
+			if callee.K == Func && callee.F.Fn.Aside && !r.bare[x] && !has(args, func(v Value) bool {
+				return HoldsCred(v, 0) || Carries(v) || Holds(v) || !v.plain(isStore, 0) || isStore(v)
+			}) {
+				// It gets nothing of the request, and what it does is no answer:
+				// following it would only use up the run.
+				callee = Value{S: callee.F.Tag}
+			}
 			if callee.K == Func {
-				r.call(p, fr, callee.F, arrange(callee.F.Fn, x, args), k)
+				args := arrange(callee.F.Fn, x, args)
+				if mode != facts.LoginAwaited && callee.F.Fn.Async != facts.LoginPlain {
+					r.detached(p, fr, x, mode, callee.F.Fn.Async, k, func(p *path, fr *frame, k func(*path, Value)) { r.call(p, fr, callee.F, args, k) })
+					return
+				}
+				r.loose = mode
+				r.call(p, fr, callee.F, args, k)
 				return
 			}
 			if name == "recover" && recv == nil && len(args) == 0 {
@@ -2566,7 +2864,7 @@ func (r *runner) callExpr(p *path, fr *frame, x *facts.LoginExpr, k func(*path, 
 				k(p, Value{S: answerBody, Cred: true})
 				return
 			}
-			c := &Call{In: fr.fn, Expr: x, Name: name, Recv: recv, Callee: callee, Args: args, Line: x.L, State: p.state}
+			c := &Call{In: fr.fn, Expr: x, Name: name, Recv: recv, Callee: callee, Args: args, Line: x.L, State: p.state, Without: p.without}
 			r.alters(p, x, name, recv, callee, args)
 			if t, ok := r.host.(Toucher); ok && t.Touches(c) {
 				p.touched++
@@ -2581,6 +2879,16 @@ func (r *runner) callExpr(p *path, fr *frame, x *facts.LoginExpr, k func(*path, 
 			}
 			if e.Follow == nil && !e.Quiet && (recv == nil || recv.K != Thing) {
 				p.writes(x)
+			}
+			a, _ := r.host.(Asyncer)
+			switch {
+			case mode == facts.LoginAwaited:
+			case e.Follow != nil && e.Follow.Fn.Async != facts.LoginPlain:
+				r.detached(p, fr, x, mode, e.Follow.Fn.Async, k, func(p *path, fr *frame, k func(*path, Value)) { r.apply(p, fr, x, e, k) })
+				return
+			case a != nil && a.Async(c):
+				r.detached(p, fr, x, mode, facts.LoginAsync, k, func(p *path, fr *frame, k func(*path, Value)) { r.apply(p, fr, x, e, k) })
+				return
 			}
 			r.apply(p, fr, x, e, k)
 		})
@@ -2633,6 +2941,7 @@ func (r *runner) callExpr(p *path, fr *frame, x *facts.LoginExpr, k func(*path, 
 
 // next is a call of the next step, with an error or without one.
 func (r *runner) next(p *path, args []Value) {
+	p.overtakes()
 	if len(args) == 0 || args[0].K == Missing || args[0].K == Thing || args[0].K == Text {
 		// next(), next(request) and next('route').
 		r.end(p, End{Kind: EndPass})
@@ -2737,6 +3046,9 @@ func (r *runner) apply(p *path, fr *frame, x *facts.LoginExpr, e Effect, k func(
 			p.unread = append(p.unread, *e.Unread)
 		}
 	}
+	if e.Send != "" && p.sent != "" {
+		p.overtakes()
+	}
 	if e.Send != "" && p.sent == "" {
 		p.sent = e.Send
 	}
@@ -2784,18 +3096,20 @@ func (r *runner) replied(p *path, fr *frame, q *Question, k func(*path, Value)) 
 // Where a call may throw (Thrower) it may also refuse by what it gets of a
 // credential, or by itself once the code has read one: company.deny().
 func (r *runner) unknownCall(p *path, fr *frame, x *facts.LoginExpr, recv *Value, args []Value, callee Value, k func(*path, Value)) {
-	cred, gets := false, false
+	cred, gets, held := false, false, false
 	name := x.O.Dotted()
 	if name == "" && x.O.K == facts.LoginMember {
 		name = "?." + x.O.N
 	}
-	if h, ok := r.host.(Thrower); ok && !h.Harmless(name, callee) {
+	h, throws := r.host.(Thrower)
+	if throws && !h.Harmless(name, callee) {
 		given := false
 		for _, a := range args {
 			given = given || HoldsCred(a, 0)
+			held = held || Holds(a)
 		}
 		p.tested = p.tested || given
-		gets = given || r.bare[x] && p.cred
+		gets = given || held || r.bare[x] && p.cred
 	}
 	all := args
 	if recv != nil {
@@ -2803,11 +3117,16 @@ func (r *runner) unknownCall(p *path, fr *frame, x *facts.LoginExpr, recv *Value
 	}
 	for _, a := range all {
 		cred = cred || a.Cred
-		gets = gets || Carries(a) || a.K == Thing && a.S == ThingStore && holdsLogin(p.state)
+		gets = gets || Carries(a) || !a.plain(isStore, 0) && holdsLogin(p.state) || isStore(a) && holdsLogin(p.state)
 	}
+	by := &Reason{Cause: CauseFunction, Name: strings.TrimPrefix(name, "?."), File: fr.fn.File, Line: x.L, Place: PlaceHandler}
 	if gets {
 		p.unclear()
-		p.unread = append(p.unread, Reason{Cause: CauseFunction, Name: strings.TrimPrefix(name, "?."), File: fr.fn.File, Line: x.L, Place: PlaceHandler})
+		p.unread = append(p.unread, *by)
+	}
+	if !throws {
+		// It can only give a value back: what the code does with that decides.
+		held = has(args, Holds) || has(all, func(v Value) bool { return v.Held })
 	}
 	p.writes(x)
 	r.handedOn(p, fr, args)
@@ -2818,10 +3137,13 @@ func (r *runner) unknownCall(p *path, fr *frame, x *facts.LoginExpr, recv *Value
 		// A callback may run.
 		q := p.fork()
 		q.unclear()
-		r.call(q, fr, a.F, nil, func(p *path, _ Value) { k(p, Value{Cred: cred}) })
+		r.call(q, fr, a.F, Unknowns(a.F), func(p *path, v Value) {
+			// Its result may be what the call gives back.
+			k(p, Value{Cred: cred || HoldsCred(v, 0), Held: held || v.Held, By: by})
+		})
 		p.unclear()
 	}
-	v := Value{Cred: cred}
+	v := Value{Cred: cred, Held: held, By: by}
 	if recv != nil && recv.Shown {
 		// A method of a text of the request: req.path.startsWith("/x").
 		v.Shown = true
@@ -2831,6 +3153,21 @@ func (r *runner) unknownCall(p *path, fr *frame, x *facts.LoginExpr, recv *Value
 	}
 	k(p, v)
 }
+
+// Unknowns are the arguments of a function that code which is not read calls: it
+// may give any value for each parameter.
+func Unknowns(f *Function) []Value {
+	out := make([]Value, len(f.Fn.Params))
+	for i, p := range f.Fn.Params {
+		if strings.HasPrefix(p.Type, "...") {
+			out[i].S = restUnknown
+		}
+	}
+	return out
+}
+
+// isStore reports what earlier steps stored for the request.
+func isStore(v Value) bool { return v.K == Thing && v.S == ThingStore }
 
 // HoldsCred reports a credential among the parts of a value.
 func HoldsCred(v Value, depth int) bool {
@@ -2894,6 +3231,17 @@ func holdsLogin(state map[string]Value) bool {
 		}
 	}
 	return false
+}
+
+// containers are the parts of a request that hold a login beside other things.
+var containers = map[string]bool{"headers": true, "header": true, "cookies": true, "session": true}
+
+// Holds reports a value that code which is not read may look for a login in:
+// the headers, the cookies or the session of the request, on their own or in
+// an object or list.
+func Holds(v Value) bool {
+	part := func(v Value) bool { return v.K == Thing && containers[v.S] }
+	return part(v) || !v.plain(part, 0)
 }
 
 // Carries reports a value through which code that is not read may look for

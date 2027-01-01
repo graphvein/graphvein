@@ -1,0 +1,4924 @@
+{
+  "beta": {
+    "Diagnostics": [],
+    "Edges": [
+      {
+        "confidence": 1,
+        "evidence": [
+          {
+            "file": "src/requests.ts",
+            "span": {
+              "end_column": 52,
+              "end_line": 8,
+              "start_column": 22,
+              "start_line": 8
+            }
+          }
+        ],
+        "kind": "contains",
+        "provenance": "fact",
+        "source": "variable:src/requests.ts#sendBeta",
+        "target": "client_call:src/requests.ts#sendBeta.PUT%20%22items%22",
+        "type": "edge"
+      }
+    ],
+    "Nodes": [
+      {
+        "attributes": {
+          "base": "literal",
+          "library": "effect",
+          "method": "PUT",
+          "paths": [
+            {
+              "candidate_count": 0,
+              "candidates": [],
+              "conditional": false,
+              "match": null,
+              "origin": "https://beta.example",
+              "resolution": "literal",
+              "status": "unmatched",
+              "template": "/items"
+            }
+          ],
+          "status": "unmatched",
+          "url_expression": "\"items\"",
+          "wrapper": null
+        },
+        "content_hash": "sha256:f1ac8bf79c0af7d5d66c20b06328accaa54636a9f9e672ffcfd1f79bf17b6334",
+        "file": "src/requests.ts",
+        "identity": "client_call:src/requests.ts#sendBeta.PUT%20%22items%22",
+        "kind": "client_call",
+        "level": 4,
+        "name": "PUT \"items\"",
+        "qualified_name": "sendBeta.PUT \"items\"",
+        "span": {
+          "end_column": 52,
+          "end_line": 8,
+          "start_column": 22,
+          "start_line": 8
+        },
+        "type": "node"
+      }
+    ]
+  },
+  "servers adverse": {
+    "Diagnostics": [
+      {
+        "code": "effect_http_handlers_unread",
+        "file": "src/apis.ts",
+        "message": "Graphvein could not read the handler of 1 endpoint declared in this file, so it is not listed as a route.",
+        "severity": "info",
+        "type": "diagnostic"
+      },
+      {
+        "code": "effect_http_path_unread",
+        "file": "src/apis.ts",
+        "message": "1 route of an Effect server in this file is not listed: Graphvein could not read its path.",
+        "severity": "info",
+        "type": "diagnostic"
+      },
+      {
+        "code": "effect_http_path_unread",
+        "file": "src/routes.ts",
+        "message": "2 routes of an Effect server in this file are not listed: Graphvein could not read their paths.",
+        "severity": "info",
+        "type": "diagnostic"
+      }
+    ],
+    "Edges": [
+      {
+        "confidence": 0.3,
+        "evidence": [
+          {
+            "file": "src/calls.ts",
+            "span": {
+              "end_column": 38,
+              "end_line": 15,
+              "start_column": 9,
+              "start_line": 15
+            }
+          }
+        ],
+        "kind": "calls_route",
+        "provenance": "inferred",
+        "source": "client_call:src/calls.ts#explore.GET%20%22%2Fregistry%2Fexplore%22",
+        "target": "route:src/routes.ts#GET%20%2Fregistry%2Fexplore",
+        "type": "edge"
+      },
+      {
+        "confidence": 1,
+        "evidence": [
+          {
+            "file": "src/apis.ts",
+            "span": {
+              "end_column": 36,
+              "end_line": 23,
+              "start_column": 4,
+              "start_line": 23
+            }
+          }
+        ],
+        "kind": "contains",
+        "provenance": "fact",
+        "source": "file:src/apis.ts#src%2Fapis.ts",
+        "target": "route:src/apis.ts#GET%20%2Fbulk",
+        "type": "edge"
+      },
+      {
+        "confidence": 1,
+        "evidence": [
+          {
+            "file": "src/apis.ts",
+            "span": {
+              "end_column": 63,
+              "end_line": 25,
+              "start_column": 4,
+              "start_line": 25
+            }
+          }
+        ],
+        "kind": "contains",
+        "provenance": "fact",
+        "source": "file:src/apis.ts#src%2Fapis.ts",
+        "target": "route:src/apis.ts#GET%20%2Fbulk%2Fslow",
+        "type": "edge"
+      },
+      {
+        "confidence": 1,
+        "evidence": [
+          {
+            "file": "src/apis.ts",
+            "span": {
+              "end_column": 100,
+              "end_line": 36,
+              "start_column": 81,
+              "start_line": 36
+            }
+          }
+        ],
+        "kind": "contains",
+        "provenance": "fact",
+        "source": "file:src/apis.ts#src%2Fapis.ts",
+        "target": "route:src/apis.ts#GET%20%2Fdeep",
+        "type": "edge"
+      },
+      {
+        "confidence": 1,
+        "evidence": [
+          {
+            "file": "src/apis.ts",
+            "span": {
+              "end_column": 97,
+              "end_line": 9,
+              "start_column": 78,
+              "start_line": 9
+            }
+          }
+        ],
+        "kind": "contains",
+        "provenance": "fact",
+        "source": "file:src/apis.ts#src%2Fapis.ts",
+        "target": "route:src/apis.ts#GET%20%2Fhome",
+        "type": "edge"
+      },
+      {
+        "confidence": 1,
+        "evidence": [
+          {
+            "file": "src/apis.ts",
+            "span": {
+              "end_column": 100,
+              "end_line": 11,
+              "start_column": 81,
+              "start_line": 11
+            }
+          }
+        ],
+        "kind": "contains",
+        "provenance": "fact",
+        "source": "file:src/apis.ts#src%2Fapis.ts",
+        "target": "route:src/apis.ts#GET%20%2Flost",
+        "type": "edge"
+      },
+      {
+        "confidence": 1,
+        "evidence": [
+          {
+            "file": "src/apis.ts",
+            "span": {
+              "end_column": 107,
+              "end_line": 48,
+              "start_column": 89,
+              "start_line": 48
+            }
+          }
+        ],
+        "kind": "contains",
+        "provenance": "fact",
+        "source": "file:src/apis.ts#src%2Fapis.ts",
+        "target": "route:src/apis.ts#GET%20%2Fspread%2Ffirst",
+        "type": "edge"
+      },
+      {
+        "confidence": 1,
+        "evidence": [
+          {
+            "file": "src/apis.ts",
+            "span": {
+              "end_column": 106,
+              "end_line": 30,
+              "start_column": 85,
+              "start_line": 30
+            }
+          }
+        ],
+        "kind": "contains",
+        "provenance": "fact",
+        "source": "file:src/apis.ts#src%2Fapis.ts",
+        "target": "route:src/apis.ts#GET%20%2Ftaken",
+        "type": "edge"
+      },
+      {
+        "confidence": 1,
+        "evidence": [
+          {
+            "file": "src/apis.ts",
+            "span": {
+              "end_column": 20,
+              "end_line": 24,
+              "start_column": 4,
+              "start_line": 24
+            }
+          }
+        ],
+        "kind": "contains",
+        "provenance": "fact",
+        "source": "file:src/apis.ts#src%2Fapis.ts",
+        "target": "route:src/apis.ts#POST%20%2Fbulk",
+        "type": "edge"
+      },
+      {
+        "confidence": 1,
+        "evidence": [
+          {
+            "file": "src/routes.ts",
+            "span": {
+              "end_column": 58,
+              "end_line": 33,
+              "start_column": 2,
+              "start_line": 33
+            }
+          }
+        ],
+        "kind": "contains",
+        "provenance": "fact",
+        "source": "file:src/routes.ts#src%2Froutes.ts",
+        "target": "route:src/routes.ts#GET%20%2Farchive%2Fusers",
+        "type": "edge"
+      },
+      {
+        "confidence": 1,
+        "evidence": [
+          {
+            "file": "src/routes.ts",
+            "span": {
+              "end_column": 67,
+              "end_line": 11,
+              "start_column": 21,
+              "start_line": 11
+            }
+          }
+        ],
+        "kind": "contains",
+        "provenance": "fact",
+        "source": "file:src/routes.ts#src%2Froutes.ts",
+        "target": "route:src/routes.ts#GET%20%2Fdebug",
+        "type": "edge"
+      },
+      {
+        "confidence": 1,
+        "evidence": [
+          {
+            "file": "src/routes.ts",
+            "span": {
+              "end_column": 61,
+              "end_line": 17,
+              "start_column": 19,
+              "start_line": 17
+            }
+          }
+        ],
+        "kind": "contains",
+        "provenance": "fact",
+        "source": "file:src/routes.ts#src%2Froutes.ts",
+        "target": "route:src/routes.ts#GET%20%2Fdev",
+        "type": "edge"
+      },
+      {
+        "confidence": 1,
+        "evidence": [
+          {
+            "file": "src/routes.ts",
+            "span": {
+              "end_column": 62,
+              "end_line": 31,
+              "start_column": 2,
+              "start_line": 31
+            }
+          }
+        ],
+        "kind": "contains",
+        "provenance": "fact",
+        "source": "file:src/routes.ts#src%2Froutes.ts",
+        "target": "route:src/routes.ts#GET%20%2Fhooks%2Fregistry%2F%3Aname",
+        "type": "edge"
+      },
+      {
+        "confidence": 1,
+        "evidence": [
+          {
+            "file": "src/routes.ts",
+            "span": {
+              "end_column": 79,
+              "end_line": 14,
+              "start_column": 20,
+              "start_line": 14
+            }
+          }
+        ],
+        "kind": "contains",
+        "provenance": "fact",
+        "source": "file:src/routes.ts#src%2Froutes.ts",
+        "target": "route:src/routes.ts#GET%20%2Fnote",
+        "type": "edge"
+      },
+      {
+        "confidence": 1,
+        "evidence": [
+          {
+            "file": "src/routes.ts",
+            "span": {
+              "end_column": 61,
+              "end_line": 12,
+              "start_column": 19,
+              "start_line": 12
+            }
+          }
+        ],
+        "kind": "contains",
+        "provenance": "fact",
+        "source": "file:src/routes.ts#src%2Froutes.ts",
+        "target": "route:src/routes.ts#GET%20%2Fold",
+        "type": "edge"
+      },
+      {
+        "confidence": 1,
+        "evidence": [
+          {
+            "file": "src/routes.ts",
+            "span": {
+              "end_column": 79,
+              "end_line": 36,
+              "start_column": 26,
+              "start_line": 36
+            }
+          }
+        ],
+        "kind": "contains",
+        "provenance": "fact",
+        "source": "file:src/routes.ts#src%2Froutes.ts",
+        "target": "route:src/routes.ts#GET%20%2Fonly-tested",
+        "type": "edge"
+      },
+      {
+        "confidence": 1,
+        "evidence": [
+          {
+            "file": "src/routes.ts",
+            "span": {
+              "end_column": 61,
+              "end_line": 30,
+              "start_column": 2,
+              "start_line": 30
+            }
+          }
+        ],
+        "kind": "contains",
+        "provenance": "fact",
+        "source": "file:src/routes.ts#src%2Froutes.ts",
+        "target": "route:src/routes.ts#GET%20%2Fregistry%2Fexplore",
+        "type": "edge"
+      },
+      {
+        "confidence": 1,
+        "evidence": [
+          {
+            "file": "src/routes.ts",
+            "span": {
+              "end_column": 60,
+              "end_line": 6,
+              "start_column": 14,
+              "start_line": 6
+            }
+          }
+        ],
+        "kind": "contains",
+        "provenance": "fact",
+        "source": "file:src/routes.ts#src%2Froutes.ts",
+        "target": "route:src/routes.ts#GET%20%2Fusers",
+        "type": "edge"
+      },
+      {
+        "confidence": 1,
+        "evidence": [
+          {
+            "file": "src/routes.ts",
+            "span": {
+              "end_column": 45,
+              "end_line": 32,
+              "start_column": 2,
+              "start_line": 32
+            }
+          }
+        ],
+        "kind": "contains",
+        "provenance": "fact",
+        "source": "file:src/routes.ts#src%2Froutes.ts",
+        "target": "route:src/routes.ts#GET%20%2Fv2%2F%2A",
+        "type": "edge"
+      },
+      {
+        "confidence": 1,
+        "evidence": [
+          {
+            "file": "src/calls.ts",
+            "span": {
+              "end_column": 38,
+              "end_line": 15,
+              "start_column": 9,
+              "start_line": 15
+            }
+          }
+        ],
+        "kind": "contains",
+        "provenance": "fact",
+        "source": "variable:src/calls.ts#explore",
+        "target": "client_call:src/calls.ts#explore.GET%20%22%2Fregistry%2Fexplore%22",
+        "type": "edge"
+      },
+      {
+        "confidence": 1,
+        "evidence": [
+          {
+            "file": "src/calls.ts",
+            "span": {
+              "end_column": 36,
+              "end_line": 17,
+              "start_column": 9,
+              "start_line": 17
+            }
+          }
+        ],
+        "kind": "contains",
+        "provenance": "fact",
+        "source": "variable:src/calls.ts#explore",
+        "target": "client_call:src/calls.ts#explore.GET%20%22%2Fregistry%2Fother%22",
+        "type": "edge"
+      },
+      {
+        "confidence": 1,
+        "evidence": [
+          {
+            "file": "src/calls.ts",
+            "span": {
+              "end_column": 26,
+              "end_line": 18,
+              "start_column": 9,
+              "start_line": 18
+            }
+          }
+        ],
+        "kind": "contains",
+        "provenance": "fact",
+        "source": "variable:src/calls.ts#explore",
+        "target": "client_call:src/calls.ts#explore.GET%20%22%2Fslow%22",
+        "type": "edge"
+      },
+      {
+        "confidence": 1,
+        "evidence": [
+          {
+            "file": "src/calls.ts",
+            "span": {
+              "end_column": 36,
+              "end_line": 20,
+              "start_column": 9,
+              "start_line": 20
+            }
+          }
+        ],
+        "kind": "contains",
+        "provenance": "fact",
+        "source": "variable:src/calls.ts#explore",
+        "target": "client_call:src/calls.ts#explore.GET%20%22%2Fusers%22",
+        "type": "edge"
+      },
+      {
+        "confidence": 1,
+        "evidence": [
+          {
+            "file": "src/calls.ts",
+            "span": {
+              "end_column": 31,
+              "end_line": 22,
+              "start_column": 9,
+              "start_line": 22
+            }
+          }
+        ],
+        "kind": "contains",
+        "provenance": "fact",
+        "source": "variable:src/calls.ts#explore",
+        "target": "client_call:src/calls.ts#explore.GET%20%22%2Fv2%2Forders%22",
+        "type": "edge"
+      },
+      {
+        "confidence": 1,
+        "evidence": [
+          {
+            "file": "src/apis.ts",
+            "span": {
+              "end_column": 63,
+              "end_line": 25,
+              "start_column": 4,
+              "start_line": 25
+            }
+          }
+        ],
+        "kind": "exposes_route",
+        "provenance": "fact",
+        "source": "function:src/apis.ts#slow",
+        "target": "route:src/apis.ts#GET%20%2Fbulk%2Fslow",
+        "type": "edge"
+      }
+    ],
+    "Nodes": [
+      {
+        "attributes": {
+          "assumes": [
+            "AB-V1"
+          ],
+          "base": "unresolved",
+          "base_expression": "HttpClient",
+          "library": "effect",
+          "method": "GET",
+          "paths": [
+            {
+              "assumes": [
+                "AB-V1"
+              ],
+              "base_form": "expression",
+              "base_setting": "the base address of the HttpClient",
+              "candidate_count": 0,
+              "candidates": [
+                "route:src/routes.ts#GET%20%2Fregistry%2Fexplore"
+              ],
+              "conditional": false,
+              "match": "exact",
+              "origin": null,
+              "resolution": "literal",
+              "status": "linked",
+              "template": "/registry/explore"
+            }
+          ],
+          "status": "linked",
+          "url_expression": "\"/registry/explore\"",
+          "wrapper": null
+        },
+        "content_hash": "sha256:1f55b5f2026bb51cd2575e16544a88223cb5f84ca09f4ca53ccc9d60c451c61a",
+        "file": "src/calls.ts",
+        "identity": "client_call:src/calls.ts#explore.GET%20%22%2Fregistry%2Fexplore%22",
+        "kind": "client_call",
+        "level": 4,
+        "name": "GET \"/registry/explore\"",
+        "qualified_name": "explore.GET \"/registry/explore\"",
+        "span": {
+          "end_column": 38,
+          "end_line": 15,
+          "start_column": 9,
+          "start_line": 15
+        },
+        "type": "node"
+      },
+      {
+        "attributes": {
+          "base": "unresolved",
+          "base_expression": "HttpClient",
+          "library": "effect",
+          "method": "GET",
+          "paths": [
+            {
+              "base_form": "expression",
+              "base_setting": "the base address of the HttpClient",
+              "candidate_count": 0,
+              "candidates": [],
+              "conditional": false,
+              "match": null,
+              "origin": null,
+              "possible_route_count": 1,
+              "possible_route_unread": "call",
+              "possible_routes": [
+                {
+                  "id": "route:src/routes.ts#GET%20%2Fhooks%2Fregistry%2F%3Aname",
+                  "name": "GET /hooks/registry/{name}"
+                }
+              ],
+              "resolution": "literal",
+              "status": "unmatched",
+              "template": "/registry/other"
+            }
+          ],
+          "status": "unmatched",
+          "url_expression": "\"/registry/other\"",
+          "wrapper": null
+        },
+        "content_hash": "sha256:702d460b0ca8a77d138be98e2b9bde1db4608e86275ac3c641c69808b241cb64",
+        "file": "src/calls.ts",
+        "identity": "client_call:src/calls.ts#explore.GET%20%22%2Fregistry%2Fother%22",
+        "kind": "client_call",
+        "level": 4,
+        "name": "GET \"/registry/other\"",
+        "qualified_name": "explore.GET \"/registry/other\"",
+        "span": {
+          "end_column": 36,
+          "end_line": 17,
+          "start_column": 9,
+          "start_line": 17
+        },
+        "type": "node"
+      },
+      {
+        "attributes": {
+          "base": "unresolved",
+          "base_expression": "HttpClient",
+          "library": "effect",
+          "method": "GET",
+          "paths": [
+            {
+              "base_form": "expression",
+              "base_setting": "the base address of the HttpClient",
+              "candidate_count": 0,
+              "candidates": [],
+              "conditional": false,
+              "match": null,
+              "origin": null,
+              "possible_route_count": 1,
+              "possible_route_unread": "call",
+              "possible_routes": [
+                {
+                  "id": "route:src/apis.ts#GET%20%2Fbulk%2Fslow",
+                  "name": "GET /bulk/slow"
+                }
+              ],
+              "resolution": "literal",
+              "status": "unmatched",
+              "template": "/slow"
+            }
+          ],
+          "status": "unmatched",
+          "url_expression": "\"/slow\"",
+          "wrapper": null
+        },
+        "content_hash": "sha256:5f85e56a21a73db2a1dd3295c01cb478101d8e46e37e2f4d160728937ad52e96",
+        "file": "src/calls.ts",
+        "identity": "client_call:src/calls.ts#explore.GET%20%22%2Fslow%22",
+        "kind": "client_call",
+        "level": 4,
+        "name": "GET \"/slow\"",
+        "qualified_name": "explore.GET \"/slow\"",
+        "span": {
+          "end_column": 26,
+          "end_line": 18,
+          "start_column": 9,
+          "start_line": 18
+        },
+        "type": "node"
+      },
+      {
+        "attributes": {
+          "base": "unresolved",
+          "base_expression": "process.env.SHOP_URL",
+          "library": "effect",
+          "method": "GET",
+          "paths": [
+            {
+              "base_join": "HttpClientRequest.prependUrl",
+              "base_not_dropped": true,
+              "candidate_count": 0,
+              "candidates": [],
+              "conditional": false,
+              "match": null,
+              "origin": null,
+              "possible_route_count": 2,
+              "possible_route_unread": "both",
+              "possible_routes": [
+                {
+                  "id": "route:src/routes.ts#GET%20%2Farchive%2Fusers",
+                  "name": "GET /archive/users"
+                },
+                {
+                  "id": "route:src/routes.ts#GET%20%2Fusers",
+                  "name": "GET …/users"
+                }
+              ],
+              "resolution": "literal",
+              "status": "unmatched",
+              "template": "/users"
+            }
+          ],
+          "status": "unmatched",
+          "url_expression": "\"/users\"",
+          "wrapper": null
+        },
+        "content_hash": "sha256:921b3d2d3a2539cc3b4c971f5a0caf946ab99f279bb5a9f90724cb577564b9e5",
+        "file": "src/calls.ts",
+        "identity": "client_call:src/calls.ts#explore.GET%20%22%2Fusers%22",
+        "kind": "client_call",
+        "level": 4,
+        "name": "GET \"/users\"",
+        "qualified_name": "explore.GET \"/users\"",
+        "span": {
+          "end_column": 36,
+          "end_line": 20,
+          "start_column": 9,
+          "start_line": 20
+        },
+        "type": "node"
+      },
+      {
+        "attributes": {
+          "base": "unresolved",
+          "base_expression": "HttpClient",
+          "library": "effect",
+          "method": "GET",
+          "paths": [
+            {
+              "base_form": "expression",
+              "base_setting": "the base address of the HttpClient",
+              "candidate_count": 0,
+              "candidates": [],
+              "conditional": false,
+              "match": null,
+              "origin": null,
+              "resolution": "literal",
+              "status": "unmatched",
+              "template": "/v2/orders"
+            }
+          ],
+          "status": "unmatched",
+          "url_expression": "\"/v2/orders\"",
+          "wrapper": null
+        },
+        "content_hash": "sha256:f74c1eee59d124891e25b2588998be9e6ded86482e41d9916d52f660664c7362",
+        "file": "src/calls.ts",
+        "identity": "client_call:src/calls.ts#explore.GET%20%22%2Fv2%2Forders%22",
+        "kind": "client_call",
+        "level": 4,
+        "name": "GET \"/v2/orders\"",
+        "qualified_name": "explore.GET \"/v2/orders\"",
+        "span": {
+          "end_column": 31,
+          "end_line": 22,
+          "start_column": 9,
+          "start_line": 22
+        },
+        "type": "node"
+      },
+      {
+        "attributes": {
+          "declared_file": "src/apis.ts",
+          "declared_line": 16,
+          "endpoint": "all",
+          "framework": "effect",
+          "handler": null,
+          "handler_inline": true,
+          "method": "GET",
+          "middleware": [],
+          "paths": [
+            {
+              "conditional": false,
+              "resolution": "literal",
+              "template": "/bulk"
+            }
+          ],
+          "pattern": "/bulk"
+        },
+        "content_hash": "sha256:883d8fb00150cf304b255e9f0da404e6a48c458df75f32f5ad84de0249139641",
+        "file": "src/apis.ts",
+        "identity": "route:src/apis.ts#GET%20%2Fbulk",
+        "kind": "route",
+        "level": 4,
+        "name": "GET /bulk",
+        "qualified_name": "GET /bulk",
+        "span": {
+          "end_column": 36,
+          "end_line": 23,
+          "start_column": 4,
+          "start_line": 23
+        },
+        "type": "node"
+      },
+      {
+        "attributes": {
+          "declared_file": "src/apis.ts",
+          "declared_line": 18,
+          "endpoint": "slow",
+          "framework": "effect",
+          "handler": "function:src/apis.ts#slow",
+          "handler_inline": false,
+          "method": "GET",
+          "middleware": [],
+          "paths": [
+            {
+              "conditional": false,
+              "resolution": "literal",
+              "template": "/bulk/slow"
+            }
+          ],
+          "pattern": "/bulk/slow"
+        },
+        "content_hash": "sha256:8dd4f7ff666b349bfeee2d955ef7656dd32ae1490748f77dd38765aac39a767c",
+        "file": "src/apis.ts",
+        "identity": "route:src/apis.ts#GET%20%2Fbulk%2Fslow",
+        "kind": "route",
+        "level": 4,
+        "name": "GET /bulk/slow",
+        "qualified_name": "GET /bulk/slow",
+        "span": {
+          "end_column": 63,
+          "end_line": 25,
+          "start_column": 4,
+          "start_line": 25
+        },
+        "type": "node"
+      },
+      {
+        "attributes": {
+          "declared_file": "src/apis.ts",
+          "declared_line": 32,
+          "endpoint": "deep",
+          "framework": "effect",
+          "handler": null,
+          "handler_inline": true,
+          "method": "GET",
+          "middleware": [],
+          "paths": [
+            {
+              "conditional": false,
+              "resolution": "literal",
+              "template": "/deep"
+            }
+          ],
+          "pattern": "/deep"
+        },
+        "content_hash": "sha256:f34cbbb9b447e88ca19af403ba05b18445822a955f063de8b294d3d0a6004399",
+        "file": "src/apis.ts",
+        "identity": "route:src/apis.ts#GET%20%2Fdeep",
+        "kind": "route",
+        "level": 4,
+        "name": "GET /deep",
+        "qualified_name": "GET /deep",
+        "span": {
+          "end_column": 100,
+          "end_line": 36,
+          "start_column": 81,
+          "start_line": 36
+        },
+        "type": "node"
+      },
+      {
+        "attributes": {
+          "declared_file": "src/apis.ts",
+          "declared_line": 8,
+          "endpoint": "home",
+          "framework": "effect",
+          "handler": null,
+          "handler_inline": true,
+          "method": "GET",
+          "middleware": [],
+          "paths": [
+            {
+              "conditional": false,
+              "resolution": "literal",
+              "template": "/home"
+            }
+          ],
+          "pattern": "/home"
+        },
+        "content_hash": "sha256:729bb6f3c4d021df2821c00cb86faa138984fce1441eaada261b7f4fd63450a7",
+        "file": "src/apis.ts",
+        "identity": "route:src/apis.ts#GET%20%2Fhome",
+        "kind": "route",
+        "level": 4,
+        "name": "GET /home",
+        "qualified_name": "GET /home",
+        "span": {
+          "end_column": 97,
+          "end_line": 9,
+          "start_column": 78,
+          "start_line": 9
+        },
+        "type": "node"
+      },
+      {
+        "attributes": {
+          "declared_file": "src/apis.ts",
+          "declared_line": 10,
+          "endpoint": "lost",
+          "framework": "effect",
+          "handler": null,
+          "handler_inline": true,
+          "method": "GET",
+          "middleware": [],
+          "paths": [],
+          "pattern": "/lost"
+        },
+        "content_hash": "sha256:3bfba7be37769103ae81d6ec893f5a509c688146cbdf5384edb6c8611613d95c",
+        "file": "src/apis.ts",
+        "identity": "route:src/apis.ts#GET%20%2Flost",
+        "kind": "route",
+        "level": 4,
+        "name": "GET /lost",
+        "qualified_name": "GET /lost",
+        "span": {
+          "end_column": 100,
+          "end_line": 11,
+          "start_column": 81,
+          "start_line": 11
+        },
+        "type": "node"
+      },
+      {
+        "attributes": {
+          "declared_file": "src/apis.ts",
+          "declared_line": 45,
+          "endpoint": "first",
+          "framework": "effect",
+          "handler": null,
+          "handler_inline": true,
+          "method": "GET",
+          "middleware": [],
+          "paths": [
+            {
+              "conditional": false,
+              "resolution": "literal",
+              "template": "/spread/first"
+            }
+          ],
+          "pattern": "/spread/first"
+        },
+        "content_hash": "sha256:53dcbff4ca7f7f2beb83608b197cd140df2aeefe0e7ba743a98752f7ac51ded3",
+        "file": "src/apis.ts",
+        "identity": "route:src/apis.ts#GET%20%2Fspread%2Ffirst",
+        "kind": "route",
+        "level": 4,
+        "name": "GET /spread/first",
+        "qualified_name": "GET /spread/first",
+        "span": {
+          "end_column": 107,
+          "end_line": 48,
+          "start_column": 89,
+          "start_line": 48
+        },
+        "type": "node"
+      },
+      {
+        "attributes": {
+          "declared_file": "src/apis.ts",
+          "declared_line": 29,
+          "endpoint": "taken",
+          "framework": "effect",
+          "handler": null,
+          "handler_inline": true,
+          "method": "GET",
+          "middleware": [],
+          "paths": [
+            {
+              "conditional": false,
+              "resolution": "literal",
+              "template": "/taken"
+            }
+          ],
+          "pattern": "/taken"
+        },
+        "content_hash": "sha256:ca66c934d42a55ce95e83608f54b09b539827619530b00c9cbcd6c2ccc364564",
+        "file": "src/apis.ts",
+        "identity": "route:src/apis.ts#GET%20%2Ftaken",
+        "kind": "route",
+        "level": 4,
+        "name": "GET /taken",
+        "qualified_name": "GET /taken",
+        "span": {
+          "end_column": 106,
+          "end_line": 30,
+          "start_column": 85,
+          "start_line": 30
+        },
+        "type": "node"
+      },
+      {
+        "attributes": {
+          "declared_file": "src/apis.ts",
+          "declared_line": 17,
+          "endpoint": "make",
+          "framework": "effect",
+          "handler": null,
+          "handler_inline": true,
+          "method": "POST",
+          "middleware": [],
+          "paths": [
+            {
+              "conditional": false,
+              "resolution": "literal",
+              "template": "/bulk"
+            }
+          ],
+          "pattern": "/bulk"
+        },
+        "content_hash": "sha256:09cc9a50126000ba5cc9842dc082ab83a45e23a0d0879a9c249578a647c73d78",
+        "file": "src/apis.ts",
+        "identity": "route:src/apis.ts#POST%20%2Fbulk",
+        "kind": "route",
+        "level": 4,
+        "name": "POST /bulk",
+        "qualified_name": "POST /bulk",
+        "span": {
+          "end_column": 20,
+          "end_line": 24,
+          "start_column": 4,
+          "start_line": 24
+        },
+        "type": "node"
+      },
+      {
+        "attributes": {
+          "framework": "effect",
+          "handler": null,
+          "handler_inline": true,
+          "method": "GET",
+          "middleware": [],
+          "paths": [
+            {
+              "conditional": false,
+              "resolution": "literal",
+              "template": "/archive/users"
+            }
+          ],
+          "pattern": "/archive/users"
+        },
+        "content_hash": "sha256:562456cbb77cce1eaefb31d829e91421f0c3a0ffbbd7960d409d1f3bfec07e6e",
+        "file": "src/routes.ts",
+        "identity": "route:src/routes.ts#GET%20%2Farchive%2Fusers",
+        "kind": "route",
+        "level": 4,
+        "name": "GET /archive/users",
+        "qualified_name": "GET /archive/users",
+        "span": {
+          "end_column": 58,
+          "end_line": 33,
+          "start_column": 2,
+          "start_line": 33
+        },
+        "type": "node"
+      },
+      {
+        "attributes": {
+          "framework": "effect",
+          "handler": null,
+          "handler_inline": true,
+          "method": "GET",
+          "middleware": [],
+          "paths": [],
+          "pattern": "/debug"
+        },
+        "content_hash": "sha256:9cf82f605af0b3698265f94394dee37bba242ec6fdb46d45f41b91708bd615cd",
+        "file": "src/routes.ts",
+        "identity": "route:src/routes.ts#GET%20%2Fdebug",
+        "kind": "route",
+        "level": 4,
+        "name": "GET /debug",
+        "qualified_name": "GET /debug",
+        "span": {
+          "end_column": 67,
+          "end_line": 11,
+          "start_column": 21,
+          "start_line": 11
+        },
+        "type": "node"
+      },
+      {
+        "attributes": {
+          "framework": "effect",
+          "handler": null,
+          "handler_inline": true,
+          "method": "GET",
+          "middleware": [],
+          "paths": [
+            {
+              "conditional": true,
+              "resolution": "literal",
+              "template": "/dev"
+            }
+          ],
+          "pattern": "/dev"
+        },
+        "content_hash": "sha256:a9f63675a26c79c7fed93e37acec8e5cb3e8074c772663de78f6b857d8137a32",
+        "file": "src/routes.ts",
+        "identity": "route:src/routes.ts#GET%20%2Fdev",
+        "kind": "route",
+        "level": 4,
+        "name": "GET /dev",
+        "qualified_name": "GET /dev",
+        "span": {
+          "end_column": 61,
+          "end_line": 17,
+          "start_column": 19,
+          "start_line": 17
+        },
+        "type": "node"
+      },
+      {
+        "attributes": {
+          "framework": "effect",
+          "handler": null,
+          "handler_inline": true,
+          "method": "GET",
+          "middleware": [],
+          "paths": [
+            {
+              "conditional": false,
+              "resolution": "literal",
+              "template": "/hooks/registry/{name}"
+            }
+          ],
+          "pattern": "/hooks/registry/:name"
+        },
+        "content_hash": "sha256:7f5692759962f32da04aa29f60f93431c67d997b287b76137862a42da55b8738",
+        "file": "src/routes.ts",
+        "identity": "route:src/routes.ts#GET%20%2Fhooks%2Fregistry%2F%3Aname",
+        "kind": "route",
+        "level": 4,
+        "name": "GET /hooks/registry/:name",
+        "qualified_name": "GET /hooks/registry/:name",
+        "span": {
+          "end_column": 62,
+          "end_line": 31,
+          "start_column": 2,
+          "start_line": 31
+        },
+        "type": "node"
+      },
+      {
+        "attributes": {
+          "framework": "effect",
+          "handler": null,
+          "handler_inline": true,
+          "method": "GET",
+          "middleware": [],
+          "paths": [
+            {
+              "conditional": false,
+              "resolution": "literal",
+              "template": "/note"
+            }
+          ],
+          "pattern": "/note"
+        },
+        "content_hash": "sha256:dec1139e0cd493108b52d2556429449e24671d4c7d0c4f41d82fe5c75e4c6c07",
+        "file": "src/routes.ts",
+        "identity": "route:src/routes.ts#GET%20%2Fnote",
+        "kind": "route",
+        "level": 4,
+        "name": "GET /note",
+        "qualified_name": "GET /note",
+        "span": {
+          "end_column": 79,
+          "end_line": 14,
+          "start_column": 20,
+          "start_line": 14
+        },
+        "type": "node"
+      },
+      {
+        "attributes": {
+          "framework": "effect",
+          "handler": null,
+          "handler_inline": true,
+          "method": "GET",
+          "middleware": [],
+          "paths": [],
+          "pattern": "/old"
+        },
+        "content_hash": "sha256:0be84d7ae37f205bc86fac8d81cbca2d40ece13827f988ea7806557dc0b7088c",
+        "file": "src/routes.ts",
+        "identity": "route:src/routes.ts#GET%20%2Fold",
+        "kind": "route",
+        "level": 4,
+        "name": "GET /old",
+        "qualified_name": "GET /old",
+        "span": {
+          "end_column": 61,
+          "end_line": 12,
+          "start_column": 19,
+          "start_line": 12
+        },
+        "type": "node"
+      },
+      {
+        "attributes": {
+          "framework": "effect",
+          "handler": null,
+          "handler_inline": true,
+          "method": "GET",
+          "middleware": [],
+          "paths": [],
+          "pattern": "/only-tested"
+        },
+        "content_hash": "sha256:328fc9c02367157c48c3ff11c620f417ccb5c1a06e6adf2ab8dc2db1ad00971e",
+        "file": "src/routes.ts",
+        "identity": "route:src/routes.ts#GET%20%2Fonly-tested",
+        "kind": "route",
+        "level": 4,
+        "name": "GET /only-tested",
+        "qualified_name": "GET /only-tested",
+        "span": {
+          "end_column": 79,
+          "end_line": 36,
+          "start_column": 26,
+          "start_line": 36
+        },
+        "type": "node"
+      },
+      {
+        "attributes": {
+          "framework": "effect",
+          "handler": null,
+          "handler_inline": true,
+          "method": "GET",
+          "middleware": [],
+          "paths": [
+            {
+              "conditional": false,
+              "resolution": "literal",
+              "template": "/registry/explore"
+            }
+          ],
+          "pattern": "/registry/explore"
+        },
+        "content_hash": "sha256:1e5fd5dc6085c361b856d3ce5d6016ffd8ac67e7cbb8267d4a888c1c4dbcc201",
+        "file": "src/routes.ts",
+        "identity": "route:src/routes.ts#GET%20%2Fregistry%2Fexplore",
+        "kind": "route",
+        "level": 4,
+        "name": "GET /registry/explore",
+        "qualified_name": "GET /registry/explore",
+        "span": {
+          "end_column": 61,
+          "end_line": 30,
+          "start_column": 2,
+          "start_line": 30
+        },
+        "type": "node"
+      },
+      {
+        "attributes": {
+          "framework": "effect",
+          "handler": null,
+          "handler_inline": true,
+          "method": "GET",
+          "middleware": [],
+          "paths": [],
+          "pattern": "/users",
+          "prefix_unknown_reason": "the code puts another router in place of the one that is served, and Graphvein can't tell what that one puts in front of the path",
+          "unresolved_prefix_paths": [
+            {
+              "conditional": false,
+              "hop": null,
+              "prefix": "unresolved",
+              "prefix_reason": "route_prefix_unresolved",
+              "resolution": "literal",
+              "template": "/users"
+            }
+          ]
+        },
+        "content_hash": "sha256:94beca4f1c03a53df757eb946c086f456031a028d8cad1611811a4aeee20eb9d",
+        "file": "src/routes.ts",
+        "identity": "route:src/routes.ts#GET%20%2Fusers",
+        "kind": "route",
+        "level": 4,
+        "name": "GET /users",
+        "qualified_name": "GET /users",
+        "span": {
+          "end_column": 60,
+          "end_line": 6,
+          "start_column": 14,
+          "start_line": 6
+        },
+        "type": "node"
+      },
+      {
+        "attributes": {
+          "framework": "effect",
+          "handler": null,
+          "handler_inline": true,
+          "method": "GET",
+          "middleware": [],
+          "paths": [
+            {
+              "conditional": false,
+              "resolution": "literal",
+              "template": "/v2/{*}"
+            }
+          ],
+          "pattern": "/v2/*"
+        },
+        "content_hash": "sha256:429c18dea965747eb27dd452b48855386296bc83a36c799cc40c686ac691ff4f",
+        "file": "src/routes.ts",
+        "identity": "route:src/routes.ts#GET%20%2Fv2%2F%2A",
+        "kind": "route",
+        "level": 4,
+        "name": "GET /v2/*",
+        "qualified_name": "GET /v2/*",
+        "span": {
+          "end_column": 45,
+          "end_line": 32,
+          "start_column": 2,
+          "start_line": 32
+        },
+        "type": "node"
+      }
+    ]
+  },
+  "servers layered": {
+    "Diagnostics": [
+      {
+        "code": "effect_http_path_unread",
+        "file": "src/server.ts",
+        "message": "3 routes in this file are not listed: they are made with HttpRouter of @effect/platform, which Graphvein doesn't read.",
+        "severity": "info",
+        "type": "diagnostic"
+      }
+    ],
+    "Edges": [
+      {
+        "confidence": 1,
+        "evidence": [
+          {
+            "file": "src/server.ts",
+            "span": {
+              "end_column": 140,
+              "end_line": 5,
+              "start_column": 46,
+              "start_line": 5
+            }
+          }
+        ],
+        "kind": "contains",
+        "provenance": "fact",
+        "source": "file:src/server.ts#src%2Fserver.ts",
+        "target": "route:src/server.ts#GET%20%2Fv1%2Fapi%2Fusers",
+        "type": "edge"
+      }
+    ],
+    "Nodes": [
+      {
+        "attributes": {
+          "framework": "effect",
+          "handler": null,
+          "handler_inline": true,
+          "method": "GET",
+          "middleware": [],
+          "paths": [
+            {
+              "conditional": false,
+              "resolution": "literal",
+              "template": "/v1/api/users"
+            }
+          ],
+          "pattern": "/v1/api/users"
+        },
+        "content_hash": "sha256:8bbc09cff8c41c4bc179480e647e4cdeb61ae13fa30c7877ed1c94eee55a22bf",
+        "file": "src/server.ts",
+        "identity": "route:src/server.ts#GET%20%2Fv1%2Fapi%2Fusers",
+        "kind": "route",
+        "level": 4,
+        "name": "GET /v1/api/users",
+        "qualified_name": "GET /v1/api/users",
+        "span": {
+          "end_column": 140,
+          "end_line": 5,
+          "start_column": 46,
+          "start_line": 5
+        },
+        "type": "node"
+      }
+    ]
+  },
+  "servers next": {
+    "Diagnostics": [],
+    "Edges": [
+      {
+        "confidence": 1,
+        "evidence": [
+          {
+            "file": "app/api/ping/route.ts",
+            "span": {
+              "end_column": 57,
+              "end_line": 19,
+              "start_column": 0,
+              "start_line": 19
+            }
+          }
+        ],
+        "kind": "contains",
+        "provenance": "fact",
+        "source": "file:app/api/ping/route.ts#app%2Fapi%2Fping%2Froute.ts",
+        "target": "route:app/api/ping/route.ts#GET%20%2Fapi%2Fping",
+        "type": "edge"
+      },
+      {
+        "confidence": 1,
+        "evidence": [
+          {
+            "file": "app/api/ping/route.ts",
+            "span": {
+              "end_column": 104,
+              "end_line": 14,
+              "start_column": 67,
+              "start_line": 14
+            }
+          }
+        ],
+        "kind": "contains",
+        "provenance": "fact",
+        "source": "file:app/api/ping/route.ts#app%2Fapi%2Fping%2Froute.ts",
+        "target": "route:app/api/ping/route.ts#POST%20%2Fapi%2Fping%2Fpong",
+        "type": "edge"
+      },
+      {
+        "confidence": 1,
+        "evidence": [
+          {
+            "file": "app/api/ping/route.ts",
+            "span": {
+              "end_column": 57,
+              "end_line": 19,
+              "start_column": 0,
+              "start_line": 19
+            }
+          }
+        ],
+        "kind": "exposes_route",
+        "provenance": "fact",
+        "source": "function:app/api/ping/route.ts#GET",
+        "target": "route:app/api/ping/route.ts#GET%20%2Fapi%2Fping",
+        "type": "edge"
+      }
+    ],
+    "Nodes": [
+      {
+        "attributes": {
+          "base_path": "",
+          "framework": "nextjs",
+          "handler": "function:app/api/ping/route.ts#GET",
+          "handler_inline": false,
+          "login_check": {
+            "reasons": [
+              {
+                "cause": "library",
+                "detail": "@effect/platform",
+                "file": "app/api/ping/route.ts",
+                "line": 19,
+                "name": "handler",
+                "place": "handler"
+              }
+            ],
+            "state": "not_known",
+            "steps": [
+              {
+                "file": "app/api/ping/route.ts",
+                "line": 19,
+                "name": "handler",
+                "place": "handler"
+              }
+            ],
+            "version": 1
+          },
+          "method": "GET",
+          "middleware": [],
+          "paths": [
+            {
+              "conditional": false,
+              "resolution": "literal",
+              "template": "/api/ping"
+            }
+          ],
+          "pattern": "/api/ping",
+          "project": ".",
+          "shape": {
+            "version": 2
+          },
+          "shape_full": {
+            "body": {
+              "gaps": [
+                {
+                  "cause": "call_not_followed",
+                  "places": [
+                    {
+                      "file": "app/api/ping/route.ts",
+                      "function": "handler",
+                      "line": 19
+                    }
+                  ]
+                }
+              ],
+              "items": [],
+              "state": "not_read"
+            },
+            "cookie": {
+              "gaps": [
+                {
+                  "cause": "call_not_followed",
+                  "places": [
+                    {
+                      "file": "app/api/ping/route.ts",
+                      "function": "handler",
+                      "line": 19
+                    }
+                  ]
+                }
+              ],
+              "items": [],
+              "state": "not_read"
+            },
+            "follow": {
+              "chains": [
+                {
+                  "at": {
+                    "file": "app/api/ping/route.ts",
+                    "function": "handler",
+                    "line": 19
+                  },
+                  "depth": 0,
+                  "detail": "handler is not a proven function",
+                  "section": "query",
+                  "start": {
+                    "file": "app/api/ping/route.ts",
+                    "function": "GET",
+                    "line": 19
+                  },
+                  "steps": [],
+                  "stop": "unresolved"
+                },
+                {
+                  "at": {
+                    "file": "app/api/ping/route.ts",
+                    "function": "handler",
+                    "line": 19
+                  },
+                  "depth": 0,
+                  "detail": "handler is not a proven function",
+                  "section": "header",
+                  "start": {
+                    "file": "app/api/ping/route.ts",
+                    "function": "GET",
+                    "line": 19
+                  },
+                  "steps": [],
+                  "stop": "unresolved"
+                },
+                {
+                  "at": {
+                    "file": "app/api/ping/route.ts",
+                    "function": "handler",
+                    "line": 19
+                  },
+                  "depth": 0,
+                  "detail": "handler is not a proven function",
+                  "section": "cookie",
+                  "start": {
+                    "file": "app/api/ping/route.ts",
+                    "function": "GET",
+                    "line": 19
+                  },
+                  "steps": [],
+                  "stop": "unresolved"
+                },
+                {
+                  "at": {
+                    "file": "app/api/ping/route.ts",
+                    "function": "handler",
+                    "line": 19
+                  },
+                  "depth": 0,
+                  "detail": "handler is not a proven function",
+                  "section": "body",
+                  "start": {
+                    "file": "app/api/ping/route.ts",
+                    "function": "GET",
+                    "line": 19
+                  },
+                  "steps": [],
+                  "stop": "unresolved"
+                },
+                {
+                  "at": {
+                    "file": "app/api/ping/route.ts",
+                    "function": "handler",
+                    "line": 19
+                  },
+                  "depth": 0,
+                  "detail": "handler is not a proven function",
+                  "section": "responses",
+                  "start": {
+                    "file": "app/api/ping/route.ts",
+                    "function": "GET",
+                    "line": 19
+                  },
+                  "steps": [],
+                  "stop": "unresolved"
+                }
+              ],
+              "depth_limit": 6
+            },
+            "header": {
+              "gaps": [
+                {
+                  "cause": "call_not_followed",
+                  "places": [
+                    {
+                      "file": "app/api/ping/route.ts",
+                      "function": "handler",
+                      "line": 19
+                    }
+                  ]
+                }
+              ],
+              "items": [],
+              "state": "not_read"
+            },
+            "models": [],
+            "path": {
+              "evidence": {
+                "chain": [],
+                "confidence": 1,
+                "file": "app/api/ping/route.ts",
+                "kind": "fact",
+                "line": 19,
+                "rule": "SH-N2"
+              },
+              "items": [],
+              "state": "provably_none"
+            },
+            "query": {
+              "gaps": [
+                {
+                  "cause": "call_not_followed",
+                  "places": [
+                    {
+                      "file": "app/api/ping/route.ts",
+                      "function": "handler",
+                      "line": 19
+                    }
+                  ]
+                }
+              ],
+              "items": [],
+              "state": "not_read"
+            },
+            "responses": {
+              "gaps": [
+                {
+                  "cause": "call_not_followed",
+                  "places": [
+                    {
+                      "file": "app/api/ping/route.ts",
+                      "function": "handler",
+                      "line": 19
+                    }
+                  ]
+                }
+              ],
+              "items": [],
+              "state": "not_read"
+            },
+            "security": {
+              "items": [],
+              "reason": "security is not read for Next.js route handlers and server actions",
+              "state": "not_read"
+            },
+            "security_schemes": [],
+            "version": 2
+          }
+        },
+        "content_hash": "sha256:ccc3f3d39728965f40fe1ab1fa57df71e9747f9cf3bec2511c4097017039e602",
+        "file": "app/api/ping/route.ts",
+        "identity": "route:app/api/ping/route.ts#GET%20%2Fapi%2Fping",
+        "kind": "route",
+        "level": 4,
+        "name": "GET /api/ping",
+        "qualified_name": "GET /api/ping",
+        "span": {
+          "end_column": 57,
+          "end_line": 19,
+          "start_column": 0,
+          "start_line": 19
+        },
+        "type": "node"
+      },
+      {
+        "attributes": {
+          "declared_file": "app/api/ping/route.ts",
+          "declared_line": 9,
+          "endpoint": "pong",
+          "framework": "effect",
+          "handler": null,
+          "handler_inline": true,
+          "method": "POST",
+          "middleware": [],
+          "paths": [
+            {
+              "conditional": false,
+              "resolution": "literal",
+              "template": "/api/ping/pong"
+            }
+          ],
+          "pattern": "/api/ping/pong"
+        },
+        "content_hash": "sha256:4992b36176b4a72047e3e04d2ea3f224eb3e9cbf5f222debbf03db0f6cf6ccb9",
+        "file": "app/api/ping/route.ts",
+        "identity": "route:app/api/ping/route.ts#POST%20%2Fapi%2Fping%2Fpong",
+        "kind": "route",
+        "level": 4,
+        "name": "POST /api/ping/pong",
+        "qualified_name": "POST /api/ping/pong",
+        "span": {
+          "end_column": 104,
+          "end_line": 14,
+          "start_column": 67,
+          "start_line": 14
+        },
+        "type": "node"
+      }
+    ]
+  },
+  "servers v3": {
+    "Diagnostics": [],
+    "Edges": [
+      {
+        "confidence": 1,
+        "evidence": [
+          {
+            "file": "src/server.ts",
+            "span": {
+              "end_column": 51,
+              "end_line": 22,
+              "start_column": 14,
+              "start_line": 22
+            }
+          }
+        ],
+        "kind": "contains",
+        "provenance": "fact",
+        "source": "file:src/server.ts#src%2Fserver.ts",
+        "target": "route:src/server.ts#DELETE%20%2Fapi%2Fnotes%2F%3Akey%2Fall",
+        "type": "edge"
+      },
+      {
+        "confidence": 1,
+        "evidence": [
+          {
+            "file": "src/server.ts",
+            "span": {
+              "end_column": 49,
+              "end_line": 20,
+              "start_column": 14,
+              "start_line": 20
+            }
+          }
+        ],
+        "kind": "contains",
+        "provenance": "fact",
+        "source": "file:src/server.ts#src%2Fserver.ts",
+        "target": "route:src/server.ts#GET%20%2Fapi%2Fnotes",
+        "type": "edge"
+      },
+      {
+        "confidence": 1,
+        "evidence": [
+          {
+            "file": "src/server.ts",
+            "span": {
+              "end_column": 49,
+              "end_line": 21,
+              "start_column": 14,
+              "start_line": 21
+            }
+          }
+        ],
+        "kind": "contains",
+        "provenance": "fact",
+        "source": "file:src/server.ts#src%2Fserver.ts",
+        "target": "route:src/server.ts#GET%20%2Fapi%2Fnotes%2F%3Aid",
+        "type": "edge"
+      }
+    ],
+    "Nodes": [
+      {
+        "attributes": {
+          "declared_file": "src/server.ts",
+          "declared_line": 13,
+          "endpoint": "drop",
+          "framework": "effect",
+          "handler": null,
+          "handler_inline": true,
+          "method": "DELETE",
+          "middleware": [],
+          "paths": [
+            {
+              "conditional": false,
+              "resolution": "literal",
+              "template": "/api/notes/{key}/all"
+            }
+          ],
+          "pattern": "/api/notes/:key/all"
+        },
+        "content_hash": "sha256:66524656f2cf218aa57f5253c19e44bd6d98c35868666e2bc5f4aea9d3a9db18",
+        "file": "src/server.ts",
+        "identity": "route:src/server.ts#DELETE%20%2Fapi%2Fnotes%2F%3Akey%2Fall",
+        "kind": "route",
+        "level": 4,
+        "name": "DELETE /api/notes/:key/all",
+        "qualified_name": "DELETE /api/notes/:key/all",
+        "span": {
+          "end_column": 51,
+          "end_line": 22,
+          "start_column": 14,
+          "start_line": 22
+        },
+        "type": "node"
+      },
+      {
+        "attributes": {
+          "declared_file": "src/server.ts",
+          "declared_line": 11,
+          "endpoint": "all",
+          "framework": "effect",
+          "handler": null,
+          "handler_inline": true,
+          "method": "GET",
+          "middleware": [],
+          "paths": [
+            {
+              "conditional": false,
+              "resolution": "literal",
+              "template": "/api/notes"
+            }
+          ],
+          "pattern": "/api/notes"
+        },
+        "content_hash": "sha256:bebe9fcf8c2c3a9b380edf69fe3dcde3d5408ab8003c46e8a964e5e14c4c4335",
+        "file": "src/server.ts",
+        "identity": "route:src/server.ts#GET%20%2Fapi%2Fnotes",
+        "kind": "route",
+        "level": 4,
+        "name": "GET /api/notes",
+        "qualified_name": "GET /api/notes",
+        "span": {
+          "end_column": 49,
+          "end_line": 20,
+          "start_column": 14,
+          "start_line": 20
+        },
+        "type": "node"
+      },
+      {
+        "attributes": {
+          "declared_file": "src/server.ts",
+          "declared_line": 12,
+          "endpoint": "one",
+          "framework": "effect",
+          "handler": null,
+          "handler_inline": true,
+          "method": "GET",
+          "middleware": [],
+          "paths": [
+            {
+              "conditional": false,
+              "resolution": "literal",
+              "template": "/api/notes/{id}"
+            }
+          ],
+          "pattern": "/api/notes/:id"
+        },
+        "content_hash": "sha256:876867c4853ee8855df602c829643a2fe048512ff7d558e32a19a24d9c90000f",
+        "file": "src/server.ts",
+        "identity": "route:src/server.ts#GET%20%2Fapi%2Fnotes%2F%3Aid",
+        "kind": "route",
+        "level": 4,
+        "name": "GET /api/notes/:id",
+        "qualified_name": "GET /api/notes/:id",
+        "span": {
+          "end_column": 49,
+          "end_line": 21,
+          "start_column": 14,
+          "start_line": 21
+        },
+        "type": "node"
+      }
+    ]
+  },
+  "servers v4": {
+    "Diagnostics": [
+      {
+        "code": "effect_http_not_served",
+        "file": "src/api.ts",
+        "message": "Graphvein found no handler for 1 endpoint declared in this file, so it is not listed as a route.",
+        "severity": "info",
+        "type": "diagnostic"
+      },
+      {
+        "code": "effect_http_path_unread",
+        "file": "src/routes.ts",
+        "message": "1 route of an Effect server in this file is not listed: Graphvein could not read its path.",
+        "severity": "info",
+        "type": "diagnostic"
+      }
+    ],
+    "Edges": [
+      {
+        "confidence": 1,
+        "evidence": [
+          {
+            "file": "src/handlers.ts",
+            "span": {
+              "end_column": 51,
+              "end_line": 19,
+              "start_column": 14,
+              "start_line": 19
+            }
+          }
+        ],
+        "kind": "contains",
+        "provenance": "fact",
+        "source": "file:src/handlers.ts#src%2Fhandlers.ts",
+        "target": "route:src/handlers.ts#DELETE%20%2Fv1%2Ffiles%2F%3Aname",
+        "type": "edge"
+      },
+      {
+        "confidence": 1,
+        "evidence": [
+          {
+            "file": "src/handlers.ts",
+            "span": {
+              "end_column": 30,
+              "end_line": 8,
+              "start_column": 12,
+              "start_line": 8
+            }
+          }
+        ],
+        "kind": "contains",
+        "provenance": "fact",
+        "source": "file:src/handlers.ts#src%2Fhandlers.ts",
+        "target": "route:src/handlers.ts#GET%20%2Fv1%2Fapi%2Fusers",
+        "type": "edge"
+      },
+      {
+        "confidence": 1,
+        "evidence": [
+          {
+            "file": "src/handlers.ts",
+            "span": {
+              "end_column": 47,
+              "end_line": 9,
+              "start_column": 12,
+              "start_line": 9
+            }
+          }
+        ],
+        "kind": "contains",
+        "provenance": "fact",
+        "source": "file:src/handlers.ts#src%2Fhandlers.ts",
+        "target": "route:src/handlers.ts#GET%20%2Fv1%2Fapi%2Fusers%2F%3Aid",
+        "type": "edge"
+      },
+      {
+        "confidence": 1,
+        "evidence": [
+          {
+            "file": "src/handlers.ts",
+            "span": {
+              "end_column": 51,
+              "end_line": 18,
+              "start_column": 14,
+              "start_line": 18
+            }
+          }
+        ],
+        "kind": "contains",
+        "provenance": "fact",
+        "source": "file:src/handlers.ts#src%2Fhandlers.ts",
+        "target": "route:src/handlers.ts#GET%20%2Fv1%2Ffiles",
+        "type": "edge"
+      },
+      {
+        "confidence": 1,
+        "evidence": [
+          {
+            "file": "src/handlers.ts",
+            "span": {
+              "end_column": 51,
+              "end_line": 20,
+              "start_column": 14,
+              "start_line": 20
+            }
+          }
+        ],
+        "kind": "contains",
+        "provenance": "fact",
+        "source": "file:src/handlers.ts#src%2Fhandlers.ts",
+        "target": "route:src/handlers.ts#GET%20%2Fv1%2Flate",
+        "type": "edge"
+      },
+      {
+        "confidence": 1,
+        "evidence": [
+          {
+            "file": "src/handlers.ts",
+            "span": {
+              "end_column": 53,
+              "end_line": 10,
+              "start_column": 12,
+              "start_line": 10
+            }
+          }
+        ],
+        "kind": "contains",
+        "provenance": "fact",
+        "source": "file:src/handlers.ts#src%2Fhandlers.ts",
+        "target": "route:src/handlers.ts#POST%20%2Fv1%2Fapi%2Fusers%2Fsearch",
+        "type": "edge"
+      },
+      {
+        "confidence": 1,
+        "evidence": [
+          {
+            "file": "src/router.ts",
+            "span": {
+              "end_column": 128,
+              "end_line": 14,
+              "start_column": 89,
+              "start_line": 14
+            }
+          }
+        ],
+        "kind": "contains",
+        "provenance": "fact",
+        "source": "file:src/router.ts#src%2Frouter.ts",
+        "target": "route:src/router.ts#GET%20%2Fqueue%2Fdepth",
+        "type": "edge"
+      },
+      {
+        "confidence": 1,
+        "evidence": [
+          {
+            "file": "src/router.ts",
+            "span": {
+              "end_column": 173,
+              "end_line": 14,
+              "start_column": 136,
+              "start_line": 14
+            }
+          }
+        ],
+        "kind": "contains",
+        "provenance": "fact",
+        "source": "file:src/router.ts#src%2Frouter.ts",
+        "target": "route:src/router.ts#GET%20%2Fqueue%2Fsize",
+        "type": "edge"
+      },
+      {
+        "confidence": 1,
+        "evidence": [
+          {
+            "file": "src/routes.ts",
+            "span": {
+              "end_column": 92,
+              "end_line": 9,
+              "start_column": 26,
+              "start_line": 9
+            }
+          }
+        ],
+        "kind": "contains",
+        "provenance": "fact",
+        "source": "file:src/routes.ts#src%2Froutes.ts",
+        "target": "route:src/routes.ts#ANY%20%2Fassets%2F%2A",
+        "type": "edge"
+      },
+      {
+        "confidence": 1,
+        "evidence": [
+          {
+            "file": "src/routes.ts",
+            "span": {
+              "end_column": 59,
+              "end_line": 13,
+              "start_column": 4,
+              "start_line": 13
+            }
+          }
+        ],
+        "kind": "contains",
+        "provenance": "fact",
+        "source": "file:src/routes.ts#src%2Froutes.ts",
+        "target": "route:src/routes.ts#GET%20%2Fadmin",
+        "type": "edge"
+      },
+      {
+        "confidence": 1,
+        "evidence": [
+          {
+            "file": "src/routes.ts",
+            "span": {
+              "end_column": 62,
+              "end_line": 14,
+              "start_column": 4,
+              "start_line": 14
+            }
+          }
+        ],
+        "kind": "contains",
+        "provenance": "fact",
+        "source": "file:src/routes.ts#src%2Froutes.ts",
+        "target": "route:src/routes.ts#GET%20%2Fadmin%2Flogs",
+        "type": "edge"
+      },
+      {
+        "confidence": 1,
+        "evidence": [
+          {
+            "file": "src/routes.ts",
+            "span": {
+              "end_column": 67,
+              "end_line": 7,
+              "start_column": 27,
+              "start_line": 7
+            }
+          }
+        ],
+        "kind": "contains",
+        "provenance": "fact",
+        "source": "file:src/routes.ts#src%2Froutes.ts",
+        "target": "route:src/routes.ts#GET%20%2Fhealth",
+        "type": "edge"
+      },
+      {
+        "confidence": 1,
+        "evidence": [
+          {
+            "file": "src/routes.ts",
+            "span": {
+              "end_column": 100,
+              "end_line": 17,
+              "start_column": 41,
+              "start_line": 17
+            }
+          }
+        ],
+        "kind": "contains",
+        "provenance": "fact",
+        "source": "file:src/routes.ts#src%2Froutes.ts",
+        "target": "route:src/routes.ts#GET%20%2Flisted%2Fa",
+        "type": "edge"
+      },
+      {
+        "confidence": 1,
+        "evidence": [
+          {
+            "file": "src/routes.ts",
+            "span": {
+              "end_column": 94,
+              "end_line": 26,
+              "start_column": 27,
+              "start_line": 26
+            }
+          }
+        ],
+        "kind": "contains",
+        "provenance": "fact",
+        "source": "file:src/routes.ts#src%2Froutes.ts",
+        "target": "route:src/routes.ts#GET%20%2Funused",
+        "type": "edge"
+      },
+      {
+        "confidence": 1,
+        "evidence": [
+          {
+            "file": "src/routes.ts",
+            "span": {
+              "end_column": 116,
+              "end_line": 8,
+              "start_column": 25,
+              "start_line": 8
+            }
+          }
+        ],
+        "kind": "contains",
+        "provenance": "fact",
+        "source": "file:src/routes.ts#src%2Froutes.ts",
+        "target": "route:src/routes.ts#POST%20%2Fhooks%2F%3Asource",
+        "type": "edge"
+      },
+      {
+        "confidence": 1,
+        "evidence": [
+          {
+            "file": "src/routes.ts",
+            "span": {
+              "end_column": 72,
+              "end_line": 20,
+              "start_column": 11,
+              "start_line": 20
+            }
+          }
+        ],
+        "kind": "contains",
+        "provenance": "fact",
+        "source": "file:src/routes.ts#src%2Froutes.ts",
+        "target": "route:src/routes.ts#PUT%20%2Fstate",
+        "type": "edge"
+      },
+      {
+        "confidence": 1,
+        "evidence": [
+          {
+            "file": "src/handlers.ts",
+            "span": {
+              "end_column": 30,
+              "end_line": 8,
+              "start_column": 12,
+              "start_line": 8
+            }
+          }
+        ],
+        "kind": "exposes_route",
+        "provenance": "fact",
+        "source": "function:src/handlers.ts#listUsers",
+        "target": "route:src/handlers.ts#GET%20%2Fv1%2Fapi%2Fusers",
+        "type": "edge"
+      }
+    ],
+    "Nodes": [
+      {
+        "attributes": {
+          "declared_file": "src/api.ts",
+          "declared_line": 20,
+          "endpoint": "drop",
+          "framework": "effect",
+          "handler": null,
+          "handler_inline": true,
+          "method": "DELETE",
+          "middleware": [],
+          "paths": [
+            {
+              "conditional": false,
+              "resolution": "literal",
+              "template": "/v1/files/{name}"
+            }
+          ],
+          "pattern": "/v1/files/:name"
+        },
+        "content_hash": "sha256:66524656f2cf218aa57f5253c19e44bd6d98c35868666e2bc5f4aea9d3a9db18",
+        "file": "src/handlers.ts",
+        "identity": "route:src/handlers.ts#DELETE%20%2Fv1%2Ffiles%2F%3Aname",
+        "kind": "route",
+        "level": 4,
+        "name": "DELETE /v1/files/:name",
+        "qualified_name": "DELETE /v1/files/:name",
+        "span": {
+          "end_column": 51,
+          "end_line": 19,
+          "start_column": 14,
+          "start_line": 19
+        },
+        "type": "node"
+      },
+      {
+        "attributes": {
+          "declared_file": "src/api.ts",
+          "declared_line": 12,
+          "endpoint": "list",
+          "framework": "effect",
+          "handler": "function:src/handlers.ts#listUsers",
+          "handler_inline": false,
+          "method": "GET",
+          "middleware": [
+            "Signed"
+          ],
+          "paths": [
+            {
+              "conditional": false,
+              "resolution": "literal",
+              "template": "/v1/api/users"
+            }
+          ],
+          "pattern": "/v1/api/users"
+        },
+        "content_hash": "sha256:256e4f6150e02eaa57addd66176f5a440e8654105650c9a49b3d3da77d852eb4",
+        "file": "src/handlers.ts",
+        "identity": "route:src/handlers.ts#GET%20%2Fv1%2Fapi%2Fusers",
+        "kind": "route",
+        "level": 4,
+        "name": "GET /v1/api/users",
+        "qualified_name": "GET /v1/api/users",
+        "span": {
+          "end_column": 30,
+          "end_line": 8,
+          "start_column": 12,
+          "start_line": 8
+        },
+        "type": "node"
+      },
+      {
+        "attributes": {
+          "declared_file": "src/api.ts",
+          "declared_line": 14,
+          "endpoint": "one",
+          "framework": "effect",
+          "handler": null,
+          "handler_inline": true,
+          "method": "GET",
+          "middleware": [
+            "Signed"
+          ],
+          "paths": [
+            {
+              "conditional": false,
+              "resolution": "literal",
+              "template": "/v1/api/users/{id}"
+            }
+          ],
+          "pattern": "/v1/api/users/:id"
+        },
+        "content_hash": "sha256:876867c4853ee8855df602c829643a2fe048512ff7d558e32a19a24d9c90000f",
+        "file": "src/handlers.ts",
+        "identity": "route:src/handlers.ts#GET%20%2Fv1%2Fapi%2Fusers%2F%3Aid",
+        "kind": "route",
+        "level": 4,
+        "name": "GET /v1/api/users/:id",
+        "qualified_name": "GET /v1/api/users/:id",
+        "span": {
+          "end_column": 47,
+          "end_line": 9,
+          "start_column": 12,
+          "start_line": 9
+        },
+        "type": "node"
+      },
+      {
+        "attributes": {
+          "declared_file": "src/api.ts",
+          "declared_line": 19,
+          "endpoint": "root",
+          "framework": "effect",
+          "handler": null,
+          "handler_inline": true,
+          "method": "GET",
+          "middleware": [],
+          "paths": [
+            {
+              "conditional": false,
+              "resolution": "literal",
+              "template": "/v1/files"
+            }
+          ],
+          "pattern": "/v1/files"
+        },
+        "content_hash": "sha256:a2fe50dbaacd2ac5de7abb9522de3b3c425156c6cb90d2e38d9766b2d81d1743",
+        "file": "src/handlers.ts",
+        "identity": "route:src/handlers.ts#GET%20%2Fv1%2Ffiles",
+        "kind": "route",
+        "level": 4,
+        "name": "GET /v1/files",
+        "qualified_name": "GET /v1/files",
+        "span": {
+          "end_column": 51,
+          "end_line": 18,
+          "start_column": 14,
+          "start_line": 18
+        },
+        "type": "node"
+      },
+      {
+        "attributes": {
+          "declared_file": "src/api.ts",
+          "declared_line": 22,
+          "endpoint": "late",
+          "framework": "effect",
+          "handler": null,
+          "handler_inline": true,
+          "method": "GET",
+          "middleware": [],
+          "paths": [
+            {
+              "conditional": false,
+              "resolution": "literal",
+              "template": "/v1/late"
+            }
+          ],
+          "pattern": "/v1/late"
+        },
+        "content_hash": "sha256:a5478aaf00210a9f47496b593ed3caefb64f547f02558465b7aec8edbfcae940",
+        "file": "src/handlers.ts",
+        "identity": "route:src/handlers.ts#GET%20%2Fv1%2Flate",
+        "kind": "route",
+        "level": 4,
+        "name": "GET /v1/late",
+        "qualified_name": "GET /v1/late",
+        "span": {
+          "end_column": 51,
+          "end_line": 20,
+          "start_column": 14,
+          "start_line": 20
+        },
+        "type": "node"
+      },
+      {
+        "attributes": {
+          "declared_file": "src/api.ts",
+          "declared_line": 6,
+          "endpoint": "search",
+          "framework": "effect",
+          "handler": null,
+          "handler_inline": true,
+          "method": "POST",
+          "middleware": [],
+          "paths": [
+            {
+              "conditional": false,
+              "resolution": "literal",
+              "template": "/v1/api/users/search"
+            }
+          ],
+          "pattern": "/v1/api/users/search"
+        },
+        "content_hash": "sha256:47ab58f1526840708cca450f1cf9942892635b2aa28aa4001c5517d4187f15c6",
+        "file": "src/handlers.ts",
+        "identity": "route:src/handlers.ts#POST%20%2Fv1%2Fapi%2Fusers%2Fsearch",
+        "kind": "route",
+        "level": 4,
+        "name": "POST /v1/api/users/search",
+        "qualified_name": "POST /v1/api/users/search",
+        "span": {
+          "end_column": 53,
+          "end_line": 10,
+          "start_column": 12,
+          "start_line": 10
+        },
+        "type": "node"
+      },
+      {
+        "attributes": {
+          "declared_file": "src/router.ts",
+          "declared_line": 10,
+          "endpoint": "depth",
+          "framework": "effect",
+          "handler": null,
+          "handler_inline": true,
+          "method": "GET",
+          "middleware": [],
+          "paths": [
+            {
+              "conditional": false,
+              "resolution": "literal",
+              "template": "/queue/depth"
+            }
+          ],
+          "pattern": "/queue/depth"
+        },
+        "content_hash": "sha256:4bf650bf704ae28e89df0914d99fd0183cb363d7bcc8221e7739f4277fd01fe9",
+        "file": "src/router.ts",
+        "identity": "route:src/router.ts#GET%20%2Fqueue%2Fdepth",
+        "kind": "route",
+        "level": 4,
+        "name": "GET /queue/depth",
+        "qualified_name": "GET /queue/depth",
+        "span": {
+          "end_column": 128,
+          "end_line": 14,
+          "start_column": 89,
+          "start_line": 14
+        },
+        "type": "node"
+      },
+      {
+        "attributes": {
+          "declared_file": "src/router.ts",
+          "declared_line": 9,
+          "endpoint": "size",
+          "framework": "effect",
+          "handler": null,
+          "handler_inline": true,
+          "method": "GET",
+          "middleware": [],
+          "paths": [
+            {
+              "conditional": false,
+              "resolution": "literal",
+              "template": "/queue/size"
+            }
+          ],
+          "pattern": "/queue/size"
+        },
+        "content_hash": "sha256:27003cb25099a56b1f7b5f0cbfca9c48b7b4781e6bd3538588966d55084ec216",
+        "file": "src/router.ts",
+        "identity": "route:src/router.ts#GET%20%2Fqueue%2Fsize",
+        "kind": "route",
+        "level": 4,
+        "name": "GET /queue/size",
+        "qualified_name": "GET /queue/size",
+        "span": {
+          "end_column": 173,
+          "end_line": 14,
+          "start_column": 136,
+          "start_line": 14
+        },
+        "type": "node"
+      },
+      {
+        "attributes": {
+          "framework": "effect",
+          "handler": null,
+          "handler_inline": true,
+          "method": "ANY",
+          "middleware": [],
+          "paths": [
+            {
+              "conditional": false,
+              "resolution": "literal",
+              "template": "/assets/{*}"
+            }
+          ],
+          "pattern": "/assets/*"
+        },
+        "content_hash": "sha256:4d1b350b993dfbe9c0f64ff019d39ddff5af307270bdeb29289e520194b2875a",
+        "file": "src/routes.ts",
+        "identity": "route:src/routes.ts#ANY%20%2Fassets%2F%2A",
+        "kind": "route",
+        "level": 4,
+        "name": "ANY /assets/*",
+        "qualified_name": "ANY /assets/*",
+        "span": {
+          "end_column": 92,
+          "end_line": 9,
+          "start_column": 26,
+          "start_line": 9
+        },
+        "type": "node"
+      },
+      {
+        "attributes": {
+          "framework": "effect",
+          "handler": null,
+          "handler_inline": true,
+          "method": "GET",
+          "middleware": [],
+          "paths": [
+            {
+              "conditional": false,
+              "resolution": "literal",
+              "template": "/admin"
+            }
+          ],
+          "pattern": "/admin"
+        },
+        "content_hash": "sha256:e4938904ecf9e1ed35af9f665bf3feb0286bd7bbad5a477588ffd76b740b84dc",
+        "file": "src/routes.ts",
+        "identity": "route:src/routes.ts#GET%20%2Fadmin",
+        "kind": "route",
+        "level": 4,
+        "name": "GET /admin",
+        "qualified_name": "GET /admin",
+        "span": {
+          "end_column": 59,
+          "end_line": 13,
+          "start_column": 4,
+          "start_line": 13
+        },
+        "type": "node"
+      },
+      {
+        "attributes": {
+          "framework": "effect",
+          "handler": null,
+          "handler_inline": true,
+          "method": "GET",
+          "middleware": [],
+          "paths": [
+            {
+              "conditional": false,
+              "resolution": "literal",
+              "template": "/admin/logs"
+            }
+          ],
+          "pattern": "/admin/logs"
+        },
+        "content_hash": "sha256:5996b6e6d53307b140080e6b18d6d66c4228fd11dce0faea8708421e980fc8ac",
+        "file": "src/routes.ts",
+        "identity": "route:src/routes.ts#GET%20%2Fadmin%2Flogs",
+        "kind": "route",
+        "level": 4,
+        "name": "GET /admin/logs",
+        "qualified_name": "GET /admin/logs",
+        "span": {
+          "end_column": 62,
+          "end_line": 14,
+          "start_column": 4,
+          "start_line": 14
+        },
+        "type": "node"
+      },
+      {
+        "attributes": {
+          "framework": "effect",
+          "handler": null,
+          "handler_expression": "health",
+          "handler_inline": false,
+          "method": "GET",
+          "middleware": [],
+          "paths": [
+            {
+              "conditional": false,
+              "resolution": "literal",
+              "template": "/health"
+            }
+          ],
+          "pattern": "/health"
+        },
+        "content_hash": "sha256:8f62cc590d061698ba38d3c261bda8e015fca5cdabd9e6cc9444245c2ebfa3f1",
+        "file": "src/routes.ts",
+        "identity": "route:src/routes.ts#GET%20%2Fhealth",
+        "kind": "route",
+        "level": 4,
+        "name": "GET /health",
+        "qualified_name": "GET /health",
+        "span": {
+          "end_column": 67,
+          "end_line": 7,
+          "start_column": 27,
+          "start_line": 7
+        },
+        "type": "node"
+      },
+      {
+        "attributes": {
+          "framework": "effect",
+          "handler": null,
+          "handler_inline": true,
+          "method": "GET",
+          "middleware": [],
+          "paths": [
+            {
+              "conditional": false,
+              "resolution": "literal",
+              "template": "/listed/a"
+            }
+          ],
+          "pattern": "/listed/a"
+        },
+        "content_hash": "sha256:a1d29b5616e9df8dc1121839fdb34cdbc4d264608f943a4937eaabcf39944b70",
+        "file": "src/routes.ts",
+        "identity": "route:src/routes.ts#GET%20%2Flisted%2Fa",
+        "kind": "route",
+        "level": 4,
+        "name": "GET /listed/a",
+        "qualified_name": "GET /listed/a",
+        "span": {
+          "end_column": 100,
+          "end_line": 17,
+          "start_column": 41,
+          "start_line": 17
+        },
+        "type": "node"
+      },
+      {
+        "attributes": {
+          "framework": "effect",
+          "handler": null,
+          "handler_inline": true,
+          "method": "GET",
+          "middleware": [],
+          "paths": [],
+          "pattern": "/unused"
+        },
+        "content_hash": "sha256:8096f6fa7a0e9086214358b55e293b5e5f602a1eed23b475b7366c49dfec09e9",
+        "file": "src/routes.ts",
+        "identity": "route:src/routes.ts#GET%20%2Funused",
+        "kind": "route",
+        "level": 4,
+        "name": "GET /unused",
+        "qualified_name": "GET /unused",
+        "span": {
+          "end_column": 94,
+          "end_line": 26,
+          "start_column": 27,
+          "start_line": 26
+        },
+        "type": "node"
+      },
+      {
+        "attributes": {
+          "framework": "effect",
+          "handler": null,
+          "handler_inline": true,
+          "method": "POST",
+          "middleware": [],
+          "paths": [
+            {
+              "conditional": false,
+              "resolution": "literal",
+              "template": "/hooks/{source}"
+            }
+          ],
+          "pattern": "/hooks/:source"
+        },
+        "content_hash": "sha256:a06564a4932ec1c218c42b8829f618780657df8d518319357087e5563d9719e0",
+        "file": "src/routes.ts",
+        "identity": "route:src/routes.ts#POST%20%2Fhooks%2F%3Asource",
+        "kind": "route",
+        "level": 4,
+        "name": "POST /hooks/:source",
+        "qualified_name": "POST /hooks/:source",
+        "span": {
+          "end_column": 116,
+          "end_line": 8,
+          "start_column": 25,
+          "start_line": 8
+        },
+        "type": "node"
+      },
+      {
+        "attributes": {
+          "framework": "effect",
+          "handler": null,
+          "handler_inline": true,
+          "method": "PUT",
+          "middleware": [],
+          "paths": [
+            {
+              "conditional": false,
+              "resolution": "literal",
+              "template": "/state"
+            }
+          ],
+          "pattern": "/state"
+        },
+        "content_hash": "sha256:bbfea0eaaff4502e1bf20e7aa735b7464656640b1e0e84afe85557e50b49b2f5",
+        "file": "src/routes.ts",
+        "identity": "route:src/routes.ts#PUT%20%2Fstate",
+        "kind": "route",
+        "level": 4,
+        "name": "PUT /state",
+        "qualified_name": "PUT /state",
+        "span": {
+          "end_column": 72,
+          "end_line": 20,
+          "start_column": 11,
+          "start_line": 20
+        },
+        "type": "node"
+      }
+    ]
+  },
+  "v3": {
+    "Diagnostics": [],
+    "Edges": [
+      {
+        "confidence": 1,
+        "evidence": [
+          {
+            "file": "src/requests.ts",
+            "span": {
+              "end_column": 109,
+              "end_line": 30,
+              "start_column": 9,
+              "start_line": 30
+            }
+          }
+        ],
+        "kind": "contains",
+        "provenance": "fact",
+        "source": "variable:src/requests.ts#sendGlued",
+        "target": "client_call:src/requests.ts#sendGlued.GET%20%22items%22",
+        "type": "edge"
+      },
+      {
+        "confidence": 1,
+        "evidence": [
+          {
+            "file": "src/requests.ts",
+            "span": {
+              "end_column": 37,
+              "end_line": 26,
+              "start_column": 9,
+              "start_line": 26
+            }
+          }
+        ],
+        "kind": "contains",
+        "provenance": "fact",
+        "source": "variable:src/requests.ts#sendItem",
+        "target": "client_call:src/requests.ts#sendItem.POST%20%22items%2F1%22",
+        "type": "edge"
+      },
+      {
+        "confidence": 1,
+        "evidence": [
+          {
+            "file": "src/requests.ts",
+            "span": {
+              "end_column": 29,
+              "end_line": 22,
+              "start_column": 9,
+              "start_line": 22
+            }
+          }
+        ],
+        "kind": "contains",
+        "provenance": "fact",
+        "source": "variable:src/requests.ts#sendItems",
+        "target": "client_call:src/requests.ts#sendItems.GET%20%22%2Fitems%22",
+        "type": "edge"
+      },
+      {
+        "confidence": 1,
+        "evidence": [
+          {
+            "file": "src/requests.ts",
+            "span": {
+              "end_column": 74,
+              "end_line": 8,
+              "start_column": 18,
+              "start_line": 8
+            }
+          }
+        ],
+        "kind": "contains",
+        "provenance": "fact",
+        "source": "variable:src/requests.ts#sendRelease",
+        "target": "client_call:src/requests.ts#sendRelease.GET%20%22https%3A%2F%2Freleases.example%2Flatest%22",
+        "type": "edge"
+      }
+    ],
+    "Nodes": [
+      {
+        "attributes": {
+          "base": "unresolved",
+          "library": "effect",
+          "method": "GET",
+          "paths": [
+            {
+              "candidate_count": 0,
+              "candidates": [],
+              "conditional": false,
+              "match": null,
+              "origin": null,
+              "resolution": "literal",
+              "status": "dynamic",
+              "template": null
+            }
+          ],
+          "status": "dynamic",
+          "url_expression": "\"items\"",
+          "wrapper": null
+        },
+        "content_hash": "sha256:11994f6b139b383a278fd7af63e5469d067933ff209198246e73e58a422661e2",
+        "file": "src/requests.ts",
+        "identity": "client_call:src/requests.ts#sendGlued.GET%20%22items%22",
+        "kind": "client_call",
+        "level": 4,
+        "name": "GET \"items\"",
+        "qualified_name": "sendGlued.GET \"items\"",
+        "span": {
+          "end_column": 109,
+          "end_line": 30,
+          "start_column": 9,
+          "start_line": 30
+        },
+        "type": "node"
+      },
+      {
+        "attributes": {
+          "base": "literal",
+          "library": "effect",
+          "method": "POST",
+          "paths": [
+            {
+              "candidate_count": 0,
+              "candidates": [],
+              "conditional": false,
+              "match": null,
+              "origin": "https://store.example",
+              "resolution": "literal",
+              "status": "unmatched",
+              "template": "/v1/items/1"
+            }
+          ],
+          "status": "unmatched",
+          "url_expression": "\"items/1\"",
+          "wrapper": null
+        },
+        "content_hash": "sha256:9eafb0d5f7f4236ea1a0d1dcc15c37655d5d02b9f8a6b5ad5c3510cc6bd06139",
+        "file": "src/requests.ts",
+        "identity": "client_call:src/requests.ts#sendItem.POST%20%22items%2F1%22",
+        "kind": "client_call",
+        "level": 4,
+        "name": "POST \"items/1\"",
+        "qualified_name": "sendItem.POST \"items/1\"",
+        "span": {
+          "end_column": 37,
+          "end_line": 26,
+          "start_column": 9,
+          "start_line": 26
+        },
+        "type": "node"
+      },
+      {
+        "attributes": {
+          "base": "literal",
+          "library": "effect",
+          "method": "GET",
+          "paths": [
+            {
+              "candidate_count": 0,
+              "candidates": [],
+              "conditional": false,
+              "match": null,
+              "origin": "https://store.example",
+              "resolution": "literal",
+              "status": "unmatched",
+              "template": "/v1/items"
+            }
+          ],
+          "status": "unmatched",
+          "url_expression": "\"/items\"",
+          "wrapper": null
+        },
+        "content_hash": "sha256:fe2030f1f7e24cc973636d42e990bdb42a3d2b1106e391a9b8af8b09a00db693",
+        "file": "src/requests.ts",
+        "identity": "client_call:src/requests.ts#sendItems.GET%20%22%2Fitems%22",
+        "kind": "client_call",
+        "level": 4,
+        "name": "GET \"/items\"",
+        "qualified_name": "sendItems.GET \"/items\"",
+        "span": {
+          "end_column": 29,
+          "end_line": 22,
+          "start_column": 9,
+          "start_line": 22
+        },
+        "type": "node"
+      },
+      {
+        "attributes": {
+          "base": "none",
+          "library": "effect",
+          "method": "GET",
+          "paths": [
+            {
+              "candidate_count": 0,
+              "candidates": [],
+              "conditional": false,
+              "match": null,
+              "origin": "https://releases.example",
+              "resolution": "literal",
+              "status": "unmatched",
+              "template": "/latest"
+            }
+          ],
+          "status": "unmatched",
+          "url_expression": "\"https://releases.example/latest\"",
+          "wrapper": null
+        },
+        "content_hash": "sha256:44ee73df436996247c8341edca234ff285e50dd2d287f3ba6c272296a3e5fd8a",
+        "file": "src/requests.ts",
+        "identity": "client_call:src/requests.ts#sendRelease.GET%20%22https%3A%2F%2Freleases.example%2Flatest%22",
+        "kind": "client_call",
+        "level": 4,
+        "name": "GET \"https://releases.example/latest\"",
+        "qualified_name": "sendRelease.GET \"https://releases.example/latest\"",
+        "span": {
+          "end_column": 74,
+          "end_line": 8,
+          "start_column": 18,
+          "start_line": 8
+        },
+        "type": "node"
+      }
+    ]
+  },
+  "v4": {
+    "Diagnostics": [
+      {
+        "code": "effect_http_not_served",
+        "file": "src/clients.ts",
+        "message": "Graphvein found no handler for 3 endpoints declared in this file, so they are not listed as routes.",
+        "severity": "info",
+        "type": "diagnostic"
+      }
+    ],
+    "Edges": [
+      {
+        "confidence": 1,
+        "evidence": [
+          {
+            "file": "src/requests.ts",
+            "span": {
+              "end_column": 83,
+              "end_line": 10,
+              "start_column": 26,
+              "start_line": 10
+            }
+          }
+        ],
+        "kind": "calls_external",
+        "provenance": "fact",
+        "source": "client_call:src/requests.ts#sendModels.GET%20%22https%3A%2F%2Fapi.openai.com%2Fv1%2Fmodels%22",
+        "target": "external_system:.#api.openai.com",
+        "type": "edge"
+      },
+      {
+        "confidence": 0.3,
+        "evidence": [
+          {
+            "file": "src/settings.ts",
+            "span": {
+              "end_column": 56,
+              "end_line": 8,
+              "start_column": 22,
+              "start_line": 8
+            }
+          }
+        ],
+        "kind": "calls_external",
+        "provenance": "inferred",
+        "source": "client_call:src/settings.ts#sendBilling.GET%20%22%2Finvoices%22",
+        "target": "external_system:.#api.stripe.com",
+        "type": "edge"
+      },
+      {
+        "confidence": 1,
+        "evidence": [
+          {
+            "file": "src/clients.ts",
+            "span": {
+              "end_column": 38,
+              "end_line": 41,
+              "start_column": 25,
+              "start_line": 41
+            }
+          }
+        ],
+        "kind": "contains",
+        "provenance": "fact",
+        "source": "class:src/clients.ts#ShopClient",
+        "target": "client_call:src/clients.ts#ShopClient.GET%20%2Fv2%2Forders",
+        "type": "edge"
+      },
+      {
+        "confidence": 1,
+        "evidence": [
+          {
+            "file": "src/requests.ts",
+            "span": {
+              "end_column": 115,
+              "end_line": 16,
+              "start_column": 54,
+              "start_line": 16
+            }
+          }
+        ],
+        "kind": "contains",
+        "provenance": "fact",
+        "source": "function:src/requests.ts#removeFile",
+        "target": "client_call:src/requests.ts#removeFile.DELETE%20%60https%3A%2F%2Ffiles.example%2Ffiles%2F%24%7Bid%7D%60",
+        "type": "edge"
+      },
+      {
+        "confidence": 1,
+        "evidence": [
+          {
+            "file": "src/clients.ts",
+            "span": {
+              "end_column": 47,
+              "end_line": 16,
+              "start_column": 9,
+              "start_line": 16
+            }
+          }
+        ],
+        "kind": "contains",
+        "provenance": "fact",
+        "source": "variable:src/clients.ts#sendChosen",
+        "target": "client_call:src/clients.ts#sendChosen.GET%20%22https%3A%2F%2Fchosen.example%2Fx%22",
+        "type": "edge"
+      },
+      {
+        "confidence": 1,
+        "evidence": [
+          {
+            "file": "src/clients.ts",
+            "span": {
+              "end_column": 63,
+              "end_line": 48,
+              "start_column": 23,
+              "start_line": 48
+            }
+          }
+        ],
+        "kind": "contains",
+        "provenance": "fact",
+        "source": "variable:src/clients.ts#sendEndpoint",
+        "target": "client_call:src/clients.ts#sendEndpoint.DELETE%20%2Fv2%2Forders%2F%3Aid%2Flines%2F%3Aline",
+        "type": "edge"
+      },
+      {
+        "confidence": 1,
+        "evidence": [
+          {
+            "file": "src/clients.ts",
+            "span": {
+              "end_column": 77,
+              "end_line": 34,
+              "start_column": 23,
+              "start_line": 34
+            }
+          }
+        ],
+        "kind": "contains",
+        "provenance": "fact",
+        "source": "variable:src/clients.ts#sendMade",
+        "target": "client_call:src/clients.ts#sendMade.DELETE%20%2Fv2%2Forders%2F%3Aid%2Flines%2F%3Aline",
+        "type": "edge"
+      },
+      {
+        "confidence": 1,
+        "evidence": [
+          {
+            "file": "src/clients.ts",
+            "span": {
+              "end_column": 38,
+              "end_line": 35,
+              "start_column": 23,
+              "start_line": 35
+            }
+          }
+        ],
+        "kind": "contains",
+        "provenance": "fact",
+        "source": "variable:src/clients.ts#sendMade",
+        "target": "client_call:src/clients.ts#sendMade.GET%20%2Fv2%2Fhealth",
+        "type": "edge"
+      },
+      {
+        "confidence": 1,
+        "evidence": [
+          {
+            "file": "src/clients.ts",
+            "span": {
+              "end_column": 43,
+              "end_line": 33,
+              "start_column": 23,
+              "start_line": 33
+            }
+          }
+        ],
+        "kind": "contains",
+        "provenance": "fact",
+        "source": "variable:src/clients.ts#sendMade",
+        "target": "client_call:src/clients.ts#sendMade.GET%20%2Fv2%2Forders",
+        "type": "edge"
+      },
+      {
+        "confidence": 1,
+        "evidence": [
+          {
+            "file": "src/clients.ts",
+            "span": {
+              "end_column": 96,
+              "end_line": 9,
+              "start_column": 45,
+              "start_line": 9
+            }
+          }
+        ],
+        "kind": "contains",
+        "provenance": "fact",
+        "source": "variable:src/clients.ts#sendMethod",
+        "target": "client_call:src/clients.ts#sendMethod.DYNAMIC%20%22https%3A%2F%2Fapi.example%2Forders%22",
+        "type": "edge"
+      },
+      {
+        "confidence": 1,
+        "evidence": [
+          {
+            "file": "src/clients.ts",
+            "span": {
+              "end_column": 122,
+              "end_line": 10,
+              "start_column": 72,
+              "start_line": 10
+            }
+          }
+        ],
+        "kind": "contains",
+        "provenance": "fact",
+        "source": "variable:src/clients.ts#sendModified",
+        "target": "client_call:src/clients.ts#sendModified.DYNAMIC%20%22https%3A%2F%2Fapi.example%2Forder%22",
+        "type": "edge"
+      },
+      {
+        "confidence": 1,
+        "evidence": [
+          {
+            "file": "src/clients.ts",
+            "span": {
+              "end_column": 43,
+              "end_line": 52,
+              "start_column": 23,
+              "start_line": 52
+            }
+          }
+        ],
+        "kind": "contains",
+        "provenance": "fact",
+        "source": "variable:src/clients.ts#sendTransformed",
+        "target": "client_call:src/clients.ts#sendTransformed.GET%20%2Fv2%2Forders",
+        "type": "edge"
+      },
+      {
+        "confidence": 1,
+        "evidence": [
+          {
+            "file": "src/refused.ts",
+            "span": {
+              "end_column": 34,
+              "end_line": 25,
+              "start_column": 16,
+              "start_line": 25
+            }
+          }
+        ],
+        "kind": "contains",
+        "provenance": "fact",
+        "source": "variable:src/refused.ts#readUsage",
+        "target": "client_call:src/refused.ts#readUsage.GET%20%22%2Fusage%22",
+        "type": "edge"
+      },
+      {
+        "confidence": 1,
+        "evidence": [
+          {
+            "file": "src/refused.ts",
+            "span": {
+              "end_column": 47,
+              "end_line": 13,
+              "start_column": 9,
+              "start_line": 13
+            }
+          }
+        ],
+        "kind": "contains",
+        "provenance": "fact",
+        "source": "variable:src/refused.ts#sendSet",
+        "target": "client_call:src/refused.ts#sendSet.GET%20%22https%3A%2F%2Fdirect.example%2Fa%22",
+        "type": "edge"
+      },
+      {
+        "confidence": 1,
+        "evidence": [
+          {
+            "file": "src/refused.ts",
+            "span": {
+              "end_column": 48,
+              "end_line": 18,
+              "start_column": 18,
+              "start_line": 18
+            }
+          }
+        ],
+        "kind": "contains",
+        "provenance": "fact",
+        "source": "variable:src/refused.ts#sendTwice",
+        "target": "client_call:src/refused.ts#sendTwice.GET%20%22%2Fsame%22",
+        "type": "edge"
+      },
+      {
+        "confidence": 1,
+        "evidence": [
+          {
+            "file": "src/refused.ts",
+            "span": {
+              "end_column": 48,
+              "end_line": 7,
+              "start_column": 2,
+              "start_line": 7
+            }
+          }
+        ],
+        "kind": "contains",
+        "provenance": "fact",
+        "source": "variable:src/refused.ts#sendUpdated",
+        "target": "client_call:src/refused.ts#sendUpdated.GET%20%22https%3A%2F%2Fold.example%2Fa%22",
+        "type": "edge"
+      },
+      {
+        "confidence": 1,
+        "evidence": [
+          {
+            "file": "src/requests.ts",
+            "span": {
+              "end_column": 109,
+              "end_line": 93,
+              "start_column": 60,
+              "start_line": 93
+            }
+          }
+        ],
+        "kind": "contains",
+        "provenance": "fact",
+        "source": "variable:src/requests.ts#sendAuthorized",
+        "target": "client_call:src/requests.ts#sendAuthorized.HEAD%20%22https%3A%2F%2Fauth.example%2Fme%22",
+        "type": "edge"
+      },
+      {
+        "confidence": 1,
+        "evidence": [
+          {
+            "file": "src/requests.ts",
+            "span": {
+              "end_column": 62,
+              "end_line": 89,
+              "start_column": 22,
+              "start_line": 89
+            }
+          }
+        ],
+        "kind": "contains",
+        "provenance": "fact",
+        "source": "variable:src/requests.ts#sendChat",
+        "target": "client_call:src/requests.ts#sendChat.POST%20%22%2Fapi%2Fchat.post%22",
+        "type": "edge"
+      },
+      {
+        "confidence": 1,
+        "evidence": [
+          {
+            "file": "src/requests.ts",
+            "span": {
+              "end_column": 31,
+              "end_line": 58,
+              "start_column": 9,
+              "start_line": 58
+            }
+          }
+        ],
+        "kind": "contains",
+        "provenance": "fact",
+        "source": "variable:src/requests.ts#sendFlow",
+        "target": "client_call:src/requests.ts#sendFlow.DELETE%20%22%2Fitems%2F1%22",
+        "type": "edge"
+      },
+      {
+        "confidence": 1,
+        "evidence": [
+          {
+            "file": "src/requests.ts",
+            "span": {
+              "end_column": 58,
+              "end_line": 44,
+              "start_column": 25,
+              "start_line": 44
+            }
+          }
+        ],
+        "kind": "contains",
+        "provenance": "fact",
+        "source": "variable:src/requests.ts#sendMail",
+        "target": "client_call:src/requests.ts#sendMail.POST%20%22%2Femails%22",
+        "type": "edge"
+      },
+      {
+        "confidence": 1,
+        "evidence": [
+          {
+            "file": "src/requests.ts",
+            "span": {
+              "end_column": 27,
+              "end_line": 49,
+              "start_column": 9,
+              "start_line": 49
+            }
+          }
+        ],
+        "kind": "contains",
+        "provenance": "fact",
+        "source": "variable:src/requests.ts#sendMailList",
+        "target": "client_call:src/requests.ts#sendMailList.GET%20%22emails%22",
+        "type": "edge"
+      },
+      {
+        "confidence": 1,
+        "evidence": [
+          {
+            "file": "src/requests.ts",
+            "span": {
+              "end_column": 68,
+              "end_line": 70,
+              "start_column": 39,
+              "start_line": 70
+            }
+          }
+        ],
+        "kind": "contains",
+        "provenance": "fact",
+        "source": "variable:src/requests.ts#sendMapped",
+        "target": "client_call:src/requests.ts#sendMapped.GET%20%22%2Fone%22",
+        "type": "edge"
+      },
+      {
+        "confidence": 1,
+        "evidence": [
+          {
+            "file": "src/requests.ts",
+            "span": {
+              "end_column": 83,
+              "end_line": 10,
+              "start_column": 26,
+              "start_line": 10
+            }
+          }
+        ],
+        "kind": "contains",
+        "provenance": "fact",
+        "source": "variable:src/requests.ts#sendModels",
+        "target": "client_call:src/requests.ts#sendModels.GET%20%22https%3A%2F%2Fapi.openai.com%2Fv1%2Fmodels%22",
+        "type": "edge"
+      },
+      {
+        "confidence": 1,
+        "evidence": [
+          {
+            "file": "src/requests.ts",
+            "span": {
+              "end_column": 50,
+              "end_line": 25,
+              "start_column": 9,
+              "start_line": 25
+            }
+          }
+        ],
+        "kind": "contains",
+        "provenance": "fact",
+        "source": "variable:src/requests.ts#sendPing",
+        "target": "client_call:src/requests.ts#sendPing.PUT%20%22https%3A%2F%2Fstatus.example%2Fping%22",
+        "type": "edge"
+      },
+      {
+        "confidence": 1,
+        "evidence": [
+          {
+            "file": "src/requests.ts",
+            "span": {
+              "end_column": 41,
+              "end_line": 17,
+              "start_column": 26,
+              "start_line": 17
+            }
+          }
+        ],
+        "kind": "contains",
+        "provenance": "fact",
+        "source": "variable:src/requests.ts#sendRemove",
+        "target": "client_call:src/requests.ts#sendRemove.DELETE%20%227%22",
+        "type": "edge"
+      },
+      {
+        "confidence": 1,
+        "evidence": [
+          {
+            "file": "src/requests.ts",
+            "span": {
+              "end_column": 80,
+              "end_line": 21,
+              "start_column": 26,
+              "start_line": 21
+            }
+          }
+        ],
+        "kind": "contains",
+        "provenance": "fact",
+        "source": "variable:src/requests.ts#sendStatus",
+        "target": "client_call:src/requests.ts#sendStatus.GET%20%22https%3A%2F%2Fstatus.example%2Fhealth%3Fdeep%3D1%22",
+        "type": "edge"
+      },
+      {
+        "confidence": 1,
+        "evidence": [
+          {
+            "file": "src/requests.ts",
+            "span": {
+              "end_column": 135,
+              "end_line": 18,
+              "start_column": 44,
+              "start_line": 18
+            }
+          }
+        ],
+        "kind": "contains",
+        "provenance": "fact",
+        "source": "variable:src/requests.ts#sendTrace",
+        "target": "client_call:src/requests.ts#sendTrace.PATCH%20%22https%3A%2F%2Ffiles.example%2Ffiles%22",
+        "type": "edge"
+      },
+      {
+        "confidence": 1,
+        "evidence": [
+          {
+            "file": "src/requests.ts",
+            "span": {
+              "end_column": 76,
+              "end_line": 15,
+              "start_column": 45,
+              "start_line": 15
+            }
+          }
+        ],
+        "kind": "contains",
+        "provenance": "fact",
+        "source": "variable:src/requests.ts#sendUpload",
+        "target": "client_call:src/requests.ts#sendUpload.POST%20UPLOADS",
+        "type": "edge"
+      },
+      {
+        "confidence": 1,
+        "evidence": [
+          {
+            "file": "src/requests.ts",
+            "span": {
+              "end_column": 29,
+              "end_line": 64,
+              "start_column": 9,
+              "start_line": 64
+            }
+          }
+        ],
+        "kind": "contains",
+        "provenance": "fact",
+        "source": "variable:src/requests.ts#sendWithBase",
+        "target": "client_call:src/requests.ts#sendWithBase.GET%20%22%2Fusers%22",
+        "type": "edge"
+      },
+      {
+        "confidence": 1,
+        "evidence": [
+          {
+            "file": "src/settings.ts",
+            "span": {
+              "end_column": 56,
+              "end_line": 8,
+              "start_column": 22,
+              "start_line": 8
+            }
+          }
+        ],
+        "kind": "contains",
+        "provenance": "fact",
+        "source": "variable:src/settings.ts#sendBilling",
+        "target": "client_call:src/settings.ts#sendBilling.GET%20%22%2Finvoices%22",
+        "type": "edge"
+      },
+      {
+        "confidence": 1,
+        "evidence": [
+          {
+            "file": "src/settings.ts",
+            "span": {
+              "end_column": 63,
+              "end_line": 35,
+              "start_column": 26,
+              "start_line": 35
+            }
+          }
+        ],
+        "kind": "contains",
+        "provenance": "fact",
+        "source": "variable:src/settings.ts#sendCharge",
+        "target": "client_call:src/settings.ts#sendCharge.POST%20%22%2Fv1%2Fcharges%22",
+        "type": "edge"
+      }
+    ],
+    "Nodes": [
+      {
+        "attributes": {
+          "base": "literal",
+          "library": "effect",
+          "method": "GET",
+          "paths": [
+            {
+              "candidate_count": 0,
+              "candidates": [],
+              "conditional": false,
+              "match": null,
+              "origin": "https://group.example",
+              "resolution": "literal",
+              "status": "unmatched",
+              "template": "/base/v2/orders"
+            }
+          ],
+          "status": "unmatched",
+          "url_expression": "/v2/orders",
+          "wrapper": null
+        },
+        "content_hash": "sha256:52f5fbc3c8c7372ad593a2cb887576ce089bd5efcc8a584e0eaa7071113d405b",
+        "file": "src/clients.ts",
+        "identity": "client_call:src/clients.ts#ShopClient.GET%20%2Fv2%2Forders",
+        "kind": "client_call",
+        "level": 4,
+        "name": "GET /v2/orders",
+        "qualified_name": "ShopClient.GET /v2/orders",
+        "span": {
+          "end_column": 38,
+          "end_line": 41,
+          "start_column": 25,
+          "start_line": 41
+        },
+        "type": "node"
+      },
+      {
+        "attributes": {
+          "base": "unresolved",
+          "library": "effect",
+          "method": "GET",
+          "paths": [
+            {
+              "candidate_count": 0,
+              "candidates": [],
+              "conditional": false,
+              "match": null,
+              "origin": null,
+              "resolution": "literal",
+              "status": "dynamic",
+              "template": null
+            }
+          ],
+          "status": "dynamic",
+          "url_expression": "\"https://chosen.example/x\"",
+          "wrapper": null
+        },
+        "content_hash": "sha256:89487f7821c7d5f243ddaeeddb2a98d75c0a187c706713e93a023f90f74c92df",
+        "file": "src/clients.ts",
+        "identity": "client_call:src/clients.ts#sendChosen.GET%20%22https%3A%2F%2Fchosen.example%2Fx%22",
+        "kind": "client_call",
+        "level": 4,
+        "name": "GET \"https://chosen.example/x\"",
+        "qualified_name": "sendChosen.GET \"https://chosen.example/x\"",
+        "span": {
+          "end_column": 47,
+          "end_line": 16,
+          "start_column": 9,
+          "start_line": 16
+        },
+        "type": "node"
+      },
+      {
+        "attributes": {
+          "base": "literal",
+          "library": "effect",
+          "method": "DELETE",
+          "paths": [
+            {
+              "candidate_count": 0,
+              "candidates": [],
+              "conditional": false,
+              "match": null,
+              "origin": "https://one.example",
+              "resolution": "literal",
+              "status": "unmatched",
+              "template": "/v2/orders/{id}/lines/{line}"
+            }
+          ],
+          "status": "unmatched",
+          "url_expression": "/v2/orders/:id/lines/:line",
+          "wrapper": null
+        },
+        "content_hash": "sha256:1f899521c1ede282f0186cfc05aac709a2e524a96301a8e8154273da634e603e",
+        "file": "src/clients.ts",
+        "identity": "client_call:src/clients.ts#sendEndpoint.DELETE%20%2Fv2%2Forders%2F%3Aid%2Flines%2F%3Aline",
+        "kind": "client_call",
+        "level": 4,
+        "name": "DELETE /v2/orders/:id/lines/:line",
+        "qualified_name": "sendEndpoint.DELETE /v2/orders/:id/lines/:line",
+        "span": {
+          "end_column": 63,
+          "end_line": 48,
+          "start_column": 23,
+          "start_line": 48
+        },
+        "type": "node"
+      },
+      {
+        "attributes": {
+          "base": "literal",
+          "library": "effect",
+          "method": "DELETE",
+          "paths": [
+            {
+              "candidate_count": 0,
+              "candidates": [],
+              "conditional": false,
+              "match": null,
+              "origin": "https://shop.example",
+              "resolution": "literal",
+              "status": "unmatched",
+              "template": "/v2/orders/{id}/lines/{line}"
+            }
+          ],
+          "status": "unmatched",
+          "url_expression": "/v2/orders/:id/lines/:line",
+          "wrapper": null
+        },
+        "content_hash": "sha256:19bdb27d7f99fcd3cf6e6b0c588951ac1144ba95ef3ae5b6c4e7f84e014f8238",
+        "file": "src/clients.ts",
+        "identity": "client_call:src/clients.ts#sendMade.DELETE%20%2Fv2%2Forders%2F%3Aid%2Flines%2F%3Aline",
+        "kind": "client_call",
+        "level": 4,
+        "name": "DELETE /v2/orders/:id/lines/:line",
+        "qualified_name": "sendMade.DELETE /v2/orders/:id/lines/:line",
+        "span": {
+          "end_column": 77,
+          "end_line": 34,
+          "start_column": 23,
+          "start_line": 34
+        },
+        "type": "node"
+      },
+      {
+        "attributes": {
+          "base": "literal",
+          "library": "effect",
+          "method": "GET",
+          "paths": [
+            {
+              "candidate_count": 0,
+              "candidates": [],
+              "conditional": false,
+              "match": null,
+              "origin": "https://shop.example",
+              "resolution": "literal",
+              "status": "unmatched",
+              "template": "/v2/health"
+            }
+          ],
+          "status": "unmatched",
+          "url_expression": "/v2/health",
+          "wrapper": null
+        },
+        "content_hash": "sha256:4bfbfbdb900ae0b18a33a301651a48718995787603662b5dd13b28230ffe8e78",
+        "file": "src/clients.ts",
+        "identity": "client_call:src/clients.ts#sendMade.GET%20%2Fv2%2Fhealth",
+        "kind": "client_call",
+        "level": 4,
+        "name": "GET /v2/health",
+        "qualified_name": "sendMade.GET /v2/health",
+        "span": {
+          "end_column": 38,
+          "end_line": 35,
+          "start_column": 23,
+          "start_line": 35
+        },
+        "type": "node"
+      },
+      {
+        "attributes": {
+          "base": "literal",
+          "library": "effect",
+          "method": "GET",
+          "paths": [
+            {
+              "candidate_count": 0,
+              "candidates": [],
+              "conditional": false,
+              "match": null,
+              "origin": "https://shop.example",
+              "resolution": "literal",
+              "status": "unmatched",
+              "template": "/v2/orders"
+            }
+          ],
+          "status": "unmatched",
+          "url_expression": "/v2/orders",
+          "wrapper": null
+        },
+        "content_hash": "sha256:8b26e81980dbc243e273879aca33e3fcb88d35a30834f29eb17490be0bf77363",
+        "file": "src/clients.ts",
+        "identity": "client_call:src/clients.ts#sendMade.GET%20%2Fv2%2Forders",
+        "kind": "client_call",
+        "level": 4,
+        "name": "GET /v2/orders",
+        "qualified_name": "sendMade.GET /v2/orders",
+        "span": {
+          "end_column": 43,
+          "end_line": 33,
+          "start_column": 23,
+          "start_line": 33
+        },
+        "type": "node"
+      },
+      {
+        "attributes": {
+          "base": "none",
+          "library": "effect",
+          "method": null,
+          "method_expression": "",
+          "paths": [
+            {
+              "candidate_count": 0,
+              "candidates": [],
+              "conditional": false,
+              "match": null,
+              "origin": "https://api.example",
+              "resolution": "literal",
+              "status": "dynamic",
+              "template": "/orders"
+            }
+          ],
+          "status": "dynamic",
+          "url_expression": "\"https://api.example/orders\"",
+          "wrapper": null
+        },
+        "content_hash": "sha256:8d4e5e6866ab53d0c833e789c1cdf19c3e7d5cef29222d9b5e423e040afff982",
+        "file": "src/clients.ts",
+        "identity": "client_call:src/clients.ts#sendMethod.DYNAMIC%20%22https%3A%2F%2Fapi.example%2Forders%22",
+        "kind": "client_call",
+        "level": 4,
+        "name": "DYNAMIC \"https://api.example/orders\"",
+        "qualified_name": "sendMethod.DYNAMIC \"https://api.example/orders\"",
+        "span": {
+          "end_column": 96,
+          "end_line": 9,
+          "start_column": 45,
+          "start_line": 9
+        },
+        "type": "node"
+      },
+      {
+        "attributes": {
+          "base": "unresolved",
+          "library": "effect",
+          "method": null,
+          "method_expression": "",
+          "paths": [
+            {
+              "candidate_count": 0,
+              "candidates": [],
+              "conditional": false,
+              "match": null,
+              "origin": null,
+              "resolution": "literal",
+              "status": "dynamic",
+              "template": null
+            }
+          ],
+          "status": "dynamic",
+          "url_expression": "\"https://api.example/order\"",
+          "wrapper": null
+        },
+        "content_hash": "sha256:f4f519f1a6db97e79167aa8ee0d8092330fda48f93de85b2b83c957cc0b47b91",
+        "file": "src/clients.ts",
+        "identity": "client_call:src/clients.ts#sendModified.DYNAMIC%20%22https%3A%2F%2Fapi.example%2Forder%22",
+        "kind": "client_call",
+        "level": 4,
+        "name": "DYNAMIC \"https://api.example/order\"",
+        "qualified_name": "sendModified.DYNAMIC \"https://api.example/order\"",
+        "span": {
+          "end_column": 122,
+          "end_line": 10,
+          "start_column": 72,
+          "start_line": 10
+        },
+        "type": "node"
+      },
+      {
+        "attributes": {
+          "base": "literal",
+          "library": "effect",
+          "method": "GET",
+          "paths": [
+            {
+              "candidate_count": 0,
+              "candidates": [],
+              "conditional": false,
+              "match": null,
+              "origin": "https://moved.example",
+              "resolution": "literal",
+              "status": "unmatched",
+              "template": "/v2/orders"
+            }
+          ],
+          "status": "unmatched",
+          "url_expression": "/v2/orders",
+          "wrapper": null
+        },
+        "content_hash": "sha256:8b26e81980dbc243e273879aca33e3fcb88d35a30834f29eb17490be0bf77363",
+        "file": "src/clients.ts",
+        "identity": "client_call:src/clients.ts#sendTransformed.GET%20%2Fv2%2Forders",
+        "kind": "client_call",
+        "level": 4,
+        "name": "GET /v2/orders",
+        "qualified_name": "sendTransformed.GET /v2/orders",
+        "span": {
+          "end_column": 43,
+          "end_line": 52,
+          "start_column": 23,
+          "start_line": 52
+        },
+        "type": "node"
+      },
+      {
+        "attributes": {
+          "base": "unresolved",
+          "base_expression": "HttpClient",
+          "library": "effect",
+          "method": "GET",
+          "paths": [
+            {
+              "base_form": "expression",
+              "base_setting": "the base address of the HttpClient",
+              "candidate_count": 0,
+              "candidates": [],
+              "conditional": false,
+              "match": null,
+              "origin": null,
+              "resolution": "literal",
+              "status": "unmatched",
+              "template": "/usage"
+            }
+          ],
+          "status": "unmatched",
+          "url_expression": "\"/usage\"",
+          "wrapper": null
+        },
+        "content_hash": "sha256:a3e875f8060f8e725d4ad97bb9093de715dbd0a688d5d89f04f502cad59873b5",
+        "file": "src/refused.ts",
+        "identity": "client_call:src/refused.ts#readUsage.GET%20%22%2Fusage%22",
+        "kind": "client_call",
+        "level": 4,
+        "name": "GET \"/usage\"",
+        "qualified_name": "readUsage.GET \"/usage\"",
+        "span": {
+          "end_column": 34,
+          "end_line": 25,
+          "start_column": 16,
+          "start_line": 25
+        },
+        "type": "node"
+      },
+      {
+        "attributes": {
+          "base": "unresolved",
+          "library": "effect",
+          "method": "GET",
+          "paths": [
+            {
+              "candidate_count": 0,
+              "candidates": [],
+              "conditional": false,
+              "match": null,
+              "origin": null,
+              "resolution": "literal",
+              "status": "dynamic",
+              "template": null
+            }
+          ],
+          "status": "dynamic",
+          "url_expression": "\"https://direct.example/a\"",
+          "wrapper": null
+        },
+        "content_hash": "sha256:f2aff366add976fd431183c7f5cd7a2a53efae286cff08286613e97cb3383c23",
+        "file": "src/refused.ts",
+        "identity": "client_call:src/refused.ts#sendSet.GET%20%22https%3A%2F%2Fdirect.example%2Fa%22",
+        "kind": "client_call",
+        "level": 4,
+        "name": "GET \"https://direct.example/a\"",
+        "qualified_name": "sendSet.GET \"https://direct.example/a\"",
+        "span": {
+          "end_column": 47,
+          "end_line": 13,
+          "start_column": 9,
+          "start_line": 13
+        },
+        "type": "node"
+      },
+      {
+        "attributes": {
+          "base": "unresolved",
+          "library": "effect",
+          "method": "GET",
+          "paths": [
+            {
+              "candidate_count": 0,
+              "candidates": [],
+              "conditional": false,
+              "match": null,
+              "origin": null,
+              "resolution": "literal",
+              "status": "dynamic",
+              "template": null
+            }
+          ],
+          "status": "dynamic",
+          "url_expression": "\"/same\"",
+          "wrapper": null
+        },
+        "content_hash": "sha256:e862a8ea385cfebf607a65ca59cca81c9384b67468657fb87f1be2d24484c512",
+        "file": "src/refused.ts",
+        "identity": "client_call:src/refused.ts#sendTwice.GET%20%22%2Fsame%22",
+        "kind": "client_call",
+        "level": 4,
+        "name": "GET \"/same\"",
+        "qualified_name": "sendTwice.GET \"/same\"",
+        "span": {
+          "end_column": 48,
+          "end_line": 18,
+          "start_column": 18,
+          "start_line": 18
+        },
+        "type": "node"
+      },
+      {
+        "attributes": {
+          "base": "unresolved",
+          "library": "effect",
+          "method": "GET",
+          "paths": [
+            {
+              "candidate_count": 0,
+              "candidates": [],
+              "conditional": false,
+              "match": null,
+              "origin": null,
+              "resolution": "literal",
+              "status": "dynamic",
+              "template": null
+            }
+          ],
+          "status": "dynamic",
+          "url_expression": "\"https://old.example/a\"",
+          "wrapper": null
+        },
+        "content_hash": "sha256:5ab7647626133a1f4a0829825d4528a1ac4202a4e2ef700ba42f1c722a13173a",
+        "file": "src/refused.ts",
+        "identity": "client_call:src/refused.ts#sendUpdated.GET%20%22https%3A%2F%2Fold.example%2Fa%22",
+        "kind": "client_call",
+        "level": 4,
+        "name": "GET \"https://old.example/a\"",
+        "qualified_name": "sendUpdated.GET \"https://old.example/a\"",
+        "span": {
+          "end_column": 48,
+          "end_line": 7,
+          "start_column": 2,
+          "start_line": 7
+        },
+        "type": "node"
+      },
+      {
+        "attributes": {
+          "base": "none",
+          "library": "effect",
+          "method": "DELETE",
+          "paths": [
+            {
+              "candidate_count": 0,
+              "candidates": [],
+              "conditional": false,
+              "match": null,
+              "origin": "https://files.example",
+              "resolution": "literal",
+              "status": "dynamic",
+              "template": "/files/{id}"
+            }
+          ],
+          "status": "wrapper",
+          "url_expression": "`https://files.example/files/${id}`",
+          "wrapper": null
+        },
+        "content_hash": "sha256:0203b30dcb2fa7ce574ff2510da88d80c0b391f766ce34eb08d06bd9521bbd08",
+        "file": "src/requests.ts",
+        "identity": "client_call:src/requests.ts#removeFile.DELETE%20%60https%3A%2F%2Ffiles.example%2Ffiles%2F%24%7Bid%7D%60",
+        "kind": "client_call",
+        "level": 4,
+        "name": "DELETE `https://files.example/files/${id}`",
+        "qualified_name": "removeFile.DELETE `https://files.example/files/${id}`",
+        "span": {
+          "end_column": 115,
+          "end_line": 16,
+          "start_column": 54,
+          "start_line": 16
+        },
+        "type": "node"
+      },
+      {
+        "attributes": {
+          "base": "none",
+          "language": "typescript",
+          "library": "effect",
+          "method": "HEAD",
+          "paths": [
+            {
+              "candidate_count": 0,
+              "candidates": [],
+              "conditional": false,
+              "form": "literal_absolute",
+              "match": null,
+              "origin": "https://auth.example",
+              "resolution": "literal",
+              "service_identity": {
+                "reason": "placeholder_host",
+                "row": "SI-6"
+              },
+              "status": "unplaced",
+              "template": "/me",
+              "unplaced_reason": "placeholder_host"
+            }
+          ],
+          "server_side": "import_graph",
+          "service_identity": {
+            "reason": "placeholder_host",
+            "row": "SI-6"
+          },
+          "status": "unplaced",
+          "unplaced_reason": "placeholder_host",
+          "url_expression": "\"https://auth.example/me\"",
+          "wrapper": null
+        },
+        "content_hash": "sha256:625a0b78e337a254a799037f740765889cff3e6022542fd84c1d1e023e0c30e4",
+        "file": "src/requests.ts",
+        "identity": "client_call:src/requests.ts#sendAuthorized.HEAD%20%22https%3A%2F%2Fauth.example%2Fme%22",
+        "kind": "client_call",
+        "level": 4,
+        "name": "HEAD \"https://auth.example/me\"",
+        "qualified_name": "sendAuthorized.HEAD \"https://auth.example/me\"",
+        "span": {
+          "end_column": 109,
+          "end_line": 93,
+          "start_column": 60,
+          "start_line": 93
+        },
+        "type": "node"
+      },
+      {
+        "attributes": {
+          "base": "literal",
+          "language": "typescript",
+          "library": "effect",
+          "method": "POST",
+          "paths": [
+            {
+              "candidate_count": 0,
+              "candidates": [],
+              "conditional": false,
+              "form": "literal_absolute",
+              "match": null,
+              "origin": "https://chat.example",
+              "resolution": "literal",
+              "service_identity": {
+                "reason": "placeholder_host",
+                "row": "SI-6"
+              },
+              "status": "unplaced",
+              "template": "/api/chat.post",
+              "unplaced_reason": "placeholder_host"
+            }
+          ],
+          "server_side": "import_graph",
+          "service_identity": {
+            "reason": "placeholder_host",
+            "row": "SI-6"
+          },
+          "status": "unplaced",
+          "unplaced_reason": "placeholder_host",
+          "url_expression": "\"/api/chat.post\"",
+          "wrapper": null
+        },
+        "content_hash": "sha256:2711d3de6e4d5f94fa83bd758410403b7e9e0cc526e0065978af05dee0d64e87",
+        "file": "src/requests.ts",
+        "identity": "client_call:src/requests.ts#sendChat.POST%20%22%2Fapi%2Fchat.post%22",
+        "kind": "client_call",
+        "level": 4,
+        "name": "POST \"/api/chat.post\"",
+        "qualified_name": "sendChat.POST \"/api/chat.post\"",
+        "span": {
+          "end_column": 62,
+          "end_line": 89,
+          "start_column": 22,
+          "start_line": 89
+        },
+        "type": "node"
+      },
+      {
+        "attributes": {
+          "base": "literal",
+          "language": "typescript",
+          "library": "effect",
+          "method": "DELETE",
+          "paths": [
+            {
+              "candidate_count": 0,
+              "candidates": [],
+              "conditional": false,
+              "form": "literal_absolute",
+              "match": null,
+              "origin": "https://flow.example",
+              "resolution": "literal",
+              "service_identity": {
+                "reason": "placeholder_host",
+                "row": "SI-6"
+              },
+              "status": "unplaced",
+              "template": "/api/items/1",
+              "unplaced_reason": "placeholder_host"
+            }
+          ],
+          "server_side": "import_graph",
+          "service_identity": {
+            "reason": "placeholder_host",
+            "row": "SI-6"
+          },
+          "status": "unplaced",
+          "unplaced_reason": "placeholder_host",
+          "url_expression": "\"/items/1\"",
+          "wrapper": null
+        },
+        "content_hash": "sha256:09c3190d3b2245c5702385a49c4c13096cb65f4e996ffa2428a6e7d9859cbc79",
+        "file": "src/requests.ts",
+        "identity": "client_call:src/requests.ts#sendFlow.DELETE%20%22%2Fitems%2F1%22",
+        "kind": "client_call",
+        "level": 4,
+        "name": "DELETE \"/items/1\"",
+        "qualified_name": "sendFlow.DELETE \"/items/1\"",
+        "span": {
+          "end_column": 31,
+          "end_line": 58,
+          "start_column": 9,
+          "start_line": 58
+        },
+        "type": "node"
+      },
+      {
+        "attributes": {
+          "base": "constant",
+          "language": "typescript",
+          "library": "effect",
+          "method": "POST",
+          "paths": [
+            {
+              "candidate_count": 0,
+              "candidates": [],
+              "conditional": false,
+              "form": "literal_absolute",
+              "match": null,
+              "origin": "https://mail.example",
+              "resolution": "literal",
+              "service_identity": {
+                "reason": "placeholder_host",
+                "row": "SI-6"
+              },
+              "status": "unplaced",
+              "template": "/emails",
+              "unplaced_reason": "placeholder_host"
+            }
+          ],
+          "server_side": "import_graph",
+          "service_identity": {
+            "reason": "placeholder_host",
+            "row": "SI-6"
+          },
+          "status": "unplaced",
+          "unplaced_reason": "placeholder_host",
+          "url_expression": "\"/emails\"",
+          "wrapper": null
+        },
+        "content_hash": "sha256:9993d55016d22f4e8c068c464f3b82ca9a1314c0009ed9f9608948155908ccd2",
+        "file": "src/requests.ts",
+        "identity": "client_call:src/requests.ts#sendMail.POST%20%22%2Femails%22",
+        "kind": "client_call",
+        "level": 4,
+        "name": "POST \"/emails\"",
+        "qualified_name": "sendMail.POST \"/emails\"",
+        "span": {
+          "end_column": 58,
+          "end_line": 44,
+          "start_column": 25,
+          "start_line": 44
+        },
+        "type": "node"
+      },
+      {
+        "attributes": {
+          "base": "constant",
+          "language": "typescript",
+          "library": "effect",
+          "method": "GET",
+          "paths": [
+            {
+              "candidate_count": 0,
+              "candidates": [],
+              "conditional": false,
+              "form": "literal_absolute",
+              "match": null,
+              "origin": "https://mail.example",
+              "resolution": "literal",
+              "service_identity": {
+                "reason": "placeholder_host",
+                "row": "SI-6"
+              },
+              "status": "unplaced",
+              "template": "/emails",
+              "unplaced_reason": "placeholder_host"
+            }
+          ],
+          "server_side": "import_graph",
+          "service_identity": {
+            "reason": "placeholder_host",
+            "row": "SI-6"
+          },
+          "status": "unplaced",
+          "unplaced_reason": "placeholder_host",
+          "url_expression": "\"emails\"",
+          "wrapper": null
+        },
+        "content_hash": "sha256:d47b6305a91b7b50806b7d8a031e8b6ae591709419469cda843d2c54d2428240",
+        "file": "src/requests.ts",
+        "identity": "client_call:src/requests.ts#sendMailList.GET%20%22emails%22",
+        "kind": "client_call",
+        "level": 4,
+        "name": "GET \"emails\"",
+        "qualified_name": "sendMailList.GET \"emails\"",
+        "span": {
+          "end_column": 27,
+          "end_line": 49,
+          "start_column": 9,
+          "start_line": 49
+        },
+        "type": "node"
+      },
+      {
+        "attributes": {
+          "base": "literal",
+          "language": "typescript",
+          "library": "effect",
+          "method": "GET",
+          "paths": [
+            {
+              "candidate_count": 0,
+              "candidates": [],
+              "conditional": false,
+              "form": "literal_absolute",
+              "match": null,
+              "origin": "https://mapped.example",
+              "resolution": "literal",
+              "service_identity": {
+                "reason": "placeholder_host",
+                "row": "SI-6"
+              },
+              "status": "unplaced",
+              "template": "/one",
+              "unplaced_reason": "placeholder_host"
+            }
+          ],
+          "server_side": "import_graph",
+          "service_identity": {
+            "reason": "placeholder_host",
+            "row": "SI-6"
+          },
+          "status": "unplaced",
+          "unplaced_reason": "placeholder_host",
+          "url_expression": "\"/one\"",
+          "wrapper": null
+        },
+        "content_hash": "sha256:9645068e2bfb87531c263a2370358a932e35301c73c13132ed96fdcea0b6d806",
+        "file": "src/requests.ts",
+        "identity": "client_call:src/requests.ts#sendMapped.GET%20%22%2Fone%22",
+        "kind": "client_call",
+        "level": 4,
+        "name": "GET \"/one\"",
+        "qualified_name": "sendMapped.GET \"/one\"",
+        "span": {
+          "end_column": 68,
+          "end_line": 70,
+          "start_column": 39,
+          "start_line": 70
+        },
+        "type": "node"
+      },
+      {
+        "attributes": {
+          "base": "none",
+          "external_host": "api.openai.com",
+          "language": "typescript",
+          "library": "effect",
+          "method": "GET",
+          "paths": [
+            {
+              "candidate_count": 0,
+              "candidates": [],
+              "conditional": false,
+              "external_host": "api.openai.com",
+              "form": "literal_absolute",
+              "match": null,
+              "origin": "https://api.openai.com",
+              "resolution": "literal",
+              "service_identity": {
+                "identity": "external_literal",
+                "row": "SI-E1"
+              },
+              "status": "external",
+              "template": "/v1/models"
+            }
+          ],
+          "server_side": "import_graph",
+          "service_identity": {
+            "identity": "external_literal",
+            "row": "SI-E1"
+          },
+          "status": "external",
+          "url_expression": "\"https://api.openai.com/v1/models\"",
+          "wrapper": null
+        },
+        "content_hash": "sha256:d8eb231ee3fe6bca4ab59c1c7b31577936a233c2154cb6b2a59bfb83d472dfc8",
+        "file": "src/requests.ts",
+        "identity": "client_call:src/requests.ts#sendModels.GET%20%22https%3A%2F%2Fapi.openai.com%2Fv1%2Fmodels%22",
+        "kind": "client_call",
+        "level": 4,
+        "name": "GET \"https://api.openai.com/v1/models\"",
+        "qualified_name": "sendModels.GET \"https://api.openai.com/v1/models\"",
+        "span": {
+          "end_column": 83,
+          "end_line": 10,
+          "start_column": 26,
+          "start_line": 10
+        },
+        "type": "node"
+      },
+      {
+        "attributes": {
+          "base": "none",
+          "language": "typescript",
+          "library": "effect",
+          "method": "PUT",
+          "paths": [
+            {
+              "candidate_count": 0,
+              "candidates": [],
+              "conditional": false,
+              "form": "literal_absolute",
+              "match": null,
+              "origin": "https://status.example",
+              "resolution": "literal",
+              "service_identity": {
+                "reason": "placeholder_host",
+                "row": "SI-6"
+              },
+              "status": "unplaced",
+              "template": "/ping",
+              "unplaced_reason": "placeholder_host"
+            }
+          ],
+          "server_side": "import_graph",
+          "service_identity": {
+            "reason": "placeholder_host",
+            "row": "SI-6"
+          },
+          "status": "unplaced",
+          "unplaced_reason": "placeholder_host",
+          "url_expression": "\"https://status.example/ping\"",
+          "wrapper": null
+        },
+        "content_hash": "sha256:1e0002e1536a6172f8a5e8db96209d1a9f9bfb2a7dce6f88c3380a5f3a433586",
+        "file": "src/requests.ts",
+        "identity": "client_call:src/requests.ts#sendPing.PUT%20%22https%3A%2F%2Fstatus.example%2Fping%22",
+        "kind": "client_call",
+        "level": 4,
+        "name": "PUT \"https://status.example/ping\"",
+        "qualified_name": "sendPing.PUT \"https://status.example/ping\"",
+        "span": {
+          "end_column": 50,
+          "end_line": 25,
+          "start_column": 9,
+          "start_line": 25
+        },
+        "type": "node"
+      },
+      {
+        "attributes": {
+          "base": "none",
+          "language": "typescript",
+          "library": "effect",
+          "method": "DELETE",
+          "paths": [
+            {
+              "candidate_count": 0,
+              "candidates": [],
+              "conditional": false,
+              "form": "literal_absolute",
+              "match": null,
+              "origin": "https://files.example",
+              "resolution": "literal",
+              "service_identity": {
+                "reason": "placeholder_host",
+                "row": "SI-6"
+              },
+              "status": "unplaced",
+              "template": "/files/7",
+              "unplaced_reason": "placeholder_host"
+            }
+          ],
+          "server_side": "import_graph",
+          "service_identity": {
+            "reason": "placeholder_host",
+            "row": "SI-6"
+          },
+          "status": "unplaced",
+          "unplaced_reason": "placeholder_host",
+          "url_expression": "\"7\"",
+          "wrapper": "function:src/requests.ts#removeFile"
+        },
+        "content_hash": "sha256:c93e18180cde0578e22e465abd49291809e755c2dc08fd614e2ac2a1e904293f",
+        "file": "src/requests.ts",
+        "identity": "client_call:src/requests.ts#sendRemove.DELETE%20%227%22",
+        "kind": "client_call",
+        "level": 4,
+        "name": "DELETE \"7\"",
+        "qualified_name": "sendRemove.DELETE \"7\"",
+        "span": {
+          "end_column": 41,
+          "end_line": 17,
+          "start_column": 26,
+          "start_line": 17
+        },
+        "type": "node"
+      },
+      {
+        "attributes": {
+          "base": "none",
+          "language": "typescript",
+          "library": "effect",
+          "method": "GET",
+          "paths": [
+            {
+              "candidate_count": 0,
+              "candidates": [],
+              "conditional": false,
+              "form": "literal_absolute",
+              "match": null,
+              "origin": "https://status.example",
+              "resolution": "literal",
+              "service_identity": {
+                "reason": "placeholder_host",
+                "row": "SI-6"
+              },
+              "status": "unplaced",
+              "template": "/health",
+              "unplaced_reason": "placeholder_host"
+            }
+          ],
+          "server_side": "import_graph",
+          "service_identity": {
+            "reason": "placeholder_host",
+            "row": "SI-6"
+          },
+          "status": "unplaced",
+          "unplaced_reason": "placeholder_host",
+          "url_expression": "\"https://status.example/health?deep=1\"",
+          "wrapper": null
+        },
+        "content_hash": "sha256:6f6835ca0855779d08c9c10a9a70299ead35d3a743124d3c44ee734c7ffc4d00",
+        "file": "src/requests.ts",
+        "identity": "client_call:src/requests.ts#sendStatus.GET%20%22https%3A%2F%2Fstatus.example%2Fhealth%3Fdeep%3D1%22",
+        "kind": "client_call",
+        "level": 4,
+        "name": "GET \"https://status.example/health?deep=1\"",
+        "qualified_name": "sendStatus.GET \"https://status.example/health?deep=1\"",
+        "span": {
+          "end_column": 80,
+          "end_line": 21,
+          "start_column": 26,
+          "start_line": 21
+        },
+        "type": "node"
+      },
+      {
+        "attributes": {
+          "base": "none",
+          "language": "typescript",
+          "library": "effect",
+          "method": "PATCH",
+          "paths": [
+            {
+              "candidate_count": 0,
+              "candidates": [],
+              "conditional": false,
+              "form": "literal_absolute",
+              "match": null,
+              "origin": "https://files.example",
+              "resolution": "literal",
+              "service_identity": {
+                "reason": "placeholder_host",
+                "row": "SI-6"
+              },
+              "status": "unplaced",
+              "template": "/files",
+              "unplaced_reason": "placeholder_host"
+            }
+          ],
+          "server_side": "import_graph",
+          "service_identity": {
+            "reason": "placeholder_host",
+            "row": "SI-6"
+          },
+          "status": "unplaced",
+          "unplaced_reason": "placeholder_host",
+          "url_expression": "\"https://files.example/files\"",
+          "wrapper": null
+        },
+        "content_hash": "sha256:847764d6307350b9e0ff70d9a4523cb6a4820c1f4c19e72a0d3499376e460128",
+        "file": "src/requests.ts",
+        "identity": "client_call:src/requests.ts#sendTrace.PATCH%20%22https%3A%2F%2Ffiles.example%2Ffiles%22",
+        "kind": "client_call",
+        "level": 4,
+        "name": "PATCH \"https://files.example/files\"",
+        "qualified_name": "sendTrace.PATCH \"https://files.example/files\"",
+        "span": {
+          "end_column": 135,
+          "end_line": 18,
+          "start_column": 44,
+          "start_line": 18
+        },
+        "type": "node"
+      },
+      {
+        "attributes": {
+          "base": "none",
+          "language": "typescript",
+          "library": "effect",
+          "method": "POST",
+          "paths": [
+            {
+              "candidate_count": 0,
+              "candidates": [],
+              "conditional": false,
+              "form": "literal_absolute",
+              "match": null,
+              "origin": "https://files.example",
+              "resolution": "constant",
+              "service_identity": {
+                "reason": "placeholder_host",
+                "row": "SI-6"
+              },
+              "status": "unplaced",
+              "template": "/uploads",
+              "unplaced_reason": "placeholder_host"
+            }
+          ],
+          "server_side": "import_graph",
+          "service_identity": {
+            "reason": "placeholder_host",
+            "row": "SI-6"
+          },
+          "status": "unplaced",
+          "unplaced_reason": "placeholder_host",
+          "url_expression": "UPLOADS",
+          "wrapper": null
+        },
+        "content_hash": "sha256:9e6e61a09364c5c496add6e2b1b511411248eb76dd58cb8bf75354691f6f7274",
+        "file": "src/requests.ts",
+        "identity": "client_call:src/requests.ts#sendUpload.POST%20UPLOADS",
+        "kind": "client_call",
+        "level": 4,
+        "name": "POST UPLOADS",
+        "qualified_name": "sendUpload.POST UPLOADS",
+        "span": {
+          "end_column": 76,
+          "end_line": 15,
+          "start_column": 45,
+          "start_line": 15
+        },
+        "type": "node"
+      },
+      {
+        "attributes": {
+          "base": "literal",
+          "language": "typescript",
+          "library": "effect",
+          "method": "GET",
+          "paths": [
+            {
+              "candidate_count": 0,
+              "candidates": [],
+              "conditional": false,
+              "form": "literal_absolute",
+              "match": null,
+              "origin": "https://base.example",
+              "resolution": "literal",
+              "service_identity": {
+                "reason": "placeholder_host",
+                "row": "SI-6"
+              },
+              "status": "unplaced",
+              "template": "/v2/users",
+              "unplaced_reason": "placeholder_host"
+            }
+          ],
+          "server_side": "import_graph",
+          "service_identity": {
+            "reason": "placeholder_host",
+            "row": "SI-6"
+          },
+          "status": "unplaced",
+          "unplaced_reason": "placeholder_host",
+          "url_expression": "\"/users\"",
+          "wrapper": null
+        },
+        "content_hash": "sha256:d856cf50b2ede62a5758abf1fe966fef143bceee7539796d011ceafb6d7d8b17",
+        "file": "src/requests.ts",
+        "identity": "client_call:src/requests.ts#sendWithBase.GET%20%22%2Fusers%22",
+        "kind": "client_call",
+        "level": 4,
+        "name": "GET \"/users\"",
+        "qualified_name": "sendWithBase.GET \"/users\"",
+        "span": {
+          "end_column": 29,
+          "end_line": 64,
+          "start_column": 9,
+          "start_line": 64
+        },
+        "type": "node"
+      },
+      {
+        "attributes": {
+          "base": "unresolved",
+          "base_env": "BILLING_URL",
+          "base_env_default": "https://api.stripe.com",
+          "base_expression": "process.env.BILLING_URL??\"https://api.stripe.com\"",
+          "external_host": "api.stripe.com",
+          "language": "typescript",
+          "library": "effect",
+          "method": "GET",
+          "paths": [
+            {
+              "base_join": "HttpClientRequest.prependUrl",
+              "candidate_count": 0,
+              "candidates": [],
+              "conditional": false,
+              "external_host": "api.stripe.com",
+              "form": "template_env_base",
+              "match": null,
+              "origin": null,
+              "resolution": "literal",
+              "service_identity": {
+                "assumes": [
+                  "SI-V12"
+                ],
+                "assumption_texts": [
+                  "the environment variable `BILLING_URL` has the value `src/settings.ts` gives it, naming external host `api.stripe.com`"
+                ],
+                "identity": "external_resolved",
+                "row": "SI-E2",
+                "scheme": "https"
+              },
+              "status": "external",
+              "template": "/invoices"
+            }
+          ],
+          "server_side": "import_graph",
+          "service_identity": {
+            "assumes": [
+              "SI-V12"
+            ],
+            "assumption_texts": [
+              "the environment variable `BILLING_URL` has the value `src/settings.ts` gives it, naming external host `api.stripe.com`"
+            ],
+            "identity": "external_resolved",
+            "row": "SI-E2",
+            "scheme": "https"
+          },
+          "status": "external",
+          "url_expression": "\"/invoices\"",
+          "wrapper": null
+        },
+        "content_hash": "sha256:560e15a89e8c9c86467dd74a63dd89830581fc07f50a53db3f161767da19def2",
+        "file": "src/settings.ts",
+        "identity": "client_call:src/settings.ts#sendBilling.GET%20%22%2Finvoices%22",
+        "kind": "client_call",
+        "level": 4,
+        "name": "GET \"/invoices\"",
+        "qualified_name": "sendBilling.GET \"/invoices\"",
+        "span": {
+          "end_column": 56,
+          "end_line": 8,
+          "start_column": 22,
+          "start_line": 8
+        },
+        "type": "node"
+      },
+      {
+        "attributes": {
+          "base": "literal",
+          "language": "typescript",
+          "library": "effect",
+          "method": "POST",
+          "paths": [
+            {
+              "candidate_count": 0,
+              "candidates": [],
+              "conditional": false,
+              "form": "literal_absolute",
+              "match": null,
+              "origin": "https://pay.example",
+              "resolution": "literal",
+              "service_identity": {
+                "reason": "placeholder_host",
+                "row": "SI-6"
+              },
+              "status": "unplaced",
+              "template": "/v1/charges",
+              "unplaced_reason": "placeholder_host"
+            }
+          ],
+          "server_side": "import_graph",
+          "service_identity": {
+            "reason": "placeholder_host",
+            "row": "SI-6"
+          },
+          "status": "unplaced",
+          "unplaced_reason": "placeholder_host",
+          "url_expression": "\"/v1/charges\"",
+          "wrapper": null
+        },
+        "content_hash": "sha256:4cc2fca3b08b539eca97714fdce41133b41fc77e7bfd17729dd056cb1d0f5378",
+        "file": "src/settings.ts",
+        "identity": "client_call:src/settings.ts#sendCharge.POST%20%22%2Fv1%2Fcharges%22",
+        "kind": "client_call",
+        "level": 4,
+        "name": "POST \"/v1/charges\"",
+        "qualified_name": "sendCharge.POST \"/v1/charges\"",
+        "span": {
+          "end_column": 63,
+          "end_line": 35,
+          "start_column": 26,
+          "start_line": 35
+        },
+        "type": "node"
+      },
+      {
+        "attributes": {
+          "host": "api.openai.com"
+        },
+        "content_hash": "sha256:24282ffb03c9819eaa13e2138c3cb379c3e5236e9fc9e36a7a0a5c7d00de85fc",
+        "file": ".",
+        "identity": "external_system:.#api.openai.com",
+        "kind": "external_system",
+        "level": 1,
+        "name": "api.openai.com",
+        "qualified_name": "api.openai.com",
+        "type": "node"
+      },
+      {
+        "attributes": {
+          "host": "api.stripe.com"
+        },
+        "content_hash": "sha256:628187c5d070372151dc90bae36d273e1555021c7775d4cf81deab67203dcd58",
+        "file": ".",
+        "identity": "external_system:.#api.stripe.com",
+        "kind": "external_system",
+        "level": 1,
+        "name": "api.stripe.com",
+        "qualified_name": "api.stripe.com",
+        "type": "node"
+      }
+    ]
+  }
+}

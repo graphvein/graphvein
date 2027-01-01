@@ -81,6 +81,8 @@ type goGroupMW struct {
 	args    map[string][]goMW
 	ctors   map[string]goCtor
 	byRoute map[string]goRouteMW
+	// only keeps the chains that make this path, "" keeps all.
+	only string
 }
 
 // maxGoMWChains bounds the chains read per route; beyond it the route
@@ -183,6 +185,8 @@ func placeBefore(rec *goRecord, span contract.Span, p goPoint) string {
 type goMWPath struct {
 	entries []goMW
 	unknown []goMWUnknown
+	// at is the path of the routers above, as far as it was walked.
+	at string
 	// test marks a chain that test code builds.
 	test bool
 }
@@ -235,6 +239,17 @@ func (l *goLinker) routeMiddleware(g *goGraph, reg *goRegistration) ([]map[strin
 		return nil, nil
 	}
 	paths = productionPaths(paths)
+	if l.groupMW.only != "" {
+		var made []goMWPath
+		for _, p := range paths {
+			if samePath(p.at+"/"+reg.pattern, l.groupMW.only) {
+				made = append(made, p)
+			}
+		}
+		if len(made) > 0 {
+			paths = made
+		}
+	}
 	// Entries every chain states are facts, in the first chain's order;
 	// the others are unknown (some chains only).
 	key := func(m goMW) string {
@@ -262,7 +277,7 @@ func (l *goLinker) routeMiddleware(g *goGraph, reg *goRegistration) ([]map[strin
 				rm.group = append(rm.group, m)
 			} else {
 				tagShape("SH-S18/chains")
-				rm.unknown = append(rm.unknown, goMWUnknown{reason: "applied on some chains only", expression: m.text, file: m.file, span: m.span})
+				rm.unknown = append(rm.unknown, goMWUnknown{reason: goSomeChains, expression: m.text, file: m.file, span: m.span})
 			}
 		}
 		rm.unknown = append(rm.unknown, p.unknown...)
@@ -445,7 +460,7 @@ func (l *goLinker) mwPaths(g *goGraph, obj, from string, p goPoint, lead bool, o
 			}
 			for _, pp := range ps {
 				unk := append(append([]goMWUnknown(nil), pp.unknown...), up.unknown...)
-				out = append(out, goMWPath{entries: concatMW(pp.entries, own, here.entries), unknown: append(unk, here.unknown...), test: pp.test || up.point.rec != nil && inTest(up.point.rec.file)})
+				out = append(out, goMWPath{at: pp.at + "/" + e.prefix, entries: concatMW(pp.entries, own, here.entries), unknown: append(unk, here.unknown...), test: pp.test || up.point.rec != nil && inTest(up.point.rec.file)})
 			}
 			if *budget < 0 {
 				return out, false
@@ -470,6 +485,10 @@ func (l *goLinker) mwPaths(g *goGraph, obj, from string, p goPoint, lead bool, o
 	return out, ok
 }
 
+// goSomeChains is the unknown entry's reason for middleware that does not run
+// on every way to the route.
+const goSomeChains = "applied on some chains only"
+
 // goNotMounted is the unknown entry's reason for a route whose router no
 // served router is found above (row SH-S18, form unmounted).
 const goNotMounted = "not mounted from a proven app: middleware of the routers above is not read"
@@ -478,7 +497,7 @@ const goNotMounted = "not mounted from a proven app: middleware of the routers a
 // child's routes. A prefix that is not read, or that no path is claimed
 // through, does not change what runs.
 func attaches(e goEdge) bool {
-	return e.blocked == "" || e.blocked == "route_prefix_unresolved" || e.blocked == goRegexpParam
+	return e.blocked == "" || e.blocked == "route_prefix_unresolved" || e.blocked == goRegexpParam || e.blocked == goEscapedRouter
 }
 
 func concatMW(lists ...[]goMW) []goMW {
@@ -568,6 +587,9 @@ func (l *goLinker) usesBefore(g *goGraph, obj, skip string, p goPoint, whole boo
 		switch {
 		case at == "after":
 			continue
+		case l.otherRun(obj, u.at.rec):
+			tagShape("SH-S18/chains")
+			out.unknown = append(out.unknown, useUnknown(u, goSomeChains)...)
 		case len(u.objects) > 1:
 			tagShape("SH-S18/order")
 			out.unknown = append(out.unknown, useUnknown(u, "Use on a receiver that may hold another router")...)
@@ -602,13 +624,15 @@ func (l *goLinker) usesBefore(g *goGraph, obj, skip string, p goPoint, whole boo
 		if len(callee.entries) == 0 {
 			continue
 		}
-		if at == "before" && !b.conditional && !jumps(b.at.rec) {
+		if at == "before" && !b.conditional && !jumps(b.at.rec) && !l.otherRun(obj, b.at.rec) {
 			tagShape("SH-S18/call")
 			out.entries = append(out.entries, callee.entries...)
 			continue
 		}
 		reason := "order relative to the route not proven"
 		switch {
+		case l.otherRun(obj, b.at.rec):
+			reason = goSomeChains
 		case b.conditional || at == "return":
 			reason = "conditional registration"
 		case jumps(b.at.rec):

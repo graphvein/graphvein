@@ -419,7 +419,7 @@ export function ManifestEditor({ onWritten }: { onWritten: () => void }) {
         <div className={ROW}>
           <b>Suggestions</b>
           <span className="text-muted-foreground">
-            from env, Compose and proxy files; applied only when accepted
+            from env, Compose and proxy files and API descriptions; applied only when accepted
           </span>
           <button
             type="button"
@@ -464,6 +464,11 @@ export function ManifestEditor({ onWritten }: { onWritten: () => void }) {
                 </li>
               ))}
             </ul>
+            {p.question !== undefined && (
+              <p className="m-0 mt-1" data-testid="proposal-question">
+                <b>{p.question}</b> {p.caution}
+              </p>
+            )}
           </div>
         ))}
       </div>

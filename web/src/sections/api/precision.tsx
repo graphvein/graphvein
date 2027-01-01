@@ -3,6 +3,7 @@
 // (client calls, IPC calls), as /endpoints, /endpoint and /flow serve them.
 
 import type { ScopeLabel, Transport } from "@/api/endpoints";
+import { ipcLabel } from "@/api/categories";
 import { PrecisionChip } from "@/components/precision/PrecisionChip";
 import { scopeChip } from "@/components/precision/words";
 import { useLabelStyle } from "@/hooks/useLabels";
@@ -50,9 +51,10 @@ export function UnverifiedMark({ label, fact }: { label: ScopeLabel | null; fact
 
 /** FamilyChip is one family's chip, or nothing without a label. A precise
  * chip whose row leaves facts out names them beside it. */
-export function FamilyChip({ transport, which, label, testId, bare = false, countUnverified = false }: { transport: Transport; which: "endpoints" | "calls"; label: ScopeLabel | null; testId?: string; bare?: boolean; countUnverified?: boolean }) {
+export function FamilyChip({ transport, which, label, testId, bare = false, countUnverified = false, frameworks = [] }: { transport: Transport; frameworks?: readonly (string | null)[] | undefined; which: "endpoints" | "calls"; label: ScopeLabel | null; testId?: string; bare?: boolean; countUnverified?: boolean }) {
   const style = useLabelStyle();
-  const [name, family] = FAMILIES[transport][which];
+  const [known, family] = FAMILIES[transport][which];
+  const name = transport === "tauri_ipc" ? ipcLabel(which, frameworks) : known;
   const out = unverifiedFacts(label);
   const chip = <PrecisionChip state={scopeChip(label)} scope={name} focus={{ column: column(label, family) }} bare={bare} testId={testId ?? `precision-${which}`} />;
   if (out.length === 0) return chip;

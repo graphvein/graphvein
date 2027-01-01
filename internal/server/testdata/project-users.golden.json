@@ -12,21 +12,23 @@
       "scopes": []
     },
     "link_pass": {
-      "links": 3,
+      "links": 4,
       "outcomes": {
-        "linked": 3
+        "in_repository": 1,
+        "linked": 4
       },
       "pass": 1,
       "stale_links": 0,
       "stale_reasons": [],
-      "state": "fresh"
+      "state": "fresh",
+      "unplaced_descriptions": []
     },
     "members": [
       {
         "checkout": true,
         "extractor": {
-          "current": "extractors-72",
-          "indexed": "extractors-72",
+          "current": "extractors-73",
+          "indexed": "extractors-73",
           "matches": true
         },
         "freshness": {
@@ -49,13 +51,13 @@
           "finished_at": "2026-11-03T14:32:05.123Z",
           "indexer": {
             "name": "graphvein",
-            "version": "extractors-72"
+            "version": "extractors-73"
           }
         },
         "links": {
           "in_pass": true,
           "index_error": null,
-          "links": 3,
+          "links": 4,
           "pass_run": "\u003crun frontend#1\u003e",
           "stale": 0,
           "stale_reasons": []
@@ -69,8 +71,8 @@
       {
         "checkout": true,
         "extractor": {
-          "current": "extractors-72",
-          "indexed": "extractors-72",
+          "current": "extractors-73",
+          "indexed": "extractors-73",
           "matches": true
         },
         "freshness": {
@@ -93,13 +95,13 @@
           "finished_at": "2026-11-03T14:32:05.123Z",
           "indexer": {
             "name": "graphvein",
-            "version": "extractors-72"
+            "version": "extractors-73"
           }
         },
         "links": {
           "in_pass": true,
           "index_error": null,
-          "links": 3,
+          "links": 4,
           "pass_run": "\u003crun backend#1\u003e",
           "stale": 0,
           "stale_reasons": []
@@ -361,7 +363,7 @@
       "finished_at": "2026-11-03T14:32:05.123Z",
       "indexer": {
         "name": "graphvein",
-        "version": "extractors-72"
+        "version": "extractors-73"
       }
     },
     "login_check": {
@@ -485,6 +487,90 @@
           "stale_reasons": [
             "frontend indexed again since the pass"
           ]
+        },
+        {
+          "assumption": "matched across project repositories; base URL not proven; origin (not resolved statically) assumed to be backend's server",
+          "confidence": 0.7,
+          "evidence": [
+            {
+              "file": "src/generated.ts",
+              "span": {
+                "end_column": 20,
+                "end_line": 3,
+                "start_column": 9,
+                "start_line": 3
+              }
+            }
+          ],
+          "ide_status": {
+            "available": true,
+            "editor": "vscode",
+            "error": null,
+            "label": "Open in VS Code",
+            "source": "builtin"
+          },
+          "identity": "client_call:src/generated.ts#everyone.GET%20listUsers",
+          "kind": "calls_route",
+          "node": {
+            "attributes": {
+              "base": "none",
+              "generated_export": "listUsers",
+              "generated_file": "api/generated/default/default.ts",
+              "invocation": "direct",
+              "library": "orval",
+              "method": "GET",
+              "operation": "api_operation:openapi.yaml#GET%20%2Ft022b7%2Fusers",
+              "paths": [
+                {
+                  "candidate_count": 0,
+                  "candidates": [],
+                  "conditional": false,
+                  "match": null,
+                  "origin": null,
+                  "origin_resolution": "unresolved",
+                  "resolution": "generated",
+                  "status": "unmatched",
+                  "template": "/t022b7/users"
+                }
+              ],
+              "status": "unmatched",
+              "url_expression": "listUsers",
+              "wrapper": "function:transport.ts#apiFetch"
+            },
+            "content_hash": "sha256:5610a726b4d6f849050adbe1a750a859f743bff62ea1050661f3c5b7709f4c23",
+            "file": "src/generated.ts",
+            "file_state": "unchanged",
+            "ide": {
+              "column": 10,
+              "exact": true,
+              "line": 3,
+              "link": "vscode://file/{ROOT}/frontend/src/generated.ts:3:10"
+            },
+            "identity": "client_call:src/generated.ts#everyone.GET%20listUsers",
+            "kind": "client_call",
+            "level": 4,
+            "name": "GET listUsers",
+            "qualified_name": "everyone.GET listUsers",
+            "source_root": ".",
+            "span": {
+              "end_column": 20,
+              "end_line": 3,
+              "start_column": 9,
+              "start_line": 3
+            },
+            "type": "node"
+          },
+          "owner": {
+            "id": "function:src/generated.ts#everyone",
+            "kind": "function",
+            "qualified_name": "everyone"
+          },
+          "provenance": "inferred",
+          "repository": "frontend",
+          "stale": true,
+          "stale_reasons": [
+            "frontend indexed again since the pass"
+          ]
         }
       ],
       "declaration_conflicts": [],
@@ -589,7 +675,8 @@
         }
       ],
       "possible_callers": [],
-      "project": "users"
+      "project": "users",
+      "unplaced_operations": []
     },
     "repository": "backend",
     "root": null,
@@ -753,7 +840,7 @@
       "finished_at": "2026-11-03T14:32:05.123Z",
       "indexer": {
         "name": "graphvein",
-        "version": "extractors-72"
+        "version": "extractors-73"
       }
     },
     "repository": "backend",
@@ -793,7 +880,7 @@
             "path": "/t022b7/users",
             "path_count": 1,
             "pattern": "/t022b7/users",
-            "project_caller_count": 1,
+            "project_caller_count": 2,
             "project_possible_caller_count": 0,
             "scope": null,
             "shape": {
@@ -915,7 +1002,7 @@
       "finished_at": "2026-11-03T14:32:05.123Z",
       "indexer": {
         "name": "graphvein",
-        "version": "extractors-72"
+        "version": "extractors-73"
       }
     },
     "repository": "frontend",
@@ -930,14 +1017,16 @@
         },
         "calls": {
           "by_status": {
-            "unmatched": 2
+            "unmatched": 3,
+            "wrapper": 1
           },
           "edges_from_unlinked": 0,
           "linked_without_edge": 0,
           "project_by_status": {
-            "linked_across": 2
+            "linked_across": 3,
+            "wrapper": 1
           },
-          "total": 2,
+          "total": 4,
           "unknown_scope": 0
         },
         "calls_modelled": true,
@@ -956,18 +1045,20 @@
           "reason": "default_branch",
           "row": "D"
         },
-        "project_linked_calls": 2,
+        "project_linked_calls": 3,
         "roots": [
           {
             "by_status": {
-              "unmatched": 2
+              "unmatched": 3,
+              "wrapper": 1
             },
             "manifest": "package.json",
             "project_by_status": {
-              "linked_across": 2
+              "linked_across": 3,
+              "wrapper": 1
             },
             "root": ".",
-            "total": 2
+            "total": 4
           }
         ],
         "transport": "http"
@@ -1221,7 +1312,7 @@
       "finished_at": "2026-11-03T14:32:05.123Z",
       "indexer": {
         "name": "graphvein",
-        "version": "extractors-72"
+        "version": "extractors-73"
       }
     },
     "login_check": {
@@ -1343,6 +1434,88 @@
           "repository": "frontend",
           "stale": false,
           "stale_reasons": []
+        },
+        {
+          "assumption": "matched across project repositories; base URL not proven; origin (not resolved statically) assumed to be backend's server",
+          "confidence": 0.7,
+          "evidence": [
+            {
+              "file": "src/generated.ts",
+              "span": {
+                "end_column": 20,
+                "end_line": 3,
+                "start_column": 9,
+                "start_line": 3
+              }
+            }
+          ],
+          "ide_status": {
+            "available": true,
+            "editor": "vscode",
+            "error": null,
+            "label": "Open in VS Code",
+            "source": "builtin"
+          },
+          "identity": "client_call:src/generated.ts#everyone.GET%20listUsers",
+          "kind": "calls_route",
+          "node": {
+            "attributes": {
+              "base": "none",
+              "generated_export": "listUsers",
+              "generated_file": "api/generated/default/default.ts",
+              "invocation": "direct",
+              "library": "orval",
+              "method": "GET",
+              "operation": "api_operation:openapi.yaml#GET%20%2Ft022b7%2Fusers",
+              "paths": [
+                {
+                  "candidate_count": 0,
+                  "candidates": [],
+                  "conditional": false,
+                  "match": null,
+                  "origin": null,
+                  "origin_resolution": "unresolved",
+                  "resolution": "generated",
+                  "status": "unmatched",
+                  "template": "/t022b7/users"
+                }
+              ],
+              "status": "unmatched",
+              "url_expression": "listUsers",
+              "wrapper": "function:transport.ts#apiFetch"
+            },
+            "content_hash": "sha256:5610a726b4d6f849050adbe1a750a859f743bff62ea1050661f3c5b7709f4c23",
+            "file": "src/generated.ts",
+            "file_state": "unchanged",
+            "ide": {
+              "column": 10,
+              "exact": true,
+              "line": 3,
+              "link": "vscode://file/{ROOT}/frontend/src/generated.ts:3:10"
+            },
+            "identity": "client_call:src/generated.ts#everyone.GET%20listUsers",
+            "kind": "client_call",
+            "level": 4,
+            "name": "GET listUsers",
+            "qualified_name": "everyone.GET listUsers",
+            "source_root": ".",
+            "span": {
+              "end_column": 20,
+              "end_line": 3,
+              "start_column": 9,
+              "start_line": 3
+            },
+            "type": "node"
+          },
+          "owner": {
+            "id": "function:src/generated.ts#everyone",
+            "kind": "function",
+            "qualified_name": "everyone"
+          },
+          "provenance": "inferred",
+          "repository": "frontend",
+          "stale": false,
+          "stale_reasons": []
         }
       ],
       "declaration_conflicts": [],
@@ -1443,7 +1616,8 @@
         }
       ],
       "possible_callers": [],
-      "project": "users"
+      "project": "users",
+      "unplaced_operations": []
     },
     "repository": "backend",
     "root": null,
@@ -1602,7 +1776,7 @@
   },
   "4-project-callers": {
     "api_version": 0,
-    "blind_spot_data": false,
+    "blind_spot_data": true,
     "bounds": [
       {
         "beyond": 1,
@@ -1615,9 +1789,15 @@
       "depth"
     ],
     "command": "callers",
-    "ends": [],
+    "ends": [
+      {
+        "node": "function:src/generated.ts#everyone",
+        "repository": "frontend",
+        "text": "? not modelled: no stored caller; dependency injection, framework callbacks, JSX renders, passed callbacks and dynamic calls are not followed by callers"
+      }
+    ],
     "link_pass": {
-      "links": 3,
+      "links": 4,
       "pass": 1,
       "stale_reasons": [],
       "stored": true
@@ -1721,6 +1901,87 @@
       },
       {
         "assumptions": [
+          "matched across project repositories; base URL not proven; origin (not resolved statically) assumed to be backend's server"
+        ],
+        "confidence": 0.7,
+        "distance": 1,
+        "node": {
+          "attributes": {
+            "base": "none",
+            "generated_export": "listUsers",
+            "generated_file": "api/generated/default/default.ts",
+            "invocation": "direct",
+            "library": "orval",
+            "method": "GET",
+            "operation": "api_operation:openapi.yaml#GET%20%2Ft022b7%2Fusers",
+            "paths": [
+              {
+                "candidate_count": 0,
+                "candidates": [],
+                "conditional": false,
+                "match": null,
+                "origin": null,
+                "origin_resolution": "unresolved",
+                "resolution": "generated",
+                "status": "unmatched",
+                "template": "/t022b7/users"
+              }
+            ],
+            "status": "unmatched",
+            "url_expression": "listUsers",
+            "wrapper": "function:transport.ts#apiFetch"
+          },
+          "content_hash": "sha256:5610a726b4d6f849050adbe1a750a859f743bff62ea1050661f3c5b7709f4c23",
+          "file": "src/generated.ts",
+          "ide": {
+            "column": 10,
+            "exact": true,
+            "line": 3,
+            "link": "vscode://file/{ROOT}/frontend/src/generated.ts:3:10"
+          },
+          "identity": "client_call:src/generated.ts#everyone.GET%20listUsers",
+          "kind": "client_call",
+          "level": 4,
+          "name": "GET listUsers",
+          "qualified_name": "everyone.GET listUsers",
+          "repository": "frontend",
+          "span": {
+            "end_column": 20,
+            "end_line": 3,
+            "start_column": 9,
+            "start_line": 3
+          },
+          "type": "node"
+        },
+        "path": [
+          {
+            "assumption": "matched across project repositories; base URL not proven; origin (not resolved statically) assumed to be backend's server",
+            "confidence": 0.7,
+            "evidence": [
+              {
+                "file": "src/generated.ts",
+                "span": {
+                  "end_column": 20,
+                  "end_line": 3,
+                  "start_column": 9,
+                  "start_line": 3
+                }
+              }
+            ],
+            "kind": "calls_route",
+            "project_link": true,
+            "provenance": "inferred",
+            "source": "client_call:src/generated.ts#everyone.GET%20listUsers",
+            "source_repository": "frontend",
+            "target": "route:src/server.ts#GET%20%2Ft022b7%2Fusers",
+            "target_repository": "backend",
+            "type": ""
+          }
+        ],
+        "provenance": "inferred"
+      },
+      {
+        "assumptions": [
           "matched across project repositories; base URL not proven; VITE_API holds no path"
         ],
         "confidence": 0.8,
@@ -1793,6 +2054,86 @@
             "source": "function:src/api.ts#listUsers",
             "source_repository": "frontend",
             "target": "client_call:src/api.ts#listUsers.GET%20%60%24%7Bimport.meta.env.VITE_API%7D%2Ft022b7%2Fusers%60",
+            "target_repository": "frontend",
+            "type": "edge"
+          }
+        ],
+        "provenance": "inferred"
+      },
+      {
+        "assumptions": [
+          "matched across project repositories; base URL not proven; origin (not resolved statically) assumed to be backend's server"
+        ],
+        "confidence": 0.7,
+        "distance": 2,
+        "node": {
+          "attributes": {
+            "exported": true
+          },
+          "content_hash": "sha256:eb9f74320cdb5d93f39e80f973bb6e550a5f4d90e6490cee4d2e3d6b8eb1b747",
+          "file": "src/generated.ts",
+          "ide": {
+            "column": 1,
+            "exact": true,
+            "line": 2,
+            "link": "vscode://file/{ROOT}/frontend/src/generated.ts:2:1"
+          },
+          "identity": "function:src/generated.ts#everyone",
+          "kind": "function",
+          "level": 4,
+          "name": "everyone",
+          "qualified_name": "everyone",
+          "repository": "frontend",
+          "span": {
+            "end_column": 1,
+            "end_line": 4,
+            "start_column": 0,
+            "start_line": 2
+          },
+          "type": "node"
+        },
+        "path": [
+          {
+            "assumption": "matched across project repositories; base URL not proven; origin (not resolved statically) assumed to be backend's server",
+            "confidence": 0.7,
+            "evidence": [
+              {
+                "file": "src/generated.ts",
+                "span": {
+                  "end_column": 20,
+                  "end_line": 3,
+                  "start_column": 9,
+                  "start_line": 3
+                }
+              }
+            ],
+            "kind": "calls_route",
+            "project_link": true,
+            "provenance": "inferred",
+            "source": "client_call:src/generated.ts#everyone.GET%20listUsers",
+            "source_repository": "frontend",
+            "target": "route:src/server.ts#GET%20%2Ft022b7%2Fusers",
+            "target_repository": "backend",
+            "type": ""
+          },
+          {
+            "confidence": 1,
+            "evidence": [
+              {
+                "file": "src/generated.ts",
+                "span": {
+                  "end_column": 20,
+                  "end_line": 3,
+                  "start_column": 9,
+                  "start_line": 3
+                }
+              }
+            ],
+            "kind": "contains",
+            "provenance": "fact",
+            "source": "function:src/generated.ts#everyone",
+            "source_repository": "frontend",
+            "target": "client_call:src/generated.ts#everyone.GET%20listUsers",
             "target_repository": "frontend",
             "type": "edge"
           }
@@ -1985,13 +2326,27 @@
     "command": "impact",
     "ends": [
       {
+        "node": "function:src/generated.ts#everyone",
+        "repository": "frontend",
+        "text": "? not modelled: no stored caller, import, reference or route; dependency injection, framework callbacks, JSX renders, passed callbacks and dynamic calls are not followed by impact"
+      },
+      {
         "node": "function:src/page.ts#UsersPage",
         "repository": "frontend",
         "text": "? not modelled: no stored caller, import, reference or route; dependency injection, framework callbacks, JSX renders, passed callbacks and dynamic calls are not followed by impact"
       }
     ],
+    "handed_over": [
+      {
+        "file": "src/server.ts",
+        "in": "file:src/server.ts#src%2Fserver.ts",
+        "line": 13,
+        "repository": "backend",
+        "to": "app.get"
+      }
+    ],
     "link_pass": {
-      "links": 3,
+      "links": 4,
       "pass": 1,
       "stale_reasons": [],
       "stored": true
@@ -2011,8 +2366,24 @@
       }
     ],
     "possible_callers": [],
-    "possibly_missing_call_sites": [],
-    "possibly_missing_callers": 0,
+    "possibly_missing_call_sites": [
+      {
+        "caller": "function:src/generated.ts#everyone",
+        "file": "src/generated.ts",
+        "matches": [
+          "function:src/api.ts#listUsers"
+        ],
+        "name": "listUsers",
+        "repository": "frontend",
+        "span": {
+          "end_column": 20,
+          "end_line": 3,
+          "start_column": 9,
+          "start_line": 3
+        }
+      }
+    ],
+    "possibly_missing_callers": 1,
     "project": "users",
     "results": [
       {
@@ -2316,6 +2687,108 @@
       },
       {
         "assumptions": [
+          "matched across project repositories; base URL not proven; origin (not resolved statically) assumed to be backend's server"
+        ],
+        "confidence": 0.7,
+        "distance": 2,
+        "node": {
+          "attributes": {
+            "base": "none",
+            "generated_export": "listUsers",
+            "generated_file": "api/generated/default/default.ts",
+            "invocation": "direct",
+            "library": "orval",
+            "method": "GET",
+            "operation": "api_operation:openapi.yaml#GET%20%2Ft022b7%2Fusers",
+            "paths": [
+              {
+                "candidate_count": 0,
+                "candidates": [],
+                "conditional": false,
+                "match": null,
+                "origin": null,
+                "origin_resolution": "unresolved",
+                "resolution": "generated",
+                "status": "unmatched",
+                "template": "/t022b7/users"
+              }
+            ],
+            "status": "unmatched",
+            "url_expression": "listUsers",
+            "wrapper": "function:transport.ts#apiFetch"
+          },
+          "content_hash": "sha256:5610a726b4d6f849050adbe1a750a859f743bff62ea1050661f3c5b7709f4c23",
+          "file": "src/generated.ts",
+          "ide": {
+            "column": 10,
+            "exact": true,
+            "line": 3,
+            "link": "vscode://file/{ROOT}/frontend/src/generated.ts:3:10"
+          },
+          "identity": "client_call:src/generated.ts#everyone.GET%20listUsers",
+          "kind": "client_call",
+          "level": 4,
+          "name": "GET listUsers",
+          "qualified_name": "everyone.GET listUsers",
+          "repository": "frontend",
+          "span": {
+            "end_column": 20,
+            "end_line": 3,
+            "start_column": 9,
+            "start_line": 3
+          },
+          "type": "node"
+        },
+        "path": [
+          {
+            "confidence": 1,
+            "evidence": [
+              {
+                "file": "src/server.ts",
+                "span": {
+                  "end_column": 35,
+                  "end_line": 13,
+                  "start_column": 0,
+                  "start_line": 13
+                }
+              }
+            ],
+            "kind": "exposes_route",
+            "provenance": "fact",
+            "source": "function:src/server.ts#listUsers",
+            "source_repository": "backend",
+            "target": "route:src/server.ts#GET%20%2Ft022b7%2Fusers",
+            "target_repository": "backend",
+            "type": "edge"
+          },
+          {
+            "assumption": "matched across project repositories; base URL not proven; origin (not resolved statically) assumed to be backend's server",
+            "confidence": 0.7,
+            "evidence": [
+              {
+                "file": "src/generated.ts",
+                "span": {
+                  "end_column": 20,
+                  "end_line": 3,
+                  "start_column": 9,
+                  "start_line": 3
+                }
+              }
+            ],
+            "kind": "calls_route",
+            "project_link": true,
+            "provenance": "inferred",
+            "source": "client_call:src/generated.ts#everyone.GET%20listUsers",
+            "source_repository": "frontend",
+            "target": "route:src/server.ts#GET%20%2Ft022b7%2Fusers",
+            "target_repository": "backend",
+            "type": ""
+          }
+        ],
+        "provenance": "inferred"
+      },
+      {
+        "assumptions": [
           "matched across project repositories; base URL not proven; VITE_API holds no path"
         ],
         "confidence": 0.8,
@@ -2409,6 +2882,107 @@
             "source": "function:src/api.ts#listUsers",
             "source_repository": "frontend",
             "target": "client_call:src/api.ts#listUsers.GET%20%60%24%7Bimport.meta.env.VITE_API%7D%2Ft022b7%2Fusers%60",
+            "target_repository": "frontend",
+            "type": "edge"
+          }
+        ],
+        "provenance": "inferred"
+      },
+      {
+        "assumptions": [
+          "matched across project repositories; base URL not proven; origin (not resolved statically) assumed to be backend's server"
+        ],
+        "confidence": 0.7,
+        "distance": 3,
+        "node": {
+          "attributes": {
+            "exported": true
+          },
+          "content_hash": "sha256:eb9f74320cdb5d93f39e80f973bb6e550a5f4d90e6490cee4d2e3d6b8eb1b747",
+          "file": "src/generated.ts",
+          "ide": {
+            "column": 1,
+            "exact": true,
+            "line": 2,
+            "link": "vscode://file/{ROOT}/frontend/src/generated.ts:2:1"
+          },
+          "identity": "function:src/generated.ts#everyone",
+          "kind": "function",
+          "level": 4,
+          "name": "everyone",
+          "qualified_name": "everyone",
+          "repository": "frontend",
+          "span": {
+            "end_column": 1,
+            "end_line": 4,
+            "start_column": 0,
+            "start_line": 2
+          },
+          "type": "node"
+        },
+        "path": [
+          {
+            "confidence": 1,
+            "evidence": [
+              {
+                "file": "src/server.ts",
+                "span": {
+                  "end_column": 35,
+                  "end_line": 13,
+                  "start_column": 0,
+                  "start_line": 13
+                }
+              }
+            ],
+            "kind": "exposes_route",
+            "provenance": "fact",
+            "source": "function:src/server.ts#listUsers",
+            "source_repository": "backend",
+            "target": "route:src/server.ts#GET%20%2Ft022b7%2Fusers",
+            "target_repository": "backend",
+            "type": "edge"
+          },
+          {
+            "assumption": "matched across project repositories; base URL not proven; origin (not resolved statically) assumed to be backend's server",
+            "confidence": 0.7,
+            "evidence": [
+              {
+                "file": "src/generated.ts",
+                "span": {
+                  "end_column": 20,
+                  "end_line": 3,
+                  "start_column": 9,
+                  "start_line": 3
+                }
+              }
+            ],
+            "kind": "calls_route",
+            "project_link": true,
+            "provenance": "inferred",
+            "source": "client_call:src/generated.ts#everyone.GET%20listUsers",
+            "source_repository": "frontend",
+            "target": "route:src/server.ts#GET%20%2Ft022b7%2Fusers",
+            "target_repository": "backend",
+            "type": ""
+          },
+          {
+            "confidence": 1,
+            "evidence": [
+              {
+                "file": "src/generated.ts",
+                "span": {
+                  "end_column": 20,
+                  "end_line": 3,
+                  "start_column": 9,
+                  "start_line": 3
+                }
+              }
+            ],
+            "kind": "contains",
+            "provenance": "fact",
+            "source": "function:src/generated.ts#everyone",
+            "source_repository": "frontend",
+            "target": "client_call:src/generated.ts#everyone.GET%20listUsers",
             "target_repository": "frontend",
             "type": "edge"
           }
@@ -2581,13 +3155,17 @@
       },
       "type": "node"
     },
-    "unknown_calls_in_result_files": 6
+    "unknown_calls_in_result_files": 9
   },
   "6-project-callers-ambiguous": {
     "api_version": 0,
     "blind_spot_data": false,
     "bounds": [],
     "candidates": [
+      {
+        "identity": "client_call:src/generated.ts#everyone.GET%20listUsers",
+        "repository": "frontend"
+      },
       {
         "identity": "function:src/api.ts#listUsers",
         "repository": "frontend"
@@ -2602,7 +3180,7 @@
     "ends": [],
     "error": "ambiguous target",
     "link_pass": {
-      "links": 3,
+      "links": 4,
       "pass": 1,
       "stale_reasons": [],
       "stored": true
@@ -2923,7 +3501,7 @@
       "finished_at": "2026-11-03T14:32:05.123Z",
       "indexer": {
         "name": "graphvein",
-        "version": "extractors-72"
+        "version": "extractors-73"
       }
     },
     "may_also_use": [],
@@ -3321,6 +3899,88 @@
           "repository": "frontend",
           "stale": false,
           "stale_reasons": []
+        },
+        {
+          "assumption": "matched across project repositories; base URL not proven; origin (not resolved statically) assumed to be backend's server",
+          "confidence": 0.7,
+          "evidence": [
+            {
+              "file": "src/generated.ts",
+              "span": {
+                "end_column": 20,
+                "end_line": 3,
+                "start_column": 9,
+                "start_line": 3
+              }
+            }
+          ],
+          "ide_status": {
+            "available": true,
+            "editor": "vscode",
+            "error": null,
+            "label": "Open in VS Code",
+            "source": "builtin"
+          },
+          "identity": "client_call:src/generated.ts#everyone.GET%20listUsers",
+          "kind": "calls_route",
+          "node": {
+            "attributes": {
+              "base": "none",
+              "generated_export": "listUsers",
+              "generated_file": "api/generated/default/default.ts",
+              "invocation": "direct",
+              "library": "orval",
+              "method": "GET",
+              "operation": "api_operation:openapi.yaml#GET%20%2Ft022b7%2Fusers",
+              "paths": [
+                {
+                  "candidate_count": 0,
+                  "candidates": [],
+                  "conditional": false,
+                  "match": null,
+                  "origin": null,
+                  "origin_resolution": "unresolved",
+                  "resolution": "generated",
+                  "status": "unmatched",
+                  "template": "/t022b7/users"
+                }
+              ],
+              "status": "unmatched",
+              "url_expression": "listUsers",
+              "wrapper": "function:transport.ts#apiFetch"
+            },
+            "content_hash": "sha256:5610a726b4d6f849050adbe1a750a859f743bff62ea1050661f3c5b7709f4c23",
+            "file": "src/generated.ts",
+            "file_state": "unchanged",
+            "ide": {
+              "column": 10,
+              "exact": true,
+              "line": 3,
+              "link": "vscode://file/{ROOT}/frontend/src/generated.ts:3:10"
+            },
+            "identity": "client_call:src/generated.ts#everyone.GET%20listUsers",
+            "kind": "client_call",
+            "level": 4,
+            "name": "GET listUsers",
+            "qualified_name": "everyone.GET listUsers",
+            "source_root": ".",
+            "span": {
+              "end_column": 20,
+              "end_line": 3,
+              "start_column": 9,
+              "start_line": 3
+            },
+            "type": "node"
+          },
+          "owner": {
+            "id": "function:src/generated.ts#everyone",
+            "kind": "function",
+            "qualified_name": "everyone"
+          },
+          "provenance": "inferred",
+          "repository": "frontend",
+          "stale": false,
+          "stale_reasons": []
         }
       ],
       "declaration_conflicts": [],
@@ -3421,7 +4081,8 @@
         }
       ],
       "possible_callers": [],
-      "project": "users"
+      "project": "users",
+      "unplaced_operations": []
     },
     "repository": "backend",
     "root": null,
@@ -3555,7 +4216,7 @@
           {
             "code": "no_matching_route",
             "detail": "GET /t022b7/users",
-            "text": "No route with a known full path matches this method and path"
+            "text": "No route matches this method and path"
           },
           {
             "code": "base_unresolved",
@@ -3681,12 +4342,227 @@
           {
             "code": "no_matching_route",
             "detail": "POST /t022b7/users",
-            "text": "No route with a known full path matches this method and path"
+            "text": "No route matches this method and path"
           },
           {
             "code": "base_unresolved",
             "detail": "import.meta.env.VITE_API",
             "text": "Graphvein can't read the start of this URL"
+          }
+        ],
+        "targets": []
+      },
+      {
+        "node": {
+          "attributes": {
+            "base": "none",
+            "generated_export": "listUsers",
+            "generated_file": "api/generated/default/default.ts",
+            "invocation": "direct",
+            "library": "orval",
+            "method": "GET",
+            "operation": "api_operation:openapi.yaml#GET%20%2Ft022b7%2Fusers",
+            "paths": [
+              {
+                "candidate_count": 0,
+                "candidates": [],
+                "conditional": false,
+                "match": null,
+                "origin": null,
+                "origin_resolution": "unresolved",
+                "resolution": "generated",
+                "status": "unmatched",
+                "template": "/t022b7/users"
+              }
+            ],
+            "status": "unmatched",
+            "url_expression": "listUsers",
+            "wrapper": "function:transport.ts#apiFetch"
+          },
+          "content_hash": "sha256:5610a726b4d6f849050adbe1a750a859f743bff62ea1050661f3c5b7709f4c23",
+          "file": "src/generated.ts",
+          "file_state": "unchanged",
+          "ide": {
+            "column": 10,
+            "exact": true,
+            "line": 3,
+            "link": "vscode://file/{ROOT}/frontend/src/generated.ts:3:10"
+          },
+          "identity": "client_call:src/generated.ts#everyone.GET%20listUsers",
+          "kind": "client_call",
+          "level": 4,
+          "name": "GET listUsers",
+          "qualified_name": "everyone.GET listUsers",
+          "source_root": ".",
+          "span": {
+            "end_column": 20,
+            "end_line": 3,
+            "start_column": 9,
+            "start_line": 3
+          },
+          "type": "node"
+        },
+        "owner": {
+          "id": "function:src/generated.ts#everyone",
+          "kind": "function",
+          "qualified_name": "everyone"
+        },
+        "project": {
+          "declaration_conflict": null,
+          "link_pass": {
+            "pass": 1,
+            "stale_reasons": [],
+            "state": "fresh"
+          },
+          "links": [
+            {
+              "assumption": "matched across project repositories; base URL not proven; origin (not resolved statically) assumed to be backend's server",
+              "confidence": 0.7,
+              "evidence": [
+                {
+                  "file": "src/generated.ts",
+                  "span": {
+                    "end_column": 20,
+                    "end_line": 3,
+                    "start_column": 9,
+                    "start_line": 3
+                  }
+                }
+              ],
+              "kind": "calls_route",
+              "provenance": "inferred",
+              "stale": false,
+              "stale_reasons": [],
+              "target": {
+                "file": "src/server.ts",
+                "identity": "route:src/server.ts#GET%20%2Ft022b7%2Fusers",
+                "kind": "route",
+                "line": 13,
+                "name": "GET /t022b7/users",
+                "repository": "backend"
+              }
+            }
+          ],
+          "links_precision": {
+            "label": "best_effort",
+            "reason": "default_branch",
+            "row": "D"
+          },
+          "outcomes": [
+            {
+              "candidate_count": 1,
+              "candidates": [
+                {
+                  "identity": "route:src/server.ts#GET%20%2Ft022b7%2Fusers",
+                  "repository": "backend"
+                }
+              ],
+              "reason": "",
+              "row": "PL-L1",
+              "status": "linked",
+              "template": "/t022b7/users"
+            }
+          ]
+        },
+        "reasons": [
+          {
+            "code": "no_matching_route",
+            "detail": "GET /t022b7/users",
+            "text": "No route matches this method and path"
+          }
+        ],
+        "targets": []
+      },
+      {
+        "node": {
+          "attributes": {
+            "base": "unresolved",
+            "library": "fetch",
+            "method": null,
+            "method_expression": "options",
+            "paths": [
+              {
+                "candidate_count": 0,
+                "candidates": [],
+                "conditional": false,
+                "match": null,
+                "origin": null,
+                "resolution": "literal",
+                "status": "dynamic",
+                "template": null
+              }
+            ],
+            "status": "wrapper",
+            "url_expression": "requestUrl.toString()",
+            "wrapper": null
+          },
+          "content_hash": "sha256:5671a73c63ffc6625fa1e7c3d8f9ad9264c0120af8672553fcbc48d7d26fc686",
+          "file": "transport.ts",
+          "file_state": "unchanged",
+          "ide": {
+            "column": 10,
+            "exact": true,
+            "line": 6,
+            "link": "vscode://file/{ROOT}/frontend/transport.ts:6:10"
+          },
+          "identity": "client_call:transport.ts#apiFetch.DYNAMIC%20requestUrl.toString%28%29",
+          "kind": "client_call",
+          "level": 4,
+          "name": "DYNAMIC requestUrl.toString()",
+          "qualified_name": "apiFetch.DYNAMIC requestUrl.toString()",
+          "source_root": ".",
+          "span": {
+            "end_column": 46,
+            "end_line": 6,
+            "start_column": 9,
+            "start_line": 6
+          },
+          "type": "node"
+        },
+        "owner": {
+          "id": "function:transport.ts#apiFetch",
+          "kind": "function",
+          "qualified_name": "apiFetch"
+        },
+        "project": {
+          "declaration_conflict": null,
+          "link_pass": {
+            "pass": 1,
+            "stale_reasons": [],
+            "state": "fresh"
+          },
+          "links": [],
+          "links_precision": {
+            "label": "best_effort",
+            "reason": "default_branch",
+            "row": "D"
+          },
+          "outcomes": [
+            {
+              "candidate_count": 0,
+              "candidates": [],
+              "reason": "",
+              "row": "PL-R1",
+              "status": "in_repository",
+              "template": ""
+            }
+          ]
+        },
+        "reasons": [
+          {
+            "code": "wrapper_inner",
+            "detail": null,
+            "text": "This request is inside a helper function; each call of the helper is listed on its own"
+          },
+          {
+            "code": "url_unevaluated",
+            "detail": "requestUrl.toString()",
+            "text": "Graphvein can't read this URL from the code"
+          },
+          {
+            "code": "method_unknown",
+            "detail": "options",
+            "text": "Graphvein can't read the HTTP method from the code"
           }
         ],
         "targets": []
@@ -3704,7 +4580,7 @@
       "finished_at": "2026-11-03T14:32:05.123Z",
       "indexer": {
         "name": "graphvein",
-        "version": "extractors-72"
+        "version": "extractors-73"
       }
     },
     "repository": "frontend",
@@ -3718,7 +4594,7 @@
       "unmatched",
       "wrapper"
     ],
-    "total": 2,
+    "total": 4,
     "transport": "http"
   },
   "6c-calls-frontend-project-scope": {
@@ -3840,7 +4716,7 @@
           {
             "code": "no_matching_route",
             "detail": "GET /t022b7/users",
-            "text": "No route with a known full path matches this method and path"
+            "text": "No route matches this method and path"
           },
           {
             "code": "base_unresolved",
@@ -3966,12 +4842,133 @@
           {
             "code": "no_matching_route",
             "detail": "POST /t022b7/users",
-            "text": "No route with a known full path matches this method and path"
+            "text": "No route matches this method and path"
           },
           {
             "code": "base_unresolved",
             "detail": "import.meta.env.VITE_API",
             "text": "Graphvein can't read the start of this URL"
+          }
+        ],
+        "targets": []
+      },
+      {
+        "node": {
+          "attributes": {
+            "base": "none",
+            "generated_export": "listUsers",
+            "generated_file": "api/generated/default/default.ts",
+            "invocation": "direct",
+            "library": "orval",
+            "method": "GET",
+            "operation": "api_operation:openapi.yaml#GET%20%2Ft022b7%2Fusers",
+            "paths": [
+              {
+                "candidate_count": 0,
+                "candidates": [],
+                "conditional": false,
+                "match": null,
+                "origin": null,
+                "origin_resolution": "unresolved",
+                "resolution": "generated",
+                "status": "unmatched",
+                "template": "/t022b7/users"
+              }
+            ],
+            "status": "unmatched",
+            "url_expression": "listUsers",
+            "wrapper": "function:transport.ts#apiFetch"
+          },
+          "content_hash": "sha256:5610a726b4d6f849050adbe1a750a859f743bff62ea1050661f3c5b7709f4c23",
+          "file": "src/generated.ts",
+          "file_state": "unchanged",
+          "ide": {
+            "column": 10,
+            "exact": true,
+            "line": 3,
+            "link": "vscode://file/{ROOT}/frontend/src/generated.ts:3:10"
+          },
+          "identity": "client_call:src/generated.ts#everyone.GET%20listUsers",
+          "kind": "client_call",
+          "level": 4,
+          "name": "GET listUsers",
+          "qualified_name": "everyone.GET listUsers",
+          "source_root": ".",
+          "span": {
+            "end_column": 20,
+            "end_line": 3,
+            "start_column": 9,
+            "start_line": 3
+          },
+          "type": "node"
+        },
+        "owner": {
+          "id": "function:src/generated.ts#everyone",
+          "kind": "function",
+          "qualified_name": "everyone"
+        },
+        "project": {
+          "declaration_conflict": null,
+          "link_pass": {
+            "pass": 1,
+            "stale_reasons": [],
+            "state": "fresh"
+          },
+          "links": [
+            {
+              "assumption": "matched across project repositories; base URL not proven; origin (not resolved statically) assumed to be backend's server",
+              "confidence": 0.7,
+              "evidence": [
+                {
+                  "file": "src/generated.ts",
+                  "span": {
+                    "end_column": 20,
+                    "end_line": 3,
+                    "start_column": 9,
+                    "start_line": 3
+                  }
+                }
+              ],
+              "kind": "calls_route",
+              "provenance": "inferred",
+              "stale": false,
+              "stale_reasons": [],
+              "target": {
+                "file": "src/server.ts",
+                "identity": "route:src/server.ts#GET%20%2Ft022b7%2Fusers",
+                "kind": "route",
+                "line": 13,
+                "name": "GET /t022b7/users",
+                "repository": "backend"
+              }
+            }
+          ],
+          "links_precision": {
+            "label": "best_effort",
+            "reason": "default_branch",
+            "row": "D"
+          },
+          "outcomes": [
+            {
+              "candidate_count": 1,
+              "candidates": [
+                {
+                  "identity": "route:src/server.ts#GET%20%2Ft022b7%2Fusers",
+                  "repository": "backend"
+                }
+              ],
+              "reason": "",
+              "row": "PL-L1",
+              "status": "linked",
+              "template": "/t022b7/users"
+            }
+          ]
+        },
+        "reasons": [
+          {
+            "code": "no_matching_route",
+            "detail": "GET /t022b7/users",
+            "text": "No route matches this method and path"
           }
         ],
         "targets": []
@@ -3989,7 +4986,7 @@
       "finished_at": "2026-11-03T14:32:05.123Z",
       "indexer": {
         "name": "graphvein",
-        "version": "extractors-72"
+        "version": "extractors-73"
       }
     },
     "repository": "frontend",
@@ -4001,7 +4998,7 @@
       "linked_across",
       "unmatched"
     ],
-    "total": 2,
+    "total": 3,
     "transport": "http"
   },
   "7-project-change-impact": {
@@ -4032,7 +5029,7 @@
       "finished_at": "2026-11-03T14:32:05.123Z",
       "indexer": {
         "name": "graphvein",
-        "version": "extractors-72"
+        "version": "extractors-73"
       }
     },
     "members": [
@@ -4041,7 +5038,22 @@
         "repository": "frontend",
         "table_uses": [],
         "unknowns": {
-          "blind_spots": [],
+          "blind_spots": [
+            {
+              "caller": "function:src/generated.ts#everyone",
+              "file": "src/generated.ts",
+              "matches": [
+                "function:src/api.ts#listUsers"
+              ],
+              "name": "listUsers",
+              "span": {
+                "end_column": 20,
+                "end_line": 3,
+                "start_column": 9,
+                "start_line": 3
+              }
+            }
+          ],
           "gap_nodes": [],
           "near_misses": [],
           "not_extracted": [
@@ -4051,7 +5063,7 @@
             }
           ],
           "untraversed": {
-            "contains": 2
+            "contains": 3
           }
         }
       }
@@ -4269,6 +5281,70 @@
       },
       {
         "assumptions": [
+          "matched across project repositories; base URL not proven; origin (not resolved statically) assumed to be backend's server"
+        ],
+        "claim": "may depend on",
+        "confidence": 0.7,
+        "distance": 2,
+        "kind": "client_call",
+        "node": "client_call:src/generated.ts#everyone.GET%20listUsers",
+        "provenance": "inferred",
+        "relation": "I12",
+        "repository": "frontend",
+        "seed": "function:src/server.ts#listUsers",
+        "steps": [
+          {
+            "confidence": 1,
+            "evidence": [
+              {
+                "file": "src/server.ts",
+                "span": {
+                  "end_column": 35,
+                  "end_line": 13,
+                  "start_column": 0,
+                  "start_line": 13
+                }
+              }
+            ],
+            "kind": "exposes_route",
+            "provenance": "fact",
+            "relation": "I4",
+            "removed": false,
+            "source": "function:src/server.ts#listUsers",
+            "source_repository": "backend",
+            "target": "route:src/server.ts#GET%20%2Ft022b7%2Fusers",
+            "target_repository": "backend",
+            "via": null
+          },
+          {
+            "assumption": "matched across project repositories; base URL not proven; origin (not resolved statically) assumed to be backend's server",
+            "confidence": 0.7,
+            "evidence": [
+              {
+                "file": "src/generated.ts",
+                "span": {
+                  "end_column": 20,
+                  "end_line": 3,
+                  "start_column": 9,
+                  "start_line": 3
+                }
+              }
+            ],
+            "kind": "calls_route",
+            "provenance": "inferred",
+            "relation": "I12",
+            "removed": false,
+            "source": "client_call:src/generated.ts#everyone.GET%20listUsers",
+            "source_repository": "frontend",
+            "target": "route:src/server.ts#GET%20%2Ft022b7%2Fusers",
+            "target_repository": "backend",
+            "via": null
+          }
+        ],
+        "wording": "calls this route from another project repository"
+      },
+      {
+        "assumptions": [
           "matched across project repositories; base URL not proven; VITE_API holds no path"
         ],
         "claim": "may depend on",
@@ -4348,6 +5424,93 @@
             "source": "function:src/api.ts#listUsers",
             "source_repository": "frontend",
             "target": "client_call:src/api.ts#listUsers.GET%20%60%24%7Bimport.meta.env.VITE_API%7D%2Ft022b7%2Fusers%60",
+            "target_repository": "frontend",
+            "via": null
+          }
+        ],
+        "wording": "makes the changed call"
+      },
+      {
+        "assumptions": [
+          "matched across project repositories; base URL not proven; origin (not resolved statically) assumed to be backend's server"
+        ],
+        "claim": "may depend on",
+        "confidence": 0.7,
+        "distance": 3,
+        "kind": "function",
+        "node": "function:src/generated.ts#everyone",
+        "provenance": "inferred",
+        "relation": "I2",
+        "repository": "frontend",
+        "seed": "function:src/server.ts#listUsers",
+        "steps": [
+          {
+            "confidence": 1,
+            "evidence": [
+              {
+                "file": "src/server.ts",
+                "span": {
+                  "end_column": 35,
+                  "end_line": 13,
+                  "start_column": 0,
+                  "start_line": 13
+                }
+              }
+            ],
+            "kind": "exposes_route",
+            "provenance": "fact",
+            "relation": "I4",
+            "removed": false,
+            "source": "function:src/server.ts#listUsers",
+            "source_repository": "backend",
+            "target": "route:src/server.ts#GET%20%2Ft022b7%2Fusers",
+            "target_repository": "backend",
+            "via": null
+          },
+          {
+            "assumption": "matched across project repositories; base URL not proven; origin (not resolved statically) assumed to be backend's server",
+            "confidence": 0.7,
+            "evidence": [
+              {
+                "file": "src/generated.ts",
+                "span": {
+                  "end_column": 20,
+                  "end_line": 3,
+                  "start_column": 9,
+                  "start_line": 3
+                }
+              }
+            ],
+            "kind": "calls_route",
+            "provenance": "inferred",
+            "relation": "I12",
+            "removed": false,
+            "source": "client_call:src/generated.ts#everyone.GET%20listUsers",
+            "source_repository": "frontend",
+            "target": "route:src/server.ts#GET%20%2Ft022b7%2Fusers",
+            "target_repository": "backend",
+            "via": null
+          },
+          {
+            "confidence": 1,
+            "evidence": [
+              {
+                "file": "src/generated.ts",
+                "span": {
+                  "end_column": 20,
+                  "end_line": 3,
+                  "start_column": 9,
+                  "start_line": 3
+                }
+              }
+            ],
+            "kind": "contains",
+            "provenance": "fact",
+            "relation": "I2",
+            "removed": false,
+            "source": "function:src/generated.ts#everyone",
+            "source_repository": "frontend",
+            "target": "client_call:src/generated.ts#everyone.GET%20listUsers",
             "target_repository": "frontend",
             "via": null
           }
@@ -4471,7 +5634,7 @@
       "function:src/server.ts#listUsers"
     ],
     "table_uses": [],
-    "total": 6,
+    "total": 8,
     "unknowns": {
       "blind_spots": [],
       "gap_nodes": [],
@@ -4547,23 +5710,25 @@
       "scopes": []
     },
     "link_pass": {
-      "links": 3,
+      "links": 4,
       "outcomes": {
-        "linked": 3
+        "in_repository": 1,
+        "linked": 4
       },
       "pass": 2,
-      "stale_links": 3,
+      "stale_links": 4,
       "stale_reasons": [
         "frontend indexed again"
       ],
-      "state": "stale"
+      "state": "stale",
+      "unplaced_descriptions": []
     },
     "members": [
       {
         "checkout": true,
         "extractor": {
-          "current": "extractors-72",
-          "indexed": "extractors-72",
+          "current": "extractors-73",
+          "indexed": "extractors-73",
           "matches": true
         },
         "freshness": {
@@ -4586,15 +5751,15 @@
           "finished_at": "2026-11-03T14:32:05.123Z",
           "indexer": {
             "name": "graphvein",
-            "version": "extractors-72"
+            "version": "extractors-73"
           }
         },
         "links": {
           "in_pass": true,
           "index_error": null,
-          "links": 3,
+          "links": 4,
           "pass_run": "\u003crun frontend#1\u003e",
-          "stale": 3,
+          "stale": 4,
           "stale_reasons": [
             "frontend indexed again since the pass"
           ]
@@ -4608,8 +5773,8 @@
       {
         "checkout": true,
         "extractor": {
-          "current": "extractors-72",
-          "indexed": "extractors-72",
+          "current": "extractors-73",
+          "indexed": "extractors-73",
           "matches": true
         },
         "freshness": {
@@ -4632,15 +5797,15 @@
           "finished_at": "2026-11-03T14:32:05.123Z",
           "indexer": {
             "name": "graphvein",
-            "version": "extractors-72"
+            "version": "extractors-73"
           }
         },
         "links": {
           "in_pass": true,
           "index_error": null,
-          "links": 3,
+          "links": 4,
           "pass_run": "\u003crun backend#2\u003e",
-          "stale": 3,
+          "stale": 4,
           "stale_reasons": [
             "frontend indexed again since the pass"
           ]

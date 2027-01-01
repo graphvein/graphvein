@@ -15,7 +15,7 @@ import { cn } from "@/lib/utils";
 import type { EntryTag } from "@/sections/schema/entry";
 import { JumpToButton } from "@/shell/JumpTo";
 import { MemberListView, MemberRailButton } from "@/shell/ProjectMembers";
-import { useProject } from "@/shell/project";
+import { useProject, useWholeShown } from "@/shell/project";
 import { WorkspaceRailButton, WorkspaceTree } from "@/shell/workspace/WorkspaceList";
 import { useWorkspace } from "@/shell/workspace/WorkspaceRoot";
 
@@ -125,7 +125,7 @@ export interface SubEntries {
 
 function SubList({ sub }: { sub: SubEntries }) {
   return (
-    <ul aria-label={sub.label} className="grid gap-px py-0.5 pl-6" data-testid="sidebar-sub">
+    <ul aria-label={sub.label} className="grid grid-cols-[minmax(0,1fr)] gap-px py-0.5 pl-6" data-testid="sidebar-sub">
       {sub.entries.map((e) => (
         <li key={e.id}>
           <a
@@ -133,8 +133,8 @@ function SubList({ sub }: { sub: SubEntries }) {
             aria-current={e.current ? "true" : undefined}
             className={cn("flex h-7 items-center gap-2 rounded-md px-2 text-[13px] whitespace-nowrap", e.current ? "bg-brand-soft font-medium text-brand-text" : "text-foreground hover:bg-accent")}
           >
-            <span className="min-w-0 truncate">{e.label}</span>
-            <span className={cn("ml-auto text-xs tabular-nums", e.muted ? "text-never italic" : "text-muted-foreground")}>{e.text}</span>
+            <span className="min-w-0 truncate" title={e.label}>{e.label}</span>
+            <span className={cn("ml-auto flex-none text-xs tabular-nums", e.muted ? "text-never italic" : "text-muted-foreground")}>{e.text}</span>
           </a>
         </li>
       ))}
@@ -318,6 +318,7 @@ function FooterValue({ status, pick }: { status: StatusView; pick: (s: Status) =
 export function Sidebar({ route, repository, status, collapsed = false, tags, sub, noIndex = false, onJump, onToggle, overlay = false }: SidebarProps) {
   const current = route.kind === "section" ? route.section.id : undefined;
   const project = useProject();
+  const whole = useWholeShown(project);
   const workspace = useWorkspace();
   if (collapsed) return <Rail route={route} repository={repository} tags={tags} status={status} noIndex={noIndex} onJump={onJump} onToggle={onToggle} />;
   const { head, rest } = splitSections();
@@ -372,7 +373,7 @@ export function Sidebar({ route, repository, status, collapsed = false, tags, su
   };
   // The logo's second line: the project and member, the repository, or
   // the first-run words.
-  const subtitle = noIndex ? (workspace?.workspace.entries.length === 0 ? "no folder yet" : "no index chosen") : project !== null ? `${project.project.project} · ${project.repository}` : repository;
+  const subtitle = noIndex ? (workspace?.workspace.entries.length === 0 ? "no folder yet" : "no index chosen") : project !== null ? `${project.project.project} · ${whole ? "All" : project.repository}` : repository;
   return (
     <nav aria-label="Sections" className="flex h-screen max-h-screen min-w-0 flex-col overflow-y-auto border-r bg-sidebar p-2">
       <div className="mb-1.5 flex items-center gap-1">
@@ -411,7 +412,7 @@ export function Sidebar({ route, repository, status, collapsed = false, tags, su
         </div>
       )}
       <Group>Sections</Group>
-      <ul className="grid gap-px">
+      <ul className="grid grid-cols-[minmax(0,1fr)] gap-px">
         {head.map(sectionEntry)}
         {project !== null && !noIndex ? (
           <li>

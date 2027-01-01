@@ -65,11 +65,11 @@ describe("UnreadSection", () => {
     expect(detail().dataset.cause).toBe("route_paths");
   });
 
-  it("shows everything behind a row on the switch: codes, links and a filter for long lists", async () => {
+  it("shows everything behind a row on the switch: links and a filter for long lists", async () => {
     show([cause("route_paths", "30 routes", [], { more: Array.from({ length: 30 }, (_, i) => causeItem({ code: `…/r${String(i)}`, file: "routes.go", line: i + 1, route: "route:routes.go#x" })) })]);
     fireEvent.click(await screen.findByTestId("unread-show-all"));
     expect(window.location.hash).toContain("all=1");
-    expect(within(detail()).getByText("stored_code")).toBeTruthy();
+    expect(within(detail()).queryByText("stored_code")).toBeNull();
     expect(screen.getAllByTestId("unread-item")).toHaveLength(30);
     expect(within(screen.getAllByTestId("unread-item")[0] as HTMLElement).getByRole("link").getAttribute("href")).toContain("sel=route");
     fireEvent.change(screen.getByTestId("unread-filter"), { target: { value: "r29" } });
@@ -103,13 +103,13 @@ describe("UnreadSection", () => {
 });
 
 describe("a list with one view", () => {
-  it("has no switch, and shows the codes and Copy this list at once", async () => {
+  it("has no switch, and shows Copy this list at once", async () => {
     const short = { ...cause("left_out_folders", "1 folder was left out because of its name", [causeItem({ code: "app/dist", text: "A long reason.", mark: "name", include: "!/app/dist/" })]), all: null };
     show([short]);
     await screen.findByTestId("unread-item");
     expect(screen.queryByTestId("unread-show-all")).toBeNull();
     expect(screen.queryByTestId("unread-show-first")).toBeNull();
-    expect(within(detail()).getByText("name")).toBeTruthy();
+    expect(within(detail()).queryByText("name")).toBeNull();
     expect(screen.getByTestId("unread-copy-list")).toBeTruthy();
     // Without the button that writes it, the line itself is shown.
     expect(detail().textContent).toContain("Line for .graphveinignore: !/app/dist/");

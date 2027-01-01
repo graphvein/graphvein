@@ -52,7 +52,7 @@ func TestGoModelPayloadCache(t *testing.T) {
 			t.Fatal(path, err)
 		}
 		var cached facts.Facts
-		if err := json.Unmarshal(data, &cached); err != nil {
+		if err := json.Unmarshal(unmarked(data), &cached); err != nil {
 			t.Fatal(err)
 		}
 		return cached
@@ -146,10 +146,12 @@ func TestGoEntryPayloadVersionCache(t *testing.T) {
 		t.Fatal(err)
 	}
 	var cached facts.Facts
-	if err := json.Unmarshal(data, &cached); err != nil {
+	if err := json.Unmarshal(unmarked(data), &cached); err != nil {
 		t.Fatal(err)
 	}
-	if cached.Go == nil || cached.Go.Entry == nil {
+	var entry facts.GoEntry
+	payloadRow(t, s, "main.go", hash, version, &entry)
+	if cached.Go == nil || reflect.DeepEqual(entry, facts.GoEntry{}) {
 		t.Fatal("the cached payload holds no entry syntax")
 	}
 	cached.Go.Version = facts.GoModelsVersion - 1

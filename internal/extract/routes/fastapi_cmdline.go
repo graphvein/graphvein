@@ -1,6 +1,7 @@
 package routes
 
 import (
+	"bytes"
 	"encoding/json"
 	"path"
 	"regexp"
@@ -123,7 +124,7 @@ func (r *fastapiResolver) commandStarts(sources map[string][]byte) []startBody {
 	named := deploy.NamedComposeFiles(sources)
 	for _, file := range files {
 		src := sources[file]
-		if !strings.Contains(string(src), "uvicorn") && !strings.Contains(string(src), "gunicorn") && !strings.Contains(string(src), "fastapi") {
+		if !bytes.Contains(src, []byte("uvicorn")) && !bytes.Contains(src, []byte("gunicorn")) && !bytes.Contains(src, []byte("fastapi")) {
 			continue
 		}
 		for _, c := range commandsOf(file, src, named[file]) {

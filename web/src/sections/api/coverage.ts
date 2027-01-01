@@ -4,6 +4,7 @@ import { CATEGORY_ORDER, CATEGORY_TONE, TRANSPORT_LABEL, categoryCounts, type Ca
 import type { RootCounts, StatusCounts, TransportSummary, Transport } from "@/api/endpoints";
 import type { GapCategory } from "@/sections/api/params";
 import type { Tone } from "@/sections/api/parts";
+import { formatCount } from "@/lib/count";
 
 /** barParts turns status counts into stacked-bar segments in category
  * order. */
@@ -49,7 +50,7 @@ export function noneFound(t: TransportSummary): boolean {
  * "none found" tab's tooltip. */
 const LOOKS_FOR: Record<Transport, string> = {
   http: "routes of the supported web frameworks and client calls such as fetch or axios",
-  tauri_ipc: "#[tauri::command] functions and invoke calls",
+  tauri_ipc: "Tauri commands, Electron channels and the calls that reach them",
   server_action: '"use server" functions and the places that use them',
   rpc: "procedures of tRPC routers and Effect RPC groups, and the calls of their clients",
 };
@@ -59,7 +60,7 @@ const LOOKS_FOR: Record<Transport, string> = {
  * never "Server actions actions", label defect 10). */
 const WHAT: Record<Transport, string> = {
   http: "HTTP routes or client calls",
-  tauri_ipc: "Tauri IPC commands or invoke sites",
+  tauri_ipc: "Tauri commands or Electron channels",
   server_action: "server actions or action uses",
   rpc: "remote procedures or their calls",
 };
@@ -71,8 +72,8 @@ export function filesWhere(scope: string): string {
 }
 
 /** noneFoundSentence says once that none of the given transports has
- * endpoints or calls ("No HTTP routes or client calls, Tauri IPC commands
- * or invoke sites or server actions or action uses found in the indexed
+ * endpoints or calls ("No HTTP routes or client calls, Tauri commands
+ * or Electron channels or server actions or action uses found in the indexed
  * files."). testsHint adds, in production scope, that the API page's
  * Include tests also counts test files; a page without that control (the
  * Overview) leaves it out. */
@@ -180,5 +181,5 @@ export function foldRoots(input: FoldInput): FoldResult {
 
 /** moreRootsLabel is the folded line's chip text. */
 export function moreRootsLabel(n: number): string {
-  return `+${String(n)} more ${n === 1 ? "root" : "roots"}`;
+  return `+${formatCount(n)} more ${n === 1 ? "root" : "roots"}`;
 }

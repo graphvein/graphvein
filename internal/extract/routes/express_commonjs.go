@@ -145,7 +145,7 @@ func aliasEntry(p pathEntry, aliases []string) pathEntry {
 // value of `module.exports = E` (CJ-E1), or the exports object whose
 // members CJ-E2 and CJ-E3 read. A file with unread exports, or without
 // CommonJS exports (an ES module), gives no value.
-func (r *resolver) commonJSModule(target string, depth int, seen map[string]bool) value {
+func (r *resolver) commonJSModule(target string, depth int, seen resolving) value {
 	data := r.files[target].Routes
 	if target == "" || data == nil || data.CommonJS == nil || data.CommonJS.Unread {
 		return value{}
@@ -154,7 +154,11 @@ func (r *resolver) commonJSModule(target string, depth int, seen map[string]bool
 	if exports.Mixed {
 		// Row CJ-E5: the module value is a router with members written
 		// onto it, none of which Express reads from a router.
-		v := r.resolve(target, 0, *exports.Module, depth, seen)
+		v := r.resolve(target, exports.Scope, *exports.Module, depth, seen)
+		if v.kind == "function" {
+			// Members change nothing of what a call of the function gives.
+			return v
+		}
 		if v.kind != "router" {
 			return value{}
 		}
@@ -166,7 +170,7 @@ func (r *resolver) commonJSModule(target string, depth int, seen map[string]bool
 		return v
 	}
 	if exports.Module != nil && exports.Module.Kind != "object" {
-		return r.resolve(target, 0, *exports.Module, depth, seen)
+		return r.resolve(target, exports.Scope, *exports.Module, depth, seen)
 	}
 	return value{kind: "commonjs", file: target}
 }
@@ -201,12 +205,12 @@ var routerProperties = func() map[string]bool {
 // commonJSMember is member name of target's exports object: a property of
 // the object literal `module.exports = { name, other: value }` without a
 // spread element (CJ-E2), or the value of `exports.name = E` (CJ-E3).
-func (r *resolver) commonJSMember(target, name string, depth int, seen map[string]bool) value {
+func (r *resolver) commonJSMember(target, name string, depth int, seen resolving) value {
 	exports := r.files[target].Routes.CommonJS
 	if exports.Mixed {
 		// Row CJ-E5: a member written onto the module value.
-		if member, ok := exports.Members[name]; ok {
-			return r.resolve(target, 0, member, depth, seen)
+		if member, ok := exports.Members[name]; ok && !functionProperties[name] {
+			return r.resolve(target, exports.Scope, member, depth, seen)
 		}
 		return value{}
 	}
@@ -215,12 +219,41 @@ func (r *resolver) commonJSMember(target, name string, depth int, seen map[strin
 			return value{}
 		}
 		if property, ok := exports.Module.Properties()[name]; ok {
-			return r.resolve(target, 0, property, depth, seen)
+			return r.resolve(target, exports.Scope, property, depth, seen)
 		}
 		return value{}
 	}
 	if member, ok := exports.Members[name]; ok {
-		return r.resolve(target, 0, member, depth, seen)
+		return r.resolve(target, exports.Scope, member, depth, seen)
 	}
 	return value{}
+}
+
+// functionProperties are the properties every function has: writing some of
+// them does nothing, so a member of that name is not read (row CJ-E5).
+var functionProperties = wordSet("name length arguments caller prototype constructor apply bind call toString __proto__")
+
+// functionModule is the module an expression requires, when its value is a
+// function with members written onto it (row CJ-E5): `require("./make")` or a
+// name bound to it.
+func (r *resolver) functionModule(file string, scope int, e facts.RouteExpr) (string, bool) {
+	for step := 0; e.Kind == "identifier"; step++ {
+		b, at, ok := r.binding(file, scope, e.Name)
+		if !ok || b.Module != "" || step > maxDerefDepth {
+			return "", false
+		}
+		scope, e = at, b.Value
+	}
+	if e.Kind != "call_expression" || e.Object == nil || e.Object.Kind != "identifier" || e.Object.Name != "require" || len(e.Args) != 1 || e.Args[0].Kind != "literal" {
+		return "", false
+	}
+	if _, _, shadowed := r.binding(file, scope, "require"); shadowed {
+		return "", false
+	}
+	target, _ := r.requiredFile(file, e.Args[0].Name, e.Offset)
+	data := r.files[target].Routes
+	if target == "" || data == nil || data.CommonJS == nil || data.CommonJS.Unread || !data.CommonJS.Mixed || data.CommonJS.Module.Kind == "object" {
+		return "", false
+	}
+	return target, true
 }

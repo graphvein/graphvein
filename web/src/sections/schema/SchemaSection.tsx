@@ -19,6 +19,7 @@ import { ApiError } from "@/api/client";
 import { INDEX_CHANGED } from "@/api/endpoints";
 import { attrInt, httpSchemaClient, type AssumptionCatalogue, type Overlap, type SchemaClient, type SchemaGroup, type SchemaObjects, type SchemaSets, type SchemaSummary } from "@/api/schema";
 import type { ExportClient } from "@/api/export";
+import { NotReadNote, notReadLines } from "@/components/NotReadLine";
 import { ExportButton } from "@/components/export/ExportButton";
 import { Skeleton } from "@/components/ui/skeleton";
 import { useApiRequest, type RequestResult } from "@/hooks/useApiRequest";
@@ -53,6 +54,7 @@ import { hiddenTestSets, needsSets, objectsState, pageState, scopeTables, source
 import { ObjectDetail, objectGroups } from "@/sections/schema/Objects";
 import { TableDetailView } from "@/sections/schema/TableDetail";
 import { matches, TableList } from "@/sections/schema/TableList";
+import { toolLabel } from "@/sections/schema/tools";
 
 // Lazy chunks: the compact map (ELK worker client) and the Overview tab
 // (React Flow). The schema home without the Overview imports no React Flow.
@@ -285,6 +287,21 @@ export function SchemaSection({ status, summary, sets: shellSets, client = httpS
     (signal) => (loadObjects === undefined ? Promise.reject(new Error("no objects request")) : loadObjects({ ...withEditor(requestEditor) }, { signal })),
     requestEditor === undefined,
   );
+  const loadNotRead = client.notRead?.bind(client);
+  const notRead = useApiRequest(summaryRun === null || loadNotRead === undefined ? null : JSON.stringify(["schema-not-read", summaryRun]), (signal) =>
+    loadNotRead === undefined ? Promise.reject(new Error("no request")) : loadNotRead({ signal }),
+  );
+  // Models and SQL files that define tables and are not read: beside one of
+  // them no list of tables is the whole.
+  const sourcesNotRead = useMemo(
+    () => [
+      ...new Set([
+        ...notReadLines(notRead.state.kind === "ok" ? notRead.state.data : null, "schema").filter((l) => l.id === "orm" || l.id === "migrations").flatMap((l) => l.names),
+        ...(sum?.refused_sources ?? []).map((r) => toolLabel(r.tool)),
+      ]),
+    ],
+    [notRead.state, sum],
+  );
   const objects = objectsReq.state.kind === "ok" ? objectsReq.state.data : null;
   const objectList = useMemo(() => objectGroups(objects, params.tests), [objects, params.tests]);
   const selObject = params.tab === "tables" && params.sel !== null ? (objectList.flatMap((g) => g.objects).find((o) => o.node.identity === params.sel) ?? null) : null;
@@ -425,6 +442,8 @@ export function SchemaSection({ status, summary, sets: shellSets, client = httpS
         showStatements(g, "");
       }}
       hiddenTests={scoped.hidden.get(g) ?? 0}
+      notRead={sourcesNotRead}
+      migrationsNotRead={notReadLines(notRead.state.kind === "ok" ? notRead.state.data : null, "schema").some((l) => l.id === "migrations")}
       onIncludeTests={() => {
         update({ tests: true });
       }}
@@ -748,6 +767,7 @@ export function SchemaSection({ status, summary, sets: shellSets, client = httpS
         }
       />
       <FreshnessBanner status={status} />
+      <NotReadNote value={notRead.state.kind === "ok" ? notRead.state.data : null} place="schema" className="flex-none px-1" />
       {body}
       <WhyPopoverHost />
     </section>

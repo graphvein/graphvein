@@ -1,0 +1,17 @@
+Members of the page's object that are named like methods of lists.
+-- main.js --
+const { ipcMain } = require("electron");
+ipcMain.handle("item:get", () => ["x"]);
+ipcMain.handle("item:find", () => 1);
+-- preload.js --
+const { contextBridge, ipcRenderer } = require("electron");
+contextBridge.exposeInMainWorld("item", {
+  get: () => ipcRenderer.invoke("item:get"),
+  find: () => ipcRenderer.invoke("item:find"),
+  names: ["a", "b"],
+});
+-- page.js --
+function callGet() { return window.item.get(); }
+function callFind() { return window.item.find(); }
+function callNames() { return window.item.names.map((n) => n).length; }
+function callThen() { return window.item.get().then((list) => list.length); }

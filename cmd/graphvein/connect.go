@@ -16,7 +16,7 @@ import (
 	"github.com/graphvein/graphvein/internal/storeloc"
 )
 
-const connectUsage = "usage: graphvein connect [claude-code|codex|opencode|t3-code|antigravity] [path] [--project DIR] [--print] [--remove]"
+const connectUsage = "usage: graphvein connect [claude-code|codex|opencode|t3-code|antigravity|vscode|vscode-insiders|cline|kilo-code] [path] [--project DIR] [--print] [--remove]"
 
 // connectSystem and connectAsks are variables so tests run the command on a
 // described computer, with and without a terminal.
@@ -78,16 +78,30 @@ func connectCommand(args []string, stdin io.Reader, stdout, stderr io.Writer) in
 	if agent == nil {
 		return connectList(system, target, stdout, stderr)
 	}
-	plan, err := system.Make(*agent, target, *remove)
+	// An extension can have settings in more than one place. Each is shown
+	// and asked for by itself.
+	answers, code := bufio.NewReader(stdin), 0
+	for i, a := range system.Variants(*agent) {
+		if i > 0 {
+			fmt.Fprintln(stdout)
+		}
+		code = max(code, connectAgent(system, a, target, *remove, *printOnly, answers, stdout, stderr))
+	}
+	return code
+}
+
+// connectAgent shows the change for one agent and makes it after a yes.
+func connectAgent(system connect.System, agent connect.Agent, target connect.Target, remove, printOnly bool, answers *bufio.Reader, stdout, stderr io.Writer) int {
+	plan, err := system.Make(agent, target, remove)
 	if err != nil {
 		fmt.Fprintln(stderr, err)
 		return 1
 	}
 	plan.Write(stdout, system)
-	if !*remove {
+	if !remove {
 		connectIndexHint(system, target, stdout)
 	}
-	if plan.State == connect.Connected || plan.State == connect.Absent || plan.Install || *printOnly && plan.Manual == "" {
+	if plan.State == connect.Connected || plan.State == connect.Absent || plan.Install || plan.Refused != "" || printOnly && plan.Manual == "" {
 		return 0
 	}
 	fmt.Fprintln(stdout)
@@ -104,7 +118,7 @@ func connectCommand(args []string, stdin io.Reader, stdout, stderr io.Writer) in
 	} else {
 		fmt.Fprint(stdout, "Make this change now? A copy of the settings file is kept. [y/N] ")
 	}
-	answer, _ := bufio.NewReader(stdin).ReadString('\n')
+	answer, _ := answers.ReadString('\n')
 	if answer = strings.ToLower(strings.TrimSpace(answer)); answer != "y" && answer != "yes" {
 		fmt.Fprintln(stdout, "Nothing was changed.")
 		return 0
@@ -160,7 +174,7 @@ func connectTarget(root, projectArg string) (connect.Target, error) {
 func connectList(system connect.System, target connect.Target, stdout, stderr io.Writer) int {
 	fmt.Fprintf(stdout, "Connect a coding agent to the index of %s:\n\n", target.Path)
 	var unclear []connect.Plan
-	for _, a := range connect.Agents {
+	for _, a := range system.Listed() {
 		state := "not found"
 		if system.Installed(a) {
 			state = "found"
@@ -170,7 +184,9 @@ func connectList(system connect.System, target connect.Target, stdout, stderr io
 			fmt.Fprintln(stderr, err)
 		} else if plan.State == connect.Connected {
 			state = "connected"
-			if plan.Off {
+			if plan.Open != "" {
+				state = "not certain"
+			} else if plan.Off {
 				state = "switched off"
 			} else if plan.Pending {
 				state = "not approved"

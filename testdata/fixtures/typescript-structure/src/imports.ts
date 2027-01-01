@@ -5,6 +5,7 @@ import type { T } from "./lib/types";
 import { type U, value } from "./lib/mixed";
 import data from "./data.json";
 import logo from "./assets/logo.svg";
+import markup from "./assets/logo.svg?raw";
 import * as ns from "@/lib/mixed";
 import { x as y } from "multi/only";
 import { a } from "@probe/a";

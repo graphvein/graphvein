@@ -1,0 +1,24 @@
+datasource db {
+  provider  = "postgresql"
+  url       = env("DATABASE_URL")
+  directUrl = env("DIRECT_URL")
+}
+
+generator client {
+  provider               = "prisma-client-py"
+  recursive_type_depth   = -1
+  interface              = "asyncio"
+  partial_type_generator = "app/partial_types.py"
+}
+
+model Graph {
+  id    String @id @default(uuid())
+  name  String
+  nodes Node[]
+}
+
+model Node {
+  id      String @id
+  graphId String
+  graph   Graph  @relation(fields: [graphId], references: [id])
+}

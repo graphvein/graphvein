@@ -13,6 +13,7 @@ import { MarkerIcon } from "@/components/markers/Markers";
 import { PathTail } from "@/components/PathTail";
 import { useLayoutEffect, useState, type CSSProperties, type ReactNode } from "react";
 
+import { electronChannel, shownKind } from "@/api/categories";
 import type { ChangeItem, ChangesImpact, ImpactPath, Step } from "@/api/changes";
 import type { IdeLink } from "@/api/endpoints";
 import { useEditor, withEditor } from "@/hooks/useEditor";
@@ -34,6 +35,7 @@ import { usePaged } from "@/sections/changes/usePaged";
 import { accessCheck, capText, columnUseNote, directAccess, fileLine, isSeed, notExtractedRelationText, notSeedText, itemRouteTitle, plural, routeTitle, shortName, usesColumnsTable } from "@/sections/changes/words";
 import { OUTLINE_BUTTON } from "@/sections/schema/parts";
 import { useCheckedAnswer, useCompare } from "@/shell/compare";
+import { formatCount } from "@/lib/count";
 
 function Head({ children, note }: { children: ReactNode; note?: ReactNode }) {
   return (
@@ -172,7 +174,7 @@ function PathRow({ p, home, rows }: { p: ImpactPath; home: string | null; rows: 
         {/* The group's heading says how the path is connected. On a narrow
             screen the chip beside it (fact or inferred) says the same as
             these words, and the place gets their room. */}
-        <span className="sr-only flex-none text-muted-foreground sm:not-sr-only" title={`${rule.title}\n${kind.text}: ${kinds.text}`} data-relation={p.relation}>
+        <span className="sr-only flex-none text-muted-foreground sm:not-sr-only" title={`${rule.title}\n${shownKind(kind.text, p.node)}: ${kinds.text}`} data-relation={p.relation}>
           {p.claim === "depends on" ? "depends on it" : "may be affected"}
         </span>
         <ProvChip provenance={p.provenance} confidence={p.confidence} />
@@ -214,7 +216,7 @@ function GroupView({ g, home, rows }: { g: PathGroup; home: string | null; rows:
     <section aria-label={g.wording} data-testid="impact-group">
       <Head note={plural(g.paths.length, "path")}>
         <span title={rule.title} data-relation={g.relation}>
-          {g.wording}
+          {g.relation === "I5" && g.paths.some((p) => electronChannel(p.seed)) ? "sends a message to this channel" : g.wording}
         </span>
         <LabelRowTag tag={rule} />
       </Head>
@@ -272,7 +274,7 @@ function UnknownTag({ children }: { children: string }) {
 /** ENTRY_KIND_WORD names the kinds of row G9's list. */
 const ENTRY_KIND_WORD: Record<string, string> = {
   route: "HTTP route",
-  ipc_command: "Tauri command",
+  ipc_command: "IPC command",
   server_action: "Server action",
   rpc_procedure: "Procedure",
   edge_function: "Edge function",
@@ -313,7 +315,7 @@ export function ImpactBody({ data, paths, more, item }: { data: ChangesImpact; p
     <div className="grid grid-cols-[minmax(0,1fr)] gap-1" data-testid="impact-body">
       <div className="text-[12.5px] text-muted-foreground" data-testid="impact-total">
         {data.total === 0 ? "Graphvein found nothing that this change reaches. What it couldn't follow is listed under Unknowns." : `This change reaches ${plural(data.total, "place")} within ${plural(data.depth, "step")}`}
-        {paths.length < data.total ? ` · ${String(paths.length)} shown` : ""}
+        {paths.length < data.total ? ` · ${formatCount(paths.length)} shown` : ""}
       </div>
       <LinkAssumptionLine lists={assumed} noun={{ one: "path", many: "paths" }} />
       {columnUse !== null && (
@@ -333,7 +335,7 @@ export function ImpactBody({ data, paths, more, item }: { data: ChangesImpact; p
             {data.entry_points.map((e) => (
               <li key={e.node} className="group/mrow grid grid-cols-[minmax(0,1fr)] gap-y-0.5 border-b py-1.5 text-[12.5px]" data-testid="entry-point-reached" data-kind={e.kind}>
                 <div className="flex min-w-0 items-center gap-x-1.5">
-                  <span className="w-[92px] flex-none text-[11.5px] text-muted-foreground">{ENTRY_KIND_WORD[e.kind] ?? e.kind}</span>
+                  <span className="w-[92px] flex-none text-[11.5px] text-muted-foreground">{electronChannel(e.node) ? "IPC channel" : (ENTRY_KIND_WORD[e.kind] ?? e.kind)}</span>
                   <span className={cn("min-w-0 truncate font-mono", e.record_tier === "inferred" && "italic")} title={e.node}>
                     {e.label ?? shortName(e.node)}
                   </span>
@@ -393,7 +395,7 @@ export function ImpactBody({ data, paths, more, item }: { data: ChangesImpact; p
             {u.blind_spots.map((b, i) => (
               <Unknown key={`b${String(i)}`} tag={<UnknownTag>blind spot</UnknownTag>}>
                 Unresolved call <code className="font-mono">{b.name ?? "?"}(…)</code> at <span className="font-mono">{fileLine(b.file, b.span)}</span>
-                {b.caller !== null ? ` in ${shortName(b.caller)}` : ""} matches {b.matches.map(shortName).join(", ") || "a reached function"} by name (ADR 0009).
+                {b.caller !== null ? ` in ${shortName(b.caller)}` : ""} matches {b.matches.map(shortName).join(", ") || "a reached function"} by name.
               </Unknown>
             ))}
             {u.near_misses.map((m, i) => (
@@ -402,12 +404,12 @@ export function ImpactBody({ data, paths, more, item }: { data: ChangesImpact; p
                 <span className="font-mono" title={nearRoute(m.route).title} data-testid="near-miss-route">
                   <RouteName route={nearRoute(m.route)} />
                 </span>{" "}
-                as a candidate without an edge ({m.status}, ADR 0042).
+                as a candidate without an edge ({m.status.replaceAll("_", " ")}).
               </Unknown>
             ))}
             {u.gap_nodes.map((g) => (
               <Unknown key={`g${g}`} tag={<UnknownTag>gap file</UnknownTag>}>
-                <span className="font-mono">{shortName(g)}</span> is in a file with a knowledge gap: what depends on it may be missing.
+                <span className="font-mono">{shortName(g)}</span> is in a file that couldn&apos;t be read in full: what depends on it may be missing.
               </Unknown>
             ))}
             {untraversed.length > 0 && (

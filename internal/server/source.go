@@ -19,8 +19,8 @@ import (
 	"unicode/utf8"
 
 	"github.com/graphvein/graphvein/internal/contract"
+	"github.com/graphvein/graphvein/internal/extract/secretplaces"
 	"github.com/graphvein/graphvein/internal/scan"
-	"github.com/graphvein/graphvein/internal/secretclass"
 	"github.com/graphvein/graphvein/internal/store"
 )
 
@@ -93,6 +93,9 @@ type sourceView struct {
 	CutLines  []int          `json:"cut_lines"`
 	Truncated bool           `json:"truncated"`
 	Highlight *highlight     `json:"highlight"`
+	// Hidden says that "*" stands in these lines for a password or token that
+	// Graphvein hides.
+	Hidden bool `json:"hidden,omitempty"`
 	// Marks are the parts of the returned lines a text matches, on request
 	// (the mark parameter); absent without one.
 	Marks []sourceMark `json:"marks,omitempty"`
@@ -166,6 +169,10 @@ func computeSource(h *apiHandler, q url.Values, warned *sync.Map) (readFunc, err
 	if err != nil {
 		return nil, err
 	}
+	unchanged, err := flagParam(q, "unchanged")
+	if err != nil {
+		return nil, err
+	}
 	return func(ctx context.Context, rd *reader, runs []store.Run) (any, error) {
 		found, err := rd.byIdentity([]string{id})
 		if err != nil {
@@ -182,7 +189,7 @@ func computeSource(h *apiHandler, q url.Values, warned *sync.Map) (readFunc, err
 		if !ok {
 			return nil, &apiError{http.StatusNotFound, "not_found", "no node with identity " + id}
 		}
-		files := &confinedReader{root: h.opt.Root, hashes: hashes, reads: map[string]fileRead{}}
+		files := &confinedReader{root: h.opt.Root, hashes: hashes, reads: map[string]fileRead{}, hidden: hiddenOf(h.opt.Store, h.opt.Repository), ctx: ctx}
 		if line > 0 {
 			if n, err = atLine(n, line, hashes, files); err != nil {
 				return nil, err
@@ -201,6 +208,11 @@ func computeSource(h *apiHandler, q url.Values, warned *sync.Map) (readFunc, err
 		if line > 0 && out.Source.State == sourceChanged && *out.Source.Reason != reasonOutOfRange {
 			// The line's indexed text is not known, so nothing was compared.
 			out.Source.Reason = nil
+		}
+		if unchanged && out.Source.State != sourceExact {
+			// The place is one of the indexed text: other lines are not it.
+			out.Source.FirstLine, out.Source.Lines, out.Source.CutLines = nil, []string{}, []int{}
+			out.Source.Highlight, out.Source.Truncated, out.Source.Hidden = nil, false, false
 		}
 		if mark != nil && out.Source.FirstLine != nil {
 			out.Source.Marks = marksOf(out.Source.Lines, *out.Source.FirstLine, mark)
@@ -353,6 +365,10 @@ type confinedReader struct {
 	root   string
 	hashes map[string]string
 	reads  map[string]fileRead
+	// hidden has the parts of the files that no answer shows; set where lines
+	// are shown.
+	hidden *hiddenFiles
+	ctx    context.Context
 	// noted, when set, notes each file for the answer cache.
 	noted *filesRead
 }
@@ -520,16 +536,16 @@ func sourceOf(n contract.Node, hashes map[string]string, files *confinedReader, 
 		out.Truncated = true
 	}
 	out.FirstLine = &first
-	for line := first; line <= last; line++ {
-		text, cut := t.display(line)
-		out.Lines = append(out.Lines, text)
-		if cut {
-			out.CutLines = append(out.CutLines, line)
+	// The credentials of the file are shown as "*", column for column (ADR
+	// 0122): every position keeps its UTF-16 column.
+	view := files.hidden.view(files.ctx, n.File, contract.ContentHash(r.data), secretplaces.Text(r.data))
+	out.Hidden = view.Hides(first, last)
+	for i := first; i <= last; i++ {
+		out.Lines = append(out.Lines, view.Line(i, MaxLineBytes))
+		if _, cut := t.display(i); cut {
+			out.CutLines = append(out.CutLines, i)
 		}
 	}
-	// The credentials of the file are shown as "*", column for column (ADR
-	// 0122).
-	out.Lines = secretclass.HideLines(n.File, t.shown(last, out.Lines), first, last)
 	// A page of the file may hold no line of the span, or not its start.
 	if trusted && (window.from == 0 || span.StartLine <= last && span.EndLine >= first) {
 		if span.StartLine < first {
@@ -655,15 +671,6 @@ func (t sourceText) display(line int) (string, bool) {
 		i--
 	}
 	return s[:i], true
-}
-
-// shown is the file up to line last with the displayed lines in the place of
-// their own: what stands above them says whether they are part of a key, and
-// the lines after them where it ends.
-func (t sourceText) shown(last int, displayed []string) []string {
-	lines := append([]string(nil), t.lines[:min(len(t.lines), last+200)]...)
-	copy(lines[last-len(displayed):last], displayed)
-	return lines
 }
 
 // position converts a valid byte position into a highlight position on the

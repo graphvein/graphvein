@@ -1,6 +1,7 @@
 package clients
 
 import (
+	"reflect"
 	"sort"
 	"strings"
 
@@ -148,7 +149,7 @@ func loopbackOrEmptyFallback(s string) bool {
 // or a namespace import of file does. The binding is then unknown.
 func (r *resolver) writtenByImporter(file, name string) bool {
 	r.indexImporters()
-	if r.importerWrites[[2]string{file, name}] || r.importerWrites[[2]string{file, ""}] {
+	if r.importing.writes[[2]string{file, name}] || r.importing.writes[[2]string{file, ""}] {
 		precisionTag("CP-8")
 		return true
 	}
@@ -161,7 +162,7 @@ func (r *resolver) writtenByImporter(file, name string) bool {
 // namespace path naming no export): its object value is unknown.
 func (r *resolver) escapedByImporter(file, name string) bool {
 	r.indexImporters()
-	return r.importerEscapes[[2]string{file, name}] || r.importerEscapes[[2]string{file, ""}]
+	return r.importing.escapes[[2]string{file, name}] || r.importing.escapes[[2]string{file, ""}]
 }
 
 // escapedByImporterFor is escapedByImporter for the binding name of file
@@ -175,10 +176,10 @@ func (r *resolver) escapedByImporterFor(file, name string, v *facts.URLBinding) 
 		return false
 	}
 	key := [2]string{file, name}
-	if len(v.Builders) == 0 || r.importerBeyondCall[key] || r.importerEscapes[[2]string{file, ""}] {
+	if len(v.Builders) == 0 || r.importing.beyondCall[key] || r.importing.escapes[[2]string{file, ""}] {
 		return true
 	}
-	for _, m := range r.importerMemberCalls[key] {
+	for _, m := range r.importing.memberCalls[key] {
 		if v.Builders[m] == nil {
 			return true
 		}
@@ -192,19 +193,47 @@ func (r *resolver) escapedByImporterFor(file, name string, v *facts.URLBinding) 
 // call (row CP-8, T094: RouteBinding.ImportAliased resolved).
 func (r *resolver) aliasedByImporter(file, name string) []facts.MemberPath {
 	r.indexImporters()
-	return append(r.importerAliases[[2]string{file, name}], r.importerAliases[[2]string{file, ""}]...)
+	return append(r.importing.aliases[[2]string{file, name}], r.importing.aliases[[2]string{file, ""}]...)
 }
 
-// indexImporters builds importerWrites and importerAliases once.
+// importerIndex is what the importers of a module do with its bindings, keyed by
+// file and local name; an empty name stands for every binding of a module that
+// is reached through a namespace import.
+type importerIndex struct {
+	// writes are the bindings another module member-writes (row CP-8).
+	writes map[[2]string]bool
+	// aliases are the member paths another module may write through an alias
+	// or a member call (row CP-8, T094).
+	aliases map[[2]string][]facts.MemberPath
+	escapes map[[2]string]bool
+	// beyondCall marks the escapes that are not member calls alone;
+	// memberCalls lists the names importers call as `O.m(…)` (row UB-2).
+	beyondCall  map[[2]string]bool
+	memberCalls map[[2]string][]string
+}
+
+// importerKey is importerIndex's key for ModuleResolver.Once: the resolver, whose
+// copies resolve in other ways, and the files.
+type importerKey struct {
+	modules *typescript.ModuleResolver
+	files   uintptr
+}
+
+// indexImporters builds importing once for the files and modules: Evaluate has
+// a resolver of its own for every value it is asked for.
 func (r *resolver) indexImporters() {
-	if r.importerWrites != nil {
+	if r.importing != nil {
 		return
 	}
-	r.importerWrites = map[[2]string]bool{}
-	r.importerEscapes = map[[2]string]bool{}
-	r.importerBeyondCall = map[[2]string]bool{}
-	r.importerMemberCalls = map[[2]string][]string{}
-	r.importerAliases = map[[2]string][]facts.MemberPath{}
+	if r.modules == nil {
+		r.importing = &importerIndex{}
+		return
+	}
+	r.importing = r.modules.Once(importerKey{r.modules, reflect.ValueOf(r.files).Pointer()}, func() any { return r.readImporters() }).(*importerIndex)
+}
+
+func (r *resolver) readImporters() *importerIndex {
+	x := &importerIndex{writes: map[[2]string]bool{}, aliases: map[[2]string][]facts.MemberPath{}, escapes: map[[2]string]bool{}, beyondCall: map[[2]string]bool{}, memberCalls: map[[2]string][]string{}}
 	importers := make([]string, 0, len(r.files))
 	for importer := range r.files {
 		importers = append(importers, importer)
@@ -212,7 +241,7 @@ func (r *resolver) indexImporters() {
 	sort.Strings(importers)
 	for _, importer := range importers {
 		f := r.files[importer]
-		if f.Routes == nil || len(f.Routes.URLScopes) == 0 || r.modules == nil {
+		if f.Routes == nil || len(f.Routes.URLScopes) == 0 {
 			continue
 		}
 		names := make([]string, 0, len(f.Routes.URLScopes[0].Bindings))
@@ -234,24 +263,24 @@ func (r *resolver) indexImporters() {
 				key = [2]string{target.File, ""}
 			}
 			if b.MemberWritten {
-				r.importerWrites[key] = true
+				x.writes[key] = true
 			}
 			if b.MemberEscaped {
-				r.importerEscapes[key] = true
+				x.escapes[key] = true
 				if b.EscapedBeyondCall || target.Namespace {
-					r.importerBeyondCall[key] = true
+					x.beyondCall[key] = true
 				}
-				r.importerMemberCalls[key] = append(r.importerMemberCalls[key], b.MemberCalls...)
+				x.memberCalls[key] = append(x.memberCalls[key], b.MemberCalls...)
 			}
 			for _, p := range b.ImportAliased {
 				if !target.Namespace {
-					r.importerAliases[key] = append(r.importerAliases[key], p)
+					x.aliases[key] = append(x.aliases[key], p)
 					continue
 				}
 				// A namespace path starts with the export it reads.
 				if len(p) == 0 || p[0].Any {
-					r.importerEscapes[key] = true
-					r.importerBeyondCall[key] = true
+					x.escapes[key] = true
+					x.beyondCall[key] = true
 					continue
 				}
 				member := r.modules.ImportBinding(importer, b.Module, b.Export, p[0].Name)
@@ -259,8 +288,9 @@ func (r *resolver) indexImporters() {
 					continue
 				}
 				k := [2]string{member.File, member.Name}
-				r.importerAliases[k] = append(r.importerAliases[k], p[1:])
+				x.aliases[k] = append(x.aliases[k], p[1:])
 			}
 		}
 	}
+	return x
 }

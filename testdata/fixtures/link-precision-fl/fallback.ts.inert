@@ -3,3 +3,4 @@ const server = express();
 export function render() {}
 server.get('*path', render);
 server.all('*path', render);
+server.get('/v7/*rest', render);

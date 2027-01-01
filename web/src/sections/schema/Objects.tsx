@@ -17,6 +17,7 @@ import { IdeOpen } from "@/sections/schema/TableDetail";
 import { SourceLink } from "@/sections/schema/WhyPopover";
 import { VIEW_GROUPS } from "@/sections/changes/markers";
 import { NodeMarker } from "@/shell/ChangeMarker";
+import { formatCount } from "@/lib/count";
 
 /** ObjectGroup is one group of the list. */
 export interface ObjectGroup {
@@ -70,7 +71,7 @@ export function objectName(o: SchemaObject): string {
  * without either: the group's header says how many have a use. */
 export function usesText(o: SchemaObject): string {
   const n = o.used_by.length;
-  if (n > 0) return `${String(n)} ${n === 1 ? "use" : "uses"}`;
+  if (n > 0) return `${formatCount(n)} ${n === 1 ? "use" : "uses"}`;
   const m = isTrigger(o) ? 0 : o.possible_users.length;
   return m === 0 ? "" : `${String(m)} possible ${m === 1 ? "use" : "uses"}`;
 }
@@ -131,7 +132,7 @@ export function ObjectGroupList({ g, shown, query, selected, onSelect }: { g: Ob
   const asked = (query !== "" && shown.length > 0) || shown.some((o) => o.node.identity === selected);
   const open = closedAt !== now && (kept || asked);
   const uses = groupUses(g);
-  const count = shown.length === g.objects.length ? String(shown.length) : `${String(shown.length)} of ${String(g.objects.length)}`;
+  const count = shown.length === g.objects.length ? String(shown.length) : `${formatCount(shown.length)} of ${formatCount(g.objects.length)}`;
   return (
     <div role="group" aria-label={g.label} data-testid="object-group">
       <button
@@ -227,7 +228,7 @@ function PossibleUsers({ uses, kind }: { uses: SchemaObjectUse[]; kind: string }
       <button type="button" aria-expanded={open} className="flex min-w-0 items-baseline gap-2 text-left text-[13px] outline-none focus-visible:ring-2 focus-visible:ring-ring" onClick={() => { setOpen(!open); }}>
         <ChevronRight aria-hidden="true" className={cn("size-3.5 flex-none self-center text-muted-foreground", open && "rotate-90")} />
         <span className="flex-none font-semibold">
-          May also be used by {uses.length} {uses.length === 1 ? "call" : "calls"}
+          May also be used by {formatCount(uses.length)} {uses.length === 1 ? "call" : "calls"}
         </span>
         <span className="min-w-0 truncate text-xs text-muted-foreground" title={reasons.join(" ")}>
           {reasons.join(" ")}
@@ -340,7 +341,7 @@ export function ObjectDetail({ o, ide }: { o: SchemaObject; ide: IdeStatus | nul
       <section className="grid gap-1 border-t px-5 py-3.5" data-testid="object-users">
         <h3 className="m-0 flex flex-wrap items-baseline gap-x-2 text-[14px] font-semibold">
           {USED_BY[o.node.kind] ?? "Used by"}
-          {o.used_by.length > 0 && <span className="text-xs font-normal text-muted-foreground tabular-nums">{o.used_by.length}</span>}
+          {o.used_by.length > 0 && <span className="text-xs font-normal text-muted-foreground tabular-nums">{formatCount(o.used_by.length)}</span>}
           {assumes.length > 0 && <RestsOn ids={assumes} source="table_access" testId="object-rests-on" />}
         </h3>
         {o.used_by.length === 0 ? (

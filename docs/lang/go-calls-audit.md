@@ -81,7 +81,7 @@ rejects, that is no second meaning.
 |---|---|---|---|
 | V0 | a variable that holds a method or function: it may be assigned another one | refused as a callee; the results of its type are read | calls.go:Values, values.go:Results |
 | V1 | `T{}`, `&T{}`, `new(T)`, `make(T)`, `T(x)`, `(*T)(x)`, `x.(T)` | read: that type | values.go:Made |
-| V2 | `new(x)` with a value (Go 1.26) | read: the type of `x`; the parser reads the argument as a type, so a call written in it is not found | values.go:Made, Newer |
+| V2 | `new(x)` with a value (Go 1.26) | read: the type of `x`, and the calls written in it | values.go:Made, Newer, Newest |
 | V3 | results of functions, methods, function values and function literals, one or several | read: the declared type | values.go:Results |
 | V4 | the second value of `v, ok := m[k]`, `<-c`, `x.(T)` | refused: a boolean | values.go:CommaOk |
 | V5 | elements of slices, arrays, pointers to arrays, maps, channels | read | values.go:Elements |
@@ -100,7 +100,7 @@ rejects, that is no second meaning.
 | G1 | a method of a value whose type is a type parameter | refused | generic.go:Param |
 | G2 | a field, element or result whose type is a type parameter (`Box[T].V`) | refused: the type argument is not followed | generic.go:FieldOf |
 | G3 | `T[A]` as receiver, field, result or embedded type | read as `T`: every instance has the same methods | generic.go:Instances |
-| G4 | `f[A](x)`, `pkg.F[A](x)`, `x.M[A](y)` (Go 1.27: methods with type parameters) | read; a method with type parameters is not: the tree-sitter grammar does not know the form. The method and the calls in it are lost, in some files the other declarations too | generic.go:Explicit, method.go:Mapped |
+| G4 | `f[A](x)`, `pkg.F[A](x)`, `x.M[A](y)` (Go 1.27: methods with type parameters) | read, methods with type parameters included | generic.go:Explicit, method.go:Mapped, Save |
 | G5 | a constraint with one type: its methods cannot be called, its elements can | refused, as G1 | generic.go:Core |
 
 ## Packages, modules and builds
@@ -160,7 +160,7 @@ folder each build uses.
 | # | Form | Verdict | Probe |
 |---|---|---|---|
 | C1 | a call in a function literal | read, for the declaration around it: the row says where the call is written, not when it runs | calls.go:Literals |
-| C2 | a call in a function literal of a package variable | no claim: no declaration of a function is around it | calls.go:table |
+| C2 | a call in the value of a package variable, also in a function literal there | read, for the variable, or for the file when the variable has no record | calls.go:table |
 | C3 | `defer x.M()`, `go x.M()` | read as any call | calls.go:Later |
 | C4 | a chain `a.B().C()`: calls that start at one place | read: each call by its own span | calls.go:Chained |
 | C5 | a conversion `T(x)` and a call of a builtin | no claim | calls.go:Conversions |

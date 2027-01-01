@@ -306,7 +306,7 @@ func TestDiscoverMarkers(t *testing.T) {
 		msgs = append(msgs, d.Code+": "+d.Message)
 	}
 	got := strings.Join(msgs, "\n")
-	if len(diags) != 2 || !strings.Contains(got, `"prisma" key of package.json is not read`) || !strings.Contains(got, "2 .prisma file(s) are outside every discovered Prisma schema and not read: other/schema.prisma, tools/schema.prisma") {
+	if len(diags) != 2 || !strings.Contains(got, `"prisma" key of package.json is not read`) || !strings.Contains(got, "2 .prisma file(s) not read, because no package.json or pyproject.toml beside them shows a version of Prisma that Graphvein reads: other/schema.prisma, tools/schema.prisma") {
 		t.Errorf("diagnostics:\n%s", got)
 	}
 }
@@ -394,5 +394,41 @@ func TestDiscoverLegacy(t *testing.T) {
 				}
 			}
 		})
+	}
+}
+
+// TestDiscoverPython covers the projects of Prisma Client Python.
+func TestDiscoverPython(t *testing.T) {
+	for _, tc := range []struct {
+		name    string
+		sources map[string]string
+		files   []string
+	}{
+		{"poetry", map[string]string{"api/pyproject.toml": "[tool.poetry.dependencies]\nprisma = \"^0.15.0\"", "api/schema.prisma": ""}, []string{"api/schema.prisma"}},
+		{"poetry with extras", map[string]string{"pyproject.toml": "[tool.poetry.dependencies]\nprisma = { extras = [\"node\"], version = \"^0.13.1\" }", "prisma/schema.prisma": ""}, []string{"prisma/schema.prisma"}},
+		{"project list", map[string]string{"pyproject.toml": "[project]\ndependencies = [\"fastapi\", \"prisma[node]>=0.15\"]", "schema.prisma": ""}, []string{"schema.prisma"}},
+		{"requirements", map[string]string{"requirements.txt": "fastapi\nprisma==0.11.0\n", "schema.prisma": ""}, []string{"schema.prisma"}},
+		{"another package", map[string]string{"requirements.txt": "prisma-cleanup==0.15.0\n", "schema.prisma": ""}, nil},
+		{"Prisma 4", map[string]string{"requirements.txt": "prisma==0.10.0\n", "schema.prisma": ""}, nil},
+		{"no version", map[string]string{"requirements.txt": "prisma\n", "schema.prisma": ""}, nil},
+		{"a version of its own", map[string]string{"pyproject.toml": "[project]\ndependencies = [\"prisma==0.15.0\"]\n[tool.prisma]\nprisma_version = \"7.0.0\"", "schema.prisma": ""}, nil},
+	} {
+		src := map[string][]byte{}
+		for k, v := range tc.sources {
+			src[k] = []byte(v)
+		}
+		pkgs, diags := Discover(src)
+		var files []string
+		for _, p := range pkgs {
+			files = append(files, p.Files...)
+		}
+		if !reflect.DeepEqual(files, tc.files) || (len(diags) == 1) != (tc.files == nil) {
+			t.Errorf("%s: %v, %v", tc.name, files, diags)
+		}
+	}
+	// One schema for a client in both languages is the package.json's.
+	pkgs, _ := Discover(map[string][]byte{"package.json": []byte(`{"dependencies": {"prisma": "7.10.0"}}`), "pnpm-lock.yaml": []byte(pnpmLock), "pyproject.toml": []byte("[project]\ndependencies = [\"prisma==0.15.0\"]"), "schema.prisma": nil})
+	if len(pkgs) != 1 || pkgs[0].Manifest != "package.json" {
+		t.Errorf("both: %+v", pkgs)
 	}
 }

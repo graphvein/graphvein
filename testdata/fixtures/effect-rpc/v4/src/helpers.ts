@@ -43,6 +43,14 @@ export const callExecuteMethod = () =>
     },
   });
 
+/** A spread adds the keys written in it and no others: the procedure runs. */
+export const callBesideSpread = (label?: string) =>
+  command({ tag: METHODS.filesWrite, payload: { path: "e" }, ...(label === undefined ? {} : { label }), ...(label && { payload: { path: label } }) });
+
+/** A spread that may hold execute, and one that is not read. */
+export const callSpreadExecute = (execute?) => command({ tag: PING, ...(execute === undefined ? {} : { execute }) });
+export const callSpreadUnread = (rest) => command({ tag: PING, ...rest });
+
 /** What execute itself calls is a call of its own. */
 export const callInsideExecute = () => command({ tag: PING, execute: () => request("ListUsers") });
 

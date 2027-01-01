@@ -1,0 +1,21 @@
+A function that makes the maker, and a helper inside the function that takes the name.
+-- main.js --
+const { ipcMain } = require("electron");
+const make = (ns) => {
+  const add = (name, run) => ipcMain.handle(`${ns}:${name}`, run);
+  add("ping", () => ns);
+  return { add };
+};
+const outer = (ns) => make(`x-${ns}`);
+outer("a").add("one", () => 1);
+const b = outer("b");
+b.add("two", () => 2);
+const kept = new Map([["c", outer("c")]]);
+kept.get("c").add("three", () => 3);
+-- preload.js --
+const { ipcRenderer } = require("electron");
+exports.call1 = () => ipcRenderer.invoke("x-a:one");
+exports.call2 = () => ipcRenderer.invoke("x-b:two");
+exports.call3 = () => ipcRenderer.invoke("x-a:two");
+exports.call4 = () => ipcRenderer.invoke("x-c:three");
+exports.call5 = () => ipcRenderer.invoke("x-b:ping");

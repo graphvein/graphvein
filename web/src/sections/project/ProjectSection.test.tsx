@@ -43,10 +43,10 @@ describe("Project view (T022 B9)", () => {
   });
 
   it("shows the stale-link notice with its reasons, and the no-pass notice", () => {
-    const { unmount } = render(<ProjectView project={project({ link_pass: { state: "stale", pass: 3, links: 27, stale_links: 27, outcomes: {}, stale_reasons: ["the manifest's declarations changed"] } })} repository="react" />);
+    const { unmount } = render(<ProjectView project={project({ link_pass: { state: "stale", pass: 3, links: 27, stale_links: 27, outcomes: {}, stale_reasons: ["the manifest's declarations changed"], unplaced_descriptions: [] } })} repository="react" />);
     expect(screen.getByTestId("stale-notice").textContent).toContain("The manifest's declarations changed");
     unmount();
-    render(<ProjectView project={project({ link_pass: { state: "none", pass: 0, links: 0, stale_links: 0, outcomes: {}, stale_reasons: [] } })} repository="react" />);
+    render(<ProjectView project={project({ link_pass: { state: "none", pass: 0, links: 0, stale_links: 0, outcomes: {}, stale_reasons: [], unplaced_descriptions: [] } })} repository="react" />);
     expect(screen.getByTestId("no-pass-notice")).toBeTruthy();
   });
 
@@ -65,6 +65,23 @@ describe("Project view (T022 B9)", () => {
     expect(c.textContent).toContain("monorepo/web consumes monorepo/orders (bases: VITE_ORDERS)");
     expect(c.textContent).toContain("The stored link is kept");
     expect(screen.getByTestId("declaration").textContent).toBe("monorepo/web consumes monorepo/orders (bases: VITE_ORDERS)");
+  });
+
+  it("names the API descriptions without a known server, closed at rest and each reason once", () => {
+    const reason = "No call generated from this API description is linked to another repository.";
+    const list = [
+      { repository: "express", file: "openapi.yaml", operations: 3, matching: 2, reason, providers: ["react"] },
+      { repository: "axum-ddd", file: "api.json", operations: 1, matching: 0, reason, providers: [] },
+    ];
+    render(<ProjectView project={project({ link_pass: { state: "fresh", pass: 3, links: 1, stale_links: 0, outcomes: {}, stale_reasons: [], unplaced_descriptions: list } })} repository="react" />);
+    const box = screen.getByTestId("unplaced-descriptions");
+    expect(box.textContent).toBe("2 API descriptions without a known server");
+    fireEvent.click(within(box).getByRole("button"));
+    expect(within(box).getAllByText(reason)).toHaveLength(1);
+    expect(within(box).getAllByTestId("unplaced-description").map((d) => d.textContent)).toEqual([
+      "expressopenapi.yaml3 operations, 2 with a route of the same method and path in react",
+      "axum-dddapi.json1 operation, no route with the same method and path in another repository",
+    ]);
   });
 
   it("counts outcomes in both label styles", async () => {

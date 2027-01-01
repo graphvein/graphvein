@@ -8,6 +8,7 @@ import { MARKERS } from "@/lib/markers";
 import { cn } from "@/lib/utils";
 import type { LoginCounts, LoginFilter } from "@/sections/api/login/loginFilter";
 import { assumedWords, assumptionOf, BEHIND, nounOf, STATE_MARKER, STATE_SHORT, STATE_TITLE } from "@/sections/api/login/loginText";
+import { formatCount } from "@/lib/count";
 
 const ICON_TONE = { neutral: "text-foreground", inferred: "text-dynamic", absent: "text-login-none" } as const;
 
@@ -57,7 +58,7 @@ export function LoginSelect({ counts, control }: { counts: LoginCounts; control:
           onFilter({ state, leaveOpen: state === "none_seen" && filter.leaveOpen });
         }}
       >
-        <option value="">All {counts.total}</option>
+        <option value="">All {formatCount(counts.total)}</option>
         {LOGIN_STATES.filter((s) => s !== "declared" || counts.by.declared > 0 || filter.state === "declared").flatMap((s) => [
           <option key={s} value={s}>
             {s === "declared" ? "Declared" : STATE_SHORT[s]} {counts.by[s]}
@@ -137,7 +138,7 @@ export function LoginChip({ counts, active, onToggle, className, wordsClass }: {
       type="button"
       disabled={n === 0 && !active}
       aria-pressed={active}
-      title={`${String(n)} ${words}. ${active ? "Show all again." : "Show only these."}`}
+      title={`${formatCount(n)} ${words}. ${active ? "Show all again." : "Show only these."}`}
       className={cn(className, n > 0 || active ? "cursor-pointer hover:bg-accent" : "cursor-default opacity-60", active && "border-brand bg-brand-soft")}
       onClick={onToggle}
       data-testid="login-chip"

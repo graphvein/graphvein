@@ -42,6 +42,8 @@ type entryCache struct {
 type entryCacheEntry struct {
 	key  string
 	data []byte
+	// plain data holds no text of a file and is stored as it is.
+	plain bool
 }
 
 // Load implements entry.Cache.
@@ -76,6 +78,12 @@ func (c *entryCache) Save(pass, key string, data []byte) {
 	c.pending[pass] = entryCacheEntry{key: key, data: data}
 }
 
+// SaveUnmasked keeps what holds no text of a file.
+func (c *entryCache) SaveUnmasked(pass, key string, data []byte) {
+	c.Save(pass, key, data)
+	c.pending[pass] = entryCacheEntry{key: key, data: data, plain: true}
+}
+
 // flush writes the outputs the last link stored, masked as the records are.
 func (c *entryCache) flush(records *secretmask.Records) error {
 	if c.err != nil {
@@ -88,7 +96,10 @@ func (c *entryCache) flush(records *secretmask.Records) error {
 	sort.Strings(passes)
 	for _, pass := range passes {
 		p := c.pending[pass]
-		if err := c.store.SaveFactCache(c.ctx, c.repository, store.LinkCachePath(pass), p.key, c.version, records.Line(p.data)); err != nil {
+		if !p.plain {
+			p.data = records.Line(p.data)
+		}
+		if err := c.store.SaveFactCache(c.ctx, c.repository, store.LinkCachePath(pass), p.key, c.version, p.data); err != nil {
 			return fmt.Errorf("saving the %s entry point cache: %w", pass, err)
 		}
 	}
@@ -110,18 +121,11 @@ func (c *entryCache) row(repo, path, file, version string) ([]byte, error) {
 	return secretmask.Restore(data, c.sources[file])
 }
 
-// entryPayloads is the part of a cached fact entry restore decodes.
-type entryPayloads struct {
-	TypeScript *struct{ Entry *facts.TSEntry }
-	Go         *struct{ Entry *facts.GoEntry }
-	Rust       *struct{ Entry *facts.RsEntry }
-}
-
-// restore implements entry.Input.Restore: it reads back, from the fact
-// cache entry each was replayed from, the payloads the cache phase left
-// out of the view's TypeScript, Go and Rust facts (entryMark). The entry is the
-// one the cache phase validated (same path, content hash and version; the
-// index lock keeps other runs out), or, for a file this run parsed, its
+// restore implements entry.Input.Restore: it reads the payloads that
+// the cache phase left out of the view's TypeScript, Go and Rust facts
+// (splitMark) from their rows (store.EntryCachePath). The row was written with
+// the entry the cache phase validated (same path, content hash and version; the
+// index lock keeps other runs out), or, for a file this run parsed, with its
 // staged entry, which is promoted only after linking. A store error or an
 // entry that no longer decodes fails the run (err). Python payloads are
 // read one file at a time by the Python pass (pyEntry).
@@ -211,31 +215,34 @@ func (c *entryCache) restoreFile(file string, fx facts.Facts, family int) (facts
 		version = stagedVersion(version)
 	}
 	changed := fmt.Errorf("the cached facts of %s changed during the run", file)
-	data, err := c.facts(c.deferred[file], file, version)
+	data, err := c.row(c.deferred[file], store.EntryCachePath(file), file, version)
 	if err != nil {
 		return fx, err
 	}
-	var payload entryPayloads
-	if len(data) == 0 || json.Unmarshal(data, &payload) != nil {
-		return fx, changed
-	}
-	switch {
-	case family == familyTypeScript && payload.TypeScript != nil && payload.TypeScript.Entry != nil:
+	// The passes change none of it, but fx is shared: it gets a copy with the
+	// payload.
+	switch family {
+	case familyTypeScript:
 		t := *fx.TypeScript
-		t.Entry = payload.TypeScript.Entry
+		t.Entry = nil
+		if err = json.Unmarshal(data, &t.Entry); err != nil || t.Entry == nil {
+			return fx, changed
+		}
 		fx.TypeScript = &t
-	case family == familyGo && payload.Go != nil && payload.Go.Entry != nil:
+	case familyGo:
 		g := *fx.Go
-		g.Entry = payload.Go.Entry
+		g.Entry = nil
+		if err = json.Unmarshal(data, &g.Entry); err != nil || g.Entry == nil {
+			return fx, changed
+		}
 		fx.Go = &g
-	case family == familyRust && payload.Rust != nil:
-		// A Rust file of the current payload version may hold no entry
-		// payload at all (nothing to restore).
+	case familyRust:
 		r := *fx.Rust
-		r.Entry = payload.Rust.Entry
+		r.Entry = nil
+		if err = json.Unmarshal(data, &r.Entry); err != nil || r.Entry == nil {
+			return fx, changed
+		}
 		fx.Rust = &r
-	default:
-		return fx, changed
 	}
 	return fx, nil
 }

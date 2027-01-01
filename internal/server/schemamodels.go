@@ -717,6 +717,10 @@ var fileNotReadCodes = map[string]bool{
 	"file_not_regular": true,
 }
 
+// pythonTools are the tools whose models are written in Python: a Python file
+// that was not read says nothing about the tables of another one.
+var pythonTools = map[string]bool{"sqlmodel": true, "sqlalchemy": true, "django": true}
+
 // pythonNotRead reports a diagnostic saying a .py file was not read.
 func pythonNotRead(d contract.Diagnostic) bool {
 	return fileNotReadCodes[d.Code] && strings.HasSuffix(d.File, ".py")
@@ -730,7 +734,9 @@ func pythonNotRead(d contract.Diagnostic) bool {
 // all).
 func pythonScanGap(d contract.Diagnostic) bool {
 	switch d.Code {
-	case "scan_read", "symlink", "invalid_path", "ignore_read":
+	case "symlink":
+		return !linksToText(d)
+	case "scan_read", "invalid_path", "ignore_read":
 		return true
 	case "file_read", "file_not_utf8", "file_not_regular":
 		// A binary file (file_binary) is never Python source: Python
@@ -738,6 +744,13 @@ func pythonScanGap(d contract.Diagnostic) bool {
 		return d.File == "" || path.Ext(d.File) == "" || strings.HasSuffix(d.File, ".py")
 	}
 	return false
+}
+
+// linksToText reports a symbolic link whose name is that of a document, a
+// picture or a settings file: it leads to no folder and to no code, so nothing
+// is hidden behind it. A manifest may be one.
+func linksToText(d contract.Diagnostic) bool {
+	return d.Code == "symlink" && !isManifest(d.File) && fileCategory(d.File) == categoryNotCode
 }
 
 // pythonListReasons returns the B1 reasons that hold for the whole
@@ -852,10 +865,10 @@ func modelDiagnosticCount(d contract.Diagnostic) (int64, bool) {
 // front end's group takes the schema_ diagnostics of its own files.
 //
 // unfiled are the diagnostics without a stored file (the scanner's gaps).
-// A .py file the index did not read (pythonNotRead) or a scanner gap that
-// may hide one (pythonScanGap) may define tables of any model group, so
-// the list is never complete with one (T018f Revision 2, B1): reasons
-// python_unread and python_scan_gap.
+// A scanner gap (pythonScanGap) may hide a file of any model group, so the
+// list is never complete with one (T018f Revision 2, B1): python_scan_gap.
+// A .py file the index did not read (pythonNotRead) may define tables of a
+// group written in Python: python_unread.
 func modelGroupState(s *schemaSet, tables []contract.Node, diagnostics, unfiled []contract.Diagnostic, read []string) {
 	fields := &schemaModelFields{Files: []schemaModelFile{}}
 	s.schemaModelFields = fields
@@ -930,7 +943,9 @@ func modelGroupState(s *schemaSet, tables []contract.Node, diagnostics, unfiled 
 	reasons := map[string]bool{}
 	var unreadable []**int64
 	for _, r := range pythonListReasons(diagnostics, unfiled) {
-		reasons[r] = true
+		if r != reasonPythonUnread || tool == nil || pythonTools[*tool] {
+			reasons[r] = true
+		}
 	}
 	for _, d := range diagnostics {
 		py := strings.HasSuffix(d.File, ".py")

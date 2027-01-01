@@ -1,0 +1,32 @@
+A service object that holds ipcRenderer and one that holds ipcMain.
+-- main.js --
+class MainService {
+  constructor() {
+    this.ipcMain = require("electron").ipcMain;
+  }
+}
+class Files {
+  constructor(electron) {
+    electron.ipcMain.handle("files:list", () => 1);
+  }
+}
+new Files(new MainService());
+exports.sendShown = (window) => window.webContents.send("shown");
+exports.sendHidden = (window) => window.webContents.send("hidden");
+-- preload.js --
+class ElectronService {
+  constructor() {
+    this.ipcRenderer = require("electron").ipcRenderer;
+  }
+}
+class Host {
+  constructor(electron) {
+    this.electron = electron;
+    electron.ipcRenderer.on("shown", () => {});
+  }
+  list(name) {
+    return this.electron.ipcRenderer.invoke(name);
+  }
+}
+const host = new Host(new ElectronService());
+exports.call1 = () => host.list("files:list");

@@ -38,6 +38,9 @@ type baseSource struct {
 	// union holds the bases of several writes in place of value, whose text
 	// names them.
 	union []baseSource
+	// checked marks the setting of a configuration (row NX-L4): a member of
+	// createEnv is read (row ES-1), and a file's commented-out line gives none.
+	checked bool
 	// loose marks an object whose members other code may write.
 	loose bool
 }
@@ -122,7 +125,11 @@ func settingBase(e expr) baseValues {
 // caller's package, or of a directory above it, gives the variable a value
 // with a path, that is its path (row AB-2).
 func (x *baseReader) environmentBase(s baseSource, name string) baseValues {
-	if f := x.r.settingFactsOf(s.file, name); f.path != "" {
+	f := x.r.settingFactsOf(s.file, name)
+	if s.checked {
+		f.path, f.file = f.written, f.writtenFile
+	}
+	if f.path != "" {
 		return baseValues{written: []writtenBase{{path: f.path, setting: name, file: f.file}}}
 	}
 	return baseValues{settings: []baseSetting{{name: name, environment: true}}}
@@ -165,7 +172,7 @@ type baseReader struct {
 }
 
 func (r *resolver) baseValuesOf(s baseSource) baseValues {
-	key := fmt.Sprint(s.file, ":", s.scope, ":", s.value.Offset, ":", s.value.Kind, ":", s.value.Text, ":", spelling(s.value))
+	key := fmt.Sprint(s.checked, s.file, ":", s.scope, ":", s.value.Offset, ":", s.value.Kind, ":", s.value.Text, ":", spelling(s.value))
 	for _, u := range s.union {
 		key += fmt.Sprint("+", u.file, ":", u.value.Offset, ":", u.value.Text)
 	}
@@ -213,6 +220,9 @@ func (x *baseReader) values(s baseSource, depth int) baseValues {
 		return baseValues{empty: true}
 	case "environment_base":
 		return x.environmentBase(s, settingName(e))
+	case pageSettingKind:
+		// Row ES-2: a setting that is no environment variable.
+		return settingBase(e)
 	case "binary_expression":
 		if len(e.Parts()) != 2 {
 			return unreadBase
@@ -755,6 +765,12 @@ func (x *baseReader) member(s baseSource, depth int) baseValues {
 		}
 		return out
 	}
+	if s.checked && e.Kind == "member_expression" && e.Object.Kind == "identifier" {
+		// Row ES-1: a variable that createEnv checks.
+		if v, at, ok := newEvaluation(x.r).createdEnv(evaluationContext{file: s.file, scope: s.scope}, e, true); ok {
+			return x.values(baseSource{file: at.file, scope: at.scope, value: v, checked: true}, depth+1)
+		}
+	}
 	names, root := memberPath(e)
 	if root.Kind == "identifier" {
 		if v, ok := x.jsonMember(s, root.Name, names); ok {
@@ -1207,6 +1223,9 @@ const (
 	// or a committed file gives a host other than the caller's own machine
 	// (row UP-24).
 	outsideServer = "outside_server"
+	// exactOnly marks, until the address is matched, one that only the whole
+	// path of a route matches (row EH-Q6).
+	exactOnly = "whole_path_only"
 	// documentBased marks, among a call's attributes, a base that is the
 	// page's <base> (row BU-1).
 	documentBased = "document_based"
@@ -1236,6 +1255,18 @@ func (r *resolver) baseAlternatives(entry, a map[string]any) []map[string]any {
 		return nil
 	}
 	v := r.baseValuesOf(*source)
+	var names []string
+	for _, s := range v.settings {
+		names = addNew(names, s.name)
+	}
+	for _, w := range v.written {
+		if w.setting != "" || len(v.settings) == 0 {
+			names = addNew(names, w.setting)
+		}
+	}
+	if len(names) == 1 && !v.unread && !v.never && !v.several && len(v.origins) == 0 {
+		entry[callSettings] = names
+	}
 	if v.ownServer() && !(v.proven() && v.empty) {
 		entry[ownServer] = true
 	}
@@ -1575,7 +1606,7 @@ func ownAddresses(attrs map[string]any, paths []map[string]any) map[string]any {
 
 // StripBaseReading removes from an address what rows AB-1 to AB-3 put on it.
 func StripBaseReading(entry map[string]any) {
-	for _, k := range []string{openBase, closedBase, basePath, basePathFile, basePathRemoved, baseForm, otherServer, outsideServer, routesWithoutBase, writtenSibling, ownAddress, neverSent, ownBase} {
+	for _, k := range []string{openBase, closedBase, basePath, basePathFile, basePathRemoved, baseForm, otherServer, outsideServer, routesWithoutBase, writtenSibling, ownAddress, neverSent, ownBase, callSettings, possibleList, possibleCount, possibleUnread, possibleMissing, possibleMissingCount, serverAssumption} {
 		delete(entry, k)
 	}
 }

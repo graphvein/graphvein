@@ -16,8 +16,9 @@ import { useState, type ReactNode } from "react";
 
 import { Skeleton } from "@/components/ui/skeleton";
 import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip";
+import { isOlderIndex } from "@/api/client";
 import type { IndexSettings } from "@/api/indexSettings";
-import type { Status } from "@/api/status";
+import type { CheckProgress, Status } from "@/api/status";
 import type { StatusView } from "@/hooks/useStatus";
 import { COUNT_SIZER_SAMPLES, formatCount } from "@/lib/count";
 import { formatShortTime, formatTime } from "@/lib/time";
@@ -59,11 +60,46 @@ function Small({ children, fresh }: { children: ReactNode; fresh: boolean }) {
   );
 }
 
-function BadgeBody({ status }: { status: Status }) {
+const WHOLE = new Intl.NumberFormat(undefined);
+
+/** checkedFiles is the progress of a check of the files: "12,300 of 41,836". */
+export function checkedFiles(p: CheckProgress): string {
+  return `${WHOLE.format(p.checked)} of ${WHOLE.format(p.total)}`;
+}
+
+function BadgeBody({ status, progress }: { status: Status; progress: CheckProgress | undefined }) {
   const { freshness, index } = status;
   const finished = index.last_run?.finished_at;
   const settings = changedSettings(status) !== null;
   switch (freshness.state) {
+    case "checking": {
+      const found = freshness.changed_count ?? 0;
+      // The count changes every second, so it is not announced.
+      const counts = progress !== undefined && (
+        <span aria-hidden="true" className="@max-[1299px]/top:hidden">
+          <Small fresh={found === 0}>{checkedFiles(progress)}</Small>
+        </span>
+      );
+      return found > 0 ? (
+        <>
+          <TriangleAlert aria-hidden="true" className="size-[15px]" />
+          {filesChanged(found)} so far
+          {counts}
+        </>
+      ) : (
+        <>
+          <RefreshCw aria-hidden="true" className="size-[15px] animate-spin" />
+          {/* Where there is no room for the small text, one text holds both. */}
+          <span className={cn(progress !== undefined && "@max-[1299px]/top:sr-only")}>Checking files</span>
+          {counts}
+          {progress !== undefined && (
+            <span aria-hidden="true" className="hidden @max-[1299px]/top:inline">
+              Checking {checkedFiles(progress)}
+            </span>
+          )}
+        </>
+      );
+    }
     case "fresh":
       return settings ? (
         <>
@@ -134,7 +170,8 @@ const SIZER_TIME = new Date(2026, 11, 28, 12, 58).toISOString();
  * times (main text, small text). The Stale rows reserve room for every
  * count formatCount can produce. */
 export function badgeSizerLabels(times: readonly string[]): [string, string][] {
-  const rows: [string, string][] = [];
+  const most = checkedFiles({ checked: 999_999, total: 999_999 });
+  const rows: [string, string][] = [["Checking files", most], [`Checking ${most}`, ""], ...COUNT_SIZER_SAMPLES.map((c): [string, string] => [`${c} files changed so far`, most])];
   for (const t of new Set([SIZER_TIME, ...times])) {
     const time = formatShortTime(t);
     for (const c of COUNT_SIZER_SAMPLES) {
@@ -187,7 +224,7 @@ function ChangedFiles({ status }: { status: Status }) {
 
 /** FreshnessDetails is the tooltip content for a view; null when there is
  * nothing to explain yet (loading). */
-export function FreshnessDetails({ view, override = null }: { view: StatusView; override?: BadgeOverride | null }) {
+export function FreshnessDetails({ view, override = null, progress }: { view: StatusView; override?: BadgeOverride | null; progress?: CheckProgress | undefined }) {
   if (view.kind === "loading") return null;
   if (view.kind === "ok" && override !== null) {
     return (
@@ -220,6 +257,9 @@ export function FreshnessDetails({ view, override = null }: { view: StatusView; 
       </div>
     );
   }
+  if (view.kind === "failed" && isOlderIndex(view.error)) {
+    return <p>An earlier version of Graphvein made this index. Re-index it to use it.</p>;
+  }
   if (view.kind === "failed") {
     return (
       <div className="grid gap-1">
@@ -232,6 +272,17 @@ export function FreshnessDetails({ view, override = null }: { view: StatusView; 
   const { freshness } = view.status;
   let body: ReactNode;
   switch (freshness.state) {
+    case "checking":
+      body = (
+        <>
+          <p>
+            Comparing the files with the index of {formatTime(view.status.index.last_run?.finished_at ?? freshness.checked_at)}
+            {progress !== undefined && `: ${checkedFiles(progress)}`}.
+          </p>
+          {freshness.changed_files.length > 0 && <ChangedFiles status={view.status} />}
+        </>
+      );
+      break;
     case "fresh":
       body = <p>The index matches the working tree.</p>;
       break;
@@ -253,8 +304,9 @@ export function FreshnessDetails({ view, override = null }: { view: StatusView; 
   return (
     <div className="grid gap-1">
       {body}
+      {view.status.index.checked_at !== undefined && <p>Re-index at {formatTime(view.status.index.checked_at)}: no changes.</p>}
       <SettingsDetails settings={freshness.settings} />
-      <p className="opacity-80">Checked {formatTime(freshness.checked_at)}</p>
+      {freshness.state !== "checking" && <p className="opacity-80">Checked {formatTime(freshness.checked_at)}</p>}
     </div>
   );
 }
@@ -290,7 +342,7 @@ export function SettingsDetails({ settings }: { settings: IndexSettings | undefi
  * and keyboard users reach the changed-file list; Escape, moving focus
  * away or a click elsewhere closes it.
  */
-export function FreshnessBadge({ view, override = null }: { view: StatusView; override?: BadgeOverride | null }) {
+export function FreshnessBadge({ view, override = null, progress }: { view: StatusView; override?: BadgeOverride | null; progress?: CheckProgress | undefined }) {
   const [open, setOpen] = useState(false);
   const times: string[] = [];
   if (view.kind === "ok" && view.status.index.last_run) times.push(view.status.index.last_run.finished_at);
@@ -309,7 +361,7 @@ export function FreshnessBadge({ view, override = null }: { view: StatusView; ov
   const ov = view.kind === "ok" ? override : null;
   const fresh = ov === null && view.kind === "ok" && view.status.freshness.state === "fresh";
   const amber = ov === null && view.kind === "ok" && view.status.freshness.state === "fresh" && changedSettings(view.status) !== null;
-  const checking = view.kind === "checking";
+  const checking = view.kind === "checking" || (ov === null && view.kind === "ok" && view.status.freshness.state === "checking" && (view.status.freshness.changed_count ?? 0) === 0);
   const neutral = fresh || checking || ov !== null;
   return (
     <span role="status" aria-live="polite">
@@ -331,8 +383,8 @@ export function FreshnessBadge({ view, override = null }: { view: StatusView; ov
               {ov !== null ? (
                 <OverrideBody override={ov} />
               ) : view.kind === "ok" ? (
-                <BadgeBody status={view.status} />
-              ) : checking ? (
+                <BadgeBody status={view.status} progress={progress} />
+              ) : view.kind === "checking" ? (
                 <>
                   <RefreshCw aria-hidden="true" className="size-[15px] animate-spin" />
                   Checking...
@@ -340,7 +392,7 @@ export function FreshnessBadge({ view, override = null }: { view: StatusView; ov
               ) : (
                 <>
                   <CircleAlert aria-hidden="true" className="size-[15px]" />
-                  Status unavailable
+                  {isOlderIndex(view.error) ? "Re-index required" : "Status unavailable"}
                 </>
               )}
             </span>
@@ -348,7 +400,7 @@ export function FreshnessBadge({ view, override = null }: { view: StatusView; ov
           </button>
         </TooltipTrigger>
         <TooltipContent side="bottom" align="end" sideOffset={6} className="max-w-md">
-          <FreshnessDetails view={view} override={ov} />
+          <FreshnessDetails view={view} override={ov} progress={progress} />
         </TooltipContent>
       </Tooltip>
     </span>

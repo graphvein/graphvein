@@ -17,9 +17,10 @@ func TestRefusalForms(t *testing.T) {
 	}{
 		{"gorm-module", "go.mod", codeModelNotProven, "go.mod: GORM module example.com/app is not read: no gorm.Open site is read, so the dialect and the configuration are unknown"},
 		{"prisma-package", "package.json", codeModelNotProven, "package.json: no Prisma schema is proven for this package: prisma.config.ts: schema is not a string literal"},
-		{"prisma-outside", "db/a.prisma", codeModelUnread, "2 .prisma file(s) are outside every discovered Prisma schema and not read: db/a.prisma, db/b.prisma"},
+		{"prisma-outside", "db/a.prisma", codeModelUnread, "2 .prisma file(s) not read, because no package.json or pyproject.toml beside them shows a version of Prisma that Graphvein reads: db/a.prisma, db/b.prisma"},
+		{"prisma-outside-73", "db/a.prisma", codeModelUnread, "2 .prisma file(s) are outside every discovered Prisma schema and not read: db/a.prisma, db/b.prisma"},
 		{"prisma-mongodb", "prisma/schema.prisma", codeModelUnread, "prisma/schema.prisma:3: provider mongodb: collections are out of scope, no table is claimed"},
-		{"drizzle-version", "package.json", codeModelNotProven, "package.json: drizzle-orm 1.0.0: the claim contract is verified for drizzle-orm 0.x only; no claim is made until a corpus pins 1.0"},
+		{"drizzle-version", "package.json", codeModelNotProven, "package.json: drizzle-orm 1.0.0: only drizzle-orm 0.x is read, and a preview of 1.0.0 that the lockfile pins together with a preview of drizzle-kit; no claim is made until a corpus pins 1.0"},
 		{"drizzle-config", "drizzle.config.ts", codeModelNotProven, "no Drizzle schema is proven for drizzle.config.ts: schema is not a literal"},
 		{"drizzle-dialect", "drizzle.config.ts", codeModelUnread, "dialect \"gel\" of drizzle.config.ts is not read (row D)"},
 		{"drizzle-dialect", "db/drizzle.config.ts", codeModelUnread, "dialect \"singlestore\" of db/drizzle.config.ts is not read (row D)"},
@@ -97,7 +98,7 @@ func TestRefusedSources(t *testing.T) {
 	hashes := map[string]string{"go.mod": "h", "web/package.json": "h", "web/prisma/schema.prisma": "h"}
 	gorm := contract.Diagnostic{File: "go.mod", Code: codeModelNotProven, Message: "go.mod: GORM module example.com/app is not read: why"}
 	got := refusedSources([]contract.Diagnostic{
-		{File: "web/prisma/schema.prisma", Code: codeModelUnread, Message: "1 .prisma file(s) are outside every discovered Prisma schema and not read: web/prisma/schema.prisma"},
+		{File: "web/prisma/schema.prisma", Code: codeModelUnread, Message: "1 .prisma file(s) not read, because no package.json or pyproject.toml beside them shows a version of Prisma that Graphvein reads: web/prisma/schema.prisma"},
 		{File: "web/package.json", Code: codeModelNotProven, Message: "web/package.json: no Prisma schema is proven for this package: why"},
 		gorm, gorm,
 		{File: "gone/go.mod", Code: codeModelNotProven, Message: "gone/go.mod: GORM module x is not read: why"},
@@ -106,7 +107,7 @@ func TestRefusedSources(t *testing.T) {
 	want := []schemaRefusedSource{
 		{Tool: "gorm", File: "go.mod", Code: codeModelNotProven, Message: gorm.Message},
 		{Tool: "prisma", File: "web/package.json", Code: codeModelNotProven, Message: "web/package.json: no Prisma schema is proven for this package: why"},
-		{Tool: "prisma", File: "web/prisma/schema.prisma", Code: codeModelUnread, Message: "1 .prisma file(s) are outside every discovered Prisma schema and not read: web/prisma/schema.prisma"},
+		{Tool: "prisma", File: "web/prisma/schema.prisma", Code: codeModelUnread, Message: "1 .prisma file(s) not read, because no package.json or pyproject.toml beside them shows a version of Prisma that Graphvein reads: web/prisma/schema.prisma"},
 	}
 	if !reflect.DeepEqual(got, want) {
 		t.Fatalf("got %+v\nwant %+v", got, want)

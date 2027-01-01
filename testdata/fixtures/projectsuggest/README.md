@@ -24,10 +24,15 @@ holds a `graphvein-project.yaml` and its member checkouts; the golden is
   CORS origin, unused keys, calls through a bare constant that the clients
   extractor records as dynamic).
 
+- `descriptions/`: two API descriptions of members whose routes are not read
+  (SG-M6). `gateway` has every matching path of `user`: a proposal that asks.
+  The paths of `catalogue` lie in two members: none.
+
 Every member is indexed by the test before `Suggest` runs (the stored
 calls decide SG-M5), so the consumers hold small `src/api.ts` files; their
 URLs use `/b6b` so the repository's own self-index links no other fixture.
 
 Inert name mapping: every `_env*` file is restored to `.env*` in the
 temporary copy the tests make (env files are often excluded by global
-ignore rules and secret scanners; none here holds a real secret).
+ignore rules and secret scanners; none here holds a real secret), and every
+`*.fixture` loses that ending.

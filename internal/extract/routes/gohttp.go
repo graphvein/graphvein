@@ -233,6 +233,10 @@ type goLinker struct {
 	served       map[string][]goServe
 	servedKeys   map[string]bool
 	serveBlocked map[string]bool
+	// unixMemo caches unixOnly.
+	unixMemo map[*goRecord]bool
+	// unixFields caches fieldOnUnixSocket by field.
+	unixFields map[string]bool
 	// testServed are the routers a httptest server serves in the function
 	// that makes them (row GR-C6).
 	testServed map[string]bool
@@ -285,7 +289,10 @@ type goLinker struct {
 	// makes is made in, exposed those leaving that record's run and
 	// callerMemo each record's one caller (T126
 	// review 2, V6: one creation site run twice makes two routers).
-	createdIn  map[string]*goRecord
+	createdIn map[string]*goRecord
+	// shared are the routers of one place that several calls of its function
+	// make and that a caller goes on to use (otherRun), with that function.
+	shared     map[string]*goRecord
 	exposed    map[string]bool
 	callerMemo map[*goRecord]*goRecord
 	// arguments are the arguments captured calls give the parameters of

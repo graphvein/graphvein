@@ -145,11 +145,14 @@ func (g *generator) mountCandidates(r *routeInfo) []candidate {
 		if v == nil {
 			continue
 		}
+		if v.Registration == m.registration && g.in.Hides != nil && g.in.Hides(m.file) {
+			v.Registration = routes.ShownRegistration(m.key, m.hop)
+		}
 		switch {
 		case g.hopKeys[m.registration] > 1:
 			v.Why = WhyMountTwin
 			continue
-		case v.Registration != "" && v.Registration != m.registration:
+		case v.Registration != "" && !routes.FitsRegistration(v.Registration, m.registration, m.key, m.hop):
 			v.Why = WhyMountChanged
 			continue
 		}

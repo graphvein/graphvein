@@ -2,6 +2,7 @@ package clients
 
 import (
 	"reflect"
+	"regexp"
 	"slices"
 	"sort"
 
@@ -104,12 +105,18 @@ func (r *resolver) addressAttributes(file string, scope, urlScope int, q request
 			}
 		}
 	}
+	local := 0
 	// alternatives are the addresses below the paths written for a base
 	// (row AB-2), after the calls' own.
 	var alternatives []func()
 	for _, v := range values {
 		if q.swr && v.emptyKey() {
 			// SWR does not fetch for an empty key (rows NX-L2, SK-1).
+			continue
+		}
+		if v.kind == "string" && localAddress.MatchString(leadingText(v.pieces)) {
+			// Row NR-1: the page reads it itself.
+			local++
 			continue
 		}
 		request := q
@@ -141,6 +148,9 @@ func (r *resolver) addressAttributes(file string, scope, urlScope int, q request
 		if name, ok := a[openBase]; ok && a["base"] == "unresolved" {
 			baseTag("AB-1")
 			entry[openBase] = name
+			if name == unreadClient {
+				entry[baseForm], entry[exactOnly] = "expression", true
+			}
 		}
 		if a["trailing_slash"] == true {
 			entry["trailing_slash"] = true
@@ -166,6 +176,9 @@ func (r *resolver) addressAttributes(file string, scope, urlScope int, q request
 			alternatives = append(alternatives, func() { add(more, base, expression) })
 		}
 		add(entry, a["base"].(string), a["base_expression"])
+	}
+	if local > 0 && local == len(values) {
+		attrs[noRequest] = true
 	}
 	if len(alternatives) > 0 {
 		alternativeBases(paths, expressions, mixed, ev)
@@ -308,6 +321,8 @@ func (m matcher) linkPathsChecked(identity, file string, span contract.Span, att
 		delete(p, ownBase)
 		delete(p, otherServer)
 		delete(p, outsideServer)
+		delete(p, exactOnly)
+		delete(p, callSettings)
 	}
 	paths = droppedSiblings(paths)
 	for _, p := range paths {
@@ -392,3 +407,11 @@ func (m matcher) linkPathsChecked(identity, file string, span contract.Span, att
 	}
 	return out
 }
+
+// localAddress starts an address whose content the page holds itself: fetch
+// sends no request for it (row NR-1 of docs/extract/clients.md).
+var localAddress = regexp.MustCompile(`^(?i:data|blob|about):`)
+
+// noRequest marks, until the call would be stored, one whose every address is
+// such.
+const noRequest = "no_request"

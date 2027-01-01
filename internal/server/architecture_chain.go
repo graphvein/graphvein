@@ -32,7 +32,7 @@ import (
 // chainRows are the rows of the chain contract, in table order.
 var chainRows = []archRow{
 	{ID: "CH1"}, {ID: "CH2"}, {ID: "CH3"}, {ID: "CH4"}, {ID: "CH5"}, {ID: "CH6"},
-	{ID: "CH7"}, {ID: "CH8"}, {ID: "CH9"}, {ID: "CH10"}, {ID: "CH11"}, {ID: "CH12"}, {ID: "CH13"}, {ID: "CH14"}, {ID: "CH15"}, {ID: "CH16"}, {ID: "CHD"},
+	{ID: "CH7"}, {ID: "CH8"}, {ID: "CH9"}, {ID: "CH10"}, {ID: "CH11"}, {ID: "CH12"}, {ID: "CH13"}, {ID: "CH14"}, {ID: "CH15"}, {ID: "CH16"}, {ID: "CH17"}, {ID: "CH18"}, {ID: "CHD"},
 }
 
 // Kinds a chain rule follows from or to.
@@ -42,6 +42,12 @@ var (
 	// chainHandlers may implement a remote procedure: a constant that holds
 	// Effect.fn(...) is one beside functions (ADR 0137, row ER-H1).
 	chainHandlers = []string{"function", "method", "variable"}
+	// chainCallees may be called: a class by `new X()` (ADR 0148).
+	chainCallees = []string{"function", "method", "class"}
+	// chainCallers hold calls: beside functions the records that stand for
+	// code outside them, and those that hold a function written in place
+	// (rows CW-2 to CW-5 of docs/lang/callers.md).
+	chainCallers = []string{"function", "method", "class", "variable", "constant", "file", "route", "server_action", "cli_command", "mcp_tool"}
 )
 
 // chainBridges are the edge kinds of row CH8 (ADR 0056 I9's Angular
@@ -56,7 +62,7 @@ func chainRule(id string, from []string, edge string, dir store.Direction, to []
 // chainDown is the relation table of a downstream chain (towards callees,
 // routes, handlers and tables), rows CH1..CH8.
 var chainDown = append([]traverse.Rule{
-	chainRule("CH1", chainFunctions, "calls", store.Outgoing, chainFunctions),
+	chainRule("CH1", chainCallers, "calls", store.Outgoing, chainCallees),
 	chainRule("CH2", chainFunctions, "contains", store.Outgoing, chainCalls),
 	chainRule("CH3", []string{"client_call"}, "calls_route", store.Outgoing, []string{"route"}),
 	chainRule("CH4", []string{"route"}, "exposes_route", store.Incoming, chainFunctions),
@@ -65,11 +71,14 @@ var chainDown = append([]traverse.Rule{
 	chainRule("CH6", nil, "reads_table", store.Outgoing, []string{"table"}),
 	chainRule("CH6", nil, "writes_table", store.Outgoing, []string{"table"}),
 	chainRule("CH7", chainFunctions, "contains", store.Outgoing, chainFunctions),
+	// CH18 (ADR 0148): a class that the code creates down to its
+	// constructor; its other methods run only when something calls them.
+	chainRule("CH18", []string{"class"}, "contains", store.Outgoing, []string{"method"}),
 	// CH15 (ADR 0104): a call of a remote procedure down to the procedure
 	// and the function that implements it.
 	chainRule("CH15", []string{rpc.KindCall}, rpc.EdgeCalls, store.Outgoing, []string{rpc.KindProcedure}),
 	chainRule("CH15", []string{rpc.KindProcedure}, rpc.EdgeExposes, store.Incoming, chainHandlers),
-	chainRule("CH15", []string{rpc.KindProcedure}, "calls", store.Outgoing, chainFunctions),
+	chainRule("CH15", []string{rpc.KindProcedure}, "calls", store.Outgoing, chainCallees),
 	// CH14 (T104): a CLI command or MCP tool down to its handler, as CH4
 	// for a route, and a command to its subcommands.
 	chainRule("CH14", []string{"cli_command"}, "exposes_cli_command", store.Incoming, chainFunctions),
@@ -90,7 +99,7 @@ var chainDown = append([]traverse.Rule{
 // client calls and UI code), rows CH1..CH8. CH7 upstream applies only to
 // an inner function without a stored caller (chainWalk.candidates).
 var chainUp = append([]traverse.Rule{
-	chainRule("CH1", chainFunctions, "calls", store.Incoming, chainFunctions),
+	chainRule("CH1", chainCallees, "calls", store.Incoming, chainCallers),
 	chainRule("CH2", chainCalls, "contains", store.Incoming, chainFunctions),
 	chainRule("CH3", []string{"route"}, "calls_route", store.Incoming, []string{"client_call"}),
 	chainRule("CH4", chainFunctions, "exposes_route", store.Outgoing, []string{"route"}),
@@ -99,9 +108,10 @@ var chainUp = append([]traverse.Rule{
 	chainRule("CH6", []string{"table"}, "reads_table", store.Incoming, nil),
 	chainRule("CH6", []string{"table"}, "writes_table", store.Incoming, nil),
 	chainRule("CH7", chainFunctions, "contains", store.Incoming, chainFunctions),
+	chainRule("CH18", []string{"method"}, "contains", store.Incoming, []string{"class"}),
 	chainRule("CH15", []string{rpc.KindProcedure}, rpc.EdgeCalls, store.Incoming, []string{rpc.KindCall}),
 	chainRule("CH15", chainHandlers, rpc.EdgeExposes, store.Outgoing, []string{rpc.KindProcedure}),
-	chainRule("CH15", chainFunctions, "calls", store.Incoming, []string{rpc.KindProcedure}),
+	chainRule("CH15", chainCallees, "calls", store.Incoming, []string{rpc.KindProcedure}),
 	// CH14 up: a handler to the commands and tools it handles, beside
 	// CH4's routes; a subcommand to its parent command.
 	chainRule("CH14", chainFunctions, "exposes_cli_command", store.Outgoing, []string{"cli_command"}),
@@ -152,6 +162,7 @@ var chainWording = map[string]map[string][2]string{
 	"CH4":  {"exposes_route": {"handled by", "handles route"}},
 	"CH5":  {"invokes_command": {"invokes command", "invoked by IPC call"}, "exposes_command": {"handled by", "handles command"}},
 	"CH7":  {"contains": {"contains, not a call", "enclosed by, not a call"}},
+	"CH18": {"contains": {"runs its constructor", "runs when created"}},
 	"CH14": {"exposes_cli_command": {"handled by", "handles command"}, "exposes_tool": {"handled by", "handles tool"}, "has_subcommand": {"has subcommand", "subcommand of"}},
 	"CH15": {rpc.EdgeCalls: {"calls procedure", "called by"}, rpc.EdgeExposes: {"handled by", "handles procedure"}, "calls": {"calls", "called by"}},
 	"CH16": {"calls_db_function": {"calls database function", "called by"}, "invokes_edge_function": {"invokes edge function", "invoked by"}, "reads_bucket": {"reads bucket", "read by"},
@@ -360,6 +371,9 @@ func computeArchitectureChain(h *apiHandler, q url.Values) (readFunc, error) {
 		if err != nil {
 			return nil, badRequest("reading graphvein.yaml: %v", err)
 		}
+		if cfg.Tests, err = rd.testRules(cfg.Tests); err != nil {
+			return nil, err
+		}
 		_, _, _, notNode := contract.ParseIdentity(id)
 		var m *archModel
 		if notNode != nil {
@@ -415,7 +429,15 @@ func computeArchitectureChain(h *apiHandler, q url.Values) (readFunc, error) {
 					return nil, fmt.Errorf("reading nodes of %s: %w", n.File, err)
 				}
 			}
-			sides, err = nodeChain(rd, m, seeds, dirs, depth, scope)
+			var source func(string) ([]byte, bool)
+			if !h.opt.noCheckout {
+				hashes, err := rd.fileHashes()
+				if err != nil {
+					return nil, err
+				}
+				source = storedSource(&confinedReader{root: h.opt.Root, hashes: hashes, reads: map[string]fileRead{}, noted: filesReadOf(ctx)})
+			}
+			sides, err = nodeChain(rd, m, seeds, dirs, depth, scope, source)
 		}
 		if err != nil {
 			return nil, err
@@ -458,6 +480,11 @@ type chainWalk struct {
 	hidden      map[string]int
 	notFollowed map[string]int
 	ends        map[string]bool
+	// byCall are the classes the walk reached through a call, fields those
+	// among them with calls of their own that it does not follow (row WK-1
+	// of docs/lang/callers.md).
+	byCall traverse.Created
+	fields map[string]bool
 	// incomingKinds / outgoingKinds are the edge kinds some rule of this
 	// direction follows that way: CHD counts the other edges of the
 	// direction's own sense, as change impact counts its untraversed edges.
@@ -472,12 +499,17 @@ type chainWalk struct {
 	// diagnostic to CH11's downstream end line.
 	leaves     map[string]bool
 	unresolved map[string]string
+	// missing are the sentences of row CH17 by function, source reads a file
+	// as it was indexed (nil without a checkout) and lines keeps its lines.
+	missing map[string]string
+	source  func(file string) ([]byte, bool)
+	lines   map[string][]string
 }
 
 func newChainWalk(rd *reader, m *archModel, dir string, depth int, scope string) *chainWalk {
 	w := &chainWalk{rd: rd, m: m, scope: scope, dir: dir, rules: chainDown, nodes: map[string]contract.Node{}, member: map[string]*chainMember{},
 		edges: map[[3]string]*chainEdge{}, hidden: map[string]int{}, notFollowed: map[string]int{}, ends: map[string]bool{},
-		followsIn: map[string]bool{}, followsOut: map[string]bool{}}
+		byCall: traverse.Created{}, fields: map[string]bool{}, followsIn: map[string]bool{}, followsOut: map[string]bool{}}
 	w.opposite = chainUp
 	if dir == chainDirUp {
 		w.rules, w.opposite = chainUp, chainDown
@@ -590,6 +622,16 @@ func (w *chainWalk) candidates(frontier []string, d int, probe bool) ([]traverse
 	followed := map[string]bool{}
 	consider := func(from string, e contract.Edge, dir store.Direction) {
 		r := traverse.Match(w.rules, traverse.Kind(from), e, dir, nil)
+		if r != nil && r.ID == "CH18" && !traverse.Constructs(e) {
+			r = nil
+		}
+		if r != nil && !w.byCall.Follows(from, e) {
+			if !probe && !w.fields[from] {
+				tagRow("CH11/fields")
+				w.fields[from] = true
+			}
+			return
+		}
 		if r != nil && r.ID == "CH7" && dir == store.Incoming && hasCaller[from] {
 			// CH7 upstream: the inner function has a stored caller, so the
 			// chain follows that caller instead of the enclosing function.
@@ -687,7 +729,19 @@ func (w *chainWalk) candidates(frontier []string, d int, probe bool) ([]traverse
 		}
 		out = append(out, traverse.Candidate{From: p.from, To: other, Edge: p.e, Dir: p.dir, Rule: p.rule})
 	}
-	return out, nil
+	steps := make([]traverse.Step, 0, len(out))
+	for _, c := range out {
+		steps = append(steps, traverse.Step{To: c.To, Edge: c.Edge})
+	}
+	reopened := w.byCall.Reach(steps, w.walk.Visited)
+	if len(reopened) == 0 {
+		return out, nil
+	}
+	for _, id := range reopened {
+		delete(w.fields, id)
+	}
+	more, err := w.candidates(reopened, d, probe)
+	return append(out, more...), err
 }
 
 // seen records every followed edge between members, so that the chain
@@ -716,7 +770,7 @@ func (w *chainWalk) seen(c traverse.Candidate) {
 			edge.Assumptions = linkAssumptions(call, c.Edge.Target)
 		}
 	}
-	if c.Edge.Kind == rpc.EdgeCalls {
+	if c.Edge.Kind == rpc.EdgeCalls || c.Edge.Kind == "invokes_command" {
 		if call, ok := w.nodes[c.Edge.Source]; ok {
 			edge.Assumptions = rpc.Assumptions(call.Attributes)
 		}
@@ -853,6 +907,9 @@ func (w *chainWalk) run(seeds []contract.Node) (*chainSide, error) {
 		return nil, err
 	}
 	if err := w.readUnresolved(); err != nil {
+		return nil, err
+	}
+	if err := w.readMissing(); err != nil {
 		return nil, err
 	}
 	return w.side(), nil
@@ -1035,6 +1092,9 @@ func (w *chainWalk) side() *chainSide {
 		last.Bounds = append(last.Bounds, b...)
 	}
 	for _, id := range w.order {
+		if w.fields[id] {
+			s.Ends = append(s.Ends, chainEnd{Member: id, Row: "CH11", Text: traverse.FieldsEndText})
+		}
 		if w.ends[id] {
 			text := chainNotModelled
 			if routes := w.injected[id]; len(routes) > 0 {
@@ -1046,6 +1106,10 @@ func (w *chainWalk) side() *chainSide {
 		if text, ok := w.unresolved[id]; ok && w.dir == chainDirDown {
 			tagRow("CH11/unresolved")
 			s.Ends = append(s.Ends, chainEnd{Member: id, Row: "CH11", Text: text})
+		}
+		if text := w.missing[id]; text != "" {
+			tagRow("CH17")
+			s.Ends = append(s.Ends, chainEnd{Member: id, Row: "CH17", Text: text})
 		}
 		if chains := w.declared[id]; w.dir == chainDirDown && len(chains) > 0 {
 			// A route's declared dependency steps: named, not followed.
@@ -1079,10 +1143,12 @@ func boundText(b traverse.Bound) string {
 }
 
 // nodeChain walks each direction from the seeds.
-func nodeChain(rd *reader, m *archModel, seeds []contract.Node, dirs []string, depth int, scope string) (map[string]*chainSide, error) {
+func nodeChain(rd *reader, m *archModel, seeds []contract.Node, dirs []string, depth int, scope string, source func(string) ([]byte, bool)) (map[string]*chainSide, error) {
 	out := map[string]*chainSide{}
 	for _, dir := range dirs {
-		side, err := newChainWalk(rd, m, dir, depth, scope).run(seeds)
+		w := newChainWalk(rd, m, dir, depth, scope)
+		w.source = source
+		side, err := w.run(seeds)
 		if err != nil {
 			return nil, err
 		}

@@ -2,8 +2,15 @@
   "diagnostics": [
     {
       "code": "unresolved_calls",
+      "file": "backend.ts",
+      "message": "12 calls could not be resolved without a type checker (external=1, unknown=11)",
+      "severity": "info",
+      "type": "diagnostic"
+    },
+    {
+      "code": "unresolved_calls",
       "file": "create-query-param-string.ts",
-      "message": "5 calls could not be resolved without a type checker (external=3, unknown=2)",
+      "message": "6 calls could not be resolved without a type checker (external=4, unknown=2)",
       "severity": "info",
       "type": "diagnostic"
     },
@@ -17,14 +24,14 @@
     {
       "code": "unresolved_calls",
       "file": "exec.ts",
-      "message": "6 calls could not be resolved without a type checker (external=5, unknown=1)",
+      "message": "7 calls could not be resolved without a type checker (external=5, unknown=2)",
       "severity": "info",
       "type": "diagnostic"
     },
     {
       "code": "unresolved_calls",
       "file": "extend.ts",
-      "message": "15 calls could not be resolved without a type checker (external=8, unknown=7)",
+      "message": "23 calls could not be resolved without a type checker (external=16, unknown=7)",
       "severity": "info",
       "type": "diagnostic"
     },
@@ -38,7 +45,7 @@
     {
       "code": "unresolved_calls",
       "file": "lets.ts",
-      "message": "22 calls could not be resolved without a type checker (external=16, unknown=6)",
+      "message": "24 calls could not be resolved without a type checker (external=18, unknown=6)",
       "severity": "info",
       "type": "diagnostic"
     },
@@ -52,14 +59,14 @@
     {
       "code": "unresolved_calls",
       "file": "shadow.ts",
-      "message": "1 calls could not be resolved without a type checker (external=1, unknown=0)",
+      "message": "2 calls could not be resolved without a type checker (external=2, unknown=0)",
       "severity": "info",
       "type": "diagnostic"
     },
     {
       "code": "unresolved_calls",
       "file": "urls.ts",
-      "message": "40 calls could not be resolved without a type checker (external=18, unknown=22)",
+      "message": "59 calls could not be resolved without a type checker (external=37, unknown=22)",
       "severity": "info",
       "type": "diagnostic"
     }
@@ -7744,10 +7751,178 @@
     },
     {
       "attributes": {
+        "handed_over": [
+          {
+            "column": 23,
+            "line": 4,
+            "to": "app.get"
+          },
+          {
+            "column": 23,
+            "line": 5,
+            "to": "app.get"
+          },
+          {
+            "column": 33,
+            "line": 6,
+            "to": "app.post"
+          },
+          {
+            "column": 23,
+            "line": 7,
+            "to": "app.get"
+          },
+          {
+            "column": 30,
+            "line": 8,
+            "to": "app.get"
+          },
+          {
+            "column": 26,
+            "line": 9,
+            "to": "app.get"
+          },
+          {
+            "column": 39,
+            "line": 10,
+            "to": "app.get"
+          },
+          {
+            "column": 34,
+            "line": 11,
+            "to": "app.get"
+          },
+          {
+            "column": 23,
+            "line": 12,
+            "to": "app.post"
+          },
+          {
+            "column": 28,
+            "line": 13,
+            "to": "app.get"
+          },
+          {
+            "column": 25,
+            "line": 14,
+            "to": "app.get"
+          }
+        ],
         "precision": "precise",
-        "unresolved_calls_external": 0,
-        "unresolved_calls_unknown": 0,
-        "unresolved_unknown_call_sites": []
+        "unresolved_calls_external": 1,
+        "unresolved_calls_unknown": 11,
+        "unresolved_unknown_call_sites": [
+          {
+            "caller": null,
+            "name": "get",
+            "span": {
+              "end_column": 31,
+              "end_line": 4,
+              "start_column": 0,
+              "start_line": 4
+            }
+          },
+          {
+            "caller": null,
+            "name": "get",
+            "span": {
+              "end_column": 31,
+              "end_line": 5,
+              "start_column": 0,
+              "start_line": 5
+            }
+          },
+          {
+            "caller": null,
+            "name": "post",
+            "span": {
+              "end_column": 41,
+              "end_line": 6,
+              "start_column": 0,
+              "start_line": 6
+            }
+          },
+          {
+            "caller": null,
+            "name": "get",
+            "span": {
+              "end_column": 31,
+              "end_line": 7,
+              "start_column": 0,
+              "start_line": 7
+            }
+          },
+          {
+            "caller": null,
+            "name": "get",
+            "span": {
+              "end_column": 38,
+              "end_line": 8,
+              "start_column": 0,
+              "start_line": 8
+            }
+          },
+          {
+            "caller": null,
+            "name": "get",
+            "span": {
+              "end_column": 34,
+              "end_line": 9,
+              "start_column": 0,
+              "start_line": 9
+            }
+          },
+          {
+            "caller": null,
+            "name": "get",
+            "span": {
+              "end_column": 47,
+              "end_line": 10,
+              "start_column": 0,
+              "start_line": 10
+            }
+          },
+          {
+            "caller": null,
+            "name": "get",
+            "span": {
+              "end_column": 42,
+              "end_line": 11,
+              "start_column": 0,
+              "start_line": 11
+            }
+          },
+          {
+            "caller": null,
+            "name": "post",
+            "span": {
+              "end_column": 31,
+              "end_line": 12,
+              "start_column": 0,
+              "start_line": 12
+            }
+          },
+          {
+            "caller": null,
+            "name": "get",
+            "span": {
+              "end_column": 36,
+              "end_line": 13,
+              "start_column": 0,
+              "start_line": 13
+            }
+          },
+          {
+            "caller": null,
+            "name": "get",
+            "span": {
+              "end_column": 33,
+              "end_line": 14,
+              "start_column": 0,
+              "start_line": 14
+            }
+          }
+        ]
       },
       "content_hash": "sha256:44554980dbb43fb7d76d3244c03c7193a4c5395b28f1a4822d27ceb1979a7851",
       "file": "backend.ts",
@@ -7767,7 +7942,7 @@
     {
       "attributes": {
         "precision": "precise",
-        "unresolved_calls_external": 3,
+        "unresolved_calls_external": 4,
         "unresolved_calls_unknown": 2,
         "unresolved_unknown_call_sites": [
           {
@@ -7833,7 +8008,8 @@
       "attributes": {
         "precision": "precise",
         "unresolved_calls_external": 5,
-        "unresolved_calls_unknown": 1,
+        "unresolved_calls_not_linked": 2,
+        "unresolved_calls_unknown": 2,
         "unresolved_unknown_call_sites": [
           {
             "caller": "function:exec.ts#useReassigned",
@@ -7843,6 +8019,16 @@
               "end_line": 7,
               "start_column": 47,
               "start_line": 7
+            }
+          },
+          {
+            "caller": "function:exec.ts#defaultWrite",
+            "name": null,
+            "span": {
+              "end_column": 69,
+              "end_line": 8,
+              "start_column": 37,
+              "start_line": 8
             }
           }
         ]
@@ -7865,7 +8051,7 @@
     {
       "attributes": {
         "precision": "precise",
-        "unresolved_calls_external": 8,
+        "unresolved_calls_external": 16,
         "unresolved_calls_unknown": 7,
         "unresolved_unknown_call_sites": [
           {
@@ -7991,7 +8177,7 @@
     {
       "attributes": {
         "precision": "precise",
-        "unresolved_calls_external": 16,
+        "unresolved_calls_external": 18,
         "unresolved_calls_unknown": 6,
         "unresolved_unknown_call_sites": [
           {
@@ -8118,7 +8304,7 @@
     {
       "attributes": {
         "precision": "precise",
-        "unresolved_calls_external": 1,
+        "unresolved_calls_external": 2,
         "unresolved_calls_unknown": 0,
         "unresolved_unknown_call_sites": []
       },
@@ -8140,7 +8326,7 @@
     {
       "attributes": {
         "precision": "precise",
-        "unresolved_calls_external": 18,
+        "unresolved_calls_external": 37,
         "unresolved_calls_unknown": 22,
         "unresolved_unknown_call_sites": [
           {

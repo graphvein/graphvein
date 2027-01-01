@@ -1,9 +1,30 @@
 {
   "diagnostics": [
     {
+      "code": "unresolved_calls",
+      "file": "cli/models/author.js",
+      "message": "2 calls could not be resolved without a type checker (external=0, unknown=2)",
+      "severity": "info",
+      "type": "diagnostic"
+    },
+    {
+      "code": "unresolved_calls",
+      "file": "cli/models/book.js",
+      "message": "2 calls could not be resolved without a type checker (external=0, unknown=2)",
+      "severity": "info",
+      "type": "diagnostic"
+    },
+    {
       "code": "ts_structure_unread",
       "file": "cli/models/index.js",
       "message": "1 TypeScript or JavaScript declaration or import is not read (require_call=1)",
+      "severity": "info",
+      "type": "diagnostic"
+    },
+    {
+      "code": "unresolved_calls",
+      "file": "cli/models/index.js",
+      "message": "10 calls could not be resolved without a type checker (external=7, unknown=3)",
       "severity": "info",
       "type": "diagnostic"
     },
@@ -16,15 +37,43 @@
     },
     {
       "code": "unresolved_calls",
+      "file": "cli/models/legacy.js",
+      "message": "2 calls could not be resolved without a type checker (external=1, unknown=1)",
+      "severity": "info",
+      "type": "diagnostic"
+    },
+    {
+      "code": "framework_not_read",
+      "file": "cli/package.json",
+      "message": "cli/package.json declares Sequelize (database queries). Graphvein doesn't read what the code does with it.",
+      "severity": "info",
+      "type": "diagnostic"
+    },
+    {
+      "code": "framework_not_read",
+      "file": "cliclass/package.json",
+      "message": "cliclass/package.json declares Sequelize (database queries). Graphvein doesn't read what the code does with it.",
+      "severity": "info",
+      "type": "diagnostic"
+    },
+    {
+      "code": "unresolved_calls",
+      "file": "cliclass/src/db.js",
+      "message": "2 calls could not be resolved without a type checker (external=2, unknown=0)",
+      "severity": "info",
+      "type": "diagnostic"
+    },
+    {
+      "code": "unresolved_calls",
       "file": "cliclass/src/models/album.js",
-      "message": "1 calls could not be resolved without a type checker (external=0, unknown=1)",
+      "message": "4 calls could not be resolved without a type checker (external=2, unknown=2)",
       "severity": "info",
       "type": "diagnostic"
     },
     {
       "code": "unresolved_calls",
       "file": "cliclass/src/models/genre.js",
-      "message": "1 calls could not be resolved without a type checker (external=0, unknown=1)",
+      "message": "4 calls could not be resolved without a type checker (external=2, unknown=2)",
       "severity": "info",
       "type": "diagnostic"
     },
@@ -32,6 +81,27 @@
       "code": "ts_structure_unread",
       "file": "cliclass/src/models/index.js",
       "message": "3 TypeScript or JavaScript declarations or imports are not read (require_call=3)",
+      "severity": "info",
+      "type": "diagnostic"
+    },
+    {
+      "code": "unresolved_calls",
+      "file": "cliclass/src/models/index.js",
+      "message": "8 calls could not be resolved without a type checker (external=6, unknown=2)",
+      "severity": "info",
+      "type": "diagnostic"
+    },
+    {
+      "code": "unresolved_calls",
+      "file": "cliclass/src/models/track.js",
+      "message": "2 calls could not be resolved without a type checker (external=0, unknown=2)",
+      "severity": "info",
+      "type": "diagnostic"
+    },
+    {
+      "code": "framework_not_read",
+      "file": "decorators/package.json",
+      "message": "decorators/package.json declares Sequelize (database queries). Graphvein doesn't read what the code does with it.",
       "severity": "info",
       "type": "diagnostic"
     },
@@ -50,6 +120,27 @@
       "type": "diagnostic"
     },
     {
+      "code": "unresolved_calls",
+      "file": "decorators/src/Tagged.ts",
+      "message": "1 calls could not be resolved without a type checker (external=0, unknown=1)",
+      "severity": "info",
+      "type": "diagnostic"
+    },
+    {
+      "code": "unresolved_calls",
+      "file": "decorators/src/db.ts",
+      "message": "1 calls could not be resolved without a type checker (external=1, unknown=0)",
+      "severity": "info",
+      "type": "diagnostic"
+    },
+    {
+      "code": "framework_not_read",
+      "file": "legacy/package.json",
+      "message": "legacy/package.json declares Sequelize (database queries). Graphvein doesn't read what the code does with it.",
+      "severity": "info",
+      "type": "diagnostic"
+    },
+    {
       "code": "schema_model_not_proven",
       "file": "legacy/package.json",
       "message": "legacy/package.json: sequelize 5.22.5: the claim contract is verified for sequelize 6 only; no claim is made until a corpus pins this major",
@@ -58,8 +149,106 @@
     },
     {
       "code": "unresolved_calls",
+      "file": "legacy/src/db.js",
+      "message": "3 calls could not be resolved without a type checker (external=2, unknown=1)",
+      "severity": "info",
+      "type": "diagnostic"
+    },
+    {
+      "code": "framework_not_read",
+      "file": "mapped/package.json",
+      "message": "mapped/package.json declares Sequelize (database queries). Graphvein doesn't read what the code does with it.",
+      "severity": "info",
+      "type": "diagnostic"
+    },
+    {
+      "code": "unresolved_calls",
+      "file": "mapped/src/mssql.ts",
+      "message": "11 calls could not be resolved without a type checker (external=2, unknown=9)",
+      "severity": "info",
+      "type": "diagnostic"
+    },
+    {
+      "code": "unresolved_calls",
+      "file": "mapped/src/mysql.ts",
+      "message": "4 calls could not be resolved without a type checker (external=3, unknown=1)",
+      "severity": "info",
+      "type": "diagnostic"
+    },
+    {
+      "code": "framework_not_read",
+      "file": "pg/package.json",
+      "message": "pg/package.json declares Sequelize (database queries). Graphvein doesn't read what the code does with it.",
+      "severity": "info",
+      "type": "diagnostic"
+    },
+    {
+      "code": "unresolved_calls",
+      "file": "pg/src/db.ts",
+      "message": "1 calls could not be resolved without a type checker (external=1, unknown=0)",
+      "severity": "info",
+      "type": "diagnostic"
+    },
+    {
+      "code": "unresolved_calls",
+      "file": "pg/src/models/Archived.ts",
+      "message": "1 calls could not be resolved without a type checker (external=0, unknown=1)",
+      "severity": "info",
+      "type": "diagnostic"
+    },
+    {
+      "code": "unresolved_calls",
+      "file": "pg/src/models/Category.ts",
+      "message": "2 calls could not be resolved without a type checker (external=1, unknown=1)",
+      "severity": "info",
+      "type": "diagnostic"
+    },
+    {
+      "code": "unresolved_calls",
       "file": "pg/src/models/DataTypes.ts",
       "message": "5 calls could not be resolved without a type checker (external=1, unknown=4)",
+      "severity": "info",
+      "type": "diagnostic"
+    },
+    {
+      "code": "unresolved_calls",
+      "file": "pg/src/models/Mouse.ts",
+      "message": "1 calls could not be resolved without a type checker (external=0, unknown=1)",
+      "severity": "info",
+      "type": "diagnostic"
+    },
+    {
+      "code": "unresolved_calls",
+      "file": "pg/src/models/Person.ts",
+      "message": "12 calls could not be resolved without a type checker (external=9, unknown=3)",
+      "severity": "info",
+      "type": "diagnostic"
+    },
+    {
+      "code": "unresolved_calls",
+      "file": "pg/src/models/Settlement.ts",
+      "message": "2 calls could not be resolved without a type checker (external=0, unknown=2)",
+      "severity": "info",
+      "type": "diagnostic"
+    },
+    {
+      "code": "unresolved_calls",
+      "file": "pg/src/models/Spread.ts",
+      "message": "1 calls could not be resolved without a type checker (external=0, unknown=1)",
+      "severity": "info",
+      "type": "diagnostic"
+    },
+    {
+      "code": "unresolved_calls",
+      "file": "pg/src/models/Unread.ts",
+      "message": "3 calls could not be resolved without a type checker (external=2, unknown=1)",
+      "severity": "info",
+      "type": "diagnostic"
+    },
+    {
+      "code": "unresolved_calls",
+      "file": "pg/src/models/Wallet.ts",
+      "message": "1 calls could not be resolved without a type checker (external=0, unknown=1)",
       "severity": "info",
       "type": "diagnostic"
     },
@@ -78,6 +267,48 @@
       "type": "diagnostic"
     },
     {
+      "code": "unresolved_calls",
+      "file": "pg/src/models/index.ts",
+      "message": "1 calls could not be resolved without a type checker (external=0, unknown=1)",
+      "severity": "info",
+      "type": "diagnostic"
+    },
+    {
+      "code": "framework_not_read",
+      "file": "pgassoc/package.json",
+      "message": "pgassoc/package.json declares Sequelize (database queries). Graphvein doesn't read what the code does with it.",
+      "severity": "info",
+      "type": "diagnostic"
+    },
+    {
+      "code": "unresolved_calls",
+      "file": "pgassoc/src/db.js",
+      "message": "2 calls could not be resolved without a type checker (external=2, unknown=0)",
+      "severity": "info",
+      "type": "diagnostic"
+    },
+    {
+      "code": "unresolved_calls",
+      "file": "pgassoc/src/models.js",
+      "message": "18 calls could not be resolved without a type checker (external=2, unknown=16)",
+      "severity": "info",
+      "type": "diagnostic"
+    },
+    {
+      "code": "unresolved_calls",
+      "file": "pgconfig/migrations/20240101000000-create-accounts.js",
+      "message": "2 calls could not be resolved without a type checker (external=0, unknown=2)",
+      "severity": "info",
+      "type": "diagnostic"
+    },
+    {
+      "code": "framework_not_read",
+      "file": "pgconfig/package.json",
+      "message": "pgconfig/package.json declares Sequelize (database queries). Graphvein doesn't read what the code does with it.",
+      "severity": "info",
+      "type": "diagnostic"
+    },
+    {
       "code": "schema_model_migrations",
       "file": "pgconfig/package.json",
       "message": "pgconfig/package.json: sequelize-cli or umzug migrations folder (not read): pgconfig/migrations",
@@ -85,9 +316,107 @@
       "type": "diagnostic"
     },
     {
+      "code": "unresolved_calls",
+      "file": "pgconfig/src/lib/sequelize.ts",
+      "message": "1 calls could not be resolved without a type checker (external=1, unknown=0)",
+      "severity": "info",
+      "type": "diagnostic"
+    },
+    {
+      "code": "unresolved_calls",
+      "file": "pgconfig/src/models/Account.ts",
+      "message": "1 calls could not be resolved without a type checker (external=0, unknown=1)",
+      "severity": "info",
+      "type": "diagnostic"
+    },
+    {
+      "code": "unresolved_calls",
+      "file": "pgconfig/src/models/Session.ts",
+      "message": "1 calls could not be resolved without a type checker (external=0, unknown=1)",
+      "severity": "info",
+      "type": "diagnostic"
+    },
+    {
+      "code": "unresolved_calls",
+      "file": "pgconfig/src/models/index.ts",
+      "message": "1 calls could not be resolved without a type checker (external=0, unknown=1)",
+      "severity": "info",
+      "type": "diagnostic"
+    },
+    {
+      "code": "framework_not_read",
+      "file": "pgcycle/package.json",
+      "message": "pgcycle/package.json declares Sequelize (database queries). Graphvein doesn't read what the code does with it.",
+      "severity": "info",
+      "type": "diagnostic"
+    },
+    {
+      "code": "unresolved_calls",
+      "file": "pgcycle/src/db.js",
+      "message": "2 calls could not be resolved without a type checker (external=2, unknown=0)",
+      "severity": "info",
+      "type": "diagnostic"
+    },
+    {
+      "code": "unresolved_calls",
+      "file": "pgcycle/src/models.js",
+      "message": "11 calls could not be resolved without a type checker (external=2, unknown=9)",
+      "severity": "info",
+      "type": "diagnostic"
+    },
+    {
+      "code": "framework_not_read",
+      "file": "pgdefine/package.json",
+      "message": "pgdefine/package.json declares Sequelize (database queries). Graphvein doesn't read what the code does with it.",
+      "severity": "info",
+      "type": "diagnostic"
+    },
+    {
+      "code": "unresolved_calls",
+      "file": "pgdefine/src/db.js",
+      "message": "3 calls could not be resolved without a type checker (external=2, unknown=1)",
+      "severity": "info",
+      "type": "diagnostic"
+    },
+    {
+      "code": "unresolved_calls",
+      "file": "pgdefine/src/reaction.js",
+      "message": "7 calls could not be resolved without a type checker (external=3, unknown=4)",
+      "severity": "info",
+      "type": "diagnostic"
+    },
+    {
+      "code": "framework_not_read",
+      "file": "pgfail/package.json",
+      "message": "pgfail/package.json declares Sequelize (database queries). Graphvein doesn't read what the code does with it.",
+      "severity": "info",
+      "type": "diagnostic"
+    },
+    {
+      "code": "unresolved_calls",
+      "file": "pgfail/src/db.js",
+      "message": "2 calls could not be resolved without a type checker (external=2, unknown=0)",
+      "severity": "info",
+      "type": "diagnostic"
+    },
+    {
+      "code": "unresolved_calls",
+      "file": "pgfail/src/index.js",
+      "message": "2 calls could not be resolved without a type checker (external=2, unknown=0)",
+      "severity": "info",
+      "type": "diagnostic"
+    },
+    {
       "code": "schema_model_not_claimed",
       "file": "pgfail/src/late.js",
       "message": "pgfail/src/late.js:8: SQ-P1: pgfail/src/models.js:29 throws while the models load, and this definition is not proven to run before it (another module, whose load order is not read); the model is not claimed; the table list of model group models/sequelize/pgfail/src/db.js may be incomplete",
+      "severity": "info",
+      "type": "diagnostic"
+    },
+    {
+      "code": "unresolved_calls",
+      "file": "pgfail/src/late.js",
+      "message": "3 calls could not be resolved without a type checker (external=2, unknown=1)",
       "severity": "info",
       "type": "diagnostic"
     },
@@ -134,9 +463,30 @@
       "type": "diagnostic"
     },
     {
+      "code": "unresolved_calls",
+      "file": "pgfail/src/models.js",
+      "message": "13 calls could not be resolved without a type checker (external=2, unknown=11)",
+      "severity": "info",
+      "type": "diagnostic"
+    },
+    {
+      "code": "framework_not_read",
+      "file": "pghooks/package.json",
+      "message": "pghooks/package.json declares Sequelize (database queries). Graphvein doesn't read what the code does with it.",
+      "severity": "info",
+      "type": "diagnostic"
+    },
+    {
       "code": "schema_model_not_proven",
       "file": "pghooks/src/added.js",
       "message": "pghooks/src/added.js:4: the options of Sequelize instance sequelize are not read (pghooks/src/added.js:6: sequelize.addHook(...) registers a hook (instance hooks such as beforeDefine may change every model's attributes and options; row D)); every option-derived fact of its models is unknown",
+      "severity": "info",
+      "type": "diagnostic"
+    },
+    {
+      "code": "unresolved_calls",
+      "file": "pghooks/src/added.js",
+      "message": "4 calls could not be resolved without a type checker (external=2, unknown=2)",
       "severity": "info",
       "type": "diagnostic"
     },
@@ -148,9 +498,30 @@
       "type": "diagnostic"
     },
     {
+      "code": "unresolved_calls",
+      "file": "pghooks/src/method.js",
+      "message": "4 calls could not be resolved without a type checker (external=2, unknown=2)",
+      "severity": "info",
+      "type": "diagnostic"
+    },
+    {
       "code": "schema_model_not_proven",
       "file": "pghooks/src/option.js",
       "message": "pghooks/src/option.js:6: the options of Sequelize instance sequelize are not read (the options hold a hooks key: instance hooks (beforeDefine, afterDefine, ...) may change every model's attributes and options (row D)); every option-derived fact of its models is unknown",
+      "severity": "info",
+      "type": "diagnostic"
+    },
+    {
+      "code": "unresolved_calls",
+      "file": "pghooks/src/option.js",
+      "message": "3 calls could not be resolved without a type checker (external=2, unknown=1)",
+      "severity": "info",
+      "type": "diagnostic"
+    },
+    {
+      "code": "framework_not_read",
+      "file": "pgrefuse/package.json",
+      "message": "pgrefuse/package.json declares Sequelize (database queries). Graphvein doesn't read what the code does with it.",
       "severity": "info",
       "type": "diagnostic"
     },
@@ -162,14 +533,218 @@
       "type": "diagnostic"
     },
     {
+      "code": "unresolved_calls",
+      "file": "pgrefuse/plugin/extra.js",
+      "message": "3 calls could not be resolved without a type checker (external=2, unknown=1)",
+      "severity": "info",
+      "type": "diagnostic"
+    },
+    {
+      "code": "unresolved_calls",
+      "file": "pgrefuse/src/db.js",
+      "message": "2 calls could not be resolved without a type checker (external=2, unknown=0)",
+      "severity": "info",
+      "type": "diagnostic"
+    },
+    {
       "code": "schema_model_not_claimed",
       "file": "pgrefuse/src/models.js",
       "message": "pgrefuse/src/models.js:23: SQ-R2: belongsToMany(...) over \"club_links\": a self-association (Sequelize names its keys from `as` and pairs the calls over one through; not read); the join table is not claimed; the table list of model group models/sequelize/pgrefuse/src/db.js may be incomplete",
       "severity": "info",
       "type": "diagnostic"
+    },
+    {
+      "code": "unresolved_calls",
+      "file": "pgrefuse/src/models.js",
+      "message": "9 calls could not be resolved without a type checker (external=2, unknown=7)",
+      "severity": "info",
+      "type": "diagnostic"
+    },
+    {
+      "code": "unresolved_calls",
+      "file": "sqlite/models/area.js",
+      "message": "5 calls could not be resolved without a type checker (external=0, unknown=5)",
+      "severity": "info",
+      "type": "diagnostic"
+    },
+    {
+      "code": "unresolved_calls",
+      "file": "sqlite/models/counter.js",
+      "message": "1 calls could not be resolved without a type checker (external=0, unknown=1)",
+      "severity": "info",
+      "type": "diagnostic"
+    },
+    {
+      "code": "unresolved_calls",
+      "file": "sqlite/models/index.js",
+      "message": "14 calls could not be resolved without a type checker (external=9, unknown=5)",
+      "severity": "info",
+      "type": "diagnostic"
+    },
+    {
+      "code": "unresolved_calls",
+      "file": "sqlite/models/pair.js",
+      "message": "1 calls could not be resolved without a type checker (external=0, unknown=1)",
+      "severity": "info",
+      "type": "diagnostic"
+    },
+    {
+      "code": "unresolved_calls",
+      "file": "sqlite/models/point.js",
+      "message": "3 calls could not be resolved without a type checker (external=0, unknown=3)",
+      "severity": "info",
+      "type": "diagnostic"
+    },
+    {
+      "code": "framework_not_read",
+      "file": "sqlite/package.json",
+      "message": "sqlite/package.json declares Sequelize (database queries). Graphvein doesn't read what the code does with it.",
+      "severity": "info",
+      "type": "diagnostic"
     }
   ],
   "edges": [
+    {
+      "confidence": 1,
+      "evidence": [
+        {
+          "file": "pg/src/models/Unread.ts",
+          "span": {
+            "end_column": 30,
+            "end_line": 26,
+            "start_column": 19,
+            "start_line": 26
+          }
+        }
+      ],
+      "kind": "calls",
+      "provenance": "fact",
+      "source": "file:pg/src/models/Unread.ts#pg%2Fsrc%2Fmodels%2FUnread.ts",
+      "target": "class:pg/src/models/Unread.ts#Cents",
+      "type": "edge"
+    },
+    {
+      "confidence": 1,
+      "evidence": [
+        {
+          "file": "pg/src/models/Unread.ts",
+          "span": {
+            "end_column": 34,
+            "end_line": 25,
+            "start_column": 11,
+            "start_line": 25
+          }
+        }
+      ],
+      "kind": "calls",
+      "provenance": "fact",
+      "source": "file:pg/src/models/Unread.ts#pg%2Fsrc%2Fmodels%2FUnread.ts",
+      "target": "function:pg/src/models/helpers.ts#sized",
+      "type": "edge"
+    },
+    {
+      "confidence": 1,
+      "evidence": [
+        {
+          "file": "pg/src/models/Wallet.ts",
+          "span": {
+            "end_column": 40,
+            "end_line": 18,
+            "start_column": 14,
+            "start_line": 18
+          }
+        },
+        {
+          "file": "pg/src/models/Wallet.ts",
+          "span": {
+            "end_column": 39,
+            "end_line": 19,
+            "start_column": 13,
+            "start_line": 19
+          }
+        },
+        {
+          "file": "pg/src/models/Wallet.ts",
+          "span": {
+            "end_column": 39,
+            "end_line": 20,
+            "start_column": 13,
+            "start_line": 20
+          }
+        }
+      ],
+      "kind": "calls",
+      "provenance": "fact",
+      "source": "file:pg/src/models/Wallet.ts#pg%2Fsrc%2Fmodels%2FWallet.ts",
+      "target": "function:pg/src/models/DataTypes.ts#default.function",
+      "type": "edge"
+    },
+    {
+      "confidence": 1,
+      "evidence": [
+        {
+          "file": "pg/src/models/Wallet.ts",
+          "span": {
+            "end_column": 29,
+            "end_line": 22,
+            "start_column": 9,
+            "start_line": 22
+          }
+        },
+        {
+          "file": "pg/src/models/Wallet.ts",
+          "span": {
+            "end_column": 34,
+            "end_line": 23,
+            "start_column": 10,
+            "start_line": 23
+          }
+        }
+      ],
+      "kind": "calls",
+      "provenance": "fact",
+      "source": "file:pg/src/models/Wallet.ts#pg%2Fsrc%2Fmodels%2FWallet.ts",
+      "target": "function:pg/src/models/helpers.ts#amount",
+      "type": "edge"
+    },
+    {
+      "confidence": 1,
+      "evidence": [
+        {
+          "file": "pg/src/models/Wallet.ts",
+          "span": {
+            "end_column": 29,
+            "end_line": 21,
+            "start_column": 13,
+            "start_line": 21
+          }
+        }
+      ],
+      "kind": "calls",
+      "provenance": "fact",
+      "source": "file:pg/src/models/Wallet.ts#pg%2Fsrc%2Fmodels%2FWallet.ts",
+      "target": "function:pg/src/models/helpers.ts#money",
+      "type": "edge"
+    },
+    {
+      "confidence": 1,
+      "evidence": [
+        {
+          "file": "pg/src/models/Wallet.ts",
+          "span": {
+            "end_column": 33,
+            "end_line": 24,
+            "start_column": 11,
+            "start_line": 24
+          }
+        }
+      ],
+      "kind": "calls",
+      "provenance": "fact",
+      "source": "file:pg/src/models/Wallet.ts#pg%2Fsrc%2Fmodels%2FWallet.ts",
+      "target": "function:pg/src/models/helpers.ts#sized",
+      "type": "edge"
+    },
     {
       "confidence": 1,
       "evidence": [
@@ -8629,7 +9204,9 @@
   "files": null,
   "nodes": [
     {
-      "attributes": {},
+      "attributes": {
+        "parent_constructor": "Model"
+      },
       "content_hash": "sha256:315db0d92ac3180d7e0c260bd7d950c5b80543668e247f7b893ab772f6d84976",
       "file": "cli/models/legacy.js",
       "identity": "class:cli/models/legacy.js#Legacy",
@@ -8646,7 +9223,9 @@
       "type": "node"
     },
     {
-      "attributes": {},
+      "attributes": {
+        "parent_constructor": "Model"
+      },
       "content_hash": "sha256:3e69f8eae64f0af8e0074ca50cee44e0664594fbcf026c85c5cfe3c8fe69ae8e",
       "file": "cliclass/src/models/album.js",
       "identity": "class:cliclass/src/models/album.js#Album",
@@ -8663,7 +9242,9 @@
       "type": "node"
     },
     {
-      "attributes": {},
+      "attributes": {
+        "parent_constructor": "Model"
+      },
       "content_hash": "sha256:3197cae23e389658ceea8c3663e348feb5bdb931a6152c1a5c269dba7165beca",
       "file": "cliclass/src/models/genre.js",
       "identity": "class:cliclass/src/models/genre.js#Genre",
@@ -8683,7 +9264,8 @@
       "attributes": {
         "decorators": [
           "@Table"
-        ]
+        ],
+        "parent_constructor": "Model"
       },
       "content_hash": "sha256:9c85b161c764f27b62596df1c02f9d2dae2172998d09b4457dc3c423dde5f3d8",
       "file": "decorators/src/Tagged.ts",
@@ -8701,7 +9283,9 @@
       "type": "node"
     },
     {
-      "attributes": {},
+      "attributes": {
+        "parent_constructor": "Model"
+      },
       "content_hash": "sha256:2939856242bb8e7575527f1dd901536ddb6021882371bf1a565efa33662c3043",
       "file": "pg/src/models/Archived.ts",
       "identity": "class:pg/src/models/Archived.ts#ArchivedRecord",
@@ -8719,7 +9303,8 @@
     },
     {
       "attributes": {
-        "exported": true
+        "exported": true,
+        "parent_constructor": "Model"
       },
       "content_hash": "sha256:8678a627f0f65967652a855664c7de22f94cc53f20106c0969294c7b43407281",
       "file": "pg/src/models/Base.ts",
@@ -8737,7 +9322,9 @@
       "type": "node"
     },
     {
-      "attributes": {},
+      "attributes": {
+        "parent_constructor": "Base"
+      },
       "content_hash": "sha256:43ef0be623f66c917681e6367e73460252c06e9bb5bcd19e88ee2a93343acc30",
       "file": "pg/src/models/Category.ts",
       "identity": "class:pg/src/models/Category.ts#Category",
@@ -8754,7 +9341,9 @@
       "type": "node"
     },
     {
-      "attributes": {},
+      "attributes": {
+        "parent_constructor": "Model"
+      },
       "content_hash": "sha256:6801272078c817868c1e0b974272d1467832853dad09074361dce57013e0c85e",
       "file": "pg/src/models/Mouse.ts",
       "identity": "class:pg/src/models/Mouse.ts#Mouse",
@@ -8771,7 +9360,9 @@
       "type": "node"
     },
     {
-      "attributes": {},
+      "attributes": {
+        "parent_constructor": "Model"
+      },
       "content_hash": "sha256:aa547b377d9147eaa60be7cd180cf387a9cb3bd8ff03134d18835241bfc2626d",
       "file": "pg/src/models/Person.ts",
       "identity": "class:pg/src/models/Person.ts#Person",
@@ -8788,7 +9379,9 @@
       "type": "node"
     },
     {
-      "attributes": {},
+      "attributes": {
+        "parent_constructor": "Model"
+      },
       "content_hash": "sha256:ae0633140002a28e581cbb58d0d3af89cd20f1552ddfa77173fd0677bf62b483",
       "file": "pg/src/models/Settlement.ts",
       "identity": "class:pg/src/models/Settlement.ts#Settlement",
@@ -8805,7 +9398,9 @@
       "type": "node"
     },
     {
-      "attributes": {},
+      "attributes": {
+        "parent_constructor": "Model"
+      },
       "content_hash": "sha256:ca8bb4b214a96dd49e939973c955770b15b6e6bb181f06708e17e048df790c5b",
       "file": "pg/src/models/Spread.ts",
       "identity": "class:pg/src/models/Spread.ts#Spread",
@@ -8822,7 +9417,9 @@
       "type": "node"
     },
     {
-      "attributes": {},
+      "attributes": {
+        "parent_constructor": "DataTypes.ABSTRACT"
+      },
       "content_hash": "sha256:f845f25e49b5dc0ef28db4dfe0935321a094e2449b9f42bbf1d079b671fc4955",
       "file": "pg/src/models/Unread.ts",
       "identity": "class:pg/src/models/Unread.ts#Cents",
@@ -8839,7 +9436,9 @@
       "type": "node"
     },
     {
-      "attributes": {},
+      "attributes": {
+        "parent_constructor": "Model"
+      },
       "content_hash": "sha256:88de4eaeb214fb1f7c8111f89f1f6839912a785017192f94610919b35e79577d",
       "file": "pg/src/models/Unread.ts",
       "identity": "class:pg/src/models/Unread.ts#Unread",
@@ -8856,7 +9455,9 @@
       "type": "node"
     },
     {
-      "attributes": {},
+      "attributes": {
+        "parent_constructor": "Model"
+      },
       "content_hash": "sha256:5228aed6dbd8e79040a57e3e4dd22fc31356ecfecb122fc770c667e82726366b",
       "file": "pg/src/models/Wallet.ts",
       "identity": "class:pg/src/models/Wallet.ts#Wallet",
@@ -8873,7 +9474,9 @@
       "type": "node"
     },
     {
-      "attributes": {},
+      "attributes": {
+        "parent_constructor": "Model"
+      },
       "content_hash": "sha256:b738125305c8793a75467c4a20fc7d320dba4e7078e87eb25f9634ebe881017f",
       "file": "pgconfig/src/models/Account.ts",
       "identity": "class:pgconfig/src/models/Account.ts#Account",
@@ -8890,7 +9493,9 @@
       "type": "node"
     },
     {
-      "attributes": {},
+      "attributes": {
+        "parent_constructor": "Model"
+      },
       "content_hash": "sha256:3c2ffc4cb0bf56ac173ff238e1e737e73f0f75f27a12c9719280283af41b980d",
       "file": "pgconfig/src/models/Session.ts",
       "identity": "class:pgconfig/src/models/Session.ts#Session",
@@ -50819,8 +51424,29 @@
       "attributes": {
         "precision": "precise",
         "unresolved_calls_external": 0,
-        "unresolved_calls_unknown": 0,
-        "unresolved_unknown_call_sites": []
+        "unresolved_calls_unknown": 2,
+        "unresolved_unknown_call_sites": [
+          {
+            "caller": null,
+            "name": "define",
+            "span": {
+              "end_column": 4,
+              "end_line": 6,
+              "start_column": 17,
+              "start_line": 4
+            }
+          },
+          {
+            "caller": null,
+            "name": "hasMany",
+            "span": {
+              "end_column": 31,
+              "end_line": 8,
+              "start_column": 4,
+              "start_line": 8
+            }
+          }
+        ]
       },
       "content_hash": "sha256:471e242f1d4baec63e2ef38d88e9958fc412e280827fed75441cd93ee2a054d2",
       "file": "cli/models/author.js",
@@ -50841,8 +51467,29 @@
       "attributes": {
         "precision": "precise",
         "unresolved_calls_external": 0,
-        "unresolved_calls_unknown": 0,
-        "unresolved_unknown_call_sites": []
+        "unresolved_calls_unknown": 2,
+        "unresolved_unknown_call_sites": [
+          {
+            "caller": null,
+            "name": "define",
+            "span": {
+              "end_column": 4,
+              "end_line": 6,
+              "start_column": 15,
+              "start_line": 4
+            }
+          },
+          {
+            "caller": null,
+            "name": "belongsTo",
+            "span": {
+              "end_column": 72,
+              "end_line": 8,
+              "start_column": 4,
+              "start_line": 8
+            }
+          }
+        ]
       },
       "content_hash": "sha256:ea24a4d0c6edc14b0aa2ea35809c72ab2f7c24656e40cb472aaba3e2996a6b3d",
       "file": "cli/models/book.js",
@@ -50862,9 +51509,41 @@
     {
       "attributes": {
         "precision": "precise",
-        "unresolved_calls_external": 0,
-        "unresolved_calls_unknown": 0,
-        "unresolved_unknown_call_sites": []
+        "unresolved_calls_external": 7,
+        "unresolved_calls_not_linked": 3,
+        "unresolved_calls_unknown": 3,
+        "unresolved_unknown_call_sites": [
+          {
+            "caller": null,
+            "name": null,
+            "span": {
+              "end_column": 63,
+              "end_line": 15,
+              "start_column": 12,
+              "start_line": 15
+            }
+          },
+          {
+            "caller": null,
+            "name": null,
+            "span": {
+              "end_column": 59,
+              "end_line": 16,
+              "start_column": 10,
+              "start_line": 16
+            }
+          },
+          {
+            "caller": null,
+            "name": "associate",
+            "span": {
+              "end_column": 31,
+              "end_line": 20,
+              "start_column": 4,
+              "start_line": 20
+            }
+          }
+        ]
       },
       "content_hash": "sha256:42fc5f4b64b454d115b79c7ba764bcff547b18cad61b447b61b4121b62c32897",
       "file": "cli/models/index.js",
@@ -50884,9 +51563,20 @@
     {
       "attributes": {
         "precision": "precise",
-        "unresolved_calls_external": 0,
-        "unresolved_calls_unknown": 0,
-        "unresolved_unknown_call_sites": []
+        "unresolved_calls_external": 1,
+        "unresolved_calls_unknown": 1,
+        "unresolved_unknown_call_sites": [
+          {
+            "caller": null,
+            "name": "init",
+            "span": {
+              "end_column": 3,
+              "end_line": 22,
+              "start_column": 2,
+              "start_line": 14
+            }
+          }
+        ]
       },
       "content_hash": "sha256:91fa99ddb2c8d9e920514de1c3fbe1738f5e74be55a5aa608a02f18c213d1635",
       "file": "cli/models/legacy.js",
@@ -50927,6 +51617,13 @@
     },
     {
       "attributes": {
+        "frameworks_not_read": [
+          {
+            "area": "queries",
+            "framework": "Sequelize",
+            "package": "sequelize"
+          }
+        ],
         "precision": "best_effort",
         "unresolved_calls_external": 0,
         "unresolved_calls_unknown": 0,
@@ -50971,6 +51668,13 @@
     },
     {
       "attributes": {
+        "frameworks_not_read": [
+          {
+            "area": "queries",
+            "framework": "Sequelize",
+            "package": "sequelize"
+          }
+        ],
         "precision": "best_effort",
         "unresolved_calls_external": 0,
         "unresolved_calls_unknown": 0,
@@ -50994,7 +51698,7 @@
     {
       "attributes": {
         "precision": "precise",
-        "unresolved_calls_external": 0,
+        "unresolved_calls_external": 2,
         "unresolved_calls_unknown": 0,
         "unresolved_unknown_call_sites": []
       },
@@ -51016,8 +51720,8 @@
     {
       "attributes": {
         "precision": "precise",
-        "unresolved_calls_external": 0,
-        "unresolved_calls_unknown": 1,
+        "unresolved_calls_external": 2,
+        "unresolved_calls_unknown": 2,
         "unresolved_unknown_call_sites": [
           {
             "caller": "method:cliclass/src/models/album.js#Album.associate",
@@ -51027,6 +51731,16 @@
               "end_line": 7,
               "start_column": 4,
               "start_line": 7
+            }
+          },
+          {
+            "caller": null,
+            "name": "init",
+            "span": {
+              "end_column": 102,
+              "end_line": 11,
+              "start_column": 0,
+              "start_line": 11
             }
           }
         ]
@@ -51049,8 +51763,8 @@
     {
       "attributes": {
         "precision": "precise",
-        "unresolved_calls_external": 0,
-        "unresolved_calls_unknown": 1,
+        "unresolved_calls_external": 2,
+        "unresolved_calls_unknown": 2,
         "unresolved_unknown_call_sites": [
           {
             "caller": "method:cliclass/src/models/genre.js#Genre.associate",
@@ -51060,6 +51774,16 @@
               "end_line": 8,
               "start_column": 4,
               "start_line": 8
+            }
+          },
+          {
+            "caller": null,
+            "name": "init",
+            "span": {
+              "end_column": 73,
+              "end_line": 12,
+              "start_column": 0,
+              "start_line": 12
             }
           }
         ]
@@ -51082,9 +51806,31 @@
     {
       "attributes": {
         "precision": "precise",
-        "unresolved_calls_external": 0,
-        "unresolved_calls_unknown": 0,
-        "unresolved_unknown_call_sites": []
+        "unresolved_calls_external": 6,
+        "unresolved_calls_not_linked": 2,
+        "unresolved_calls_unknown": 2,
+        "unresolved_unknown_call_sites": [
+          {
+            "caller": null,
+            "name": null,
+            "span": {
+              "end_column": 49,
+              "end_line": 11,
+              "start_column": 9,
+              "start_line": 11
+            }
+          },
+          {
+            "caller": null,
+            "name": "associate",
+            "span": {
+              "end_column": 44,
+              "end_line": 15,
+              "start_column": 21,
+              "start_line": 15
+            }
+          }
+        ]
       },
       "content_hash": "sha256:7b9831207c3604876981cfba05dc6cccdb11a1a56774af7129d05853cad17191",
       "file": "cliclass/src/models/index.js",
@@ -51105,8 +51851,29 @@
       "attributes": {
         "precision": "precise",
         "unresolved_calls_external": 0,
-        "unresolved_calls_unknown": 0,
-        "unresolved_unknown_call_sites": []
+        "unresolved_calls_unknown": 2,
+        "unresolved_unknown_call_sites": [
+          {
+            "caller": null,
+            "name": "define",
+            "span": {
+              "end_column": 70,
+              "end_line": 2,
+              "start_column": 16,
+              "start_line": 2
+            }
+          },
+          {
+            "caller": null,
+            "name": "belongsTo",
+            "span": {
+              "end_column": 33,
+              "end_line": 4,
+              "start_column": 4,
+              "start_line": 4
+            }
+          }
+        ]
       },
       "content_hash": "sha256:2d133a30b86f51b80252d81315c4788eaec414e3545e50efea674b9baa750656",
       "file": "cliclass/src/models/track.js",
@@ -51147,6 +51914,18 @@
     },
     {
       "attributes": {
+        "frameworks_not_read": [
+          {
+            "area": "queries",
+            "framework": "Sequelize",
+            "package": "sequelize"
+          },
+          {
+            "area": "queries",
+            "framework": "Sequelize",
+            "package": "sequelize-typescript"
+          }
+        ],
         "precision": "best_effort",
         "unresolved_calls_external": 0,
         "unresolved_calls_unknown": 0,
@@ -51171,8 +51950,19 @@
       "attributes": {
         "precision": "precise",
         "unresolved_calls_external": 0,
-        "unresolved_calls_unknown": 0,
-        "unresolved_unknown_call_sites": []
+        "unresolved_calls_unknown": 1,
+        "unresolved_unknown_call_sites": [
+          {
+            "caller": null,
+            "name": "init",
+            "span": {
+              "end_column": 54,
+              "end_line": 11,
+              "start_column": 0,
+              "start_line": 11
+            }
+          }
+        ]
       },
       "content_hash": "sha256:daba1c117cd75b4dea13df13ae71f1d1ec9a582239c76f3f80ee6e5f9734b08f",
       "file": "decorators/src/Tagged.ts",
@@ -51192,7 +51982,7 @@
     {
       "attributes": {
         "precision": "precise",
-        "unresolved_calls_external": 0,
+        "unresolved_calls_external": 1,
         "unresolved_calls_unknown": 0,
         "unresolved_unknown_call_sites": []
       },
@@ -51235,6 +52025,13 @@
     },
     {
       "attributes": {
+        "frameworks_not_read": [
+          {
+            "area": "queries",
+            "framework": "Sequelize",
+            "package": "sequelize"
+          }
+        ],
         "precision": "best_effort",
         "unresolved_calls_external": 0,
         "unresolved_calls_unknown": 0,
@@ -51258,9 +52055,20 @@
     {
       "attributes": {
         "precision": "precise",
-        "unresolved_calls_external": 0,
-        "unresolved_calls_unknown": 0,
-        "unresolved_unknown_call_sites": []
+        "unresolved_calls_external": 2,
+        "unresolved_calls_unknown": 1,
+        "unresolved_unknown_call_sites": [
+          {
+            "caller": null,
+            "name": "define",
+            "span": {
+              "end_column": 63,
+              "end_line": 6,
+              "start_column": 12,
+              "start_line": 6
+            }
+          }
+        ]
       },
       "content_hash": "sha256:705efbdbe46d6271d91fe656947f60b5e7aaecbf94c143873150141af9250ffd",
       "file": "legacy/src/db.js",
@@ -51301,6 +52109,13 @@
     },
     {
       "attributes": {
+        "frameworks_not_read": [
+          {
+            "area": "queries",
+            "framework": "Sequelize",
+            "package": "sequelize"
+          }
+        ],
         "precision": "best_effort",
         "unresolved_calls_external": 0,
         "unresolved_calls_unknown": 0,
@@ -51324,9 +52139,100 @@
     {
       "attributes": {
         "precision": "precise",
-        "unresolved_calls_external": 0,
-        "unresolved_calls_unknown": 0,
-        "unresolved_unknown_call_sites": []
+        "unresolved_calls_external": 2,
+        "unresolved_calls_unknown": 9,
+        "unresolved_unknown_call_sites": [
+          {
+            "caller": "variable:mapped/src/mssql.ts#Widget",
+            "name": "define",
+            "span": {
+              "end_column": 2,
+              "end_line": 11,
+              "start_column": 22,
+              "start_line": 6
+            }
+          },
+          {
+            "caller": "variable:mapped/src/mssql.ts#User",
+            "name": "define",
+            "span": {
+              "end_column": 68,
+              "end_line": 17,
+              "start_column": 20,
+              "start_line": 17
+            }
+          },
+          {
+            "caller": "variable:mapped/src/mssql.ts#Memo",
+            "name": "define",
+            "span": {
+              "end_column": 69,
+              "end_line": 18,
+              "start_column": 20,
+              "start_line": 18
+            }
+          },
+          {
+            "caller": null,
+            "name": "belongsTo",
+            "span": {
+              "end_column": 80,
+              "end_line": 19,
+              "start_column": 0,
+              "start_line": 19
+            }
+          },
+          {
+            "caller": null,
+            "name": "belongsTo",
+            "span": {
+              "end_column": 59,
+              "end_line": 20,
+              "start_column": 0,
+              "start_line": 20
+            }
+          },
+          {
+            "caller": null,
+            "name": "belongsTo",
+            "span": {
+              "end_column": 59,
+              "end_line": 21,
+              "start_column": 0,
+              "start_line": 21
+            }
+          },
+          {
+            "caller": "variable:mapped/src/mssql.ts#Org",
+            "name": "define",
+            "span": {
+              "end_column": 66,
+              "end_line": 22,
+              "start_column": 19,
+              "start_line": 22
+            }
+          },
+          {
+            "caller": "variable:mapped/src/mssql.ts#Group",
+            "name": "define",
+            "span": {
+              "end_column": 70,
+              "end_line": 23,
+              "start_column": 21,
+              "start_line": 23
+            }
+          },
+          {
+            "caller": null,
+            "name": "belongsTo",
+            "span": {
+              "end_column": 20,
+              "end_line": 24,
+              "start_column": 0,
+              "start_line": 24
+            }
+          }
+        ]
       },
       "content_hash": "sha256:827b7cb5c414244ddafe0c490ff55a2c2a653e9307e1873fdf5ee5d39627fab5",
       "file": "mapped/src/mssql.ts",
@@ -51346,9 +52252,20 @@
     {
       "attributes": {
         "precision": "precise",
-        "unresolved_calls_external": 0,
-        "unresolved_calls_unknown": 0,
-        "unresolved_unknown_call_sites": []
+        "unresolved_calls_external": 3,
+        "unresolved_calls_unknown": 1,
+        "unresolved_unknown_call_sites": [
+          {
+            "caller": "variable:mapped/src/mysql.ts#Gadget",
+            "name": "define",
+            "span": {
+              "end_column": 2,
+              "end_line": 12,
+              "start_column": 22,
+              "start_line": 6
+            }
+          }
+        ]
       },
       "content_hash": "sha256:8318549ad9de58bbb4423367b7b2cf6a49d3a7edc42bc0a6c0704b21edac62cb",
       "file": "mapped/src/mysql.ts",
@@ -51389,6 +52306,13 @@
     },
     {
       "attributes": {
+        "frameworks_not_read": [
+          {
+            "area": "queries",
+            "framework": "Sequelize",
+            "package": "sequelize"
+          }
+        ],
         "precision": "best_effort",
         "unresolved_calls_external": 0,
         "unresolved_calls_unknown": 0,
@@ -51412,7 +52336,7 @@
     {
       "attributes": {
         "precision": "precise",
-        "unresolved_calls_external": 0,
+        "unresolved_calls_external": 1,
         "unresolved_calls_unknown": 0,
         "unresolved_unknown_call_sites": []
       },
@@ -51435,8 +52359,19 @@
       "attributes": {
         "precision": "precise",
         "unresolved_calls_external": 0,
-        "unresolved_calls_unknown": 0,
-        "unresolved_unknown_call_sites": []
+        "unresolved_calls_unknown": 1,
+        "unresolved_unknown_call_sites": [
+          {
+            "caller": null,
+            "name": "init",
+            "span": {
+              "end_column": 1,
+              "end_line": 16,
+              "start_column": 0,
+              "start_line": 10
+            }
+          }
+        ]
       },
       "content_hash": "sha256:27e5351e0b5dad02ebd4b556d8684d33931b34e01cac20ff5bab295ca6d06f9c",
       "file": "pg/src/models/Archived.ts",
@@ -51478,9 +52413,20 @@
     {
       "attributes": {
         "precision": "precise",
-        "unresolved_calls_external": 0,
-        "unresolved_calls_unknown": 0,
-        "unresolved_unknown_call_sites": []
+        "unresolved_calls_external": 1,
+        "unresolved_calls_unknown": 1,
+        "unresolved_unknown_call_sites": [
+          {
+            "caller": null,
+            "name": "init",
+            "span": {
+              "end_column": 1,
+              "end_line": 16,
+              "start_column": 0,
+              "start_line": 10
+            }
+          }
+        ]
       },
       "content_hash": "sha256:75a07cb84b3f71062bf6287542b2ba49079e8c5861578639a6a11c6ab561ac5b",
       "file": "pg/src/models/Category.ts",
@@ -51564,8 +52510,19 @@
       "attributes": {
         "precision": "precise",
         "unresolved_calls_external": 0,
-        "unresolved_calls_unknown": 0,
-        "unresolved_unknown_call_sites": []
+        "unresolved_calls_unknown": 1,
+        "unresolved_unknown_call_sites": [
+          {
+            "caller": null,
+            "name": "init",
+            "span": {
+              "end_column": 1,
+              "end_line": 31,
+              "start_column": 0,
+              "start_line": 10
+            }
+          }
+        ]
       },
       "content_hash": "sha256:cecdfc893215d03f61a7078b8c2e96f1f7dfc8974dcd7a7c5c4b83adeee39303",
       "file": "pg/src/models/Mouse.ts",
@@ -51585,9 +52542,40 @@
     {
       "attributes": {
         "precision": "precise",
-        "unresolved_calls_external": 0,
-        "unresolved_calls_unknown": 0,
-        "unresolved_unknown_call_sites": []
+        "unresolved_calls_external": 9,
+        "unresolved_calls_unknown": 3,
+        "unresolved_unknown_call_sites": [
+          {
+            "caller": null,
+            "name": "init",
+            "span": {
+              "end_column": 1,
+              "end_line": 56,
+              "start_column": 0,
+              "start_line": 11
+            }
+          },
+          {
+            "caller": null,
+            "name": "literal",
+            "span": {
+              "end_column": 74,
+              "end_line": 44,
+              "start_column": 50,
+              "start_line": 44
+            }
+          },
+          {
+            "caller": null,
+            "name": "fn",
+            "span": {
+              "end_column": 68,
+              "end_line": 45,
+              "start_column": 49,
+              "start_line": 45
+            }
+          }
+        ]
       },
       "content_hash": "sha256:a9f8c2471274de48f3adc3ddd92010306e8e90abdd43aeeb6b3fbe9015e60f6f",
       "file": "pg/src/models/Person.ts",
@@ -51608,8 +52596,29 @@
       "attributes": {
         "precision": "precise",
         "unresolved_calls_external": 0,
-        "unresolved_calls_unknown": 0,
-        "unresolved_unknown_call_sites": []
+        "unresolved_calls_unknown": 2,
+        "unresolved_unknown_call_sites": [
+          {
+            "caller": null,
+            "name": "init",
+            "span": {
+              "end_column": 1,
+              "end_line": 13,
+              "start_column": 0,
+              "start_line": 8
+            }
+          },
+          {
+            "caller": null,
+            "name": "removeAttribute",
+            "span": {
+              "end_column": 32,
+              "end_line": 15,
+              "start_column": 0,
+              "start_line": 15
+            }
+          }
+        ]
       },
       "content_hash": "sha256:064ee55e8d6981f154345c2e50fa625781f24aec4274b038fc71b06d838ba48e",
       "file": "pg/src/models/Settlement.ts",
@@ -51630,8 +52639,19 @@
       "attributes": {
         "precision": "precise",
         "unresolved_calls_external": 0,
-        "unresolved_calls_unknown": 0,
-        "unresolved_unknown_call_sites": []
+        "unresolved_calls_unknown": 1,
+        "unresolved_unknown_call_sites": [
+          {
+            "caller": null,
+            "name": "init",
+            "span": {
+              "end_column": 1,
+              "end_line": 17,
+              "start_column": 0,
+              "start_line": 11
+            }
+          }
+        ]
       },
       "content_hash": "sha256:d58ea3c04385c2de72a3c810f9991b5c181a56b8987164da1d9a0ca4f217e6d8",
       "file": "pg/src/models/Spread.ts",
@@ -51651,9 +52671,20 @@
     {
       "attributes": {
         "precision": "precise",
-        "unresolved_calls_external": 0,
-        "unresolved_calls_unknown": 0,
-        "unresolved_unknown_call_sites": []
+        "unresolved_calls_external": 2,
+        "unresolved_calls_unknown": 1,
+        "unresolved_unknown_call_sites": [
+          {
+            "caller": null,
+            "name": "init",
+            "span": {
+              "end_column": 1,
+              "end_line": 33,
+              "start_column": 0,
+              "start_line": 21
+            }
+          }
+        ]
       },
       "content_hash": "sha256:bd34847663e35f8f13429b13f95cd4aa58a40bc116a8f41128c0e4885f28c9c2",
       "file": "pg/src/models/Unread.ts",
@@ -51674,8 +52705,19 @@
       "attributes": {
         "precision": "precise",
         "unresolved_calls_external": 0,
-        "unresolved_calls_unknown": 0,
-        "unresolved_unknown_call_sites": []
+        "unresolved_calls_unknown": 1,
+        "unresolved_unknown_call_sites": [
+          {
+            "caller": null,
+            "name": "init",
+            "span": {
+              "end_column": 1,
+              "end_line": 27,
+              "start_column": 0,
+              "start_line": 16
+            }
+          }
+        ]
       },
       "content_hash": "sha256:be1bd803dbcb631c4b95a4cedc3f55e6b8666a3df02cde89467160f97f36a914",
       "file": "pg/src/models/Wallet.ts",
@@ -51761,8 +52803,19 @@
       "attributes": {
         "precision": "precise",
         "unresolved_calls_external": 0,
-        "unresolved_calls_unknown": 0,
-        "unresolved_unknown_call_sites": []
+        "unresolved_calls_unknown": 1,
+        "unresolved_unknown_call_sites": [
+          {
+            "caller": null,
+            "name": "belongsTo",
+            "span": {
+              "end_column": 23,
+              "end_line": 14,
+              "start_column": 0,
+              "start_line": 14
+            }
+          }
+        ]
       },
       "content_hash": "sha256:7e19763723b521a151d7f61198a914ef9cc9aa273a131e21111e35907746c7ce",
       "file": "pg/src/models/index.ts",
@@ -51803,6 +52856,13 @@
     },
     {
       "attributes": {
+        "frameworks_not_read": [
+          {
+            "area": "queries",
+            "framework": "Sequelize",
+            "package": "sequelize"
+          }
+        ],
         "precision": "best_effort",
         "unresolved_calls_external": 0,
         "unresolved_calls_unknown": 0,
@@ -51826,7 +52886,7 @@
     {
       "attributes": {
         "precision": "precise",
-        "unresolved_calls_external": 0,
+        "unresolved_calls_external": 2,
         "unresolved_calls_unknown": 0,
         "unresolved_unknown_call_sites": []
       },
@@ -51848,9 +52908,170 @@
     {
       "attributes": {
         "precision": "precise",
-        "unresolved_calls_external": 0,
-        "unresolved_calls_unknown": 0,
-        "unresolved_unknown_call_sites": []
+        "unresolved_calls_external": 2,
+        "unresolved_calls_unknown": 16,
+        "unresolved_unknown_call_sites": [
+          {
+            "caller": null,
+            "name": "define",
+            "span": {
+              "end_column": 91,
+              "end_line": 9,
+              "start_column": 14,
+              "start_line": 9
+            }
+          },
+          {
+            "caller": null,
+            "name": "define",
+            "span": {
+              "end_column": 91,
+              "end_line": 13,
+              "start_column": 12,
+              "start_line": 13
+            }
+          },
+          {
+            "caller": null,
+            "name": "define",
+            "span": {
+              "end_column": 1,
+              "end_line": 26,
+              "start_column": 13,
+              "start_line": 18
+            }
+          },
+          {
+            "caller": null,
+            "name": "define",
+            "span": {
+              "end_column": 63,
+              "end_line": 28,
+              "start_column": 12,
+              "start_line": 28
+            }
+          },
+          {
+            "caller": null,
+            "name": "define",
+            "span": {
+              "end_column": 1,
+              "end_line": 36,
+              "start_column": 13,
+              "start_line": 32
+            }
+          },
+          {
+            "caller": null,
+            "name": "define",
+            "span": {
+              "end_column": 106,
+              "end_line": 38,
+              "start_column": 12,
+              "start_line": 38
+            }
+          },
+          {
+            "caller": null,
+            "name": "belongsTo",
+            "span": {
+              "end_column": 49,
+              "end_line": 42,
+              "start_column": 0,
+              "start_line": 42
+            }
+          },
+          {
+            "caller": null,
+            "name": "belongsTo",
+            "span": {
+              "end_column": 20,
+              "end_line": 43,
+              "start_column": 0,
+              "start_line": 43
+            }
+          },
+          {
+            "caller": null,
+            "name": "belongsTo",
+            "span": {
+              "end_column": 20,
+              "end_line": 47,
+              "start_column": 0,
+              "start_line": 47
+            }
+          },
+          {
+            "caller": null,
+            "name": "belongsTo",
+            "span": {
+              "end_column": 99,
+              "end_line": 48,
+              "start_column": 0,
+              "start_line": 48
+            }
+          },
+          {
+            "caller": null,
+            "name": "hasOne",
+            "span": {
+              "end_column": 38,
+              "end_line": 51,
+              "start_column": 0,
+              "start_line": 51
+            }
+          },
+          {
+            "caller": null,
+            "name": "hasMany",
+            "span": {
+              "end_column": 74,
+              "end_line": 52,
+              "start_column": 0,
+              "start_line": 52
+            }
+          },
+          {
+            "caller": null,
+            "name": "hasMany",
+            "span": {
+              "end_column": 65,
+              "end_line": 53,
+              "start_column": 0,
+              "start_line": 53
+            }
+          },
+          {
+            "caller": null,
+            "name": "belongsTo",
+            "span": {
+              "end_column": 19,
+              "end_line": 54,
+              "start_column": 0,
+              "start_line": 54
+            }
+          },
+          {
+            "caller": null,
+            "name": "belongsToMany",
+            "span": {
+              "end_column": 51,
+              "end_line": 57,
+              "start_column": 0,
+              "start_line": 57
+            }
+          },
+          {
+            "caller": null,
+            "name": "belongsToMany",
+            "span": {
+              "end_column": 75,
+              "end_line": 58,
+              "start_column": 0,
+              "start_line": 58
+            }
+          }
+        ]
       },
       "content_hash": "sha256:89f1054814fc56160cbe2f17e332c8ea9ad6b8fccc907c907b19fe6bd02ff27b",
       "file": "pgassoc/src/models.js",
@@ -51893,8 +53114,29 @@
       "attributes": {
         "precision": "precise",
         "unresolved_calls_external": 0,
-        "unresolved_calls_unknown": 0,
-        "unresolved_unknown_call_sites": []
+        "unresolved_calls_unknown": 2,
+        "unresolved_unknown_call_sites": [
+          {
+            "caller": null,
+            "name": "createTable",
+            "span": {
+              "end_column": 74,
+              "end_line": 3,
+              "start_column": 32,
+              "start_line": 3
+            }
+          },
+          {
+            "caller": null,
+            "name": "dropTable",
+            "span": {
+              "end_column": 70,
+              "end_line": 4,
+              "start_column": 34,
+              "start_line": 4
+            }
+          }
+        ]
       },
       "content_hash": "sha256:e2c0bcd59d4994fba6ae197e0edcaaa539f5c171bf2db8f88621e29a3fe02aad",
       "file": "pgconfig/migrations/20240101000000-create-accounts.js",
@@ -51935,6 +53177,13 @@
     },
     {
       "attributes": {
+        "frameworks_not_read": [
+          {
+            "area": "queries",
+            "framework": "Sequelize",
+            "package": "sequelize"
+          }
+        ],
         "precision": "best_effort",
         "unresolved_calls_external": 0,
         "unresolved_calls_unknown": 0,
@@ -51958,7 +53207,7 @@
     {
       "attributes": {
         "precision": "precise",
-        "unresolved_calls_external": 0,
+        "unresolved_calls_external": 1,
         "unresolved_calls_unknown": 0,
         "unresolved_unknown_call_sites": []
       },
@@ -51981,8 +53230,19 @@
       "attributes": {
         "precision": "precise",
         "unresolved_calls_external": 0,
-        "unresolved_calls_unknown": 0,
-        "unresolved_unknown_call_sites": []
+        "unresolved_calls_unknown": 1,
+        "unresolved_unknown_call_sites": [
+          {
+            "caller": null,
+            "name": "init",
+            "span": {
+              "end_column": 84,
+              "end_line": 7,
+              "start_column": 0,
+              "start_line": 7
+            }
+          }
+        ]
       },
       "content_hash": "sha256:b0ec77a40054a954d108aa5d06617aed9f00ebdac8e1c33241759f9ddc3a0954",
       "file": "pgconfig/src/models/Account.ts",
@@ -52003,8 +53263,19 @@
       "attributes": {
         "precision": "precise",
         "unresolved_calls_external": 0,
-        "unresolved_calls_unknown": 0,
-        "unresolved_unknown_call_sites": []
+        "unresolved_calls_unknown": 1,
+        "unresolved_unknown_call_sites": [
+          {
+            "caller": null,
+            "name": "init",
+            "span": {
+              "end_column": 1,
+              "end_line": 17,
+              "start_column": 0,
+              "start_line": 11
+            }
+          }
+        ]
       },
       "content_hash": "sha256:5c09b01d0a73c330cc9086624c126ac75cfbc664774be755ec9e074b3090bbbc",
       "file": "pgconfig/src/models/Session.ts",
@@ -52025,8 +53296,19 @@
       "attributes": {
         "precision": "precise",
         "unresolved_calls_external": 0,
-        "unresolved_calls_unknown": 0,
-        "unresolved_unknown_call_sites": []
+        "unresolved_calls_unknown": 1,
+        "unresolved_unknown_call_sites": [
+          {
+            "caller": null,
+            "name": "hasMany",
+            "span": {
+              "end_column": 24,
+              "end_line": 7,
+              "start_column": 0,
+              "start_line": 7
+            }
+          }
+        ]
       },
       "content_hash": "sha256:56ea1f0233dc77e772350bbe1a60530d5bd562dad674e7eeb899e0e7a84c95c3",
       "file": "pgconfig/src/models/index.ts",
@@ -52067,6 +53349,13 @@
     },
     {
       "attributes": {
+        "frameworks_not_read": [
+          {
+            "area": "queries",
+            "framework": "Sequelize",
+            "package": "sequelize"
+          }
+        ],
         "precision": "best_effort",
         "unresolved_calls_external": 0,
         "unresolved_calls_unknown": 0,
@@ -52090,7 +53379,7 @@
     {
       "attributes": {
         "precision": "precise",
-        "unresolved_calls_external": 0,
+        "unresolved_calls_external": 2,
         "unresolved_calls_unknown": 0,
         "unresolved_unknown_call_sites": []
       },
@@ -52112,9 +53401,100 @@
     {
       "attributes": {
         "precision": "precise",
-        "unresolved_calls_external": 0,
-        "unresolved_calls_unknown": 0,
-        "unresolved_unknown_call_sites": []
+        "unresolved_calls_external": 2,
+        "unresolved_calls_unknown": 9,
+        "unresolved_unknown_call_sites": [
+          {
+            "caller": null,
+            "name": "define",
+            "span": {
+              "end_column": 65,
+              "end_line": 9,
+              "start_column": 13,
+              "start_line": 9
+            }
+          },
+          {
+            "caller": null,
+            "name": "define",
+            "span": {
+              "end_column": 65,
+              "end_line": 10,
+              "start_column": 13,
+              "start_line": 10
+            }
+          },
+          {
+            "caller": null,
+            "name": "define",
+            "span": {
+              "end_column": 2,
+              "end_line": 16,
+              "start_column": 16,
+              "start_line": 13
+            }
+          },
+          {
+            "caller": null,
+            "name": "define",
+            "span": {
+              "end_column": 110,
+              "end_line": 20,
+              "start_column": 14,
+              "start_line": 20
+            }
+          },
+          {
+            "caller": null,
+            "name": "define",
+            "span": {
+              "end_column": 119,
+              "end_line": 23,
+              "start_column": 13,
+              "start_line": 23
+            }
+          },
+          {
+            "caller": null,
+            "name": "belongsTo",
+            "span": {
+              "end_column": 20,
+              "end_line": 25,
+              "start_column": 0,
+              "start_line": 25
+            }
+          },
+          {
+            "caller": null,
+            "name": "belongsTo",
+            "span": {
+              "end_column": 37,
+              "end_line": 26,
+              "start_column": 0,
+              "start_line": 26
+            }
+          },
+          {
+            "caller": null,
+            "name": "belongsTo",
+            "span": {
+              "end_column": 21,
+              "end_line": 27,
+              "start_column": 0,
+              "start_line": 27
+            }
+          },
+          {
+            "caller": null,
+            "name": "belongsTo",
+            "span": {
+              "end_column": 20,
+              "end_line": 28,
+              "start_column": 0,
+              "start_line": 28
+            }
+          }
+        ]
       },
       "content_hash": "sha256:ea587f0ebda2294f9ba0cd00d8e66c3fe7d6f56d432b408768c761704e0f48d5",
       "file": "pgcycle/src/models.js",
@@ -52155,6 +53535,13 @@
     },
     {
       "attributes": {
+        "frameworks_not_read": [
+          {
+            "area": "queries",
+            "framework": "Sequelize",
+            "package": "sequelize"
+          }
+        ],
         "precision": "best_effort",
         "unresolved_calls_external": 0,
         "unresolved_calls_unknown": 0,
@@ -52178,9 +53565,20 @@
     {
       "attributes": {
         "precision": "precise",
-        "unresolved_calls_external": 0,
-        "unresolved_calls_unknown": 0,
-        "unresolved_unknown_call_sites": []
+        "unresolved_calls_external": 2,
+        "unresolved_calls_unknown": 1,
+        "unresolved_unknown_call_sites": [
+          {
+            "caller": null,
+            "name": "define",
+            "span": {
+              "end_column": 1,
+              "end_line": 23,
+              "start_column": 17,
+              "start_line": 15
+            }
+          }
+        ]
       },
       "content_hash": "sha256:29b1bf2cb73dc59609994b5a3cc30d6eb6c1b3279c7ff7bdff2fe342860e08c5",
       "file": "pgdefine/src/db.js",
@@ -52200,9 +53598,50 @@
     {
       "attributes": {
         "precision": "precise",
-        "unresolved_calls_external": 0,
-        "unresolved_calls_unknown": 0,
-        "unresolved_unknown_call_sites": []
+        "unresolved_calls_external": 3,
+        "unresolved_calls_unknown": 4,
+        "unresolved_unknown_call_sites": [
+          {
+            "caller": null,
+            "name": "define",
+            "span": {
+              "end_column": 108,
+              "end_line": 7,
+              "start_column": 17,
+              "start_line": 7
+            }
+          },
+          {
+            "caller": null,
+            "name": "define",
+            "span": {
+              "end_column": 107,
+              "end_line": 10,
+              "start_column": 15,
+              "start_line": 10
+            }
+          },
+          {
+            "caller": null,
+            "name": "define",
+            "span": {
+              "end_column": 137,
+              "end_line": 13,
+              "start_column": 14,
+              "start_line": 13
+            }
+          },
+          {
+            "caller": null,
+            "name": "define",
+            "span": {
+              "end_column": 2,
+              "end_line": 27,
+              "start_column": 16,
+              "start_line": 17
+            }
+          }
+        ]
       },
       "content_hash": "sha256:9323c1ae85a3247d73b13856f00e61de2759c72281256787cdf86eda1d49bc13",
       "file": "pgdefine/src/reaction.js",
@@ -52243,6 +53682,13 @@
     },
     {
       "attributes": {
+        "frameworks_not_read": [
+          {
+            "area": "queries",
+            "framework": "Sequelize",
+            "package": "sequelize"
+          }
+        ],
         "precision": "best_effort",
         "unresolved_calls_external": 0,
         "unresolved_calls_unknown": 0,
@@ -52266,7 +53712,7 @@
     {
       "attributes": {
         "precision": "precise",
-        "unresolved_calls_external": 0,
+        "unresolved_calls_external": 2,
         "unresolved_calls_unknown": 0,
         "unresolved_unknown_call_sites": []
       },
@@ -52288,7 +53734,7 @@
     {
       "attributes": {
         "precision": "precise",
-        "unresolved_calls_external": 0,
+        "unresolved_calls_external": 2,
         "unresolved_calls_unknown": 0,
         "unresolved_unknown_call_sites": []
       },
@@ -52310,9 +53756,20 @@
     {
       "attributes": {
         "precision": "precise",
-        "unresolved_calls_external": 0,
-        "unresolved_calls_unknown": 0,
-        "unresolved_unknown_call_sites": []
+        "unresolved_calls_external": 2,
+        "unresolved_calls_unknown": 1,
+        "unresolved_unknown_call_sites": [
+          {
+            "caller": null,
+            "name": "define",
+            "span": {
+              "end_column": 65,
+              "end_line": 8,
+              "start_column": 13,
+              "start_line": 8
+            }
+          }
+        ]
       },
       "content_hash": "sha256:8b1c2ee7bce1c4373fb9edaf60b120c3beb95ac95748dda3b6b573b4d4a86708",
       "file": "pgfail/src/late.js",
@@ -52332,9 +53789,120 @@
     {
       "attributes": {
         "precision": "precise",
-        "unresolved_calls_external": 0,
-        "unresolved_calls_unknown": 0,
-        "unresolved_unknown_call_sites": []
+        "unresolved_calls_external": 2,
+        "unresolved_calls_unknown": 11,
+        "unresolved_unknown_call_sites": [
+          {
+            "caller": null,
+            "name": "define",
+            "span": {
+              "end_column": 65,
+              "end_line": 7,
+              "start_column": 13,
+              "start_line": 7
+            }
+          },
+          {
+            "caller": null,
+            "name": "define",
+            "span": {
+              "end_column": 86,
+              "end_line": 11,
+              "start_column": 13,
+              "start_line": 11
+            }
+          },
+          {
+            "caller": null,
+            "name": "define",
+            "span": {
+              "end_column": 128,
+              "end_line": 14,
+              "start_column": 15,
+              "start_line": 14
+            }
+          },
+          {
+            "caller": null,
+            "name": "define",
+            "span": {
+              "end_column": 65,
+              "end_line": 16,
+              "start_column": 13,
+              "start_line": 16
+            }
+          },
+          {
+            "caller": null,
+            "name": "define",
+            "span": {
+              "end_column": 67,
+              "end_line": 21,
+              "start_column": 14,
+              "start_line": 21
+            }
+          },
+          {
+            "caller": null,
+            "name": "define",
+            "span": {
+              "end_column": 65,
+              "end_line": 22,
+              "start_column": 13,
+              "start_line": 22
+            }
+          },
+          {
+            "caller": null,
+            "name": "define",
+            "span": {
+              "end_column": 109,
+              "end_line": 23,
+              "start_column": 12,
+              "start_line": 23
+            }
+          },
+          {
+            "caller": null,
+            "name": "belongsTo",
+            "span": {
+              "end_column": 58,
+              "end_line": 24,
+              "start_column": 0,
+              "start_line": 24
+            }
+          },
+          {
+            "caller": null,
+            "name": "belongsTo",
+            "span": {
+              "end_column": 20,
+              "end_line": 26,
+              "start_column": 0,
+              "start_line": 26
+            }
+          },
+          {
+            "caller": null,
+            "name": "belongsTo",
+            "span": {
+              "end_column": 46,
+              "end_line": 29,
+              "start_column": 0,
+              "start_line": 29
+            }
+          },
+          {
+            "caller": null,
+            "name": "define",
+            "span": {
+              "end_column": 67,
+              "end_line": 32,
+              "start_column": 14,
+              "start_line": 32
+            }
+          }
+        ]
       },
       "content_hash": "sha256:2a08cd9ffac07ca08d76795d88075662cd8566a0a6c36aef7957c9d753b9c50c",
       "file": "pgfail/src/models.js",
@@ -52375,6 +53943,13 @@
     },
     {
       "attributes": {
+        "frameworks_not_read": [
+          {
+            "area": "queries",
+            "framework": "Sequelize",
+            "package": "sequelize"
+          }
+        ],
         "precision": "best_effort",
         "unresolved_calls_external": 0,
         "unresolved_calls_unknown": 0,
@@ -52398,9 +53973,30 @@
     {
       "attributes": {
         "precision": "precise",
-        "unresolved_calls_external": 0,
-        "unresolved_calls_unknown": 0,
-        "unresolved_unknown_call_sites": []
+        "unresolved_calls_external": 2,
+        "unresolved_calls_unknown": 2,
+        "unresolved_unknown_call_sites": [
+          {
+            "caller": null,
+            "name": "addHook",
+            "span": {
+              "end_column": 2,
+              "end_line": 8,
+              "start_column": 0,
+              "start_line": 6
+            }
+          },
+          {
+            "caller": null,
+            "name": "define",
+            "span": {
+              "end_column": 53,
+              "end_line": 10,
+              "start_column": 0,
+              "start_line": 10
+            }
+          }
+        ]
       },
       "content_hash": "sha256:bcc2fbd49381d201ea87f90c589d507b3a900a15ecaf68726c6f69012e45ad1b",
       "file": "pghooks/src/added.js",
@@ -52420,9 +54016,31 @@
     {
       "attributes": {
         "precision": "precise",
-        "unresolved_calls_external": 0,
-        "unresolved_calls_unknown": 0,
-        "unresolved_unknown_call_sites": []
+        "unresolved_calls_external": 2,
+        "unresolved_calls_not_linked": 1,
+        "unresolved_calls_unknown": 2,
+        "unresolved_unknown_call_sites": [
+          {
+            "caller": null,
+            "name": "beforeDefine",
+            "span": {
+              "end_column": 2,
+              "end_line": 9,
+              "start_column": 0,
+              "start_line": 7
+            }
+          },
+          {
+            "caller": null,
+            "name": "define",
+            "span": {
+              "end_column": 54,
+              "end_line": 11,
+              "start_column": 0,
+              "start_line": 11
+            }
+          }
+        ]
       },
       "content_hash": "sha256:bc36daadd5ff375aea77b346da920ad984cef680c18792b0b3703cf3e8363b75",
       "file": "pghooks/src/method.js",
@@ -52442,9 +54060,20 @@
     {
       "attributes": {
         "precision": "precise",
-        "unresolved_calls_external": 0,
-        "unresolved_calls_unknown": 0,
-        "unresolved_unknown_call_sites": []
+        "unresolved_calls_external": 2,
+        "unresolved_calls_unknown": 1,
+        "unresolved_unknown_call_sites": [
+          {
+            "caller": null,
+            "name": "define",
+            "span": {
+              "end_column": 54,
+              "end_line": 16,
+              "start_column": 0,
+              "start_line": 16
+            }
+          }
+        ]
       },
       "content_hash": "sha256:521ece62d76be8bdb7f77d4be1d44c0c1ed4854f337d2c8a683d4afe95ba0ce6",
       "file": "pghooks/src/option.js",
@@ -52485,6 +54114,13 @@
     },
     {
       "attributes": {
+        "frameworks_not_read": [
+          {
+            "area": "queries",
+            "framework": "Sequelize",
+            "package": "sequelize"
+          }
+        ],
         "precision": "best_effort",
         "unresolved_calls_external": 0,
         "unresolved_calls_unknown": 0,
@@ -52508,9 +54144,20 @@
     {
       "attributes": {
         "precision": "precise",
-        "unresolved_calls_external": 0,
-        "unresolved_calls_unknown": 0,
-        "unresolved_unknown_call_sites": []
+        "unresolved_calls_external": 2,
+        "unresolved_calls_unknown": 1,
+        "unresolved_unknown_call_sites": [
+          {
+            "caller": null,
+            "name": "define",
+            "span": {
+              "end_column": 67,
+              "end_line": 8,
+              "start_column": 14,
+              "start_line": 8
+            }
+          }
+        ]
       },
       "content_hash": "sha256:ff9ce9372aaf21229591de0147af159e6aeb04d5319b22e35b01c1fa68eaa21d",
       "file": "pgrefuse/plugin/extra.js",
@@ -52552,7 +54199,7 @@
     {
       "attributes": {
         "precision": "precise",
-        "unresolved_calls_external": 0,
+        "unresolved_calls_external": 2,
         "unresolved_calls_unknown": 0,
         "unresolved_unknown_call_sites": []
       },
@@ -52574,9 +54221,80 @@
     {
       "attributes": {
         "precision": "precise",
-        "unresolved_calls_external": 0,
-        "unresolved_calls_unknown": 0,
-        "unresolved_unknown_call_sites": []
+        "unresolved_calls_external": 2,
+        "unresolved_calls_unknown": 7,
+        "unresolved_unknown_call_sites": [
+          {
+            "caller": null,
+            "name": "define",
+            "span": {
+              "end_column": 69,
+              "end_line": 9,
+              "start_column": 15,
+              "start_line": 9
+            }
+          },
+          {
+            "caller": null,
+            "name": "define",
+            "span": {
+              "end_column": 65,
+              "end_line": 10,
+              "start_column": 13,
+              "start_line": 10
+            }
+          },
+          {
+            "caller": null,
+            "name": "define",
+            "span": {
+              "end_column": 141,
+              "end_line": 12,
+              "start_column": 15,
+              "start_line": 12
+            }
+          },
+          {
+            "caller": null,
+            "name": "belongsTo",
+            "span": {
+              "end_column": 37,
+              "end_line": 17,
+              "start_column": 0,
+              "start_line": 17
+            }
+          },
+          {
+            "caller": null,
+            "name": "hasMany",
+            "span": {
+              "end_column": 87,
+              "end_line": 20,
+              "start_column": 0,
+              "start_line": 20
+            }
+          },
+          {
+            "caller": null,
+            "name": "belongsToMany",
+            "span": {
+              "end_column": 67,
+              "end_line": 23,
+              "start_column": 0,
+              "start_line": 23
+            }
+          },
+          {
+            "caller": null,
+            "name": "belongsToMany",
+            "span": {
+              "end_column": 47,
+              "end_line": 26,
+              "start_column": 0,
+              "start_line": 26
+            }
+          }
+        ]
       },
       "content_hash": "sha256:19308ca9414902653a7f2d6ae8795bcae8abce5aaa9e68511da9a69d92ddf1b9",
       "file": "pgrefuse/src/models.js",
@@ -52597,8 +54315,59 @@
       "attributes": {
         "precision": "precise",
         "unresolved_calls_external": 0,
-        "unresolved_calls_unknown": 0,
-        "unresolved_unknown_call_sites": []
+        "unresolved_calls_unknown": 5,
+        "unresolved_unknown_call_sites": [
+          {
+            "caller": null,
+            "name": "define",
+            "span": {
+              "end_column": 3,
+              "end_line": 18,
+              "start_column": 15,
+              "start_line": 5
+            }
+          },
+          {
+            "caller": null,
+            "name": "ENUM",
+            "span": {
+              "end_column": 50,
+              "end_line": 12,
+              "start_column": 20,
+              "start_line": 12
+            }
+          },
+          {
+            "caller": null,
+            "name": "literal",
+            "span": {
+              "end_column": 91,
+              "end_line": 15,
+              "start_column": 53,
+              "start_line": 15
+            }
+          },
+          {
+            "caller": null,
+            "name": "hasMany",
+            "span": {
+              "end_column": 88,
+              "end_line": 21,
+              "start_column": 4,
+              "start_line": 21
+            }
+          },
+          {
+            "caller": null,
+            "name": "belongsToMany",
+            "span": {
+              "end_column": 70,
+              "end_line": 24,
+              "start_column": 4,
+              "start_line": 24
+            }
+          }
+        ]
       },
       "content_hash": "sha256:0130e23ccbde021f3490d1e9c5aae9c0741b76636aa1d41c3f2a18bd285fab38",
       "file": "sqlite/models/area.js",
@@ -52619,8 +54388,19 @@
       "attributes": {
         "precision": "precise",
         "unresolved_calls_external": 0,
-        "unresolved_calls_unknown": 0,
-        "unresolved_unknown_call_sites": []
+        "unresolved_calls_unknown": 1,
+        "unresolved_unknown_call_sites": [
+          {
+            "caller": null,
+            "name": "define",
+            "span": {
+              "end_column": 3,
+              "end_line": 11,
+              "start_column": 18,
+              "start_line": 4
+            }
+          }
+        ]
       },
       "content_hash": "sha256:a0252f523d58bd0288bf5ab1aab231f29edd6537033b9ba6f69d9654d52cf60b",
       "file": "sqlite/models/counter.js",
@@ -52640,9 +54420,61 @@
     {
       "attributes": {
         "precision": "precise",
-        "unresolved_calls_external": 0,
-        "unresolved_calls_unknown": 0,
-        "unresolved_unknown_call_sites": []
+        "unresolved_calls_external": 9,
+        "unresolved_calls_not_linked": 1,
+        "unresolved_calls_unknown": 5,
+        "unresolved_unknown_call_sites": [
+          {
+            "caller": null,
+            "name": "AreaModel",
+            "span": {
+              "end_column": 39,
+              "end_line": 20,
+              "start_column": 8,
+              "start_line": 20
+            }
+          },
+          {
+            "caller": null,
+            "name": "PointModel",
+            "span": {
+              "end_column": 41,
+              "end_line": 21,
+              "start_column": 9,
+              "start_line": 21
+            }
+          },
+          {
+            "caller": null,
+            "name": "PairModel",
+            "span": {
+              "end_column": 39,
+              "end_line": 22,
+              "start_column": 8,
+              "start_line": 22
+            }
+          },
+          {
+            "caller": null,
+            "name": "CounterModel",
+            "span": {
+              "end_column": 45,
+              "end_line": 23,
+              "start_column": 11,
+              "start_line": 23
+            }
+          },
+          {
+            "caller": null,
+            "name": "associate",
+            "span": {
+              "end_column": 45,
+              "end_line": 28,
+              "start_column": 22,
+              "start_line": 28
+            }
+          }
+        ]
       },
       "content_hash": "sha256:5bd1cd1f3b4f14eeff2ba9f744b90a0ae7b0862a9d3cf27f2ea93a049d4d91eb",
       "file": "sqlite/models/index.js",
@@ -52663,8 +54495,19 @@
       "attributes": {
         "precision": "precise",
         "unresolved_calls_external": 0,
-        "unresolved_calls_unknown": 0,
-        "unresolved_unknown_call_sites": []
+        "unresolved_calls_unknown": 1,
+        "unresolved_unknown_call_sites": [
+          {
+            "caller": null,
+            "name": "define",
+            "span": {
+              "end_column": 3,
+              "end_line": 12,
+              "start_column": 15,
+              "start_line": 4
+            }
+          }
+        ]
       },
       "content_hash": "sha256:731370505b11aefb932b51e262c4b27a1d8e007b184f3d95cd9e0317fd832d6f",
       "file": "sqlite/models/pair.js",
@@ -52685,8 +54528,39 @@
       "attributes": {
         "precision": "precise",
         "unresolved_calls_external": 0,
-        "unresolved_calls_unknown": 0,
-        "unresolved_unknown_call_sites": []
+        "unresolved_calls_unknown": 3,
+        "unresolved_unknown_call_sites": [
+          {
+            "caller": null,
+            "name": "define",
+            "span": {
+              "end_column": 3,
+              "end_line": 12,
+              "start_column": 16,
+              "start_line": 4
+            }
+          },
+          {
+            "caller": null,
+            "name": "STRING",
+            "span": {
+              "end_column": 33,
+              "end_line": 9,
+              "start_column": 13,
+              "start_line": 9
+            }
+          },
+          {
+            "caller": null,
+            "name": "belongsTo",
+            "span": {
+              "end_column": 88,
+              "end_line": 15,
+              "start_column": 4,
+              "start_line": 15
+            }
+          }
+        ]
       },
       "content_hash": "sha256:035708d2d0fb8f2eaa4c8375c687d6ec7388646e6e92bf58ebb65af414e3d496",
       "file": "sqlite/models/point.js",
@@ -52727,6 +54601,13 @@
     },
     {
       "attributes": {
+        "frameworks_not_read": [
+          {
+            "area": "queries",
+            "framework": "Sequelize",
+            "package": "sequelize"
+          }
+        ],
         "precision": "best_effort",
         "unresolved_calls_external": 0,
         "unresolved_calls_unknown": 0,
@@ -52953,7 +54834,11 @@
         ],
         "directory": "cli",
         "ecosystem": "npm",
-        "name": "cli"
+        "name": "cli",
+        "private": true,
+        "ranges": {
+          "pg": "^8.23.1"
+        }
       },
       "content_hash": "sha256:70fa1bbe2b47e9cd6144d1421f1318ed5dc5458346ee086435faaa2e651fdf86",
       "file": "cli/package.json",
@@ -52978,7 +54863,11 @@
         ],
         "directory": "cliclass",
         "ecosystem": "npm",
-        "name": "cliclass"
+        "name": "cliclass",
+        "private": true,
+        "ranges": {
+          "pg": "^8.23.1"
+        }
       },
       "content_hash": "sha256:979ece4c7f318399a893cf067c160d02ab341530f8f27b43f56f9e812a5ff220",
       "file": "cliclass/package.json",
@@ -53004,7 +54893,11 @@
         ],
         "directory": "decorators",
         "ecosystem": "npm",
-        "name": "decorators"
+        "name": "decorators",
+        "private": true,
+        "ranges": {
+          "pg": "^8.23.1"
+        }
       },
       "content_hash": "sha256:80544a31885974af99b1b4a5dc725d6d8a410707de8095d394a05477e60cafa7",
       "file": "decorators/package.json",
@@ -53029,7 +54922,11 @@
         ],
         "directory": "legacy",
         "ecosystem": "npm",
-        "name": "legacy"
+        "name": "legacy",
+        "private": true,
+        "ranges": {
+          "pg": "^8.23.1"
+        }
       },
       "content_hash": "sha256:f44f5f81e12d4dce4e18b9b8a37163103e8c59099717509eea3433d8bd32fac0",
       "file": "legacy/package.json",
@@ -53055,7 +54952,8 @@
         ],
         "directory": "mapped",
         "ecosystem": "npm",
-        "name": "mapped"
+        "name": "mapped",
+        "private": true
       },
       "content_hash": "sha256:bb52ace5c49f5a8b891f4107ba8b769eb004f09bcb2adc866083d899b9d11ffd",
       "file": "mapped/package.json",
@@ -53080,7 +54978,8 @@
         ],
         "directory": "pg",
         "ecosystem": "npm",
-        "name": "pg"
+        "name": "pg",
+        "private": true
       },
       "content_hash": "sha256:80e76f17a4f4eb0dc857ed442410cde573d7a25f242c4a18527d0840a94684d5",
       "file": "pg/package.json",
@@ -53105,7 +55004,11 @@
         ],
         "directory": "pgassoc",
         "ecosystem": "npm",
-        "name": "pgassoc"
+        "name": "pgassoc",
+        "private": true,
+        "ranges": {
+          "pg": "^8.23.1"
+        }
       },
       "content_hash": "sha256:e9bd62850c84b0e88aa47e7b79decd296c94abe7664cfc9d12ead02968a3b70e",
       "file": "pgassoc/package.json",
@@ -53131,7 +55034,11 @@
         ],
         "directory": "pgconfig",
         "ecosystem": "npm",
-        "name": "pgconfig"
+        "name": "pgconfig",
+        "private": true,
+        "ranges": {
+          "pg": "^8.23.1"
+        }
       },
       "content_hash": "sha256:66489af03aeca315f1ea01bda22dda76bc5953b28ee637a9338ea7982c777fbe",
       "file": "pgconfig/package.json",
@@ -53156,7 +55063,11 @@
         ],
         "directory": "pgcycle",
         "ecosystem": "npm",
-        "name": "pgcycle"
+        "name": "pgcycle",
+        "private": true,
+        "ranges": {
+          "pg": "^8.23.1"
+        }
       },
       "content_hash": "sha256:c0fd340635e8aaf9fb336432a74b33b31bdd4e2bf06874c0326c74adeea46c5f",
       "file": "pgcycle/package.json",
@@ -53181,7 +55092,11 @@
         ],
         "directory": "pgdefine",
         "ecosystem": "npm",
-        "name": "pgdefine"
+        "name": "pgdefine",
+        "private": true,
+        "ranges": {
+          "pg": "^8.23.1"
+        }
       },
       "content_hash": "sha256:b07b71929fc1d1c420277b5cecb9ec578827c36bf3ea1ce5c705d6cefc994333",
       "file": "pgdefine/package.json",
@@ -53206,7 +55121,11 @@
         ],
         "directory": "pgfail",
         "ecosystem": "npm",
-        "name": "pgfail"
+        "name": "pgfail",
+        "private": true,
+        "ranges": {
+          "pg": "^8.23.1"
+        }
       },
       "content_hash": "sha256:a09a4802927f1f5edc9aba5156e0d38c4e15aa3dfb631beae685dd84511e0b91",
       "file": "pgfail/package.json",
@@ -53231,7 +55150,11 @@
         ],
         "directory": "pghooks",
         "ecosystem": "npm",
-        "name": "pghooks"
+        "name": "pghooks",
+        "private": true,
+        "ranges": {
+          "pg": "^8.23.1"
+        }
       },
       "content_hash": "sha256:f17d87ce677e31da4d5a83f3a43d84a73b369ae08851ab9d226c03e7efdb6bc1",
       "file": "pghooks/package.json",
@@ -53256,7 +55179,11 @@
         ],
         "directory": "pgrefuse",
         "ecosystem": "npm",
-        "name": "pgrefuse"
+        "name": "pgrefuse",
+        "private": true,
+        "ranges": {
+          "pg": "^8.23.1"
+        }
       },
       "content_hash": "sha256:ae14f2f0ee1454bca0ddd29b8f52424f25ea7d72f405de2dbdb5f1037e3d6334",
       "file": "pgrefuse/package.json",
@@ -53278,7 +55205,8 @@
         "dependencies": [],
         "directory": "pgrefuse/plugin",
         "ecosystem": "npm",
-        "name": "pgrefuse-plugin"
+        "name": "pgrefuse-plugin",
+        "private": true
       },
       "content_hash": "sha256:cb6424970c101ac8cb041cb7a7cbeb3db645a7f875f77dcd7a7ab17d26a29779",
       "file": "pgrefuse/plugin/package.json",
@@ -53303,7 +55231,8 @@
         ],
         "directory": "sqlite",
         "ecosystem": "npm",
-        "name": "sqlite"
+        "name": "sqlite",
+        "private": true
       },
       "content_hash": "sha256:613ea8c8f8455fcd9726c206d18b1cdd3ba6063ae0e5c40f0cd645041b854bc3",
       "file": "sqlite/package.json",

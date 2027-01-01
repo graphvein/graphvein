@@ -221,7 +221,7 @@ func (r *Resolver) PlanPortable(on bool) (PortablePlan, error) {
 		}
 		p := filepath.Join(e.Store, StoreFile)
 		if fileExists(p) {
-			plan.Stays = append(plan.Stays, Store{Location: Location{Folder: e.Path, Origin: OriginMapped, Path: p, Exists: true}, Size: fileSize(p) + fileSize(p+"-wal")})
+			plan.Stays = append(plan.Stays, Store{Location: Location{Folder: e.Path, Origin: OriginMapped, Path: p, Exists: true}, Size: sqlite.Size(p)})
 		}
 	}
 	if free, ok := freeBytes(existingDir(plan.To.StoresDir)); ok {
@@ -503,7 +503,9 @@ func (r *Resolver) SwitchPortable(ctx context.Context, plan PortablePlan, opt Mo
 		// Portable from here on: delete the per-user copies.
 		var old []string
 		for _, m := range plan.Moves {
-			old = append(old, m.From, m.From+"-wal", m.From+"-shm")
+			// The parse cache isn't taken along: the next run that has
+			// something to do parses every file once.
+			old = append(old, sqlite.Files(m.From)...)
 		}
 		release()
 		for _, m := range plan.Moves {

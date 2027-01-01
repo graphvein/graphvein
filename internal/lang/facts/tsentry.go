@@ -31,8 +31,11 @@ import "github.com/graphvein/graphvein/internal/contract"
 // Effect RPC payload (RouteFacts.Effect, ADR 0137); version 12 adds to these
 // two the functions of an object that may make a procedure builder, routers
 // named by a function's return type, and lists of procedures, and keeps the
-// Effect payload of files that import the library through the repository.
-const TSEntryVersion = 12
+// Effect payload of files that import the library through the repository;
+// version 13 keeps it for files that name Effect's HTTP client, HTTP servers,
+// commands or tools (ADR 0153), and adds RouteFacts.KeyedObjects (ADR 0154)
+// and RouteFacts.Uses (ADR 0153).
+const TSEntryVersion = 13
 
 // TSMaxDepth bounds a reduced expression tree of the entry payload: deeper
 // nodes are kind unknown, as the Go and model payloads bound theirs.

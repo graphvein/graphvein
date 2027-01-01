@@ -38,6 +38,9 @@ type Input struct {
 	Modules    *typescript.ModuleResolver
 	Sources    map[string][]byte
 	Tests      testscope.Rules
+	// Routes are the routes of the framework that serves the files: a Next.js
+	// route file may hold an API of its own (row EH-S7).
+	Routes []contract.Node
 }
 
 type linker struct {
@@ -46,6 +49,15 @@ type linker struct {
 	edges       []contract.Edge
 	diagnostics []contract.Diagnostic
 	diagnosed   map[string]bool
+	// lineStarts are the offsets the lines of a file start at.
+	// routed are the parameters that some call gives a router (servers.go).
+	routed     map[string]bool
+	lineStarts map[string][]int
+	// http reads the values of the HTTP client, too (http_values.go).
+	http bool
+	// configured says which packages take their settings from somewhere else
+	// than the environment.
+	configured map[string]bool
 	// collecting holds while the procedures and layers are collected.
 	collecting bool
 
@@ -95,8 +107,7 @@ func linked(in Input) *linker {
 	if !imports(in.TypeScript, paths) {
 		return nil
 	}
-	l := &linker{in: in, diagnosed: map[string]bool{}, indexes: map[string]*fileIndex{}, names: map[string]value{}, calls: map[string]value{}, constants: map[string]constantText{},
-		services: map[string]*serviceValue{}, running: map[string]bool{}, definitions: map[string]*procedure{}, tags: map[string][]*procedure{}, sends: map[string][]send{}, members: map[string]bool{}, aliases: map[string]bool{}, pending: map[string][]sent{}, copies: map[string]bool{}}
+	l := newLinker(in)
 	// A group is read once every procedure is known, and a service once
 	// every layer is: what the first two passes evaluated is read again.
 	l.collecting = true
@@ -153,6 +164,11 @@ func linked(in Input) *linker {
 	}
 	sort.SliceStable(l.nodes, func(i, j int) bool { return l.nodes[i].Identity < l.nodes[j].Identity })
 	return l
+}
+
+func newLinker(in Input) *linker {
+	return &linker{in: in, diagnosed: map[string]bool{}, indexes: map[string]*fileIndex{}, names: map[string]value{}, calls: map[string]value{}, constants: map[string]constantText{},
+		services: map[string]*serviceValue{}, running: map[string]bool{}, definitions: map[string]*procedure{}, tags: map[string][]*procedure{}, sends: map[string][]send{}, members: map[string]bool{}, aliases: map[string]bool{}, pending: map[string][]sent{}, copies: map[string]bool{}}
 }
 
 func imports(files map[string]facts.Facts, paths []string) bool {

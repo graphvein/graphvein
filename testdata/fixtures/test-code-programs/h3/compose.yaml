@@ -1,0 +1,9 @@
+services:
+  c:
+    image: node:22
+    working_dir: /w
+    volumes: ["./svc/c:/w"]
+    command: node src/e2e/start.js
+  d:
+    build: ./svc/d
+    command: ["node", "src/e2e/start.js"]

@@ -211,6 +211,7 @@
     },
     {
       "attributes": {
+        "code": true,
         "dependencies": [
           "com.fasterxml.jackson.core:jackson-databind",
           "junit:junit",
@@ -304,6 +305,7 @@
     },
     {
       "attributes": {
+        "code": true,
         "dependencies": [
           "com.google.guava:guava",
           "org.springframework.boot:spring-boot-starter-web"
@@ -351,6 +353,7 @@
     },
     {
       "attributes": {
+        "code": true,
         "directory": "legacy",
         "ecosystem": "python",
         "name": "t026-legacy"
@@ -393,6 +396,7 @@
     },
     {
       "attributes": {
+        "code": true,
         "dependencies": [
           "asyncpg",
           "httpx"
@@ -474,7 +478,10 @@
         ],
         "directory": "web",
         "ecosystem": "npm",
-        "name": "web"
+        "name": "web",
+        "ranges": {
+          "shared": "*"
+        }
       },
       "content_hash": "sha256:b8f2a167793fcd603f512f5bd9e20a9f99316dade1e5d0637bfa0f77b5c3b072",
       "file": "web/package.json",

@@ -6,6 +6,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 import { ApiError } from "@/api/client";
 import { parseIndexRun } from "@/api/indexRun";
+import { waitingFor } from "@/api/waiting";
 import type { Workspace } from "@/api/workspace";
 import { TooltipProvider } from "@/components/ui/tooltip";
 import { FirstRunPage, ShellPlaceholder } from "@/shell/AppShell";
@@ -14,7 +15,7 @@ import { AddFolderDialog, FirstRunCard, indexWords, refusalHeading } from "@/she
 import { COPY_LINK_LABEL, CopyLinkButton, viewDescription } from "@/shell/workspace/CopyLink";
 import { locationSearch, readLocation, viewLink, writeLocation } from "@/shell/workspace/location";
 import { MAX_ENTRIES, VIEW_MEMORY_KEY, applyScroll, readView, saveView } from "@/shell/workspace/memory";
-import { UnknownLinkNotice } from "@/shell/workspace/Notices";
+import { LoadingNote, UnknownLinkNotice } from "@/shell/workspace/Notices";
 import { FILTER_FROM, WorkspaceTree, resetListState } from "@/shell/workspace/WorkspaceList";
 import { WorkspaceProvider, type AddRequest, type WorkspaceState } from "@/shell/workspace/WorkspaceRoot";
 import { checkAge, dotState, entryTitle, freshnessText, jobProgress, phaseWord } from "@/shell/workspace/words";
@@ -340,6 +341,29 @@ describe("entry rows: dots, check times and Index it (R1, R2, R5, R7, R8, R9)", 
     expect(freshnessText({ state: "fresh", checked_at: "2026-11-24T10:00:00Z", changed_count: 0, error: null }, now)).toMatch(/^fresh, checked .* \(4 min ago\)$/);
   });
 
+  it("offers Re-index on an index of an earlier version, and Re-index all on several", () => {
+    const checked = { checked_at: "2026-11-24T10:00:00Z" };
+    const older = rawEntry({ id: "a~1", name: "a", freshness: { ...checked, state: "older_index", changed_count: null, outdated: true } });
+    const outdated = rawEntry({ id: "b~2", name: "b", freshness: { ...checked, state: "fresh", changed_count: 0, outdated: true } });
+    const current = rawEntry({ id: "c~3", name: "c", freshness: { ...checked, state: "fresh", changed_count: 0 } });
+    // One outdated index has its own action, no "all".
+    const one = tree(stateOf(workspaceDoc([older, current]), null));
+    expect(screen.queryByTestId("ws-reindex-all")).toBeNull();
+    expect(screen.getByTestId("ws-not-indexed").textContent).toBe("outdated·Re-index");
+    expect(screen.getByRole("button", { name: "Re-index a" })).toBeDefined();
+    expect(freshnessText(entry(older).freshness)).toContain("outdated: made by an earlier version of Graphvein");
+    one.unmount();
+    const ws = workspaceDoc([older, outdated, current]);
+    const client = fakeWorkspaceClient(ws);
+    const two = tree(stateOf(ws, null, { client }));
+    expect(screen.getByTestId("ws-reindex-all").textContent).toBe("2 outdatedRe-index all");
+    fireEvent.click(screen.getByRole("button", { name: "Re-index all" }));
+    expect(client.calls).toContain("reindexAll TOKEN");
+    two.unmount();
+    tree(stateOf(workspaceDoc([older, outdated, current], null, ["a~1", "b~2"]), null));
+    expect(screen.getByTestId("ws-reindex-all").textContent).toBe("Re-indexing · 2 left");
+  });
+
   it("offers Index it on an entry whose check found no index, and shows a refused run on its row", async () => {
     const raw = rawEntry({ id: "plain~7f3f56d5", name: "plain", freshness: { state: "not_indexed", checked_at: "2026-11-24T10:00:00Z", changed_count: null } });
     const ws = workspaceDoc([raw]);
@@ -577,6 +601,56 @@ describe("first run and notices (WS-47, WS-48, WS-51)", () => {
     expect(screen.getByTestId("shell-placeholder").getAttribute("aria-busy")).toBe("true");
     expect(screen.getByTestId("opening-note").textContent).toContain("Opening the index of gotify");
     expect(screen.getByTestId("sidebar-versions").textContent).not.toContain("express");
+  });
+});
+
+describe("LoadingNote", () => {
+  it("says after 3 s that the index is loading, with the time passed", () => {
+    vi.useFakeTimers();
+    try {
+      const state = stateOf(sample(), "gotify~3");
+      const { rerender } = render(
+        <WorkspaceProvider value={state}>
+          <LoadingNote opening />
+        </WorkspaceProvider>,
+      );
+      const text = () => screen.queryByTestId("opening-note")?.textContent;
+      expect(text()).toContain("Opening the index of gotify");
+      act(() => {
+        vi.advanceTimersByTime(4_000);
+      });
+      expect(text()).toBe("Loading the index of gotify · 4 s");
+      act(() => {
+        vi.advanceTimersByTime(61_000);
+      });
+      expect(text()).toBe("Loading the index of gotify · 1 min 5 s");
+      // Open: only a read that takes long shows it again.
+      const note = (
+        <WorkspaceProvider value={state}>
+          <LoadingNote key="open" opening={false} />
+        </WorkspaceProvider>
+      );
+      rerender(note);
+      expect(text()).toBeUndefined();
+      let done: () => void = () => undefined;
+      act(() => {
+        done = waitingFor("/api/v0/architecture?scope=all");
+      });
+      act(() => {
+        vi.advanceTimersByTime(2_000);
+      });
+      expect(text()).toBeUndefined();
+      act(() => {
+        vi.advanceTimersByTime(2_000);
+      });
+      expect(text()).toBe("Loading the index of gotify · 4 s");
+      act(() => {
+        done();
+      });
+      expect(text()).toBeUndefined();
+    } finally {
+      vi.useRealTimers();
+    }
   });
 });
 

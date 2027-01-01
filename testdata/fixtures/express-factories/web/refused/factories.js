@@ -43,4 +43,13 @@ function makeEither(first) {
   return b;
 }
 
-module.exports = { makePromise, makeGenerator, makeAsyncGenerator, makeMaybe, makeEither };
+// R6: a router whose get is replaced: routes do not go where Express puts them.
+function makePrefixed() {
+  const router = express.Router();
+  const get = router.get.bind(router);
+  router.get = (path, handler) => get("/v1" + path, handler);
+  router.get("/r6", reply("r6"));
+  return router;
+}
+
+module.exports = { makePromise, makeGenerator, makeAsyncGenerator, makeMaybe, makeEither, makePrefixed };

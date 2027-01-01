@@ -53,7 +53,7 @@ function Changes({ op, p }: { op: LoginMark["op"]; p: MarkPreview }) {
           </p>
           <ul className="m-0 max-h-[132px] list-none divide-y overflow-auto rounded-md border bg-background p-0">
             {g.routes.map((r) => (
-              <li key={r.id} className="flex items-baseline gap-2 px-2.5 py-1">
+              <li key={`${r.id} ${r.path}`} className="flex items-baseline gap-2 px-2.5 py-1">
                 <span className="w-[54px] flex-none">
                   <Method method={r.method} />
                 </span>

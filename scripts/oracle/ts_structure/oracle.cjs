@@ -725,7 +725,7 @@ for (const file of tsFiles) {
     }
   });
 }
-// The contract's expected outcome of one import site (rows TS-I1..I7)
+// The contract's expected outcome of one import site (rows TS-I1..I8)
 // from the compiler: the file ts.resolveModuleName finds (assets through
 // a host on which "<x>.d<ext>.ts" exists when "<x><ext>" does, then an
 // existing relative asset), refused when the implementation-only
@@ -769,6 +769,12 @@ function expectedOutcome(spec, abs, cfg, mode) {
     const b = compilerFile(spec, abs, { ...cfg.options, noDtsResolution: true }, mode);
     if (b.file && b.file !== a.file) return { refuse: "declaration_or_implementation", via: a.file + " vs " + b.file };
     return a;
+  }
+  // Row TS-I8: a bundler takes `./x?raw` as the file ./x; the compiler has
+  // no rule for it.
+  if (/^\.\.?\//.test(spec) && spec.includes("?")) {
+    const lit = path.resolve(path.dirname(abs), spec.split("?")[0]);
+    if (exists(lit)) return { file: path.relative(ROOT, lit), via: "bundler_query" };
   }
   if (spec.startsWith(".") || spec.startsWith("/")) return { unresolved: true };
   const pkg = spec.startsWith("@") ? spec.split("/").slice(0, 2).join("/") : spec.split("/")[0];

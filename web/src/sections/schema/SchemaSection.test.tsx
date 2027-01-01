@@ -20,6 +20,7 @@ import overviewSrc from "@/sections/schema/OverviewTab.tsx?raw";
 import partsSrc from "@/sections/schema/parts.tsx?raw";
 import sectionSrc from "@/sections/schema/SchemaSection.tsx?raw";
 import stripSrc from "@/sections/schema/SetStrip.tsx?raw";
+import { TableListLine } from "@/sections/schema/SetStrip";
 import detailSrc from "@/sections/schema/TableDetail.tsx?raw";
 import listSrc from "@/sections/schema/TableList.tsx?raw";
 import { effectsText, footerText } from "@/sections/schema/MigrationsTab";
@@ -66,7 +67,9 @@ describe("Schema section pages", () => {
   it("scan_incomplete lists the scan gaps from /sets (Revision 1)", async () => {
     show("#/schema", fakeSchemaClient({ summary: craftedSummary({ found: "unknown", unknown_reason: "scan_incomplete", scan_gaps: 2 }), sets: craftedFailedOnly() }));
     const page = await screen.findByTestId("schema-unknown");
-    await within(page).findByTestId("scan-gaps");
+    const gaps = await within(page).findByTestId("scan-gaps");
+    expect(gaps.textContent).toBe("2 paths were not read. Migrations or models there are missing here.");
+    fireEvent.click(within(gaps).getByRole("button"));
     expect(page.textContent).toContain("vendor-link");
     expect(page.textContent).toContain("(path not recorded)");
     expect(page.textContent).not.toContain("No migrations found");
@@ -90,7 +93,7 @@ describe("Schema section pages", () => {
     expect(within(page).getAllByTestId("recordless-set")).toHaveLength(1);
     expect(within(page).getAllByTestId("unreadable-manifest")).toHaveLength(1);
     expect(page.textContent).toContain("g/Cargo.toml");
-    expect(page.textContent).toContain("schema_manifest_unreadable");
+    expect(page.textContent).not.toContain("schema_manifest_unreadable");
   });
 
   it("all test-only: the page's button includes tests through the hash (Q5 Y)", async () => {
@@ -105,6 +108,17 @@ describe("Schema section pages", () => {
     fireEvent.click(screen.getByTestId("include-tests-button"));
     expect(window.location.hash).toBe("#/schema?tests=1");
     expect(await screen.findByTestId("set-strip")).toBeTruthy();
+  });
+});
+
+describe("Table list beside a source that isn't read", () => {
+  it("is all of this source, never complete", () => {
+    const set = setsGolden("fixture").sets.find((x) => x.table_list === "complete");
+    if (set === undefined) throw new Error("golden changed");
+    const view = render(<TableListLine g={set} onShowStatements={() => undefined} notRead={["Kysely"]} />);
+    expect(view.container.textContent).toBe("All tables of this sourceNot read: Kysely");
+    view.rerender(<TableListLine g={set} onShowStatements={() => undefined} />);
+    expect(view.container.textContent).toBe("Table list complete");
   });
 });
 

@@ -22,9 +22,30 @@
       "type": "diagnostic"
     },
     {
+      "code": "unresolved_calls",
+      "file": "hosts.ts",
+      "message": "21 calls could not be resolved without a type checker (external=21, unknown=0)",
+      "severity": "info",
+      "type": "diagnostic"
+    },
+    {
+      "code": "unresolved_calls",
+      "file": "legacy/module.ts",
+      "message": "3 calls could not be resolved without a type checker (external=3, unknown=0)",
+      "severity": "info",
+      "type": "diagnostic"
+    },
+    {
       "code": "angular_value_unevaluated",
       "file": "targets.ts",
       "message": "class:targets.ts#UnknownPipe metadata name: value cannot be evaluated",
+      "severity": "info",
+      "type": "diagnostic"
+    },
+    {
+      "code": "unresolved_calls",
+      "file": "targets.ts",
+      "message": "6 calls could not be resolved without a type checker (external=6, unknown=0)",
       "severity": "info",
       "type": "diagnostic"
     }
@@ -4265,7 +4286,7 @@
     {
       "attributes": {
         "precision": "precise",
-        "unresolved_calls_external": 0,
+        "unresolved_calls_external": 21,
         "unresolved_calls_unknown": 0,
         "unresolved_unknown_call_sites": []
       },
@@ -4287,7 +4308,7 @@
     {
       "attributes": {
         "precision": "precise",
-        "unresolved_calls_external": 0,
+        "unresolved_calls_external": 3,
         "unresolved_calls_unknown": 0,
         "unresolved_unknown_call_sites": []
       },
@@ -4353,7 +4374,7 @@
     {
       "attributes": {
         "precision": "precise",
-        "unresolved_calls_external": 0,
+        "unresolved_calls_external": 6,
         "unresolved_calls_unknown": 0,
         "unresolved_unknown_call_sites": []
       },
@@ -4378,6 +4399,9 @@
           "@angular/common",
           "@angular/compiler-cli",
           "@angular/core"
+        ],
+        "dev_dependencies": [
+          "@angular/compiler-cli"
         ],
         "directory": "legacy",
         "ecosystem": "npm",
@@ -4404,6 +4428,9 @@
           "@angular/common",
           "@angular/compiler-cli",
           "@angular/core"
+        ],
+        "dev_dependencies": [
+          "@angular/compiler-cli"
         ],
         "directory": ".",
         "ecosystem": "npm",

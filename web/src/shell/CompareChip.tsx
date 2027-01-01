@@ -207,7 +207,7 @@ function CompareMenu({ c, onClose }: { c: CompareState; onClose: () => void }) {
       )}
       {refusal !== null && (
         <div role="alert" className="rounded-md border border-dynamic-bar/50 bg-dynamic-soft/70 px-2.5 py-1.5 text-[12.5px]">
-          <b>{refusal.title}</b> <span className="font-mono text-[11px]">{refusal.code}</span>
+          <b>{refusal.title}</b>
           <div>{refusal.body}</div>
           <button type="button" className={cn(OUTLINE_BUTTON, "mt-1.5")} onClick={c.dismissRef}>
             Dismiss

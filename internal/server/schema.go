@@ -10,8 +10,10 @@ import (
 	"strings"
 
 	"github.com/graphvein/graphvein/internal/contract"
+	"github.com/graphvein/graphvein/internal/extract/notread"
 	"github.com/graphvein/graphvein/internal/query"
 	"github.com/graphvein/graphvein/internal/store"
+	"github.com/graphvein/graphvein/internal/testscope"
 )
 
 // This file holds the schema endpoints (ADR 0048, docs/cli/serve.md):
@@ -48,6 +50,9 @@ type schemaSummaryResponse struct {
 	// RefusedSources are the model sources a linker found and refused as a
 	// whole (T070): the reason the index holds no model table for them.
 	RefusedSources []schemaRefusedSource `json:"refused_sources"`
+	// NotRead are the database libraries found and not read, given when no
+	// source of tables was found (row FN-S13).
+	NotRead *notReadHere `json:"not_read,omitempty"`
 }
 
 func computeSchemaSummary(h *apiHandler, _ url.Values) (readFunc, error) {
@@ -111,6 +116,20 @@ func computeSchemaSummary(h *apiHandler, _ url.Values) (readFunc, error) {
 		}
 		if out.RefusedSources, err = rd.refusedSources(hashes, last); err != nil {
 			return nil, err
+		}
+		if out.Found == foundNone {
+			rules := testscope.Rules{}
+			if cfg, err := h.opt.loadConfig(); err == nil {
+				rules = cfg.Tests
+			}
+			if rules, err = rd.testRules(rules); err != nil {
+				return nil, err
+			}
+			n, err := readNotRead(rd, last, rules, scopeProduction)
+			if err != nil {
+				return nil, err
+			}
+			out.NotRead = n.of(notread.AreaORM, notread.AreaMigrations, notread.AreaQueries)
 		}
 		return out, nil
 	}, nil
@@ -1104,6 +1123,15 @@ func (p *presenter) link(file string, span contract.Span) *query.IDELink {
 		return nil
 	}
 	return p.p.Node(contract.Node{File: file, Span: &span}, p.hashes[file]).IDE
+}
+
+// sourceID is the id the source endpoint shows a file by, "" when the index
+// does not hold it or there is no checkout to read.
+func (p *presenter) sourceID(file string) string {
+	if p.noCheckout {
+		return ""
+	}
+	return storedFileID(file, p.hashes)
 }
 
 // statementLink links the start of a stored statement span in migration.

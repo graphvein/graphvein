@@ -222,6 +222,7 @@ func (l *goLinker) echoWay(g *goGraph, reg *goRegistration, paths int) loginchec
 // answered by the error handler with the status it carries; which status an
 // error without one gets is not read.
 func echoEnds(ends []logincheck.End) []logincheck.End {
+	logincheck.AnswerRead(ends, true)
 	for i := range ends {
 		e := &ends[i]
 		if e.Kind != logincheck.EndReturn || e.Status != "" || e.Value.K != logincheck.Failure {

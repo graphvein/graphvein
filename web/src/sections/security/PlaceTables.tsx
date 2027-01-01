@@ -1,6 +1,6 @@
 // The tables of passwords and tokens (A4) and of published ports. A row names
-// the value and its place, and opens the editor there; the value is never on
-// the page.
+// the value and its place, and opens the code there, in which the server has
+// masked every value.
 
 import { Info } from "lucide-react";
 import { useMemo, type KeyboardEvent, type ReactNode } from "react";
@@ -11,7 +11,7 @@ import { Tip } from "@/components/markers/Markers";
 import { VirtualList } from "@/components/VirtualList";
 import { formatCount } from "@/lib/count";
 import { cn } from "@/lib/utils";
-import { chipClass, EntryChip, FilePlace, Frame, HEADING, InferredMark, LowCount, NoRows, openEditor, ROW, rowClass, Said, WhatWasRead } from "@/sections/security/parts";
+import { chipClass, EntryChip, FilePlace, Frame, HEADING, InferredMark, LowCount, NoRows, onRow, openCode, ROW, rowClass, Said, WhatWasRead } from "@/sections/security/parts";
 import { PLACE_GROUPS, type PlaceGroup, type SecurityParams } from "@/sections/security/params";
 import { formText, openedText, PORTS_FOOTER, portText, variablesText, whereText } from "@/sections/security/words";
 
@@ -86,16 +86,16 @@ export function GroupChips({ kind, params, entry, onParams }: { kind: KindHead; 
   );
 }
 
-/** keysOf: Enter opens the chosen row's place. */
+/** keysOf: Enter opens the chosen row's code. */
 function keysOf(selected: string | null) {
   return (e: KeyboardEvent) => {
     if (e.key !== "Enter" || selected === null || !(e.target instanceof HTMLElement) || e.target.getAttribute("role") !== "listbox") return;
     e.preventDefault();
-    openEditor(document.getElementById(optionId(selected)));
+    openCode(document.getElementById(optionId(selected)));
   };
 }
 
-/** Rows are the table's body: a click on a row opens its place. */
+/** Rows are the table's body: a click on a row opens its code. */
 function Rows<R extends { key: string }>({ label, items, params, name, empty, onParams, render }: { label: string; items: Item<R>[]; params: SecurityParams; name: (r: R) => string; empty: ReactNode; onParams: (p: Partial<SecurityParams>) => void; render: (r: R, on: boolean) => ReactNode }) {
   return (
     <VirtualList<Item<R>>
@@ -114,7 +114,7 @@ function Rows<R extends { key: string }>({ label, items, params, name, empty, on
             className="h-full"
             data-testid="security-row"
             onClick={(e) => {
-              if (e.target instanceof Element && e.target.closest("a, button") === null) openEditor(e.currentTarget);
+              if (onRow(e)) openCode(e.currentTarget);
             }}
           >
             {render(i.row, on)}
@@ -192,7 +192,7 @@ export function PasswordTable({ kind, overview, ide, params, loading, onParams }
               <Notes texts={own(r)} active={on} />
             </span>
             <span className="truncate pr-3 text-muted-foreground">{whereText(r.group)}</span>
-            <FilePlace file={r.file} line={r.line} ide={r.ide} status={ide} place={r.key} />
+            <FilePlace file={r.file} line={r.line} ide={r.ide} status={ide} place={r.key} code={{ node: r.source, of: r.name === "" ? `${r.file}:${String(r.line)}` : r.name, line: r.line }} active={on} />
             {r.inferred !== null && <InferredMark id={r.inferred.assumption} assumptions={kind.assumptions} active={on} />}
           </div>
         )}
@@ -256,7 +256,7 @@ export function PortTable({ kind, overview, ide, params, loading, onParams }: Pl
               <span className={cn("truncate", r.opened === "not_known" && "text-muted-foreground")}>{openedText(r)}</span>
               <Notes texts={own(r)} active={on} />
             </span>
-            <FilePlace file={r.file} line={r.line} ide={r.ide} status={ide} place={r.key} />
+            <FilePlace file={r.file} line={r.line} ide={r.ide} status={ide} place={r.key} code={{ node: r.source, of: `${r.service} ${portText(r)}`, line: r.line }} active={on} />
           </div>
         )}
       />

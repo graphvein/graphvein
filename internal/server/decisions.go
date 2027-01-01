@@ -7,7 +7,6 @@ import (
 	"net/http"
 	"net/url"
 	"slices"
-	"strconv"
 	"strings"
 
 	"github.com/graphvein/graphvein/internal/contract"
@@ -178,15 +177,7 @@ type decisionSet struct {
 }
 
 // decisionsKnown is row DL-1.
-func decisionsKnown(last *lastRun) (bool, string) {
-	known, reason := notReadKnown(last)
-	if known {
-		if n, err := strconv.Atoi(extractorsVersion.FindStringSubmatch(last.Indexer.Version)[1]); err != nil || n < firstDecisionVersion {
-			return false, reasonBeforePass
-		}
-	}
-	return known, reason
-}
+func decisionsKnown(last *lastRun) (bool, string) { return factsKnown(last, firstDecisionVersion) }
 
 func readDecisions(rd *reader) (*decisionSet, error) {
 	set := &decisionSet{byID: map[string]contract.Node{}}
@@ -491,7 +482,7 @@ func computeDecision(h *apiHandler, q url.Values) (readFunc, error) {
 		out := decisionResponse{Repository: h.opt.Repository, Index: indexOf(runs), IDE: p.ide, Record: set.item(n, r, p), Relations: r.Relations,
 			Mentions: []decisionMention{}, NamedBy: []decisionRef{}, NamesReason: r.NamesReason, Assumptions: map[string]string{}, Reasons: map[decision.Reason]string{}}
 		if withText == "1" && !h.opt.noCheckout {
-			out.Text = readDecisionText(h.opt.Root, n.File, hashes)
+			out.Text = readDecisionText(ctx, h.opt, n.File, hashes)
 		}
 		if out.Relations == nil {
 			out.Relations = []decision.Relation{}

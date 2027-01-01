@@ -24,10 +24,25 @@
       "kinds": [
         "unassigned_files"
       ],
+      "layer": "tooling",
       "manifests": [],
       "markers": [],
       "name": "unassigned",
       "reason": "files under no package manifest Graphvein reads",
+      "role": {
+        "assumptions": [
+          {
+            "id": "role_tooling",
+            "text": "The role assumes that it helps to build and run the other components."
+          }
+        ],
+        "evidence": [
+          "Holds settings, scripts and texts beside the components"
+        ],
+        "id": "tooling",
+        "label": "Tooling",
+        "row": "CR-T5"
+      },
       "rows": [
         "CK7"
       ],
@@ -89,6 +104,7 @@
       "kinds": [
         "binary"
       ],
+      "layer": "cli_infrastructure",
       "manifests": [
         {
           "ecosystem": "go",
@@ -101,6 +117,20 @@
       "markers": [],
       "name": "example.com/entrytool",
       "reason": null,
+      "role": {
+        "assumptions": [
+          {
+            "id": "role_cli",
+            "text": "The role assumes that people start it from a command line."
+          }
+        ],
+        "evidence": [
+          "Holds a program (go/main.go)"
+        ],
+        "id": "cli",
+        "label": "CLI",
+        "row": "CR-C1"
+      },
       "rows": [
         "CK10",
         "CK5"
@@ -128,9 +158,20 @@
       "frameworks": [],
       "hidden_by": null,
       "id": "js",
+      "inside": {
+        "items": [
+          {
+            "count": 1,
+            "name": "bin"
+          }
+        ],
+        "kind": "folders",
+        "total": 1
+      },
       "kinds": [
         "binary"
       ],
+      "layer": "cli_infrastructure",
       "manifests": [
         {
           "ecosystem": "npm",
@@ -143,6 +184,20 @@
       "markers": [],
       "name": "entry-js",
       "reason": null,
+      "role": {
+        "assumptions": [
+          {
+            "id": "role_cli",
+            "text": "The role assumes that people start it from a command line."
+          }
+        ],
+        "evidence": [
+          "Installs the command entry-js (js/package.json)"
+        ],
+        "id": "cli",
+        "label": "CLI",
+        "row": "CR-C1"
+      },
       "rows": [
         "CK5"
       ],
@@ -190,9 +245,20 @@
           "tier": "inferred"
         }
       ],
+      "inside": {
+        "items": [
+          {
+            "count": 2,
+            "name": "entry_py"
+          }
+        ],
+        "kind": "folders",
+        "total": 1
+      },
       "kinds": [
         "binary"
       ],
+      "layer": "cli_infrastructure",
       "manifests": [
         {
           "ecosystem": "python",
@@ -205,6 +271,20 @@
       "markers": [],
       "name": "entry-py",
       "reason": null,
+      "role": {
+        "assumptions": [
+          {
+            "id": "role_cli",
+            "text": "The role assumes that people start it from a command line."
+          }
+        ],
+        "evidence": [
+          "Installs the command entry-py (py/pyproject.toml)"
+        ],
+        "id": "cli",
+        "label": "CLI",
+        "row": "CR-C1"
+      },
       "rows": [
         "CK11",
         "CK5"
@@ -232,9 +312,20 @@
       "frameworks": [],
       "hidden_by": null,
       "id": "rs",
+      "inside": {
+        "items": [
+          {
+            "count": 1,
+            "name": "src/bin"
+          }
+        ],
+        "kind": "folders",
+        "total": 1
+      },
       "kinds": [
         "binary"
       ],
+      "layer": "cli_infrastructure",
       "manifests": [
         {
           "ecosystem": "cargo",
@@ -247,6 +338,20 @@
       "markers": [],
       "name": "entry-rs",
       "reason": null,
+      "role": {
+        "assumptions": [
+          {
+            "id": "role_cli",
+            "text": "The role assumes that people start it from a command line."
+          }
+        ],
+        "evidence": [
+          "Holds a program (rs/src/bin/tool.rs)"
+        ],
+        "id": "cli",
+        "label": "CLI",
+        "row": "CR-C1"
+      },
       "rows": [
         "CK5"
       ],
@@ -255,11 +360,13 @@
     }
   ],
   "databases": [],
+  "declared": [],
   "documents": [],
   "frameworks_not_read": {
     "complete": true,
     "frameworks": [],
     "known": true,
+    "lines": [],
     "read_in_part": [],
     "reason": null
   },
@@ -275,9 +382,51 @@
     "finished_at": "2026-11-03T14:32:05.123Z",
     "indexer": {
       "name": "graphvein",
-      "version": "extractors-72"
+      "version": "extractors-73"
     }
   },
+  "layers": [
+    {
+      "id": "apps",
+      "title": "Apps"
+    },
+    {
+      "id": "client_packages",
+      "title": "Client packages"
+    },
+    {
+      "id": "backend",
+      "title": "Backend"
+    },
+    {
+      "id": "packages",
+      "title": "Packages"
+    },
+    {
+      "id": "data",
+      "title": "Databases and queues"
+    },
+    {
+      "id": "external",
+      "title": "External systems"
+    },
+    {
+      "id": "cli_infrastructure",
+      "title": "CLI and infrastructure"
+    },
+    {
+      "id": "native_modules",
+      "title": "Native modules"
+    },
+    {
+      "id": "tooling",
+      "title": "Tooling and tests"
+    },
+    {
+      "id": "other",
+      "title": "Other components"
+    }
+  ],
   "libraries": {
     "components": [],
     "links_in": 0,
@@ -286,11 +435,12 @@
   "links": [],
   "manifests": "read",
   "not_drawn": {
-    "calls": 2
+    "calls": 3
   },
   "not_proven": [],
   "notice": null,
   "repository": "entryinferred",
   "scope": "production",
+  "services": [],
   "stubs": []
 }

@@ -19,6 +19,16 @@ func OpenRead(ctx context.Context, url string) (store.Store, error) {
 	return sqlstore.OpenRead(ctx, db, "postgres")
 }
 
+// OlderRuns reads the runs of repository from a database whose schema an
+// earlier version made.
+func OlderRuns(ctx context.Context, url, repository string) ([]store.Run, error) {
+	db, err := egress.OpenPostgres(url, map[string]string{"default_transaction_read_only": "on"})
+	if err != nil {
+		return nil, err
+	}
+	return sqlstore.OlderRuns(ctx, db, repository)
+}
+
 // Open connects only to infrastructure explicitly supplied by the caller.
 func Open(ctx context.Context, url string) (store.Store, error) {
 	db, err := egress.OpenPostgres(url, nil)

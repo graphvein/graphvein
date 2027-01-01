@@ -5,7 +5,7 @@
 import { Check, CircleAlert, TriangleAlert } from "lucide-react";
 import type { KeyboardEvent, ReactNode } from "react";
 
-import type { StatusView } from "@/hooks/useStatus";
+import { useDrawnUnchecked, type StatusView } from "@/hooks/useStatus";
 import { cn } from "@/lib/utils";
 import { BADGE } from "@/sections/api/parts";
 import type { Cell, Completeness } from "@/sections/schema/cells";
@@ -127,7 +127,8 @@ export function Banner({ tone, children, testId }: { tone: "warn" | "info" | "er
 /** FreshnessBanner is the API section's stale/unknown banner, plus the
  * note that files beyond the listed changed files are not marked. */
 export function FreshnessBanner({ status }: { status: StatusView }) {
-  if (status.kind === "loading") return null;
+  const quiet = useDrawnUnchecked(status);
+  if (status.kind === "loading" || quiet) return null;
   if (status.kind === "ok") {
     const f = status.status.freshness;
     if (f.state === "fresh" || f.state === "not_indexed") return null;
@@ -135,7 +136,7 @@ export function FreshnessBanner({ status }: { status: StatusView }) {
       const n = f.changed_count ?? f.changed_files.length;
       return (
         <Banner tone="warn" testId="stale-banner">
-          <b className="font-semibold">The index is stale: {n === 1 ? "1 file changed" : `${String(n)} files changed`} since it was built.</b> Tables, columns and
+          <b className="font-semibold">The index is stale: {n === 1 ? "1 file changed" : `${n.toLocaleString("en-US")} files changed`} since it was built.</b> Tables, columns and
           lines below describe the last index; files that changed are marked. Run graphvein index to update.
           {f.changed_files_truncated && ` Changed files beyond the first ${String(f.changed_files.length)} are not listed, so other files are not marked.`}
         </Banner>

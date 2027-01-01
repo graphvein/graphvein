@@ -1,0 +1,17 @@
+A sender of the project that lets some channels through, or Electron's own.
+-- main.js --
+const { ipcMain } = require("electron");
+ipcMain.handle("good", () => 1);
+ipcMain.handle("bad", () => 1);
+-- preload.js --
+const { ipcRenderer } = require("electron");
+const own = process.argv.length > 99;
+const core = own
+  ? {
+      invoke(channel) {
+        if (channel !== "bad") return ipcRenderer.invoke(channel);
+      },
+    }
+  : ipcRenderer;
+exports.call1 = () => core.invoke("good");
+exports.call2 = () => core.invoke("bad");

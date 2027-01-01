@@ -2,6 +2,7 @@ package mcp
 
 import (
 	"context"
+	"errors"
 	"fmt"
 	"net/url"
 	"strings"
@@ -67,6 +68,17 @@ func tableTool(ctx context.Context, s *Server, in tableArgs, e *Envelope) error 
 	}
 	r, err := s.resolve(ctx, e, repo, in.Target, targetLookup{what: "stored table", kind: "table"})
 	if err != nil {
+		var te *toolError
+		if errors.As(err, &te) && te.code == "not_found" {
+			// MC-48: the table may be defined where nothing reads. A library
+			// that only sends queries defines none.
+			if nerr := s.notReadNote(ctx, e, q, scope, "", definingAreas); nerr != nil {
+				return nerr
+			}
+			if nerr := s.refusedModels(ctx, e, q); nerr != nil {
+				return nerr
+			}
+		}
 		return err
 	}
 	id := r.id
@@ -101,6 +113,9 @@ func tableTool(ctx context.Context, s *Server, in tableArgs, e *Envelope) error 
 		e.Results = []any{out}
 		return nil
 	}
+	if err := s.notReadNote(ctx, e, q, scope, "", tableAreas); err != nil {
+		return err
+	}
 	users, err := s.tableUsers(ctx, e, id, repo, scope, tool, detail)
 	if err != nil {
 		return err
@@ -109,6 +124,23 @@ func tableTool(ctx context.Context, s *Server, in tableArgs, e *Envelope) error 
 	// MC-4: the page counts the table's users.
 	e.Page.List = "results[0].users"
 	e.Results = []any{out}
+	return nil
+}
+
+// refusedModels names the models that were found and refused: a table that no
+// record has may be one of theirs.
+func (s *Server) refusedModels(ctx context.Context, e *Envelope, q url.Values) error {
+	raw, err := s.reader.Read(ctx, "/api/v0/schema/summary", q)
+	if err != nil {
+		return err
+	}
+	v, err := decode(raw)
+	if err != nil {
+		return err
+	}
+	if list := listOf(v["refused_sources"]); len(list) > 0 {
+		e.unknown("MC-28", "schema_refused_sources", "schema: these model sources were found and not read (the message gives the reason)", list)
+	}
 	return nil
 }
 

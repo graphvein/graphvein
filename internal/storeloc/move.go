@@ -5,6 +5,7 @@ import (
 	"errors"
 	"fmt"
 	"io/fs"
+	"log/slog"
 	"os"
 	"path/filepath"
 	"runtime"
@@ -309,7 +310,9 @@ type MoveOptions struct {
 // -lock files. Any failure before the record keeps the original and
 // removes the partial copy. The caller must have closed its own
 // connections to the store (on Windows an open file cannot be deleted).
-// The overview page of the user's agent moves with the index.
+// The overview page of the user's agent moves with the index, and so does the
+// parse cache when both places are on one disk; otherwise it is deleted, and
+// the next run that has something to do parses every file once.
 func (r *Resolver) Move(ctx context.Context, plan MovePlan, opt MoveOptions) (MoveResult, error) {
 	fail := func(err error) (MoveResult, error) { return MoveResult{}, &MoveError{Err: err} }
 	if err := r.samePlace(plan); err != nil {
@@ -403,8 +406,11 @@ func (r *Resolver) Move(ctx context.Context, plan MovePlan, opt MoveOptions) (Mo
 	res := MoveResult{Bytes: fileSize(plan.To), Runs: len(got.RunIDs), Recorded: recorded}
 	var remaining []string
 	var errs []error
-	for _, suffix := range []string{"", "-wal", "-shm"} {
-		p := plan.From.Path + suffix
+	if err := sqlite.MoveCache(plan.From.Path, plan.To); err != nil {
+		// What is left holds no index.
+		slog.Warn("deleting the parse cache at the old place failed; it can be deleted by hand", "path", sqlite.CachePath(plan.From.Path), "error", err)
+	}
+	for _, p := range sqlite.Files(plan.From.Path)[:3] {
 		if err := os.Remove(p); err == nil {
 			res.Deleted = append(res.Deleted, filepath.Base(p))
 		} else if !errors.Is(err, fs.ErrNotExist) {

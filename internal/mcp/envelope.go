@@ -3,6 +3,7 @@ package mcp
 import (
 	"encoding/json"
 	"fmt"
+	"slices"
 	"sort"
 	"strconv"
 )
@@ -218,6 +219,11 @@ func (e *Envelope) unknown(row, kind, text string, data any) {
 		data = d
 	}
 	e.Unknowns = append(e.Unknowns, Unknown{Kind: kind, Row: row, Text: text, Data: data})
+}
+
+// says reports an unknown of a kind.
+func (e *Envelope) says(kind string) bool {
+	return slices.ContainsFunc(e.Unknowns, func(u Unknown) bool { return u.Kind == kind })
 }
 
 // notModelled is row MC-D: a field, label or form the claim contract does

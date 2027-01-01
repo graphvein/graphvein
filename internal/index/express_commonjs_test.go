@@ -131,3 +131,86 @@ func TestExpressFactoriesGolden(t *testing.T) {
 	}
 	golden.Check(t, "../../testdata/fixtures/express-factories.golden.json", goRoutesSnapshot(t, snapshot))
 }
+
+// TestExpressOwnFactories indexes the express-own-factories fixture (rows
+// CJ-E5, CJ-E6 and EF-1 to EF-5). The expected paths are those Express 4.21.1
+// and 5.1.0 answer; the routes without one are mounted in a form that is not
+// read, or hold only in a test.
+func TestExpressOwnFactories(t *testing.T) {
+	const fixture = "../../testdata/fixtures/express-own-factories"
+	root := t.TempDir()
+	if err := os.CopyFS(root, os.DirFS(fixture)); err != nil {
+		t.Fatal(err)
+	}
+	s, opt := open(t), options(t)
+	emit(t, root, s, opt)
+	snapshot, err := s.Dump(context.Background(), "fixture")
+	if err != nil {
+		t.Fatal(err)
+	}
+	golden.Check(t, fixture+".golden.json", goRoutesSnapshot(t, snapshot))
+	want := map[string][]string{
+		"by-path/server.js GET /items":            {"/closed/items", "/late/items", "/open/items"},
+		"by-path/server.js GET /more":             {"/late/more"},
+		"checks/create.js GET /tested":            {},
+		"checks/test/one.test.js GET /only-one":   {},
+		"checks/test/two.test.js GET /only-two":   {},
+		"inline/app.js GET /health":               {"/health"},
+		"inline/app.js GET /posts":                {"/api/posts"},
+		"login/make.js GET /inside":               {"/inside"},
+		"login/open.js GET /private":              {"/private"},
+		"login/other.js GET /other":               {"/other"},
+		"members/make.js GET /m":                  {"/made/m"},
+		"nested/base.js GET /info":                {"/o/info", "/u/info"},
+		"nested/base.js GET /up":                  {"/o/up", "/u/up", "/x/up"},
+		"nested/server.js GET /extra":             {"/x/extra"},
+		"nested/server.js GET /orders":            {"/o/orders"},
+		"nested/server.js GET /users":             {"/u/users"},
+		"one-app/a.js GET /one-a":                 {"/one-a"},
+		"one-app/server.js GET /one":              {"/one"},
+		"twice/a.js GET /a":                       {"/a"},
+		"twice/b.js GET /b":                       {"/b"},
+		"twice/make.js GET /both":                 {"/both"},
+		"unread-mount/admin.js DELETE /db":        {},
+		"unread-mount/server.js GET /":            {"/"},
+		"wrapper/api/app.js GET /health":          {"/ghost/health"},
+		"wrapper/api/routes.js DELETE /posts/:id": {"/ghost/v1/posts/{id}"},
+		"wrapper/api/routes.js GET /posts/:id":    {"/ghost/v1/posts/{id}"},
+		"wrapper/late.js GET /late":               {},
+		"wrapper/server.js GET /":                 {"/"},
+	}
+	states := map[string]string{"by-path/server.js GET /more": "seen", "login/make.js GET /inside": "seen", "login/open.js GET /private": "not_known", "login/other.js GET /other": "not_known"}
+	for _, n := range snapshot.Nodes {
+		if n.Kind != "route" {
+			continue
+		}
+		name := n.File + " " + n.Name
+		paths := []string{}
+		for _, p := range n.Attributes["paths"].([]any) {
+			paths = append(paths, p.(map[string]any)["template"].(string))
+		}
+		expected, ok := want[name]
+		if !ok || !reflect.DeepEqual(paths, expected) {
+			t.Errorf("%s: paths %v, want %v", name, paths, expected)
+		}
+		delete(want, name)
+		check, _ := n.Attributes["login_check"].(map[string]any)
+		if name == "by-path/server.js GET /items" {
+			// Row LC-53: the login state of each path is its own.
+			by := map[string]any{}
+			for _, e := range n.Attributes["login_check_by_path"].([]any) {
+				p := e.(map[string]any)
+				by[p["path"].(string)] = p["check"].(map[string]any)["state"]
+			}
+			if !reflect.DeepEqual(by, map[string]any{"/closed/items": "seen", "/late/items": "none_seen", "/open/items": "none_seen"}) {
+				t.Errorf("%s: login by path %v", name, by)
+			}
+		}
+		if state := states[name]; state != "" && check["state"] != state {
+			t.Errorf("%s: login %v, want %s", name, check["state"], state)
+		}
+	}
+	for name := range want {
+		t.Errorf("%s: missing", name)
+	}
+}

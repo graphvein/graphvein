@@ -271,6 +271,8 @@ type goPass struct {
 	// decls maps a file and a declared name (F or T.M) to its record.
 	decls   map[string]map[string]*goRec
 	imports map[string]map[string]goImport
+	// packages are the folders read so far (packageOf).
+	packages map[string]golang.GoPackage
 	// unnamedImport marks a file importing a package of its module whose
 	// name the pass cannot tell (importsOf fills it).
 	unnamedImport map[string]bool
@@ -387,7 +389,7 @@ type goVarTypeResult struct {
 
 func newGoPass(in Input, b *Builder) *goPass {
 	p := &goPass{in: in, b: b, files: in.Go, modules: golang.ModulePaths(in.Sources), records: map[string][]*goRec{}, decls: map[string]map[string]*goRec{},
-		imports: map[string]map[string]goImport{}, unnamedImport: map[string]bool{}, own: map[string][]string{},
+		imports: map[string]map[string]goImport{}, packages: map[string]golang.GoPackage{}, unnamedImport: map[string]bool{}, own: map[string][]string{},
 		ownIDs: map[string]int{}, ownFileIDs: map[string]int{}, varMemo: map[goOwnName]goVarResult{}, varTypeMemo: map[goOwnName]goVarTypeResult{},
 		factories: map[*goRec]*goObj{}, visiting: map[*goRec]bool{},
 		objects: map[string]*goObj{}, rootFuncs: map[string]map[*goRec]contract.Span{}, reach: map[string]map[*goRec]contract.Span{},
@@ -1171,6 +1173,16 @@ func (p *goPass) logger(at goAt, e *facts.GoExpr) bool {
 	return false
 }
 
+// packageOf reads the package of a folder once.
+func (p *goPass) packageOf(dir string) golang.GoPackage {
+	pkg, ok := p.packages[dir]
+	if !ok {
+		pkg = golang.Package(dir, p.files)
+		p.packages[dir] = pkg
+	}
+	return pkg
+}
+
 // importsOf binds a file's imports: library imports by path, module
 // packages with their files.
 func (p *goPass) importsOf(file string) map[string]goImport {
@@ -1186,7 +1198,7 @@ func (p *goPass) importsOf(file string) map[string]goImport {
 		name := path.Base(imp.Module)
 		var files []string
 		if dir, ok := golang.ModuleImportDir(base, module, imp.Module); ok {
-			n, targets, refusal := golang.ImportPackage(file, dir, p.files)
+			n, targets, refusal := p.packageOf(dir).ImportedBy(file, dir, p.files)
 			if refusal != "" || n == "" {
 				p.unnamedImport[file] = true
 				continue
@@ -1235,7 +1247,7 @@ func (p *goPass) ownFiles(file string) []string {
 	if files, ok := p.own[file]; ok {
 		return files
 	}
-	files := p.builtOnly(golang.OwnPackageFiles(file, golang.Package(path.Dir(file), p.files), p.files))
+	files := p.builtOnly(golang.OwnPackageFiles(file, p.packageOf(path.Dir(file)), p.files))
 	p.own[file] = files
 	return files
 }
@@ -5733,13 +5745,8 @@ func (p *goPass) goSDKTool(at goAt, e *facts.GoExpr) toolSpec {
 			if d, ok := element(a, "DestructiveHint"); ok && d.Kind == facts.GoCall {
 				c := callee(*d)
 				if c != nil && c.Kind == facts.GoIdentifier && c.Name == "new" && len(d.Args) == 1 && p.builtin(litAt, "new") {
-					// Inside new(..) the grammar reads true and false as
-					// type names (identifiers).
 					arg := d.Args[0]
-					switch {
-					case arg.Kind == facts.GoIdentifier && (arg.Name == "true" || arg.Name == "false") && p.universe(litAt, arg.Name):
-						arg = facts.GoExpr{Kind: facts.GoBoolean, Value: arg.Name}
-					case arg.Kind == facts.GoIdentifier && arg.Name == "bool" && p.universe(litAt, "bool"):
+					if arg.Kind == facts.GoIdentifier && arg.Name == "bool" && p.universe(litAt, "bool") {
 						// new(bool) points to the zero value, false (RG2 C1).
 						arg = facts.GoExpr{Kind: facts.GoBoolean, Value: "false"}
 					}

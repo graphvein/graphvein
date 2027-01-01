@@ -24414,6 +24414,7 @@
       "attributes": {
         "precision": "precise",
         "unresolved_calls_external": 9,
+        "unresolved_calls_not_linked": 2,
         "unresolved_calls_unknown": 101,
         "unresolved_unknown_call_sites": [
           {
@@ -26413,6 +26414,7 @@
       "attributes": {
         "precision": "precise",
         "unresolved_calls_external": 42,
+        "unresolved_calls_not_linked": 3,
         "unresolved_calls_unknown": 5,
         "unresolved_unknown_call_sites": [
           {
@@ -26508,6 +26510,7 @@
       "attributes": {
         "precision": "precise",
         "unresolved_calls_external": 52,
+        "unresolved_calls_not_linked": 2,
         "unresolved_calls_unknown": 202,
         "unresolved_unknown_call_sites": [
           {
@@ -35307,6 +35310,7 @@
     },
     {
       "attributes": {
+        "code": true,
         "dependencies": [
           "flask-sqlalchemy",
           "sqlalchemy"

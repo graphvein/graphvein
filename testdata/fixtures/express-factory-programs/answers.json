@@ -1,0 +1,419 @@
+{
+"app-nested": [
+"/api/admin/ping",
+"/api/admin/users",
+"/api/ping",
+"/api/posts",
+"/last",
+"/ping"
+],
+"arg-object": [
+"/a/d",
+"/b/d"
+],
+"array": [
+"/a/x",
+"/b/y"
+],
+"async": [
+"/b",
+"/sub/b",
+"/sub/y",
+"/x",
+"/z"
+],
+"auth-after-mount": [
+"/a/free",
+"/a/priv/x",
+"/a/pub",
+"/b/priv/y",
+"/b/pub"
+],
+"auth-before": [
+"/a/body",
+"/a/late",
+"/b/body",
+"/b/late",
+"/o/body",
+"/o/late",
+"/o2/body",
+"/o2/late"
+],
+"auth-param-factory": [
+"/a/b",
+"/a/x",
+"/b/b",
+"/b/y"
+],
+"body-after-mount": [
+"/a/b",
+"/a/x",
+"/b/b",
+"/b/y"
+],
+"bracket": [
+"/a/b",
+"/b/c",
+"/c/c"
+],
+"catchall-gate": [
+"/b/y",
+"/x"
+],
+"catchall-in-body": [],
+"class": [
+"/k/x"
+],
+"class-mount": [
+"/adm/x"
+],
+"class-mount-2": [
+"/adm/x"
+],
+"cond-call": [
+"/m/b",
+"/m/z"
+],
+"cond-return": [
+"/b"
+],
+"default-mw": [
+"/a/b",
+"/a/x",
+"/b/b",
+"/b/y"
+],
+"disabled": [
+"/a/b"
+],
+"dyn-require": [],
+"early": [
+"/m/a",
+"/m/b",
+"/n/a"
+],
+"exported-mounted-elsewhere": [
+"/a/x",
+"/b/y"
+],
+"exports-const": [
+"/a/b",
+"/b/b",
+"/b/e"
+],
+"exports-x": [
+"/m/body"
+],
+"factory-app-ret-wrapped": [
+"/q",
+"/v1/p",
+"/y/r",
+"/y/v1/p"
+],
+"fixed-mount-in-factory": [
+"/fixed/b",
+"/fixed/x",
+"/fixed/y",
+"/more/b",
+"/more/y"
+],
+"guard-on-other-call": [
+"/a/x",
+"/b/y"
+],
+"helper-mounts-call": [
+"/one/x",
+"/two/y"
+],
+"iife": [
+"/x/a",
+"/x/b",
+"/x/s",
+"/y/a",
+"/y/b",
+"/y/s"
+],
+"inline-req": [
+"/i/x",
+"/y"
+],
+"inner-guard-order": [
+"/1/adm/x",
+"/1/o",
+"/2/adm/x",
+"/2/o"
+],
+"later-in-body": [
+"/a/x"
+],
+"lazy-in-body": [
+"/api/x",
+"/api/y"
+],
+"list-of-mounts-2": [
+"/a/x",
+"/b/y"
+],
+"loop": [
+"/a/body",
+"/a/x",
+"/b/body"
+],
+"map": [
+"/a/body",
+"/a/only-a",
+"/b/body",
+"/c/body",
+"/c/only-c"
+],
+"member": [
+"/adm/admin",
+"/m/body"
+],
+"memo": [
+"/x",
+"/y"
+],
+"memo2": [
+"/a/x",
+"/b/y"
+],
+"middleware-param": [
+"/a/b",
+"/a/x",
+"/b/b",
+"/b/y"
+],
+"mount-after-return-var": [
+"/c",
+"/deep/p",
+"/p"
+],
+"mounted-and-served": [
+"/api/x",
+"/api/y",
+"/y"
+],
+"mounted-wrapper-auth": [
+"/mine",
+"/open",
+"/sub/late",
+"/sub/open"
+],
+"mounts-itself": [
+"/app/x",
+"/app/y"
+],
+"mutates-param": [
+"/a/added",
+"/c/added"
+],
+"nested-body-mount": [
+"/api/both",
+"/api/x",
+"/api/y"
+],
+"new-express": [
+"/x"
+],
+"object-of-mounts-2": [
+"/k/x"
+],
+"objlit": [
+"/a/a1",
+"/a/body",
+"/b/b1",
+"/b/body"
+],
+"objs": [
+"/a/x"
+],
+"opts-strict": [
+"/m/one",
+"/n/two"
+],
+"outer-twice": [
+"/a/a",
+"/a/i",
+"/a/o",
+"/b/b",
+"/b/i",
+"/b/o",
+"/c/c",
+"/c/i"
+],
+"override": [
+"/m/new",
+"/n/new"
+],
+"overwritten-export": [
+"/m/second",
+"/n/second"
+],
+"own-member": [
+"/a/x",
+"/b/y"
+],
+"param-cb": [
+"/b/w"
+],
+"param-default": [
+"/v2",
+"/v2/x"
+],
+"param-path": [
+"/v2/x"
+],
+"parent-param-app": [
+"/api/x",
+"/api/y"
+],
+"parent-param-app-one": [
+"/api/x"
+],
+"pkg": [
+"/health",
+"/one",
+"/sh/s",
+"/two"
+],
+"pkg-q01": [
+"/health",
+"/one",
+"/sh/s",
+"/two"
+],
+"pkgfn": [
+"/health",
+"/one",
+"/sh/s",
+"/two"
+],
+"proto": [
+"/a/f",
+"/b/g"
+],
+"reassign": [
+"/a/body",
+"/a/one",
+"/b/body",
+"/b/two"
+],
+"reexport": [
+"/a/b",
+"/a/x",
+"/b/b",
+"/b/y"
+],
+"replaced-in-callback": [
+"/a/v1/x"
+],
+"replaced-in-function": [
+"/a/v2/x"
+],
+"return-nested-mounted": [
+"/one/api/p",
+"/one/h",
+"/one/z",
+"/two/api/p",
+"/two/h"
+],
+"return-use": [
+"/in/x",
+"/y"
+],
+"root-known-one": [
+"/api/x"
+],
+"root-known-two": [
+"/api/x",
+"/api/y"
+],
+"route-chain": [
+"/a/c",
+"/a/d",
+"/b/c"
+],
+"same-mounted-twice": [
+"/r/b/p",
+"/r/b/q",
+"/r/p",
+"/s/p",
+"/s/q"
+],
+"shadow": [
+"/a/pre/x"
+],
+"singleton-in-factory": [
+"/x/a",
+"/x/b",
+"/y/a",
+"/y/b"
+],
+"stack-splice": [
+"/a/b",
+"/a/c",
+"/k/b",
+"/k/c",
+"/k/q",
+"/k/w",
+"/l/b",
+"/l/c",
+"/l/q",
+"/l/w",
+"/z/b",
+"/z/c"
+],
+"testonly": [
+"/h"
+],
+"this": [
+"/a/b",
+"/b/c"
+],
+"two-mounts": [
+"/a/body",
+"/a/only-a",
+"/b/body",
+"/b/only-b"
+],
+"two-names": [
+"/a/a1",
+"/a/body",
+"/b/b1",
+"/b/body"
+],
+"two-servers-auth": [
+"/st",
+"/x",
+"/y"
+],
+"vhost-in-body": [
+"/api/x",
+"/api/y"
+],
+"wrap-get": [
+"/base/x"
+],
+"wrap-prefix": [
+"/a/v1/x"
+],
+"wrapped": [
+"/a/a1",
+"/a/body",
+"/b/b1",
+"/b/body"
+],
+"wrapper-module-const": [
+"/one/x",
+"/one/y",
+"/two/x",
+"/two/y"
+],
+"wrapper-shared": [
+"/adm/z",
+"/one/x",
+"/two/deep/x",
+"/two/x"
+]
+}

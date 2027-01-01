@@ -37,6 +37,8 @@
 // field, and the stored fields otherwise.
 
 import type { LabelStyle } from "@/lib/labelChoice";
+import { frameworkName } from "@/lib/frameworks";
+import { formatCount } from "@/lib/count";
 
 /** Label is one rendered string: text is the primary text (empty for a
  * tag the style hides), title its tooltip, aria an accessible name where
@@ -295,7 +297,7 @@ export const LABELS = {
   /** Schema column row chip (row 18): the assumptions a row rests on. */
   assumptionCount: entry<readonly Assumption[]>({
     rows: { 18: [{ id: "E2", title: "Engine dialect" }] },
-    plain: (all) => ({ text: `+${String(all.length)} ${all.length === 1 ? "assumption" : "assumptions"}`, title: restsTitle(all) }),
+    plain: (all) => ({ text: `+${formatCount(all.length)} ${all.length === 1 ? "assumption" : "assumptions"}`, title: restsTitle(all) }),
     technical: (all) => ({ text: all.map((a) => a.id).join(" "), title: restsTitle(all) }),
   }),
   /** Changes I8 "assumes" line (row 19): the catalogue title before the
@@ -443,7 +445,7 @@ export const LABELS = {
    * chip on the card, never a link. */
   ghost: entry<{ total: number; row: string; by_status: Readonly<Record<string, number>> }>({
     rows: { 38: { total: 19, row: "CE1", by_status: { dynamic: 13, unmatched: 6 } } },
-    plain: (g) => ({ text: `${String(g.total)} ${g.total === 1 ? "call" : "calls"} not linked`, title: statusList(g.by_status) }),
+    plain: (g) => ({ text: `${formatCount(g.total)} ${g.total === 1 ? "call" : "calls"} not linked`, title: statusList(g.by_status) }),
     technical: (g) => ({ text: `not linked ×${String(g.total)} (${g.row})`, title: statusList(g.by_status) }),
   }),
   /** Architecture: an entry of the Not proven list (row 39). */
@@ -481,8 +483,9 @@ export const LABELS = {
   /** A chain end line (row 44, CH11): what is not modelled past a member. */
   chainEnd: entry<{ text: string; row: string }>({
     rows: { 44: { text: "? not modelled: no stored caller; FastAPI dependency injection into 1 route(s) as declared in security_dependencies (GET /items in api/items.py); the injection is not a stored call", row: "CH11" } },
-    plain: (e) => ({ text: e.text, title: `row ${e.row}: the chain ends here; this is not "no callers"` }),
-    technical: (e) => ({ text: `${e.row}: ${e.text}`, title: 'the chain ends here; this is not "no callers"' }),
+    // CH17 names calls beside those the chain follows: it does not end there.
+    plain: (e) => ({ text: e.text, title: e.row === "CH17" ? e.text : `row ${e.row}: the chain ends here; this is not "no callers"` }),
+    technical: (e) => ({ text: `${e.row}: ${e.text}`, title: e.row === "CH17" ? e.text : 'the chain ends here; this is not "no callers"' }),
   }),
   /** A cap that bound a chain step (row 45, CH12). */
   chainBound: entry<{ text: string; cap: string }>({
@@ -668,14 +671,14 @@ export const LABELS = {
    * the group has it (row 70). */
   groupAssumed: entry<{ count: number; of: number; noun: string }>({
     rows: { 70: { count: 266, of: 273, noun: "routes" } },
-    plain: (a) => ({ text: `path rests on an assumption · ${a.count === a.of ? "all" : `${String(a.count)} of ${String(a.of)}`}`, title: `Path assumption on ${String(a.count)} of ${String(a.of)} ${a.noun}: named on the route, and marked on every row that has it (flag path_assumed)` }),
-    technical: (a) => ({ text: `path_assumed · ${a.count === a.of ? "all" : `${String(a.count)} of ${String(a.of)}`}`, title: `A composed path rests on an assumption on ${String(a.count)} of ${String(a.of)} ${a.noun}; marked on every row that has it` }),
+    plain: (a) => ({ text: `path rests on an assumption · ${a.count === a.of ? "all" : `${formatCount(a.count)} of ${formatCount(a.of)}`}`, title: `Path assumption on ${formatCount(a.count)} of ${formatCount(a.of)} ${a.noun}: named on the route, and marked on every row that has it (flag path_assumed)` }),
+    technical: (a) => ({ text: `path_assumed · ${a.count === a.of ? "all" : `${formatCount(a.count)} of ${formatCount(a.of)}`}`, title: `A composed path rests on an assumption on ${formatCount(a.count)} of ${formatCount(a.of)} ${a.noun}; marked on every row that has it` }),
   }),
   /** Route header: the facts a Precise label does not cover, as a count
    * with the facts in the tooltip (row 72); technical lists them. */
   unverifiedCount: entry<readonly string[]>({
     rows: { 72: ["handler", "middleware", "conditional", "scope"] },
-    plain: (f) => ({ text: `${String(f.length)} ${f.length === 1 ? "part" : "parts"} unverified`, title: `Unverified: ${f.join(", ")}. Outside the Precise scope (no oracle compares them): these facts stay unverified.` }),
+    plain: (f) => ({ text: `${formatCount(f.length)} ${f.length === 1 ? "part" : "parts"} unverified`, title: `Unverified: ${f.join(", ")}. Outside the Precise scope (no oracle compares them): these facts stay unverified.` }),
     technical: (f) => ({ text: `unverified: ${f.join(", ")}`, title: "Outside the Precise scope (no oracle compares them): these facts stay unverified." }),
   }),
   /** Flow tab: the legend strip's count of the kinds the tab can draw
@@ -683,8 +686,8 @@ export const LABELS = {
    * (row 73). */
   legendHidden: entry<number>({
     rows: { 73: 5 },
-    plain: (n) => ({ text: `+ ${String(n)} ${n === 1 ? "kind" : "kinds"} with no line here`, title: "Kinds this tab can draw with no line on this screen (their count is 0): open the Legend for every kind, its sample and the gap sheets" }),
-    technical: (n) => ({ text: `+${String(n)} at 0`, title: `${String(n)} ${n === 1 ? "kind" : "kinds"} with no line here; every kind is in the Legend` }),
+    plain: (n) => ({ text: `+ ${formatCount(n)} ${n === 1 ? "kind" : "kinds"} with no line here`, title: "Kinds this tab can draw with no line on this screen (their count is 0): open the Legend for every kind, its sample and the gap sheets" }),
+    technical: (n) => ({ text: `+${String(n)} at 0`, title: `${formatCount(n)} ${n === 1 ? "kind" : "kinds"} with no line here; every kind is in the Legend` }),
   }),
 };
 
@@ -706,9 +709,11 @@ function freshnessText(f: { checkout: boolean; state: string; changed_count: num
     case "fresh":
       return "fresh";
     case "stale":
-      return f.changed_count === null ? "stale" : `stale: ${String(f.changed_count)} ${f.changed_count === 1 ? "file" : "files"} changed`;
+      return f.changed_count === null ? "stale" : `stale: ${formatCount(f.changed_count)} ${f.changed_count === 1 ? "file" : "files"} changed`;
     case "not_indexed":
       return "not indexed";
+    case "checking":
+      return "checking files";
     default:
       return "freshness unknown";
   }
@@ -820,15 +825,13 @@ const KIND_WORD: Record<string, string> = {
   unknown: "Kind unknown",
 };
 
-const FRAMEWORK_WORD: Record<string, string> = { fastapi: "FastAPI", express: "Express", axum: "Axum", flask: "Flask", django: "Django", nest: "Nest", nestjs: "Nest", spring: "Spring", gin: "Gin", actix: "Actix", nextjs: "Next.js" };
-
 function kindPlain(k: ArchKind): string {
   const word = KIND_WORD[k.kind] ?? kindWords(k.kind);
-  if (k.kind === "server" && k.framework !== null) return `${FRAMEWORK_WORD[k.framework] ?? k.framework} server`;
+  if (k.kind === "server" && k.framework !== null) return `${frameworkName(k.framework)} server`;
   return word;
 }
 
-const FAMILY_WORD: Record<string, string> = { http: "HTTP", tauri_ipc: "Tauri IPC", sql: "SQL", in_process: "In-process", server_action: "Server action", rpc: "Procedure", edge_function: "Edge function" };
+const FAMILY_WORD: Record<string, string> = { http: "HTTP", tauri_ipc: "IPC", sql: "Database", in_process: "Calls", server_action: "Server action", rpc: "RPC", edge_function: "Edge function" };
 
 const STATE_WORD: Record<string, string> = {
   proven: "Proven",
@@ -901,9 +904,10 @@ const SHAPE_KIND_MEANING: Record<string, string> = {
   mapped: "from a committed spec or a typed client linked to the route, at that link's confidence",
 };
 
-/** SUGGESTION_WORD says a suggestion's source kind (TI-31..TI-41). */
+/** SUGGESTION_WORD says a suggestion's source kind (TI-31..TI-41, TI-62). */
 const SUGGESTION_WORD: Record<string, string> = {
   compose_published_port: "Compose published port",
+  service_listener: "Listening port",
   traefik_router: "Traefik router",
   openapi_server: "Committed spec server",
   frontend_env: "Another member's address",
@@ -912,6 +916,7 @@ const SUGGESTION_WORD: Record<string, string> = {
   go_listen: "Go listen address",
   package_json_script: "package.json script port",
   procfile: "Procfile port",
+  dockerfile_command: "Dockerfile command",
   dockerfile_expose: "Dockerfile EXPOSE",
   framework_default: "Framework default, not read from your code",
 };

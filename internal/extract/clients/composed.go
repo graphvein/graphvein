@@ -86,6 +86,8 @@ func (r *resolver) composedEligible(file string, scope int, q request) bool {
 	switch q.library {
 	case "fetch", "axios", libraryUndici:
 		return true
+	case LibraryEffect:
+		return !q.effect.Unread && q.effect.Base == nil
 	case libraryRequest:
 		_, has, known := r.option(file, scope, q, "baseUrl")
 		return known && !has

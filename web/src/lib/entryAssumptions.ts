@@ -15,6 +15,8 @@ export const ENTRY_ASSUMPTION_LABEL: Record<string, string> = {
   "EA-5": "calls not followed return normally",
   "EA-6": "arguments not rewritten",
   "EA-7": "build and loading change nothing",
+  "EA-8": "built list holds these commands",
+  "EA-9": "program runs this command",
 };
 
 export function entryAssumptionLabel(id: string): string {

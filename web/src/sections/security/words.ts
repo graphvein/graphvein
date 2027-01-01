@@ -6,6 +6,7 @@ import type { AccessRow } from "@/api/loginCheck";
 import type { MarkerKind } from "@/lib/markers";
 import { counted, namesText } from "@/lib/words";
 import { securityHash, type SecurityView } from "@/sections/security/params";
+import { formatCount } from "@/lib/count";
 
 export const ABOUT_PAGE = "What the code and the deployment files declare. Graphvein doesn't test it.";
 
@@ -51,7 +52,7 @@ export function writesText(n: LoginNumbers): string | null {
  * nothing was found. */
 export function nothingText(o: SecurityOverview): string {
   const none = [
-    ...(o.login?.count === 0 ? ["no route"] : []),
+    ...(o.login !== null && zero(o.login) && routesNotRead(o.login) === null ? ["no route"] : []),
     ...(o.passwords !== null && zero(o.passwords) ? ["no password or token written in a file"] : []),
     ...(o.outside !== null && zero(o.outside) ? ["no call to a fixed outside address"] : []),
     ...(o.ports !== null && zero(o.ports) ? ["no published port"] : []),
@@ -59,6 +60,12 @@ export function nothingText(o: SecurityOverview): string {
   const read = `Graphvein read ${counted(o.files, { one: "file", many: "files" })}`;
   const found = none.length === 0 ? `${read}. The counts beside this list say what it found.` : `${read} and found ${namesText(none)} outside tests, examples and documentation.`;
   return `${found} It doesn't cover what other tools check, such as versions with known weaknesses.`;
+}
+
+/** routesNotRead is what the project's routes go through when they were found
+ * and not read (row FN-S13), so that "no route" is not said. */
+export function routesNotRead(k: KindHead): string | null {
+  return k.leftOut.find((l) => l.cause === "routes_not_read")?.text ?? null;
 }
 
 function zero(k: KindHead): boolean {
@@ -120,7 +127,7 @@ export function encryptionText(of: Encryption, places: readonly OutsidePlace[]):
 /** mixedText says how many calls of a system are not encrypted or not known. */
 export function mixedText(r: OutsideRow): string | null {
   const parts = [
-    ...(r.encryption === "mixed" ? [`${String(r.notEncryptedCalls)} of ${String(r.places.length)} calls are not encrypted.`] : []),
+    ...(r.encryption === "mixed" ? [`${formatCount(r.notEncryptedCalls)} of ${formatCount(r.places.length)} calls are not encrypted.`] : []),
     ...(r.notKnownCalls > 0 && r.places.length > 1 ? [`For ${counted(r.notKnownCalls, { one: "call", many: "calls" })} it is not known.`] : []),
   ];
   return parts.length === 0 ? null : parts.join(" ");

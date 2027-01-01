@@ -17,7 +17,7 @@
             "checked_at": "2026-11-23T09:00:00Z",
             "index": null,
             "link_pass": {
-              "links": 3,
+              "links": 4,
               "pass": 1,
               "stale_links": 0,
               "stale_reasons": [],
@@ -32,11 +32,11 @@
                 "index": {
                   "commit": null,
                   "contract_version": 1,
-                  "extractor_current": "extractors-72",
+                  "extractor_current": "extractors-73",
                   "extractor_matches": true,
                   "finished_at": "\u003cfinished_at\u003e",
                   "indexer": "graphvein",
-                  "indexer_version": "extractors-72"
+                  "indexer_version": "extractors-73"
                 },
                 "repository": "frontend",
                 "state": "fresh"
@@ -49,11 +49,11 @@
                 "index": {
                   "commit": null,
                   "contract_version": 1,
-                  "extractor_current": "extractors-72",
+                  "extractor_current": "extractors-73",
                   "extractor_matches": true,
                   "finished_at": "\u003cfinished_at\u003e",
                   "indexer": "graphvein",
-                  "indexer_version": "extractors-72"
+                  "indexer_version": "extractors-73"
                 },
                 "repository": "backend",
                 "state": "fresh"
@@ -84,11 +84,11 @@
               "index": {
                 "commit": null,
                 "contract_version": 1,
-                "extractor_current": "extractors-72",
+                "extractor_current": "extractors-73",
                 "extractor_matches": true,
                 "finished_at": "\u003cfinished_at\u003e",
                 "indexer": "graphvein",
-                "indexer_version": "extractors-72"
+                "indexer_version": "extractors-73"
               },
               "kind": "member",
               "repository": "frontend",
@@ -105,11 +105,11 @@
               "index": {
                 "commit": null,
                 "contract_version": 1,
-                "extractor_current": "extractors-72",
+                "extractor_current": "extractors-73",
                 "extractor_matches": true,
                 "finished_at": "\u003cfinished_at\u003e",
                 "indexer": "graphvein",
-                "indexer_version": "extractors-72"
+                "indexer_version": "extractors-73"
               },
               "kind": "member",
               "repository": "backend",
@@ -146,7 +146,7 @@
             "checked_at": "2026-11-23T09:00:00Z",
             "index": null,
             "link_pass": {
-              "links": 3,
+              "links": 4,
               "pass": 1,
               "stale_links": 0,
               "stale_reasons": [],
@@ -161,11 +161,11 @@
                 "index": {
                   "commit": null,
                   "contract_version": 1,
-                  "extractor_current": "extractors-72",
+                  "extractor_current": "extractors-73",
                   "extractor_matches": true,
                   "finished_at": "\u003cfinished_at\u003e",
                   "indexer": "graphvein",
-                  "indexer_version": "extractors-72"
+                  "indexer_version": "extractors-73"
                 },
                 "repository": "frontend",
                 "state": "fresh"
@@ -178,11 +178,11 @@
                 "index": {
                   "commit": null,
                   "contract_version": 1,
-                  "extractor_current": "extractors-72",
+                  "extractor_current": "extractors-73",
                   "extractor_matches": true,
                   "finished_at": "\u003cfinished_at\u003e",
                   "indexer": "graphvein",
-                  "indexer_version": "extractors-72"
+                  "indexer_version": "extractors-73"
                 },
                 "repository": "backend",
                 "state": "fresh"
@@ -270,7 +270,7 @@
             "checked_at": "2026-11-23T09:00:00Z",
             "index": null,
             "link_pass": {
-              "links": 3,
+              "links": 4,
               "pass": 1,
               "stale_links": 0,
               "stale_reasons": [],
@@ -285,11 +285,11 @@
                 "index": {
                   "commit": null,
                   "contract_version": 1,
-                  "extractor_current": "extractors-72",
+                  "extractor_current": "extractors-73",
                   "extractor_matches": true,
                   "finished_at": "\u003cfinished_at\u003e",
                   "indexer": "graphvein",
-                  "indexer_version": "extractors-72"
+                  "indexer_version": "extractors-73"
                 },
                 "repository": "frontend",
                 "state": "fresh"
@@ -302,11 +302,11 @@
                 "index": {
                   "commit": null,
                   "contract_version": 1,
-                  "extractor_current": "extractors-72",
+                  "extractor_current": "extractors-73",
                   "extractor_matches": true,
                   "finished_at": "\u003cfinished_at\u003e",
                   "indexer": "graphvein",
-                  "indexer_version": "extractors-72"
+                  "indexer_version": "extractors-73"
                 },
                 "repository": "backend",
                 "state": "fresh"
@@ -320,7 +320,7 @@
             "claim:no stored caller": "caller_count 0: no stored call edge reaches it in this scope; never 'dead' or 'not called'",
             "freshness:fresh": "no file added, changed or deleted since the last index (same scan and ignore rules as indexing), as of checked_at",
             "link_pass:fresh": "the stored link pass matches the members' current indexes and declarations",
-            "login_check:none_seen": "Graphvein read the handler and everything that runs before it and found no login check",
+            "login_check:none_seen": "Graphvein read all code of the repository on the way to this route and found no login check",
             "precision:best_effort": "no precision rule covers this scope (row D or a refusal): facts are still facts, absence is not proven"
           },
           "omitted": [
@@ -385,7 +385,7 @@
               },
               "method": "GET",
               "path": "/t022b7/users",
-              "project_caller_count": 1,
+              "project_caller_count": 2,
               "project_possible_caller_count": 0
             },
             {
@@ -459,6 +459,11 @@
             {
               "id": "project_link",
               "row": "MC-18",
+              "text": "matched across project repositories; base URL not proven; origin (not resolved statically) assumed to be backend's server"
+            },
+            {
+              "id": "project_link",
+              "row": "MC-18",
               "text": "matched across project repositories; base URL not proven"
             }
           ],
@@ -471,7 +476,7 @@
             "checked_at": "2026-11-23T09:00:00Z",
             "index": null,
             "link_pass": {
-              "links": 3,
+              "links": 4,
               "pass": 1,
               "stale_links": 0,
               "stale_reasons": [],
@@ -486,11 +491,11 @@
                 "index": {
                   "commit": null,
                   "contract_version": 1,
-                  "extractor_current": "extractors-72",
+                  "extractor_current": "extractors-73",
                   "extractor_matches": true,
                   "finished_at": "\u003cfinished_at\u003e",
                   "indexer": "graphvein",
-                  "indexer_version": "extractors-72"
+                  "indexer_version": "extractors-73"
                 },
                 "repository": "frontend",
                 "state": "fresh"
@@ -503,11 +508,11 @@
                 "index": {
                   "commit": null,
                   "contract_version": 1,
-                  "extractor_current": "extractors-72",
+                  "extractor_current": "extractors-73",
                   "extractor_matches": true,
                   "finished_at": "\u003cfinished_at\u003e",
                   "indexer": "graphvein",
-                  "indexer_version": "extractors-72"
+                  "indexer_version": "extractors-73"
                 },
                 "repository": "backend",
                 "state": "fresh"
@@ -523,7 +528,7 @@
             "handler:resolved": "the route's handler is a stored function",
             "item_kind:read_in_handler": "the name is read in the handler or a function it calls; its type is not read",
             "link_pass:fresh": "the stored link pass matches the members' current indexes and declarations",
-            "login_check:none_seen": "Graphvein read the handler and everything that runs before it and found no login check",
+            "login_check:none_seen": "Graphvein read all code of the repository on the way to this route and found no login check",
             "precision:best_effort": "no precision rule covers this scope (row D or a refusal): facts are still facts, absence is not proven",
             "provenance:fact": "a stored fact: every edge of the path was read from the code",
             "provenance:inferred": "the path has an inferred edge: confidence is the weakest edge of the path",
@@ -685,6 +690,32 @@
                     "repository": "frontend",
                     "stale": false,
                     "stale_reasons": []
+                  },
+                  {
+                    "assumption": "matched across project repositories; base URL not proven; origin (not resolved statically) assumed to be backend's server",
+                    "confidence": 0.7,
+                    "identity": "client_call:src/generated.ts#everyone.GET%20listUsers",
+                    "kind": "calls_route",
+                    "node": {
+                      "end_line": 3,
+                      "file": "src/generated.ts",
+                      "file_state": "unchanged",
+                      "id": "client_call:src/generated.ts#everyone.GET%20listUsers",
+                      "kind": "client_call",
+                      "line": 3,
+                      "name": "GET listUsers",
+                      "qualified_name": "everyone.GET listUsers",
+                      "source_root": "."
+                    },
+                    "owner": {
+                      "id": "function:src/generated.ts#everyone",
+                      "kind": "function",
+                      "qualified_name": "everyone"
+                    },
+                    "provenance": "inferred",
+                    "repository": "frontend",
+                    "stale": false,
+                    "stale_reasons": []
                   }
                 ],
                 "declaration_conflicts": [],
@@ -727,7 +758,8 @@
                   }
                 ],
                 "possible_callers": [],
-                "project": "users"
+                "project": "users",
+                "unplaced_operations": []
               },
               "qualified_name": "GET /t022b7/users",
               "served_paths": [
@@ -828,6 +860,11 @@
               "id": "project_link",
               "row": "MC-18",
               "text": "matched across project repositories; base URL not proven; VITE_API holds no path"
+            },
+            {
+              "id": "project_link",
+              "row": "MC-18",
+              "text": "matched across project repositories; base URL not proven; origin (not resolved statically) assumed to be backend's server"
             }
           ],
           "bounds": [
@@ -848,7 +885,7 @@
             "checked_at": "2026-11-23T09:00:00Z",
             "index": null,
             "link_pass": {
-              "links": 3,
+              "links": 4,
               "pass": 1,
               "stale_links": 0,
               "stale_reasons": [],
@@ -863,11 +900,11 @@
                 "index": {
                   "commit": null,
                   "contract_version": 1,
-                  "extractor_current": "extractors-72",
+                  "extractor_current": "extractors-73",
                   "extractor_matches": true,
                   "finished_at": "\u003cfinished_at\u003e",
                   "indexer": "graphvein",
-                  "indexer_version": "extractors-72"
+                  "indexer_version": "extractors-73"
                 },
                 "repository": "frontend",
                 "state": "fresh"
@@ -880,11 +917,11 @@
                 "index": {
                   "commit": null,
                   "contract_version": 1,
-                  "extractor_current": "extractors-72",
+                  "extractor_current": "extractors-73",
                   "extractor_matches": true,
                   "finished_at": "\u003cfinished_at\u003e",
                   "indexer": "graphvein",
-                  "indexer_version": "extractors-72"
+                  "indexer_version": "extractors-73"
                 },
                 "repository": "backend",
                 "state": "fresh"
@@ -935,14 +972,14 @@
           ],
           "page": {
             "more": 0,
-            "returned": 2,
-            "total": 2
+            "returned": 4,
+            "total": 4
           },
           "project": "users",
           "request": {
             "cursor": "",
             "depth": 2,
-            "depth_note": "a route's callers are its client calls (step 1) and the code that makes them (step 2): depth raised to 2",
+            "depth_note": "Callers of a route are its calls (step 1) and the code that makes them (step 2)",
             "limit": 50,
             "match": "identity",
             "repository": "backend",
@@ -981,6 +1018,40 @@
                   "project_link": true,
                   "provenance": "inferred",
                   "source": "client_call:src/api.ts#listUsers.GET%20%60%24%7Bimport.meta.env.VITE_API%7D%2Ft022b7%2Fusers%60",
+                  "source_repository": "frontend",
+                  "target": "route:src/server.ts#GET%20%2Ft022b7%2Fusers",
+                  "target_repository": "backend"
+                }
+              ]
+            },
+            {
+              "assumptions": [
+                "matched across project repositories; base URL not proven; origin (not resolved statically) assumed to be backend's server"
+              ],
+              "claim": "called by",
+              "confidence": 0.7,
+              "confidence_rule": "weakest_edge",
+              "distance": 1,
+              "end_line": 3,
+              "file": "src/generated.ts",
+              "file_state": "unchanged",
+              "id": "client_call:src/generated.ts#everyone.GET%20listUsers",
+              "kind": "client_call",
+              "line": 3,
+              "name": "GET listUsers",
+              "provenance": "inferred",
+              "qualified_name": "everyone.GET listUsers",
+              "repository": "frontend",
+              "via": [
+                {
+                  "assumption": "matched across project repositories; base URL not proven; origin (not resolved statically) assumed to be backend's server",
+                  "confidence": 0.7,
+                  "edge": "calls_route",
+                  "file": "src/generated.ts",
+                  "line": 3,
+                  "project_link": true,
+                  "provenance": "inferred",
+                  "source": "client_call:src/generated.ts#everyone.GET%20listUsers",
                   "source_repository": "frontend",
                   "target": "route:src/server.ts#GET%20%2Ft022b7%2Fusers",
                   "target_repository": "backend"
@@ -1031,11 +1102,70 @@
                   "target_repository": "frontend"
                 }
               ]
+            },
+            {
+              "assumptions": [
+                "matched across project repositories; base URL not proven; origin (not resolved statically) assumed to be backend's server"
+              ],
+              "claim": "called by",
+              "confidence": 0.7,
+              "confidence_rule": "weakest_edge",
+              "distance": 2,
+              "end_line": 4,
+              "file": "src/generated.ts",
+              "file_state": "unchanged",
+              "id": "function:src/generated.ts#everyone",
+              "kind": "function",
+              "line": 2,
+              "name": "everyone",
+              "provenance": "inferred",
+              "qualified_name": "everyone",
+              "repository": "frontend",
+              "via": [
+                {
+                  "assumption": "matched across project repositories; base URL not proven; origin (not resolved statically) assumed to be backend's server",
+                  "confidence": 0.7,
+                  "edge": "calls_route",
+                  "file": "src/generated.ts",
+                  "line": 3,
+                  "project_link": true,
+                  "provenance": "inferred",
+                  "source": "client_call:src/generated.ts#everyone.GET%20listUsers",
+                  "source_repository": "frontend",
+                  "target": "route:src/server.ts#GET%20%2Ft022b7%2Fusers",
+                  "target_repository": "backend"
+                },
+                {
+                  "confidence": 1,
+                  "edge": "contains",
+                  "file": "src/generated.ts",
+                  "line": 3,
+                  "provenance": "fact",
+                  "source": "function:src/generated.ts#everyone",
+                  "source_repository": "frontend",
+                  "target": "client_call:src/generated.ts#everyone.GET%20listUsers",
+                  "target_repository": "frontend"
+                }
+              ]
             }
           ],
           "summary": null,
           "tool": "callers",
           "unknowns": [
+            {
+              "data": {
+                "nodes": [
+                  {
+                    "node": "function:src/generated.ts#everyone",
+                    "repository": "frontend"
+                  }
+                ],
+                "total": 1
+              },
+              "kind": "not_modelled_end",
+              "row": "MC-17",
+              "text": "? not modelled: no stored caller; dependency injection, framework callbacks, JSX renders, passed callbacks and dynamic calls are not followed by callers"
+            },
             {
               "data": {
                 "unfiltered": [
@@ -1071,7 +1201,7 @@
             "checked_at": "2026-11-23T09:00:00Z",
             "index": null,
             "link_pass": {
-              "links": 3,
+              "links": 4,
               "pass": 1,
               "stale_links": 0,
               "stale_reasons": [],
@@ -1086,11 +1216,11 @@
                 "index": {
                   "commit": null,
                   "contract_version": 1,
-                  "extractor_current": "extractors-72",
+                  "extractor_current": "extractors-73",
                   "extractor_matches": true,
                   "finished_at": "\u003cfinished_at\u003e",
                   "indexer": "graphvein",
-                  "indexer_version": "extractors-72"
+                  "indexer_version": "extractors-73"
                 },
                 "repository": "frontend",
                 "state": "fresh"
@@ -1103,11 +1233,11 @@
                 "index": {
                   "commit": null,
                   "contract_version": 1,
-                  "extractor_current": "extractors-72",
+                  "extractor_current": "extractors-73",
                   "extractor_matches": true,
                   "finished_at": "\u003cfinished_at\u003e",
                   "indexer": "graphvein",
-                  "indexer_version": "extractors-72"
+                  "indexer_version": "extractors-73"
                 },
                 "repository": "backend",
                 "state": "fresh"
@@ -1178,6 +1308,60 @@
                 {
                   "claim": "called by",
                   "distance": 1,
+                  "end_line": 4,
+                  "file": "src/generated.ts",
+                  "file_state": "unchanged",
+                  "id": "function:src/generated.ts#everyone",
+                  "kind": "function",
+                  "line": 2,
+                  "name": "everyone",
+                  "provenance": "fact",
+                  "qualified_name": "everyone",
+                  "repository": "frontend",
+                  "via": [
+                    {
+                      "confidence": 1,
+                      "edge": "contains",
+                      "file": "src/generated.ts",
+                      "line": 3,
+                      "provenance": "fact",
+                      "source": "function:src/generated.ts#everyone",
+                      "source_repository": "frontend",
+                      "target": "client_call:src/generated.ts#everyone.GET%20listUsers",
+                      "target_repository": "frontend"
+                    }
+                  ]
+                }
+              ],
+              "target": "client_call:src/generated.ts#everyone.GET%20listUsers",
+              "unknowns": [
+                {
+                  "data": {
+                    "nodes": [
+                      {
+                        "node": "function:src/generated.ts#everyone",
+                        "repository": "frontend"
+                      }
+                    ],
+                    "total": 1
+                  },
+                  "kind": "not_modelled_end",
+                  "row": "MC-17",
+                  "text": "? not modelled: no stored caller; dependency injection, framework callbacks, JSX renders, passed callbacks and dynamic calls are not followed by callers"
+                }
+              ]
+            },
+            {
+              "page": {
+                "more": 0,
+                "returned": 1,
+                "total": 1
+              },
+              "repository": "frontend",
+              "results": [
+                {
+                  "claim": "called by",
+                  "distance": 1,
                   "end_line": 6,
                   "file": "src/page.ts",
                   "file_state": "unchanged",
@@ -1207,6 +1391,34 @@
               "unknowns": [
                 {
                   "data": {
+                    "call_sites": {
+                      "items": [
+                        {
+                          "caller": "function:src/generated.ts#everyone",
+                          "file": "src/generated.ts",
+                          "matches": [
+                            "function:src/api.ts#listUsers"
+                          ],
+                          "name": "listUsers",
+                          "repository": "frontend",
+                          "span": {
+                            "end_column": 20,
+                            "end_line": 3,
+                            "start_column": 9,
+                            "start_line": 3
+                          }
+                        }
+                      ],
+                      "total": 1
+                    },
+                    "count": 1
+                  },
+                  "kind": "possibly_missing_callers",
+                  "row": "MC-14",
+                  "text": "1 unresolved call has this name: possibly missing callers, not results"
+                },
+                {
+                  "data": {
                     "nodes": [
                       {
                         "node": "function:src/page.ts#UsersPage",
@@ -1231,6 +1443,24 @@
               "results": [],
               "target": "function:src/server.ts#listUsers",
               "unknowns": [
+                {
+                  "data": {
+                    "items": [
+                      {
+                        "file": "src/server.ts",
+                        "in": "file:src/server.ts#src%2Fserver.ts",
+                        "line": 13,
+                        "repository": "backend",
+                        "text": "handed to app.get, src/server.ts:13",
+                        "to": "app.get"
+                      }
+                    ],
+                    "total": 1
+                  },
+                  "kind": "handed_over",
+                  "row": "MC-14",
+                  "text": "passed as a callback at 1 place; calls through it are not followed"
+                },
                 {
                   "data": {
                     "nodes": [
@@ -1259,7 +1489,7 @@
             {
               "kind": "several_matches",
               "row": "MC-55",
-              "text": "2 nodes have this name: each is answered apart, under its own identity"
+              "text": "3 nodes have this name: each is answered apart, under its own identity"
             },
             {
               "data": {
@@ -1293,6 +1523,11 @@
               "id": "project_link",
               "row": "MC-18",
               "text": "matched across project repositories; base URL not proven; VITE_API holds no path"
+            },
+            {
+              "id": "project_link",
+              "row": "MC-18",
+              "text": "matched across project repositories; base URL not proven; origin (not resolved statically) assumed to be backend's server"
             }
           ],
           "bounds": [],
@@ -1304,7 +1539,7 @@
             "checked_at": "2026-11-23T09:00:00Z",
             "index": null,
             "link_pass": {
-              "links": 3,
+              "links": 4,
               "pass": 1,
               "stale_links": 0,
               "stale_reasons": [],
@@ -1319,11 +1554,11 @@
                 "index": {
                   "commit": null,
                   "contract_version": 1,
-                  "extractor_current": "extractors-72",
+                  "extractor_current": "extractors-73",
                   "extractor_matches": true,
                   "finished_at": "\u003cfinished_at\u003e",
                   "indexer": "graphvein",
-                  "indexer_version": "extractors-72"
+                  "indexer_version": "extractors-73"
                 },
                 "repository": "frontend",
                 "state": "fresh"
@@ -1336,11 +1571,11 @@
                 "index": {
                   "commit": null,
                   "contract_version": 1,
-                  "extractor_current": "extractors-72",
+                  "extractor_current": "extractors-73",
                   "extractor_matches": true,
                   "finished_at": "\u003cfinished_at\u003e",
                   "indexer": "graphvein",
-                  "indexer_version": "extractors-72"
+                  "indexer_version": "extractors-73"
                 },
                 "repository": "backend",
                 "state": "fresh"
@@ -1392,8 +1627,8 @@
           ],
           "page": {
             "more": 0,
-            "returned": 4,
-            "total": 4
+            "returned": 6,
+            "total": 6
           },
           "project": "users",
           "request": {
@@ -1483,6 +1718,51 @@
             },
             {
               "assumptions": [
+                "matched across project repositories; base URL not proven; origin (not resolved statically) assumed to be backend's server"
+              ],
+              "claim": "may depend on",
+              "confidence": 0.7,
+              "confidence_rule": "weakest_edge",
+              "distance": 2,
+              "end_line": 3,
+              "file": "src/generated.ts",
+              "file_state": "unchanged",
+              "id": "client_call:src/generated.ts#everyone.GET%20listUsers",
+              "kind": "client_call",
+              "line": 3,
+              "name": "GET listUsers",
+              "provenance": "inferred",
+              "qualified_name": "everyone.GET listUsers",
+              "repository": "frontend",
+              "via": [
+                {
+                  "confidence": 1,
+                  "edge": "exposes_route",
+                  "file": "src/server.ts",
+                  "line": 13,
+                  "provenance": "fact",
+                  "source": "function:src/server.ts#listUsers",
+                  "source_repository": "backend",
+                  "target": "route:src/server.ts#GET%20%2Ft022b7%2Fusers",
+                  "target_repository": "backend"
+                },
+                {
+                  "assumption": "matched across project repositories; base URL not proven; origin (not resolved statically) assumed to be backend's server",
+                  "confidence": 0.7,
+                  "edge": "calls_route",
+                  "file": "src/generated.ts",
+                  "line": 3,
+                  "project_link": true,
+                  "provenance": "inferred",
+                  "source": "client_call:src/generated.ts#everyone.GET%20listUsers",
+                  "source_repository": "frontend",
+                  "target": "route:src/server.ts#GET%20%2Ft022b7%2Fusers",
+                  "target_repository": "backend"
+                }
+              ]
+            },
+            {
+              "assumptions": [
                 "matched across project repositories; base URL not proven; VITE_API holds no path"
               ],
               "claim": "may depend on",
@@ -1533,6 +1813,62 @@
                   "source": "function:src/api.ts#listUsers",
                   "source_repository": "frontend",
                   "target": "client_call:src/api.ts#listUsers.GET%20%60%24%7Bimport.meta.env.VITE_API%7D%2Ft022b7%2Fusers%60",
+                  "target_repository": "frontend"
+                }
+              ]
+            },
+            {
+              "assumptions": [
+                "matched across project repositories; base URL not proven; origin (not resolved statically) assumed to be backend's server"
+              ],
+              "claim": "may depend on",
+              "confidence": 0.7,
+              "confidence_rule": "weakest_edge",
+              "distance": 3,
+              "end_line": 4,
+              "file": "src/generated.ts",
+              "file_state": "unchanged",
+              "id": "function:src/generated.ts#everyone",
+              "kind": "function",
+              "line": 2,
+              "name": "everyone",
+              "provenance": "inferred",
+              "qualified_name": "everyone",
+              "repository": "frontend",
+              "via": [
+                {
+                  "confidence": 1,
+                  "edge": "exposes_route",
+                  "file": "src/server.ts",
+                  "line": 13,
+                  "provenance": "fact",
+                  "source": "function:src/server.ts#listUsers",
+                  "source_repository": "backend",
+                  "target": "route:src/server.ts#GET%20%2Ft022b7%2Fusers",
+                  "target_repository": "backend"
+                },
+                {
+                  "assumption": "matched across project repositories; base URL not proven; origin (not resolved statically) assumed to be backend's server",
+                  "confidence": 0.7,
+                  "edge": "calls_route",
+                  "file": "src/generated.ts",
+                  "line": 3,
+                  "project_link": true,
+                  "provenance": "inferred",
+                  "source": "client_call:src/generated.ts#everyone.GET%20listUsers",
+                  "source_repository": "frontend",
+                  "target": "route:src/server.ts#GET%20%2Ft022b7%2Fusers",
+                  "target_repository": "backend"
+                },
+                {
+                  "confidence": 1,
+                  "edge": "contains",
+                  "file": "src/generated.ts",
+                  "line": 3,
+                  "provenance": "fact",
+                  "source": "function:src/generated.ts#everyone",
+                  "source_repository": "frontend",
+                  "target": "client_call:src/generated.ts#everyone.GET%20listUsers",
                   "target_repository": "frontend"
                 }
               ]
@@ -1610,30 +1946,68 @@
           "unknowns": [
             {
               "data": {
+                "items": [
+                  {
+                    "file": "src/server.ts",
+                    "in": "file:src/server.ts#src%2Fserver.ts",
+                    "line": 13,
+                    "repository": "backend",
+                    "text": "handed to app.get, src/server.ts:13",
+                    "to": "app.get"
+                  }
+                ],
+                "total": 1
+              },
+              "kind": "handed_over",
+              "row": "MC-16",
+              "text": "passed as a callback at 1 place; calls through it are not followed"
+            },
+            {
+              "data": {
                 "call_sites": {
-                  "items": [],
-                  "total": 0
+                  "items": [
+                    {
+                      "caller": "function:src/generated.ts#everyone",
+                      "file": "src/generated.ts",
+                      "matches": [
+                        "function:src/api.ts#listUsers"
+                      ],
+                      "name": "listUsers",
+                      "repository": "frontend",
+                      "span": {
+                        "end_column": 20,
+                        "end_line": 3,
+                        "start_column": 9,
+                        "start_line": 3
+                      }
+                    }
+                  ],
+                  "total": 1
                 },
-                "count": 0
+                "count": 1
               },
               "kind": "possibly_missing_callers",
               "row": "MC-16",
-              "text": "no unresolved call site names a reached function (name-matched blind spots; calls the indexer did not record are not covered)"
+              "text": "1 unresolved call sites name a reached function: possibly missing callers, not results"
             },
             {
               "kind": "unknown_calls_in_result_files",
               "row": "MC-16",
-              "text": "6 unresolved call sites in the files of these results; none names a reached function"
+              "text": "9 unresolved call sites in the files of these results; none names a reached function"
             },
             {
               "data": {
                 "nodes": [
                   {
+                    "node": "function:src/generated.ts#everyone",
+                    "repository": "frontend"
+                  },
+                  {
                     "node": "function:src/page.ts#UsersPage",
                     "repository": "frontend"
                   }
                 ],
-                "total": 1
+                "total": 2
               },
               "kind": "not_modelled_end",
               "row": "MC-17",
@@ -1678,7 +2052,7 @@
             "checked_at": "2026-11-23T09:00:00Z",
             "index": null,
             "link_pass": {
-              "links": 3,
+              "links": 4,
               "pass": 1,
               "stale_links": 0,
               "stale_reasons": [],
@@ -1693,11 +2067,11 @@
                 "index": {
                   "commit": null,
                   "contract_version": 1,
-                  "extractor_current": "extractors-72",
+                  "extractor_current": "extractors-73",
                   "extractor_matches": true,
                   "finished_at": "\u003cfinished_at\u003e",
                   "indexer": "graphvein",
-                  "indexer_version": "extractors-72"
+                  "indexer_version": "extractors-73"
                 },
                 "repository": "frontend",
                 "state": "fresh"
@@ -1710,11 +2084,11 @@
                 "index": {
                   "commit": null,
                   "contract_version": 1,
-                  "extractor_current": "extractors-72",
+                  "extractor_current": "extractors-73",
                   "extractor_matches": true,
                   "finished_at": "\u003cfinished_at\u003e",
                   "indexer": "graphvein",
-                  "indexer_version": "extractors-72"
+                  "indexer_version": "extractors-73"
                 },
                 "repository": "backend",
                 "state": "fresh"
@@ -1767,7 +2141,7 @@
             "checked_at": "2026-11-23T09:00:00Z",
             "index": null,
             "link_pass": {
-              "links": 3,
+              "links": 4,
               "pass": 1,
               "stale_links": 0,
               "stale_reasons": [],
@@ -1782,11 +2156,11 @@
                 "index": {
                   "commit": null,
                   "contract_version": 1,
-                  "extractor_current": "extractors-72",
+                  "extractor_current": "extractors-73",
                   "extractor_matches": true,
                   "finished_at": "\u003cfinished_at\u003e",
                   "indexer": "graphvein",
-                  "indexer_version": "extractors-72"
+                  "indexer_version": "extractors-73"
                 },
                 "repository": "frontend",
                 "state": "fresh"
@@ -1799,11 +2173,11 @@
                 "index": {
                   "commit": null,
                   "contract_version": 1,
-                  "extractor_current": "extractors-72",
+                  "extractor_current": "extractors-73",
                   "extractor_matches": true,
                   "finished_at": "\u003cfinished_at\u003e",
                   "indexer": "graphvein",
-                  "indexer_version": "extractors-72"
+                  "indexer_version": "extractors-73"
                 },
                 "repository": "backend",
                 "state": "fresh"
@@ -1828,8 +2202,8 @@
           ],
           "page": {
             "more": 0,
-            "returned": 3,
-            "total": 3
+            "returned": 4,
+            "total": 4
           },
           "project": "users",
           "request": {
@@ -1951,6 +2325,37 @@
                   "wording": "called by client call in frontend (project link)"
                 }
               ]
+            },
+            {
+              "direction": "up",
+              "file": "src/generated.ts",
+              "id": "repository:frontend/client_call:src/generated.ts#everyone.GET%20listUsers",
+              "kind": "client_call",
+              "line": 3,
+              "method": "GET",
+              "name": "GET listUsers",
+              "parents": [
+                "route:src/server.ts#GET%20%2Ft022b7%2Fusers"
+              ],
+              "qualified_name": "everyone.GET listUsers",
+              "repository": "frontend",
+              "row": "CH13",
+              "status": "unmatched",
+              "step": 1,
+              "tier": "inferred 0.7",
+              "tier_step": 1,
+              "via": [
+                {
+                  "dashed": false,
+                  "file": "src/generated.ts",
+                  "from": "route:src/server.ts#GET%20%2Ft022b7%2Fusers",
+                  "kind": "calls_route",
+                  "line": 3,
+                  "row": "CH13",
+                  "tier": "inferred 0.7",
+                  "wording": "called by client call in frontend (project link)"
+                }
+              ]
             }
           ],
           "summary": {
@@ -1972,7 +2377,7 @@
             "up": {
               "caps": [],
               "hidden_test": 0,
-              "members": 1
+              "members": 2
             }
           },
           "tool": "chain",
@@ -1995,6 +2400,17 @@
               "kind": "continues_in_member",
               "row": "MC-18",
               "text": "up: continues in frontend: the chain stops at the stored project link; frontend is not walked from here (matched across project repositories; base URL not proven; VITE_API holds no path)"
+            },
+            {
+              "data": {
+                "chain_row": "CH13",
+                "members": [
+                  "repository:frontend/client_call:src/generated.ts#everyone.GET%20listUsers"
+                ]
+              },
+              "kind": "continues_in_member",
+              "row": "MC-18",
+              "text": "up: continues in frontend: the chain stops at the stored project link; frontend is not walked from here (matched across project repositories; base URL not proven; origin (not resolved statically) assumed to be backend's server)"
             },
             {
               "data": {
@@ -2030,7 +2446,7 @@
             "checked_at": "2026-11-23T09:00:00Z",
             "index": null,
             "link_pass": {
-              "links": 3,
+              "links": 4,
               "pass": 1,
               "stale_links": 0,
               "stale_reasons": [],
@@ -2045,11 +2461,11 @@
                 "index": {
                   "commit": null,
                   "contract_version": 1,
-                  "extractor_current": "extractors-72",
+                  "extractor_current": "extractors-73",
                   "extractor_matches": true,
                   "finished_at": "\u003cfinished_at\u003e",
                   "indexer": "graphvein",
-                  "indexer_version": "extractors-72"
+                  "indexer_version": "extractors-73"
                 },
                 "repository": "frontend",
                 "state": "fresh"
@@ -2062,11 +2478,11 @@
                 "index": {
                   "commit": null,
                   "contract_version": 1,
-                  "extractor_current": "extractors-72",
+                  "extractor_current": "extractors-73",
                   "extractor_matches": true,
                   "finished_at": "\u003cfinished_at\u003e",
                   "indexer": "graphvein",
-                  "indexer_version": "extractors-72"
+                  "indexer_version": "extractors-73"
                 },
                 "repository": "backend",
                 "state": "fresh"
@@ -2116,7 +2532,7 @@
             "checked_at": "2026-11-23T09:00:00Z",
             "index": null,
             "link_pass": {
-              "links": 3,
+              "links": 4,
               "pass": 1,
               "stale_links": 0,
               "stale_reasons": [],
@@ -2131,11 +2547,11 @@
                 "index": {
                   "commit": null,
                   "contract_version": 1,
-                  "extractor_current": "extractors-72",
+                  "extractor_current": "extractors-73",
                   "extractor_matches": true,
                   "finished_at": "\u003cfinished_at\u003e",
                   "indexer": "graphvein",
-                  "indexer_version": "extractors-72"
+                  "indexer_version": "extractors-73"
                 },
                 "repository": "frontend",
                 "state": "fresh"
@@ -2148,11 +2564,11 @@
                 "index": {
                   "commit": null,
                   "contract_version": 1,
-                  "extractor_current": "extractors-72",
+                  "extractor_current": "extractors-73",
                   "extractor_matches": true,
                   "finished_at": "\u003cfinished_at\u003e",
                   "indexer": "graphvein",
-                  "indexer_version": "extractors-72"
+                  "indexer_version": "extractors-73"
                 },
                 "repository": "backend",
                 "state": "fresh"
@@ -2163,7 +2579,8 @@
             "text": "project freshness is the weakest member's; see members and link_pass; checked less than 1h0m0s earlier, for another call"
           },
           "labels": {
-            "call_status:unmatched": "no endpoint matches the call's method and path: not linked",
+            "call_status:unmatched": "no route or command fits what Graphvein read of the address: not linked",
+            "call_status:wrapper": "the call is inside a client wrapper whose callers make the real requests",
             "freshness:fresh": "no file added, changed or deleted since the last index (same scan and ignore rules as indexing), as of checked_at",
             "link_pass:fresh": "the stored link pass matches the members' current indexes and declarations",
             "precision:best_effort": "no precision rule covers this scope (row D or a refusal): facts are still facts, absence is not proven"
@@ -2180,18 +2597,18 @@
           ],
           "page": {
             "more": 0,
-            "returned": 2,
-            "total": 2
+            "returned": 4,
+            "total": 4
           },
           "project": "users",
           "request": {
             "cursor": "",
             "detail": "compact",
             "file": "",
-            "limit": 2,
+            "limit": 4,
             "repository": "frontend",
             "scope": "production",
-            "status": "unmatched",
+            "status": "unmatched,wrapper",
             "transport": "http"
           },
           "results": [
@@ -2204,7 +2621,7 @@
                 "/t022b7/users"
               ],
               "status": "unmatched",
-              "why": "No route with a known full path matches this method and path; Graphvein can't read the start of this URL"
+              "why": "No route matches this method and path; Graphvein can't read the start of this URL"
             },
             {
               "at": "src/api.ts:7",
@@ -2215,7 +2632,26 @@
                 "/t022b7/users"
               ],
               "status": "unmatched",
-              "why": "No route with a known full path matches this method and path; Graphvein can't read the start of this URL"
+              "why": "No route matches this method and path; Graphvein can't read the start of this URL"
+            },
+            {
+              "at": "src/generated.ts:3",
+              "call": "GET listUsers",
+              "entry": "unlinked_call",
+              "in": "everyone",
+              "paths": [
+                "/t022b7/users"
+              ],
+              "status": "unmatched",
+              "why": "No route matches this method and path"
+            },
+            {
+              "at": "transport.ts:6",
+              "call": "DYNAMIC requestUrl.toString()",
+              "entry": "unlinked_call",
+              "in": "apiFetch",
+              "status": "wrapper",
+              "why": "This request is inside a helper function; each call of the helper is listed on its own; Graphvein can't read this URL from the code; Graphvein can't read the HTTP method from the code"
             }
           ],
           "summary": {
@@ -2226,14 +2662,16 @@
             },
             "calls": {
               "by_status": {
-                "unmatched": 2
+                "unmatched": 3,
+                "wrapper": 1
               },
               "edges_from_unlinked": 0,
               "linked_without_edge": 0,
               "project_by_status": {
-                "linked_across": 2
+                "linked_across": 3,
+                "wrapper": 1
               },
-              "total": 2,
+              "total": 4,
               "unknown_scope": 0
             },
             "endpoint_count": 0,
@@ -2242,16 +2680,24 @@
             "not_read": {
               "causes": [
                 {
+                  "cause": "source_in_part",
+                  "text": "2 source files are read only in part. Some of what they contain may be missing."
+                },
+                {
                   "cause": "formats",
                   "text": "1 file is in formats Graphvein doesn't read."
                 },
                 {
                   "cause": "unknown_calls",
-                  "text": "2 function calls go to code outside the repository."
+                  "text": "1 call was not linked to a function of this repository."
+                },
+                {
+                  "cause": "helper_requests",
+                  "text": "1 request is inside a helper function."
                 }
               ],
               "how": "call unresolved with cause for the whole list behind one",
-              "text": "Nothing is missing in the code that Graphvein reads here. It found no routes."
+              "text": "1 gap. Other views show what depends on it as unknown."
             },
             "possibly_called_in_project": 0,
             "precision": {
@@ -2295,7 +2741,7 @@
             "checked_at": "2026-11-23T09:00:00Z",
             "index": null,
             "link_pass": {
-              "links": 3,
+              "links": 4,
               "pass": 1,
               "stale_links": 0,
               "stale_reasons": [],
@@ -2310,11 +2756,11 @@
                 "index": {
                   "commit": null,
                   "contract_version": 1,
-                  "extractor_current": "extractors-72",
+                  "extractor_current": "extractors-73",
                   "extractor_matches": true,
                   "finished_at": "\u003cfinished_at\u003e",
                   "indexer": "graphvein",
-                  "indexer_version": "extractors-72"
+                  "indexer_version": "extractors-73"
                 },
                 "repository": "frontend",
                 "state": "fresh"
@@ -2327,11 +2773,11 @@
                 "index": {
                   "commit": null,
                   "contract_version": 1,
-                  "extractor_current": "extractors-72",
+                  "extractor_current": "extractors-73",
                   "extractor_matches": true,
                   "finished_at": "\u003cfinished_at\u003e",
                   "indexer": "graphvein",
-                  "indexer_version": "extractors-72"
+                  "indexer_version": "extractors-73"
                 },
                 "repository": "backend",
                 "state": "fresh"
@@ -2392,11 +2838,11 @@
                 },
                 {
                   "cause": "unknown_calls",
-                  "text": "6 function calls lead to an unknown function."
+                  "text": "10 calls use a name that no function here has."
                 }
               ],
               "how": "call unresolved with cause for the whole list behind one",
-              "text": "Graphvein read this repository, except for 1 thing. Other views show what depends on it as unknown."
+              "text": "1 gap. Other views show what depends on it as unknown."
             },
             "possibly_called_in_project": 0,
             "precision": {
@@ -2434,7 +2880,17 @@
             {
               "id": "project_link",
               "row": "MC-18",
+              "text": "The role assumes that a program serves these routes, because the code only registers them."
+            },
+            {
+              "id": "project_link",
+              "row": "MC-18",
               "text": "matched across project repositories; base URL not proven; VITE_API holds no path"
+            },
+            {
+              "id": "project_link",
+              "row": "MC-18",
+              "text": "matched across project repositories; base URL not proven; origin (not resolved statically) assumed to be backend's server"
             }
           ],
           "bounds": [],
@@ -2446,7 +2902,7 @@
             "checked_at": "2026-11-23T09:00:00Z",
             "index": null,
             "link_pass": {
-              "links": 3,
+              "links": 4,
               "pass": 1,
               "stale_links": 0,
               "stale_reasons": [],
@@ -2461,11 +2917,11 @@
                 "index": {
                   "commit": null,
                   "contract_version": 1,
-                  "extractor_current": "extractors-72",
+                  "extractor_current": "extractors-73",
                   "extractor_matches": true,
                   "finished_at": "\u003cfinished_at\u003e",
                   "indexer": "graphvein",
-                  "indexer_version": "extractors-72"
+                  "indexer_version": "extractors-73"
                 },
                 "repository": "frontend",
                 "state": "fresh"
@@ -2478,11 +2934,11 @@
                 "index": {
                   "commit": null,
                   "contract_version": 1,
-                  "extractor_current": "extractors-72",
+                  "extractor_current": "extractors-73",
                   "extractor_matches": true,
                   "finished_at": "\u003cfinished_at\u003e",
                   "indexer": "graphvein",
-                  "indexer_version": "extractors-72"
+                  "indexer_version": "extractors-73"
                 },
                 "repository": "backend",
                 "state": "fresh"
@@ -2537,7 +2993,9 @@
                 "server",
                 "schema_source"
               ],
-              "name": "projectimpact-backend"
+              "name": "projectimpact-backend",
+              "role": "Server",
+              "role_inferred": true
             }
           ],
           "summary": {
@@ -2560,6 +3018,45 @@
                 "target": "."
               }
             ],
+            "folders": {
+              "component": ".",
+              "folders": [
+                {
+                  "files": 1,
+                  "functions": 2,
+                  "id": "src"
+                },
+                {
+                  "files": 2,
+                  "functions": null,
+                  "id": "src/db"
+                }
+              ],
+              "links": 3,
+              "top_links": [
+                {
+                  "back_count": 0,
+                  "count": 3,
+                  "family": "http",
+                  "source": "repository:frontend",
+                  "target": "src"
+                },
+                {
+                  "back_count": 0,
+                  "count": 2,
+                  "family": "in_process",
+                  "source": "src",
+                  "target": "src/db"
+                },
+                {
+                  "back_count": 0,
+                  "count": 2,
+                  "family": "sql",
+                  "source": "src",
+                  "target": "database:models/drizzle/drizzle.config.ts"
+                }
+              ]
+            },
             "frameworks_not_read": {
               "count": 0,
               "known": true
@@ -2587,14 +3084,15 @@
                     "AB-V1"
                   ],
                   "assumptions": [
-                    "matched across project repositories; base URL not proven; VITE_API holds no path"
+                    "matched across project repositories; base URL not proven; VITE_API holds no path",
+                    "matched across project repositories; base URL not proven; origin (not resolved statically) assumed to be backend's server"
                   ],
-                  "count": 2,
+                  "count": 3,
                   "family": "http",
                   "from": "repository:frontend",
                   "repository": "frontend",
                   "to": ".",
-                  "weakest": "inferred 0.8"
+                  "weakest": "inferred 0.7"
                 },
                 {
                   "count": 2,
@@ -2625,7 +3123,8 @@
             "project": {
               "across": [],
               "assumptions": [
-                "matched across project repositories; base URL not proven; VITE_API holds no path"
+                "matched across project repositories; base URL not proven; VITE_API holds no path",
+                "matched across project repositories; base URL not proven; origin (not resolved statically) assumed to be backend's server"
               ],
               "link_pass": {
                 "pass": 1,
@@ -2639,7 +3138,7 @@
               },
               "members": [
                 {
-                  "calls_in": 2,
+                  "calls_in": 3,
                   "calls_out": 0,
                   "id": "repository:frontend",
                   "name": "frontend (other repository)",
@@ -2679,7 +3178,7 @@
               },
               "kind": "external_stubs",
               "row": "MC-28",
-              "text": "1 components import external packages whose protocol is not modelled (listed in data)"
+              "text": "1 component imports packages of services whose requests Graphvein doesn't read (listed in data)"
             }
           ]
         },
@@ -2710,7 +3209,7 @@
             "checked_at": "2026-11-23T09:00:00Z",
             "index": null,
             "link_pass": {
-              "links": 3,
+              "links": 4,
               "pass": 1,
               "stale_links": 0,
               "stale_reasons": [],
@@ -2725,11 +3224,11 @@
                 "index": {
                   "commit": null,
                   "contract_version": 1,
-                  "extractor_current": "extractors-72",
+                  "extractor_current": "extractors-73",
                   "extractor_matches": true,
                   "finished_at": "\u003cfinished_at\u003e",
                   "indexer": "graphvein",
-                  "indexer_version": "extractors-72"
+                  "indexer_version": "extractors-73"
                 },
                 "repository": "frontend",
                 "state": "fresh"
@@ -2742,11 +3241,11 @@
                 "index": {
                   "commit": null,
                   "contract_version": 1,
-                  "extractor_current": "extractors-72",
+                  "extractor_current": "extractors-73",
                   "extractor_matches": true,
                   "finished_at": "\u003cfinished_at\u003e",
                   "indexer": "graphvein",
-                  "indexer_version": "extractors-72"
+                  "indexer_version": "extractors-73"
                 },
                 "repository": "backend",
                 "state": "fresh"
@@ -2825,7 +3324,7 @@
             "checked_at": "2026-11-23T09:00:00Z",
             "index": null,
             "link_pass": {
-              "links": 3,
+              "links": 4,
               "pass": 1,
               "stale_links": 0,
               "stale_reasons": [],
@@ -2840,11 +3339,11 @@
                 "index": {
                   "commit": null,
                   "contract_version": 1,
-                  "extractor_current": "extractors-72",
+                  "extractor_current": "extractors-73",
                   "extractor_matches": true,
                   "finished_at": "\u003cfinished_at\u003e",
                   "indexer": "graphvein",
-                  "indexer_version": "extractors-72"
+                  "indexer_version": "extractors-73"
                 },
                 "repository": "frontend",
                 "state": "fresh"
@@ -2857,11 +3356,11 @@
                 "index": {
                   "commit": null,
                   "contract_version": 1,
-                  "extractor_current": "extractors-72",
+                  "extractor_current": "extractors-73",
                   "extractor_matches": true,
                   "finished_at": "\u003cfinished_at\u003e",
                   "indexer": "graphvein",
-                  "indexer_version": "extractors-72"
+                  "indexer_version": "extractors-73"
                 },
                 "repository": "backend",
                 "state": "fresh"
@@ -3653,7 +4152,7 @@
               "type": "string"
             },
             "transport": {
-              "description": "http (default), tauri_ipc, server_action, rpc (remote procedures such as tRPC; framework names the kind), cli (CLI commands) or mcp (MCP tools); cli and mcp are read in Go code (cobra, go-sdk, mcp-go) and in TypeScript and JavaScript code (commander, yargs, the MCP TypeScript SDK): for a repository without code in those languages they answer not_extracted, and beside code in other languages the answer names the languages not read",
+              "description": "http (default), tauri_ipc (Tauri commands and Electron messages; framework names which), server_action, rpc (remote procedures such as tRPC; framework names the kind), cli (CLI commands) or mcp (MCP tools); cli and mcp are read in Go code (cobra, go-sdk, mcp-go) and in TypeScript and JavaScript code (commander, yargs, the MCP TypeScript SDK): for a repository without code in those languages they answer not_extracted, and beside code in other languages the answer names the languages not read",
               "type": "string"
             },
             "uncalled": {
@@ -4317,7 +4816,7 @@
               "type": "string"
             },
             "transport": {
-              "description": "http (default), tauri_ipc, server_action, rpc (remote procedures such as tRPC), cli (CLI commands) or mcp (MCP tools)",
+              "description": "http (default), tauri_ipc (Tauri commands and Electron messages; framework names which), server_action, rpc (remote procedures such as tRPC), cli (CLI commands) or mcp (MCP tools)",
               "type": "string"
             }
           },
@@ -4360,6 +4859,11 @@
             "id": "project_link",
             "row": "MC-18",
             "text": "matched across project repositories; base URL not proven; VITE_API holds no path"
+          },
+          {
+            "id": "project_link",
+            "row": "MC-18",
+            "text": "matched across project repositories; base URL not proven; origin (not resolved statically) assumed to be backend's server"
           }
         ],
         "bounds": [
@@ -4380,9 +4884,9 @@
           "checked_at": "2026-11-23T09:00:00Z",
           "index": null,
           "link_pass": {
-            "links": 3,
+            "links": 4,
             "pass": 1,
-            "stale_links": 3,
+            "stale_links": 4,
             "stale_reasons": [
               "frontend indexed again",
               "backend indexed again"
@@ -4398,11 +4902,11 @@
               "index": {
                 "commit": null,
                 "contract_version": 1,
-                "extractor_current": "extractors-72",
+                "extractor_current": "extractors-73",
                 "extractor_matches": true,
                 "finished_at": "\u003cfinished_at\u003e",
                 "indexer": "graphvein",
-                "indexer_version": "extractors-72"
+                "indexer_version": "extractors-73"
               },
               "repository": "frontend",
               "state": "fresh"
@@ -4415,11 +4919,11 @@
               "index": {
                 "commit": null,
                 "contract_version": 1,
-                "extractor_current": "extractors-72",
+                "extractor_current": "extractors-73",
                 "extractor_matches": true,
                 "finished_at": "\u003cfinished_at\u003e",
                 "indexer": "graphvein",
-                "indexer_version": "extractors-72"
+                "indexer_version": "extractors-73"
               },
               "repository": "backend",
               "state": "fresh"
@@ -4469,14 +4973,14 @@
         ],
         "page": {
           "more": 0,
-          "returned": 2,
-          "total": 2
+          "returned": 4,
+          "total": 4
         },
         "project": "users",
         "request": {
           "cursor": "",
           "depth": 2,
-          "depth_note": "a route's callers are its client calls (step 1) and the code that makes them (step 2): depth raised to 2",
+          "depth_note": "Callers of a route are its calls (step 1) and the code that makes them (step 2)",
           "limit": 50,
           "match": "identity",
           "repository": "backend",
@@ -4516,6 +5020,46 @@
                 "project_link": true,
                 "provenance": "inferred",
                 "source": "client_call:src/api.ts#listUsers.GET%20%60%24%7Bimport.meta.env.VITE_API%7D%2Ft022b7%2Fusers%60",
+                "source_repository": "frontend",
+                "stale": true,
+                "stale_reasons": [
+                  "frontend indexed again since the pass",
+                  "backend indexed again since the pass"
+                ],
+                "target": "route:src/server.ts#GET%20%2Ft022b7%2Fusers",
+                "target_repository": "backend"
+              }
+            ]
+          },
+          {
+            "assumptions": [
+              "matched across project repositories; base URL not proven; origin (not resolved statically) assumed to be backend's server"
+            ],
+            "claim": "called by",
+            "confidence": 0.7,
+            "confidence_rule": "weakest_edge",
+            "distance": 1,
+            "end_line": 3,
+            "file": "src/generated.ts",
+            "file_state": "unchanged",
+            "id": "client_call:src/generated.ts#everyone.GET%20listUsers",
+            "kind": "client_call",
+            "line": 3,
+            "name": "GET listUsers",
+            "provenance": "inferred",
+            "qualified_name": "everyone.GET listUsers",
+            "repository": "frontend",
+            "stale": true,
+            "via": [
+              {
+                "assumption": "matched across project repositories; base URL not proven; origin (not resolved statically) assumed to be backend's server",
+                "confidence": 0.7,
+                "edge": "calls_route",
+                "file": "src/generated.ts",
+                "line": 3,
+                "project_link": true,
+                "provenance": "inferred",
+                "source": "client_call:src/generated.ts#everyone.GET%20listUsers",
                 "source_repository": "frontend",
                 "stale": true,
                 "stale_reasons": [
@@ -4577,6 +5121,57 @@
                 "target_repository": "frontend"
               }
             ]
+          },
+          {
+            "assumptions": [
+              "matched across project repositories; base URL not proven; origin (not resolved statically) assumed to be backend's server"
+            ],
+            "claim": "called by",
+            "confidence": 0.7,
+            "confidence_rule": "weakest_edge",
+            "distance": 2,
+            "end_line": 4,
+            "file": "src/generated.ts",
+            "file_state": "unchanged",
+            "id": "function:src/generated.ts#everyone",
+            "kind": "function",
+            "line": 2,
+            "name": "everyone",
+            "provenance": "inferred",
+            "qualified_name": "everyone",
+            "repository": "frontend",
+            "stale": true,
+            "via": [
+              {
+                "assumption": "matched across project repositories; base URL not proven; origin (not resolved statically) assumed to be backend's server",
+                "confidence": 0.7,
+                "edge": "calls_route",
+                "file": "src/generated.ts",
+                "line": 3,
+                "project_link": true,
+                "provenance": "inferred",
+                "source": "client_call:src/generated.ts#everyone.GET%20listUsers",
+                "source_repository": "frontend",
+                "stale": true,
+                "stale_reasons": [
+                  "frontend indexed again since the pass",
+                  "backend indexed again since the pass"
+                ],
+                "target": "route:src/server.ts#GET%20%2Ft022b7%2Fusers",
+                "target_repository": "backend"
+              },
+              {
+                "confidence": 1,
+                "edge": "contains",
+                "file": "src/generated.ts",
+                "line": 3,
+                "provenance": "fact",
+                "source": "function:src/generated.ts#everyone",
+                "source_repository": "frontend",
+                "target": "client_call:src/generated.ts#everyone.GET%20listUsers",
+                "target_repository": "frontend"
+              }
+            ]
           }
         ],
         "summary": null,
@@ -4590,6 +5185,20 @@
             "kind": "stale_link",
             "row": "MC-18",
             "text": "a project link on this path is stale"
+          },
+          {
+            "data": {
+              "nodes": [
+                {
+                  "node": "function:src/generated.ts#everyone",
+                  "repository": "frontend"
+                }
+              ],
+              "total": 1
+            },
+            "kind": "not_modelled_end",
+            "row": "MC-17",
+            "text": "? not modelled: no stored caller; dependency injection, framework callbacks, JSX renders, passed callbacks and dynamic calls are not followed by callers"
           },
           {
             "data": {
@@ -4626,9 +5235,9 @@
           "checked_at": "2026-11-23T09:00:00Z",
           "index": null,
           "link_pass": {
-            "links": 3,
+            "links": 4,
             "pass": 1,
-            "stale_links": 3,
+            "stale_links": 4,
             "stale_reasons": [
               "frontend indexed again",
               "backend indexed again"
@@ -4644,11 +5253,11 @@
               "index": {
                 "commit": null,
                 "contract_version": 1,
-                "extractor_current": "extractors-72",
+                "extractor_current": "extractors-73",
                 "extractor_matches": true,
                 "finished_at": "\u003cfinished_at\u003e",
                 "indexer": "graphvein",
-                "indexer_version": "extractors-72"
+                "indexer_version": "extractors-73"
               },
               "repository": "frontend",
               "state": "fresh"
@@ -4661,11 +5270,11 @@
               "index": {
                 "commit": null,
                 "contract_version": 1,
-                "extractor_current": "extractors-72",
+                "extractor_current": "extractors-73",
                 "extractor_matches": true,
                 "finished_at": "\u003cfinished_at\u003e",
                 "indexer": "graphvein",
-                "indexer_version": "extractors-72"
+                "indexer_version": "extractors-73"
               },
               "repository": "backend",
               "state": "fresh"
@@ -4702,7 +5311,7 @@
             "dirty": null,
             "extractor": {
               "name": "graphvein",
-              "version": "extractors-72"
+              "version": "extractors-73"
             },
             "finished_at": "\u003cfinished_at\u003e",
             "gaps": [],
@@ -4943,7 +5552,7 @@
             "dirty": null,
             "extractor": {
               "name": "graphvein",
-              "version": "extractors-72"
+              "version": "extractors-73"
             },
             "finished_at": "\u003cfinished_at\u003e",
             "gaps": [],
@@ -4999,9 +5608,9 @@
           "checked_at": "2026-11-23T09:00:00Z",
           "index": null,
           "link_pass": {
-            "links": 3,
+            "links": 4,
             "pass": 1,
-            "stale_links": 3,
+            "stale_links": 4,
             "stale_reasons": [
               "frontend indexed again",
               "backend indexed again"
@@ -5017,11 +5626,11 @@
               "index": {
                 "commit": null,
                 "contract_version": 1,
-                "extractor_current": "extractors-72",
+                "extractor_current": "extractors-73",
                 "extractor_matches": true,
                 "finished_at": "\u003cfinished_at\u003e",
                 "indexer": "graphvein",
-                "indexer_version": "extractors-72"
+                "indexer_version": "extractors-73"
               },
               "repository": "frontend",
               "state": "fresh"
@@ -5034,11 +5643,11 @@
               "index": {
                 "commit": null,
                 "contract_version": 1,
-                "extractor_current": "extractors-72",
+                "extractor_current": "extractors-73",
                 "extractor_matches": true,
                 "finished_at": "\u003cfinished_at\u003e",
                 "indexer": "graphvein",
-                "indexer_version": "extractors-72"
+                "indexer_version": "extractors-73"
               },
               "repository": "backend",
               "state": "fresh"
@@ -5173,7 +5782,7 @@
             "dirty": null,
             "extractor": {
               "name": "graphvein",
-              "version": "extractors-72"
+              "version": "extractors-73"
             },
             "finished_at": "\u003cfinished_at\u003e",
             "gaps": [],
@@ -5426,7 +6035,7 @@
             "dirty": null,
             "extractor": {
               "name": "graphvein",
-              "version": "extractors-72"
+              "version": "extractors-73"
             },
             "finished_at": "\u003cfinished_at\u003e",
             "gaps": [],
@@ -5479,6 +6088,11 @@
             "id": "project_link",
             "row": "MC-18",
             "text": "matched across project repositories; base URL not proven; VITE_API holds no path"
+          },
+          {
+            "id": "project_link",
+            "row": "MC-18",
+            "text": "matched across project repositories; base URL not proven; origin (not resolved statically) assumed to be backend's server"
           }
         ],
         "bounds": [],
@@ -5490,9 +6104,9 @@
           "checked_at": "2026-11-23T09:00:00Z",
           "index": null,
           "link_pass": {
-            "links": 3,
+            "links": 4,
             "pass": 1,
-            "stale_links": 3,
+            "stale_links": 4,
             "stale_reasons": [
               "frontend indexed again",
               "backend indexed again"
@@ -5508,11 +6122,11 @@
               "index": {
                 "commit": null,
                 "contract_version": 1,
-                "extractor_current": "extractors-72",
+                "extractor_current": "extractors-73",
                 "extractor_matches": true,
                 "finished_at": "\u003cfinished_at\u003e",
                 "indexer": "graphvein",
-                "indexer_version": "extractors-72"
+                "indexer_version": "extractors-73"
               },
               "repository": "frontend",
               "state": "fresh"
@@ -5525,11 +6139,11 @@
               "index": {
                 "commit": null,
                 "contract_version": 1,
-                "extractor_current": "extractors-72",
+                "extractor_current": "extractors-73",
                 "extractor_matches": true,
                 "finished_at": "\u003cfinished_at\u003e",
                 "indexer": "graphvein",
-                "indexer_version": "extractors-72"
+                "indexer_version": "extractors-73"
               },
               "repository": "backend",
               "state": "fresh"
@@ -5551,8 +6165,8 @@
         "omitted": [],
         "page": {
           "more": 0,
-          "returned": 6,
-          "total": 6
+          "returned": 8,
+          "total": 8
         },
         "project": "users",
         "request": {
@@ -5736,6 +6350,58 @@
           },
           {
             "assumptions": [
+              "matched across project repositories; base URL not proven; origin (not resolved statically) assumed to be backend's server"
+            ],
+            "claim": "may depend on",
+            "confidence": 0.7,
+            "confidence_rule": "weakest_edge",
+            "distance": 2,
+            "kind": "client_call",
+            "node": "client_call:src/generated.ts#everyone.GET%20listUsers",
+            "provenance": "inferred",
+            "relation": "I12",
+            "repository": "frontend",
+            "seed": "function:src/server.ts#listUsers",
+            "stale": true,
+            "steps": [
+              {
+                "confidence": 1,
+                "file": "src/server.ts",
+                "kind": "exposes_route",
+                "line": 14,
+                "provenance": "fact",
+                "relation": "I4",
+                "removed": false,
+                "source": "function:src/server.ts#listUsers",
+                "source_repository": "backend",
+                "target": "route:src/server.ts#GET%20%2Ft022b7%2Fusers",
+                "target_repository": "backend",
+                "via": null
+              },
+              {
+                "assumption": "matched across project repositories; base URL not proven; origin (not resolved statically) assumed to be backend's server",
+                "confidence": 0.7,
+                "file": "src/generated.ts",
+                "kind": "calls_route",
+                "line": 3,
+                "provenance": "inferred",
+                "relation": "I12",
+                "removed": false,
+                "source": "client_call:src/generated.ts#everyone.GET%20listUsers",
+                "source_repository": "frontend",
+                "stale_reasons": [
+                  "frontend indexed again since the pass",
+                  "backend indexed again since the pass"
+                ],
+                "target": "route:src/server.ts#GET%20%2Ft022b7%2Fusers",
+                "target_repository": "backend",
+                "via": null
+              }
+            ],
+            "wording": "calls this route from another project repository"
+          },
+          {
+            "assumptions": [
               "matched across project repositories; base URL not proven; VITE_API holds no path"
             ],
             "claim": "may depend on",
@@ -5794,6 +6460,72 @@
                 "source": "function:src/api.ts#listUsers",
                 "source_repository": "frontend",
                 "target": "client_call:src/api.ts#listUsers.GET%20%60%24%7Bimport.meta.env.VITE_API%7D%2Ft022b7%2Fusers%60",
+                "target_repository": "frontend",
+                "via": null
+              }
+            ],
+            "wording": "makes the changed call"
+          },
+          {
+            "assumptions": [
+              "matched across project repositories; base URL not proven; origin (not resolved statically) assumed to be backend's server"
+            ],
+            "claim": "may depend on",
+            "confidence": 0.7,
+            "confidence_rule": "weakest_edge",
+            "distance": 3,
+            "kind": "function",
+            "node": "function:src/generated.ts#everyone",
+            "provenance": "inferred",
+            "relation": "I2",
+            "repository": "frontend",
+            "seed": "function:src/server.ts#listUsers",
+            "stale": true,
+            "steps": [
+              {
+                "confidence": 1,
+                "file": "src/server.ts",
+                "kind": "exposes_route",
+                "line": 14,
+                "provenance": "fact",
+                "relation": "I4",
+                "removed": false,
+                "source": "function:src/server.ts#listUsers",
+                "source_repository": "backend",
+                "target": "route:src/server.ts#GET%20%2Ft022b7%2Fusers",
+                "target_repository": "backend",
+                "via": null
+              },
+              {
+                "assumption": "matched across project repositories; base URL not proven; origin (not resolved statically) assumed to be backend's server",
+                "confidence": 0.7,
+                "file": "src/generated.ts",
+                "kind": "calls_route",
+                "line": 3,
+                "provenance": "inferred",
+                "relation": "I12",
+                "removed": false,
+                "source": "client_call:src/generated.ts#everyone.GET%20listUsers",
+                "source_repository": "frontend",
+                "stale_reasons": [
+                  "frontend indexed again since the pass",
+                  "backend indexed again since the pass"
+                ],
+                "target": "route:src/server.ts#GET%20%2Ft022b7%2Fusers",
+                "target_repository": "backend",
+                "via": null
+              },
+              {
+                "confidence": 1,
+                "file": "src/generated.ts",
+                "kind": "contains",
+                "line": 3,
+                "provenance": "fact",
+                "relation": "I2",
+                "removed": false,
+                "source": "function:src/generated.ts#everyone",
+                "source_repository": "frontend",
+                "target": "client_call:src/generated.ts#everyone.GET%20listUsers",
                 "target_repository": "frontend",
                 "via": null
               }
@@ -5902,6 +6634,30 @@
         "unknowns": [
           {
             "data": {
+              "items": [
+                {
+                  "caller": "function:src/generated.ts#everyone",
+                  "file": "src/generated.ts",
+                  "matches": [
+                    "function:src/api.ts#listUsers"
+                  ],
+                  "name": "listUsers",
+                  "span": {
+                    "end_column": 20,
+                    "end_line": 3,
+                    "start_column": 9,
+                    "start_line": 3
+                  }
+                }
+              ],
+              "total": 1
+            },
+            "kind": "blind_spot",
+            "row": "MC-25",
+            "text": "member frontend: possibly missing dependents, never paths: 1 unresolved call site naming a reached function"
+          },
+          {
+            "data": {
               "nodes": [],
               "relation": "I11"
             },
@@ -5911,7 +6667,7 @@
           },
           {
             "data": {
-              "contains": 2
+              "contains": 3
             },
             "kind": "untraversed",
             "row": "MC-25",
@@ -5972,9 +6728,9 @@
           "checked_at": "2026-11-23T09:00:00Z",
           "index": null,
           "link_pass": {
-            "links": 3,
+            "links": 4,
             "pass": 1,
-            "stale_links": 3,
+            "stale_links": 4,
             "stale_reasons": [
               "frontend indexed again",
               "backend indexed again"
@@ -5990,11 +6746,11 @@
               "index": {
                 "commit": null,
                 "contract_version": 1,
-                "extractor_current": "extractors-72",
+                "extractor_current": "extractors-73",
                 "extractor_matches": true,
                 "finished_at": "\u003cfinished_at\u003e",
                 "indexer": "graphvein",
-                "indexer_version": "extractors-72"
+                "indexer_version": "extractors-73"
               },
               "repository": "frontend",
               "state": "fresh"
@@ -6007,11 +6763,11 @@
               "index": {
                 "commit": null,
                 "contract_version": 1,
-                "extractor_current": "extractors-72",
+                "extractor_current": "extractors-73",
                 "extractor_matches": true,
                 "finished_at": "\u003cfinished_at\u003e",
                 "indexer": "graphvein",
-                "indexer_version": "extractors-72"
+                "indexer_version": "extractors-73"
               },
               "repository": "backend",
               "state": "fresh"
@@ -6084,9 +6840,9 @@
           "checked_at": "2026-11-23T09:00:00Z",
           "index": null,
           "link_pass": {
-            "links": 3,
+            "links": 4,
             "pass": 1,
-            "stale_links": 3,
+            "stale_links": 4,
             "stale_reasons": [
               "frontend indexed again",
               "backend indexed again"
@@ -6102,11 +6858,11 @@
               "index": {
                 "commit": null,
                 "contract_version": 1,
-                "extractor_current": "extractors-72",
+                "extractor_current": "extractors-73",
                 "extractor_matches": true,
                 "finished_at": "\u003cfinished_at\u003e",
                 "indexer": "graphvein",
-                "indexer_version": "extractors-72"
+                "indexer_version": "extractors-73"
               },
               "repository": "frontend",
               "state": "fresh"
@@ -6119,11 +6875,11 @@
               "index": {
                 "commit": null,
                 "contract_version": 1,
-                "extractor_current": "extractors-72",
+                "extractor_current": "extractors-73",
                 "extractor_matches": true,
                 "finished_at": "\u003cfinished_at\u003e",
                 "indexer": "graphvein",
-                "indexer_version": "extractors-72"
+                "indexer_version": "extractors-73"
               },
               "repository": "backend",
               "state": "fresh"

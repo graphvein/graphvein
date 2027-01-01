@@ -313,7 +313,7 @@ func TestCorpusRealWorld(t *testing.T) {
 				t.Errorf("composite links not reproduced: %v", missing)
 			}
 			for _, l := range result.Set.Links {
-				if l.Assumption != projectlink.DefaultAssumption || l.Target.Repository != backend.name {
+				if !strings.HasPrefix(l.Assumption, projectlink.DefaultAssumption) || l.Target.Repository != backend.name {
 					t.Fatalf("link %+v", l)
 				}
 				if l.Kind == projectlink.KindCallsRoute && (l.Confidence != 0.7 || l.Attributes["match"] != "exact") {
@@ -381,7 +381,7 @@ func TestCorpusRealWorld(t *testing.T) {
 			t.Fatalf("Orval rows %v", rows)
 		}
 		for _, l := range result.Set.Links {
-			if l.Target.Repository != "express" || l.Assumption != "declared in graphvein-project.yaml: `react` consumes `express`" {
+			if l.Target.Repository != "express" || !strings.HasPrefix(l.Assumption, "declared in graphvein-project.yaml: `react` consumes `express`") {
 				t.Fatalf("link %+v", l)
 			}
 		}

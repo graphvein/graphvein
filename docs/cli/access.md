@@ -42,7 +42,8 @@ A route can have several checks. `check_name`, `check_place`, `check_line` and
 under /api/v1/request`, `only this route`, `in the handler` or `not known`.
 `further_checks` says what a check asks beyond a login, such as `also asks for
 Permission.MANAGE_REQUESTS (server/routes/request.ts:754)`. An assumption is
-written out with its number of routes in the first row that rests on it; the
+written out with its number of routes in the first row that rests on it (what a login
+check rests on, and what the known part of a path that starts with `…` rests on); the
 rows after it give its id. Routes with the same id in `reason_ids` are not known
 for the same reason. Several values are joined with `; `. In CSV a
 value that starts with `=`, `+`, `-` or `@` gets a leading `'`, so that a

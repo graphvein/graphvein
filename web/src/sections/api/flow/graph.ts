@@ -23,6 +23,7 @@ import { confidenceNumber, label } from "@/lib/labels";
 import { assumption } from "@/lib/assumptions";
 import { shownRoutePath } from "@/lib/routePath";
 import { candidateLabel, edgeTier, TABLE_KINDS, tierText, type FilterTier, type Tier } from "@/sections/api/flow/tiers";
+import { formatCount } from "@/lib/count";
 
 export type Hops = 1 | 2;
 
@@ -372,16 +373,16 @@ export function buildGraph(f: FlowResponse, o: GraphOptions): FlowGraph {
       if (status !== "linked") {
         const category = categoryOf(f.transport, status);
         const partly = partlyLinked(n);
-        if (partly !== null) badges.push({ text: `${String(partly.linked)} of ${String(partly.total)} linked`, tone: "dynamic", title: PARTLY_TITLE });
+        if (partly !== null) badges.push({ text: `${formatCount(partly.linked)} of ${formatCount(partly.total)} linked`, tone: "dynamic", title: PARTLY_TITLE });
         else badges.push({ text: category === "other" ? `status ${status === "" ? "(none)" : status}` : category.replace("_", " "), tone: category === "dynamic" ? "dynamic" : category === "unmatched" ? "unmatched" : category === "wrapper" ? "wrapper" : "other", title: `Status: ${status === "" ? "(no status)" : status}` });
       }
       wrapper = wrapperOf(n);
       if (role === "call") {
         const i = calls.indexOf(entry);
-        step = `call site ${String(i + 1)} of ${String(calls.length)}`;
+        step = `call site ${formatCount(i + 1)} of ${formatCount(calls.length)}`;
       } else if (role === "near_miss") {
         const i = nearMisses.indexOf(entry);
-        step = `near miss ${String(i + 1)} of ${String(nearMisses.length)}`;
+        step = `near miss ${formatCount(i + 1)} of ${formatCount(nearMisses.length)}`;
         badges.push({ text: "near miss", tone: "other", title: "Lists this endpoint as a recorded candidate; not a stored link" });
       }
     }
@@ -622,13 +623,13 @@ function tableCards(f: FlowResponse): GraphNode[] {
       return `${who}${where} (${hopWord(m.hop)}): ${what}${m.reason !== null ? ` · ${m.reason}` : ""}${m.partial ? " · partial" : ""}`;
     });
     const n = f.may_also_use.length;
-    out.push(box("tables:may-also-use", "may_also_use", "may also use", `${String(n)} ${n === 1 ? "site" : "sites"} not bound to a table`, notes));
+    out.push(box("tables:may-also-use", "may_also_use", "may also use", `${formatCount(n)} ${n === 1 ? "site" : "sites"} not bound to a table`, notes));
   }
   const omitted = f.nodes.filter((n) => n.roles.some((r) => r === "handler" || r === "nested" || r === "callee")).reduce((sum, n) => sum + n.omitted.callees, 0);
   const b = f.tables_beyond;
   const dropped = f.truncated?.reasons.includes("hop2_dropped") === true;
   const notes: string[] = [];
-  if (omitted > 0) notes.push(`tables of ${String(omitted)} ${omitted === 1 ? "callee" : "callees"} cut by the fan-out cap not read`);
+  if (omitted > 0) notes.push(`tables of ${formatCount(omitted)} ${omitted === 1 ? "callee" : "callees"} cut by the fan-out cap not read`);
   if (dropped) notes.push("hop 2 left out (caps): its tables not read");
   if (b !== null && b.may_also_use > 0) notes.push(`+ ${String(b.may_also_use)} unbound ${b.may_also_use === 1 ? "site" : "sites"} at hop ${String(b.hop)}`);
   notes.push("deeper calls not read");
@@ -701,7 +702,7 @@ function evidenceText(e: FlowEdge): string {
   const first = e.evidence[0];
   if (first === undefined) return "no evidence span";
   const l = first.span === null ? first.file : `${first.file}:${String(first.span.start_line)}`;
-  return e.evidence.length > 1 ? `evidence ${l} (+${String(e.evidence.length - 1)} more)` : `evidence ${l}`;
+  return e.evidence.length > 1 ? `evidence ${l} (+${formatCount(e.evidence.length - 1)} more)` : `evidence ${l}`;
 }
 
 /** edgeFacts is the one-line description of a drawn line, from the stored

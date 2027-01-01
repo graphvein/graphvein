@@ -4,6 +4,7 @@ import (
 	"context"
 	"net/http"
 	"net/url"
+	"slices"
 	"strings"
 
 	"github.com/graphvein/graphvein/internal/config"
@@ -115,7 +116,7 @@ func addServices(rd *reader, out *endpointsResponse, declared []config.ServiceFo
 		return err
 	}
 	if !m.Several(files) {
-		return nil
+		return nameTwins(rd, out)
 	}
 	out.Services = m.Counts(files)
 	for _, t := range out.Transports {
@@ -143,6 +144,84 @@ func addServices(rd *reader, out *endpointsResponse, declared []config.ServiceFo
 		}
 	}
 	return nil
+}
+
+// nameTwins states the place of the routes that nothing else tells apart
+// (row RS-21). The stored files are read only when there are some.
+func nameTwins(rd *reader, out *endpointsResponse) error {
+	for _, t := range out.Transports {
+		rows, ok := t.Endpoints.([]routeRow)
+		if !ok {
+			continue
+		}
+		groups := twins(rows)
+		if len(groups) == 0 {
+			continue
+		}
+		hashes, err := rd.fileHashes()
+		if err != nil {
+			return err
+		}
+		stored := make(map[string]bool, len(hashes))
+		for f := range hashes {
+			stored[f] = true
+		}
+		placeTwins(rows, groups, func(file string) string {
+			root, _ := routeservice.SourceRoot(file, stored)
+			return root
+		})
+	}
+	return nil
+}
+
+// twins are the rows that share a method and a path, in several files.
+func twins(rows []routeRow) [][]int {
+	byRoute := map[[2]string][]int{}
+	for i, r := range rows {
+		k := [2]string{textOf(r.Method), listedPath(r.Path, r.PrefixUnknown, r.Pattern, textOf(r.Method))}
+		byRoute[k] = append(byRoute[k], i)
+	}
+	var out [][]int
+	for _, group := range byRoute {
+		if slices.ContainsFunc(group, func(i int) bool { return rows[i].File != rows[group[0]].File }) {
+			out = append(out, group)
+		}
+	}
+	return out
+}
+
+// placeTwins writes the application folder of each, and the file's name where
+// two of them stand in one folder.
+func placeTwins(rows []routeRow, groups [][]int, folder func(file string) string) {
+	for _, group := range groups {
+		files := map[string]map[string]bool{}
+		for _, i := range group {
+			dir := folder(rows[i].File)
+			if files[dir] == nil {
+				files[dir] = map[string]bool{}
+			}
+			files[dir][rows[i].File] = true
+		}
+		for _, i := range group {
+			if dir := folder(rows[i].File); len(files[dir]) == 1 {
+				rows[i].Place = dir
+			} else {
+				rows[i].Place = tail(rows[i].File, group, rows)
+			}
+		}
+	}
+}
+
+// tail is the end of a file's path that no other file of the group has.
+func tail(file string, group []int, rows []routeRow) string {
+	parts := strings.Split(file, "/")
+	for n := 1; n < len(parts); n++ {
+		end := strings.Join(parts[len(parts)-n:], "/")
+		if !slices.ContainsFunc(group, func(i int) bool { return rows[i].File != file && strings.HasSuffix("/"+rows[i].File, "/"+end) }) {
+			return end
+		}
+	}
+	return file
 }
 
 // serviceParam reads the service= parameter; an empty value is refused: an

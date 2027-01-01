@@ -1,0 +1,24 @@
+{
+ "sends": {
+  "requests.ts#sendGlued": {
+   "sent": [
+    "GET https://glued.exampleitems"
+   ]
+  },
+  "requests.ts#sendItem": {
+   "sent": [
+    "POST https://store.example/v1/items/1"
+   ]
+  },
+  "requests.ts#sendItems": {
+   "sent": [
+    "GET https://store.example/v1/items"
+   ]
+  },
+  "requests.ts#sendRelease": {
+   "sent": [
+    "GET https://releases.example/latest"
+   ]
+  }
+ }
+}

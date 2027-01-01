@@ -1440,7 +1440,7 @@
     "finished_at": "2026-11-03T14:32:05.123Z",
     "indexer": {
       "name": "graphvein",
-      "version": "extractors-72"
+      "version": "extractors-73"
     }
   },
   "indexes": [],
@@ -1519,7 +1519,7 @@
         "order": 8,
         "version": "8"
       },
-      "reason": "8_unreadable_alter.sql is applied only if 7_unsupported.sql did not fail (CREATE VIEW may be refused: the columns and types of its query are not proven [contract R1b.P5])",
+      "reason": "8_unreadable_alter.sql is applied only if 7_unsupported.sql did not fail (CREATE VIEW may be refused: the columns and types of its query are not proven)",
       "row": "R1b.P5",
       "span": {
         "end_column": 31,
@@ -1621,7 +1621,7 @@
       "reasons": [
         {
           "migration": "migration:pg-app/migrations/8_unreadable_alter.sql#migration",
-          "reason": "8_unreadable_alter.sql is applied only if 7_unsupported.sql did not fail (CREATE VIEW may be refused: the columns and types of its query are not proven [contract R1b.P5])",
+          "reason": "8_unreadable_alter.sql is applied only if 7_unsupported.sql did not fail (CREATE VIEW may be refused: the columns and types of its query are not proven)",
           "row": "R1b.P5",
           "span": {
             "end_column": 31,

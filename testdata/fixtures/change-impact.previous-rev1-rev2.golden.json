@@ -192,82 +192,6 @@
             "claim": "depends on",
             "confidence": 1,
             "distance": 3,
-            "kind": "file",
-            "node": "file:server/main.ts#server%2Fmain.ts",
-            "provenance": "fact",
-            "relation": "I10",
-            "seed": "function:server/items.ts#formatRow",
-            "steps": [
-              {
-                "confidence": 1,
-                "evidence": [
-                  {
-                    "file": "server/items.ts",
-                    "span": {
-                      "end_column": 29,
-                      "end_line": 15,
-                      "start_column": 11,
-                      "start_line": 15
-                    }
-                  }
-                ],
-                "kind": "calls",
-                "provenance": "fact",
-                "relation": "I1",
-                "removed": false,
-                "source": "method:server/items.ts#Formatter.first",
-                "target": "function:server/items.ts#formatRow",
-                "via": null
-              },
-              {
-                "confidence": 1,
-                "evidence": [
-                  {
-                    "file": "server/boot.ts",
-                    "span": {
-                      "end_column": 25,
-                      "end_line": 3,
-                      "start_column": 0,
-                      "start_line": 3
-                    }
-                  }
-                ],
-                "kind": "calls",
-                "provenance": "fact",
-                "relation": "I1",
-                "removed": false,
-                "source": "file:server/boot.ts#server%2Fboot.ts",
-                "target": "method:server/items.ts#Formatter.first",
-                "via": null
-              },
-              {
-                "confidence": 1,
-                "evidence": [
-                  {
-                    "file": "server/main.ts",
-                    "span": {
-                      "end_column": 16,
-                      "end_line": 1,
-                      "start_column": 0,
-                      "start_line": 1
-                    }
-                  }
-                ],
-                "kind": "imports",
-                "provenance": "fact",
-                "relation": "I10",
-                "removed": false,
-                "source": "file:server/main.ts#server%2Fmain.ts",
-                "target": "file:server/boot.ts#server%2Fboot.ts",
-                "via": null
-              }
-            ],
-            "wording": "imports the changed file"
-          },
-          {
-            "claim": "depends on",
-            "confidence": 1,
-            "distance": 3,
             "kind": "function",
             "node": "function:server/handlers.ts#listItems",
             "provenance": "fact",
@@ -385,7 +309,8 @@
             }
           ],
           "untraversed": {
-            "contains": 4
+            "contains": 4,
+            "imports": 1
           }
         }
       },
@@ -2747,7 +2672,7 @@
       "hints": [],
       "id": "function:server/items.ts#formatRow",
       "identity": "function:server/items.ts#formatRow",
-      "impact_count": 6,
+      "impact_count": 5,
       "kind": "function",
       "labels": [],
       "name": "formatRow",
@@ -4203,7 +4128,7 @@
       "dirty": null,
       "extractor": {
         "name": "graphvein",
-        "version": "extractors-72"
+        "version": "extractors-73"
       },
       "finished_at": "\u003ctime-1\u003e",
       "gaps": [],
@@ -4543,7 +4468,7 @@
       "dirty": null,
       "extractor": {
         "name": "graphvein",
-        "version": "extractors-72"
+        "version": "extractors-73"
       },
       "finished_at": "\u003ctime-2\u003e",
       "gaps": [

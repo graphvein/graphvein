@@ -49,7 +49,7 @@ var assumptionID = regexp.MustCompile(`DR-V[0-9]+`)
 // shared piece 4): the docs table equals the task file's row for row, the
 // code table (contract.go) lists the same rows in the same order with the
 // same assumptions, every form a row lists is named in that row, and the
-// row sides match the task file (ten claim rows, DR-P1 refusing only,
+// row sides match the task file (ten claim rows, DR-K4 and DR-P1 refusing only,
 // DR-P2 and DR-V without a branch, D last). The tag half (every row with
 // a branch and every listed form reached by the fixture, every tag a row)
 // is TestDrizzleFixture.
@@ -78,8 +78,8 @@ func TestDrizzleContract(t *testing.T) {
 	if order := docsOrder(t, taskPath); !reflect.DeepEqual(order, ids) {
 		t.Errorf("task rows %v, code rows %v", order, ids)
 	}
-	if len(Contract) != 14 || Contract[len(Contract)-1].ID != "D" {
-		t.Errorf("the contract has %d rows, want 13 plus D last", len(Contract))
+	if len(Contract) != 15 || Contract[len(Contract)-1].ID != "D" {
+		t.Errorf("the contract has %d rows, want 14 plus D last", len(Contract))
 	}
 	sides := map[string][]string{}
 	for _, r := range Contract {
@@ -116,14 +116,14 @@ func TestDrizzleContract(t *testing.T) {
 	}
 	want := map[string][]string{
 		SideClaim:   {"DR-K1", "DR-K2", "DR-T1", "DR-C1", "DR-C2", "DR-C3", "DR-K3", "DR-X1", "DR-E1", "DR-R1"},
-		SideRefusal: {"DR-P1"},
+		SideRefusal: {"DR-K4", "DR-P1"},
 		SideNone:    {"DR-P2", "DR-V"},
 		SideDefault: {"D"},
 	}
 	if !reflect.DeepEqual(sides, want) {
 		t.Errorf("row sides %v, want %v", sides, want)
 	}
-	// The assumptions section lists DR-V1 to DR-V6, each with a title.
+	// The assumptions section lists DR-V1 to DR-V7, each with a title.
 	data, err := os.ReadFile(docsPath)
 	if err != nil {
 		t.Fatal(err)

@@ -12,7 +12,8 @@
 
 import type { ReactNode } from "react";
 
-import type { EntrySummary, TransportSummary } from "@/api/endpoints";
+import { transportLabel } from "@/api/categories";
+import type { EntrySummary, NotReadHere, TransportSummary } from "@/api/endpoints";
 import { formatShortTime } from "@/lib/time";
 import { cn } from "@/lib/utils";
 import { manifestTitle, noneFound, noneFoundTitle, rootLabel } from "@/sections/api/coverage";
@@ -87,6 +88,9 @@ export function entryTabTitle(facts: number, refined: number, inferred: number):
 export function Toolbar(props: ToolbarProps) {
   const counts = new Map(props.transports?.map((t) => [t.transport, t.endpoint_count]) ?? []);
   const none = new Set((props.unfiltered ?? props.transports)?.filter(noneFound).map((t) => t.transport) ?? []);
+  // Found and not read, and nothing listed (row FN-S13): never "none found".
+  const notRead = new Map<TransportFilter, NotReadHere>();
+  for (const t of props.unfiltered ?? props.transports ?? []) if (t.not_read !== undefined && t.endpoint_count === 0) notRead.set(t.transport, t.not_read);
   const entries = props.entries ?? [];
   const calls = props.transports?.reduce((n, t) => n + t.endpoint_count, 0);
   const total = calls === undefined ? undefined : entries.reduce((n, e) => n + e.fact_count, calls);
@@ -109,7 +113,7 @@ export function Toolbar(props: ToolbarProps) {
   const options: { value: TransportFilter; label: string; n: number | undefined; inferred?: number; refined?: number; bar?: string; none?: EntryNone | null }[] = [
     { value: "all", label: "All", n: allNone === null ? total : undefined, inferred: allInferred, none: allNone },
     { value: "http", label: "HTTP", n: counts.get("http"), bar: TRANSPORT_BAR.http },
-    { value: "tauri_ipc", label: "Tauri IPC", n: counts.get("tauri_ipc"), bar: TRANSPORT_BAR.tauri_ipc },
+    { value: "tauri_ipc", label: transportLabel("tauri_ipc", (props.unfiltered ?? props.transports ?? []).find((t) => t.transport === "tauri_ipc")?.frameworks ?? []), n: counts.get("tauri_ipc"), bar: TRANSPORT_BAR.tauri_ipc },
     { value: "server_action", label: "Server actions", n: counts.get("server_action"), bar: TRANSPORT_BAR.server_action },
   ];
   // Remote procedures have a tab only where there are some: most
@@ -129,19 +133,23 @@ export function Toolbar(props: ToolbarProps) {
       <div role="group" aria-label="Transport" className="inline-flex h-[34px] items-center gap-0.5 rounded-lg bg-muted p-[3px] text-muted-foreground">
         {options.map((o) => {
           const on = props.transport === o.value;
-          const empty = (o.value !== "all" && o.value !== "cli" && o.value !== "mcp" && none.has(o.value)) || o.none?.empty === true;
+          const missing = notRead.get(o.value);
+          const empty = missing === undefined && ((o.value !== "all" && o.value !== "cli" && o.value !== "mcp" && none.has(o.value)) || o.none?.empty === true);
           return (
             <button
               key={o.value}
               type="button"
               aria-pressed={on}
               title={
-                o.value !== "all" && o.value !== "cli" && o.value !== "mcp" && empty
+                missing !== undefined
+                  ? missing.text
+                  : o.value !== "all" && o.value !== "cli" && o.value !== "mcp" && empty
                   ? noneFoundTitle(o.value, props.scope)
                   : o.none !== undefined && o.none !== null
                     ? o.none.title
                     : entryTabTitle(o.n ?? 0, o.refined ?? 0, o.inferred ?? 0)
               }
+              data-not-read={missing !== undefined ? "true" : undefined}
               data-none={o.none !== undefined && o.none !== null && o.none.text !== "" ? o.none.text : undefined}
               data-none-found={empty ? "true" : undefined}
               className={cn(
@@ -161,6 +169,8 @@ export function Toolbar(props: ToolbarProps) {
                     {o.none.text}
                   </span>
                 )
+              ) : missing !== undefined ? (
+                <span className="text-xs">not read</span>
               ) : empty ? (
                 <span className={cn("text-xs", procedures && "max-[1099px]:hidden")}>none found</span>
               ) : (

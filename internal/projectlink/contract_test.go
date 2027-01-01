@@ -123,6 +123,14 @@ func operationNode(identity, method, template, status string, origins ...string)
 		Attributes: map[string]any{"method": method, "path": template, "paths": []any{path}}}
 }
 
+// generatedCall is a call the clients extractor bound to an Orval export
+// generated from the given operation.
+func generatedCall(identity, operation, template string) contract.Node {
+	return callNode(identity, "GET", template, func(a, p map[string]any) {
+		a["library"], a["operation"] = "orval", operation
+	})
+}
+
 func member(repository string, nodes ...contract.Node) projectlink.Member {
 	return projectlink.Member{Repository: repository, Run: "run-" + repository, Nodes: nodes}
 }
@@ -300,7 +308,19 @@ func rowCases() []rowCase {
 			config.Consume{Repository: "back", Select: config.Selector{Bases: []string{"VITE_API"}}},
 			config.Consume{Repository: "other", Select: config.Selector{PathPrefixes: []string{"/orders"}}}), back, other}, call.Identity, "*"},
 		{"literal origin through selector", projectlink.RowCallOrigin, []projectlink.Member{consumes(member("front", literal), config.Consume{Repository: "back", Select: config.Selector{Origins: []string{"https://api.example.com"}}}), back, other}, literal.Identity, "*"},
-		{"default documents link", projectlink.RowDocumentsDefault, []projectlink.Member{member("front", op), back}, op.Identity, "*"},
+		{"default documents link", projectlink.RowDocumentsDefault, []projectlink.Member{member("front", op, generatedCall("c:gen", op.Identity, "/users")), back}, op.Identity, "*"},
+		// PL-R17: a service whose routes are not read and its gateway share
+		// methods and paths.
+		{"description no call is generated from", projectlink.RowSpecUnplaced, []projectlink.Member{member("svc", op), back}, op.Identity, "*"},
+		{"description beside a call written by hand", projectlink.RowSpecUnplaced, []projectlink.Member{member("svc", op, call), back}, op.Identity, "*"},
+		{"description of another file than the generated calls'", projectlink.RowSpecUnplaced, []projectlink.Member{member("svc", op, at(operationNode("o:own", "GET", "/orders", "unmatched"), "client.yaml"), generatedCall("c:genother", "o:own", "/users")), back}, op.Identity, "*"},
+		{"description whose generated calls are not linked", projectlink.RowSpecUnplaced, []projectlink.Member{member("front", op, generatedCall("c:gentied", op.Identity, "/users")), back, other}, op.Identity, "*"},
+		{"description whose generated calls reach two members", projectlink.RowSpecUnplaced, []projectlink.Member{
+			member("front", op, operationNode("o:orders", "GET", "/orders", "unmatched"), generatedCall("c:gen1", op.Identity, "/users"), generatedCall("c:gen2", "o:orders", "/orders")),
+			back, member("shop", routeNode("route:shop.ts#GET /orders", "GET", "/orders", ""))}, op.Identity, "*"},
+		{"route of another member than the generated calls reach", projectlink.RowSpecUnplaced, []projectlink.Member{
+			member("front", op, operationNode("o:orders", "GET", "/orders", "unmatched"), generatedCall("c:gen2", "o:orders", "/orders")),
+			back, member("shop", routeNode("route:shop.ts#GET /orders", "GET", "/orders", ""))}, op.Identity, "*"},
 		// T022 review: a backend's own spec documents its own server.
 		{"server spec without consumes", projectlink.RowServerSpec, []projectlink.Member{member("be2", op, routeNode("route:server.ts#POST /login", "POST", "/login", "")), back}, op.Identity, "*"},
 		{"server spec through consumes", projectlink.RowDocumentsDeclared, []projectlink.Member{consumes(member("be2", op, routeNode("route:server.ts#POST /login", "POST", "/login", "")), config.Consume{Repository: "back"}), back}, op.Identity, "*"},

@@ -3,7 +3,7 @@
     {
       "code": "unresolved_calls",
       "file": "src/app.tsx",
-      "message": "1 calls could not be resolved without a type checker (external=0, unknown=1)",
+      "message": "3 calls could not be resolved without a type checker (external=0, unknown=3)",
       "severity": "info",
       "type": "diagnostic"
     },
@@ -24,7 +24,7 @@
     {
       "code": "syntax_error",
       "file": "src/broken.ts",
-      "message": "tree-sitter recovered from invalid syntax",
+      "message": "Graphvein can't read some of this file's syntax yet",
       "severity": "warning",
       "type": "diagnostic"
     },
@@ -1089,8 +1089,29 @@
       "attributes": {
         "precision": "precise",
         "unresolved_calls_external": 0,
-        "unresolved_calls_unknown": 1,
+        "unresolved_calls_not_linked": 1,
+        "unresolved_calls_unknown": 3,
         "unresolved_unknown_call_sites": [
+          {
+            "caller": "class:src/app.tsx#View",
+            "name": "Component",
+            "span": {
+              "end_column": 32,
+              "end_line": 9,
+              "start_column": 1,
+              "start_line": 9
+            }
+          },
+          {
+            "caller": "class:src/app.tsx#View",
+            "name": "Injectable",
+            "span": {
+              "end_column": 15,
+              "end_line": 11,
+              "start_column": 3,
+              "start_line": 11
+            }
+          },
           {
             "caller": "function:src/app.tsx#shadow",
             "name": "double",
@@ -1144,6 +1165,7 @@
       "attributes": {
         "precision": "precise",
         "unresolved_calls_external": 0,
+        "unresolved_calls_not_linked": 1,
         "unresolved_calls_unknown": 2,
         "unresolved_unknown_call_sites": [
           {

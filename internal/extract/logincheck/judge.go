@@ -33,6 +33,9 @@ type Judged struct {
 	// Unread is the code that got the request and was not read, when that
 	// is the reason.
 	Unread []Reason
+	// Refuses: beside code that was not read, a way of the step itself was seen
+	// to refuse a request without a login.
+	Refuses bool
 	// Line is the last line before the refusal, for a call in a handler.
 	Line int
 	// Stored: the check asks only for what an earlier step stored.
@@ -130,12 +133,12 @@ func Judge(ends []End, ok bool, mode Mode) Judged {
 		return j
 	}
 	answers := map[string]bool{}
-	through, sure, cred, refuses, refusesCred, unknownStatus := false, false, false, false, false, false
+	through, sure, cred, read, refuses, refusesCred, unknownStatus := false, false, false, false, false, false, false
 	wrote, keeps := "", false
 	first, stored, hidden := true, true, false
 	for _, e := range ends {
 		hidden = hidden || e.Hidden
-		cred = cred || e.Cred
+		cred, read = cred || e.Cred, read || e.Cred && !e.Guessed
 		assumes := e.Assumes
 		if e.Cred && !e.Direct {
 			// What is stored rests on what the step that stored it does.
@@ -228,7 +231,7 @@ func Judge(ends []End, ok bool, mode Mode) Judged {
 			j.Verdict = Reading
 		}
 	case refusesCred && len(j.Unread) > 0:
-		j.Verdict, j.Cause = Undecided, CauseFunction
+		j.Verdict, j.Cause, j.Refuses = Undecided, CauseFunction, true
 	case refusesCred && hidden:
 		j.Verdict, j.Cause = Undecided, CauseSomeCases
 	case refusesCred:
@@ -242,7 +245,7 @@ func Judge(ends []End, ok bool, mode Mode) Judged {
 	case !through:
 		// No request gets past, and what it answers shows no login.
 		j.Verdict, j.Cause = Undecided, CauseStatus
-	case cred:
+	case read:
 		j.Verdict = Reading
 	}
 	if j.Verdict != Refuses {
@@ -304,4 +307,30 @@ func doubtless(ends []End) bool {
 		}
 	}
 	return false
+}
+
+// AnswerRead is for a language or framework in which the value that a function
+// gives back is the answer to the request. Where a login that is not there
+// decided the way, a value that is not read may be the refusal: the end then
+// names the call that gave it, or has an unknown status. errors says that every
+// value but a missing one is an error.
+func AnswerRead(ends []End, errors bool) []End {
+	for i := range ends {
+		e := &ends[i]
+		v := e.Value
+		if e.Kind != EndReturn || e.Status != "" || !e.Without && !v.Held && !(errors && v.Cred) {
+			continue
+		}
+		if v.K != Unknown && !(errors && v.K == Present) {
+			continue
+		}
+		e.Cred = true
+		if v.By != nil {
+			e.Doubt, e.Hidden = true, true
+			e.Unread = append(e.Unread[:len(e.Unread):len(e.Unread)], *v.By)
+			continue
+		}
+		e.Status = StatusUnknown
+	}
+	return ends
 }

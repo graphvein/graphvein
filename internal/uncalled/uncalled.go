@@ -18,6 +18,7 @@ import (
 
 	"github.com/graphvein/graphvein/internal/contract"
 	"github.com/graphvein/graphvein/internal/extract/clientsnotread"
+	"github.com/graphvein/graphvein/internal/extract/routes"
 )
 
 // Verdicts, strongest evidence of a missed caller first.
@@ -252,6 +253,10 @@ func RouteOf(n contract.Node) Route {
 		if t, _ := p["template"].(string); t != "" {
 			r.partial = append(r.partial, split(t))
 		}
+	}
+	// Nothing readable mounts the route: its own part is all that is known.
+	if own := routes.UnmountedPath(n); len(own) > 0 {
+		r.partial = append(r.partial, split(strings.Join(own, "/")))
 	}
 	return r
 }

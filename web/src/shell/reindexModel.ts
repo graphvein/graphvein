@@ -14,6 +14,7 @@
 // - "Indexing" only while the run answer reports a held lock;
 // - a failed or cancelled job stays visible until dismissed or the next run.
 
+import { isOlderIndex } from "@/api/client";
 import type { IndexRun, Job } from "@/api/indexRun";
 import type { StatusView } from "@/hooks/useStatus";
 import { COUNT_SIZER_SAMPLES, formatCount } from "@/lib/count";
@@ -153,7 +154,8 @@ export function deriveReindex(input: ReindexInputs): ReindexModel {
   if (job === null && input.startedJobId !== null) return result({ kind: "outcome_unknown", jobId: input.startedJobId });
   if (lock.state !== "free") return result({ kind: "unavailable", reason: startBlocked ?? "" });
   const fresh = status.kind === "ok" ? status.status.freshness.state : null;
-  return result({ kind: "idle", primary: fresh === "stale" || fresh === "not_indexed" });
+  const older = status.kind === "failed" && isOlderIndex(status.error);
+  return result({ kind: "idle", primary: older || fresh === "stale" || fresh === "not_indexed" });
 }
 
 export { formatCount } from "@/lib/count";
@@ -161,6 +163,7 @@ export { formatCount } from "@/lib/count";
 /** PHASE_LABELS names the phases in the details list. */
 export const PHASE_LABELS: Record<string, string> = {
   starting: "Starting",
+  compacting: "Compacting the index, once after the update",
   scanning: "Scanning",
   cache: "Fact cache",
   parsing: "Parsing",

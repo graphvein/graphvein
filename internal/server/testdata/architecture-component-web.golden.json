@@ -248,9 +248,20 @@
     "frameworks": [],
     "hidden_by": null,
     "id": "web",
+    "inside": {
+      "items": [
+        {
+          "count": 1,
+          "name": "src"
+        }
+      ],
+      "kind": "folders",
+      "total": 1
+    },
     "kinds": [
       "client"
     ],
+    "layer": "other",
     "manifests": [
       {
         "ecosystem": "npm",
@@ -263,6 +274,14 @@
     "markers": [],
     "name": "web",
     "reason": null,
+    "role": {
+      "evidence": [
+        "Holds program code in src"
+      ],
+      "id": "unknown",
+      "label": "Role not known",
+      "row": "CR-UD"
+    },
     "rows": [
       "CK3"
     ],
@@ -292,7 +311,7 @@
     "finished_at": "2026-11-03T14:32:05.123Z",
     "indexer": {
       "name": "graphvein",
-      "version": "extractors-72"
+      "version": "extractors-73"
     }
   },
   "procedures": [],

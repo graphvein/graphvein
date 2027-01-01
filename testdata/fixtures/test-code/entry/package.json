@@ -1,0 +1,7 @@
+{
+  "name": "entry",
+  "main": "dist/testing/index.js",
+  "bin": { "entry": "src/testing/cli.js" },
+  "scripts": { "start": "node src/e2e/server", "test:e2e": "node src/helpers/testkit/run.js" },
+  "dependencies": { "express": "5.1.0" }
+}

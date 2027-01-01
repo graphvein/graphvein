@@ -1,0 +1,8 @@
+A method of ipcMain through call.
+-- main.js --
+const { ipcMain } = require("electron");
+ipcMain.handle.call(ipcMain, "x", () => 1);
+-- preload.js --
+const { ipcRenderer } = require("electron");
+exports.call1 = () => ipcRenderer.invoke("x");
+exports.call2 = () => ipcRenderer.invoke("y");

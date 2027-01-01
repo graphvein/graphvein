@@ -500,3 +500,25 @@ the server packages of LibreChat (2,637 parsed files) showed:
   memory stays proportional to the repository (T116 MEM-C).
 - Only the TypeScript and JavaScript route syntax is released. Python's
   scopes and calls are read by the last linkers.
+
+## Revision 2 (2027-01-01): 35 for a re-index
+
+**Status of this revision:** Accepted (delegated review, 2027-01-01)
+
+The passes added since v0.4.4 hold more facts at once, so a re-index after one
+changed file had a higher peak: 8.3 instead of 7.2 GB on a project of 12,300 indexed
+files. Measured with `GOGC` set, two interleaved rounds after a warm-up, the same
+4-CPU container, default settings otherwise:
+
+| Project, files indexed | Target | Time, s | Processor time, s | Peak, MB |
+|---|---|---|---|---|
+| 12,300 | 50 | 173, 165 | 303, 312 | 8,385, 8,187 |
+| | 35 | 190, 203 | 348, 350 | 7,916, 7,752 |
+| | 25 | 200, 192 | 400, 391 | 7,201, 7,247 |
+| 10,400 | 50 | 103, 98 | 177, 177 | 4,271, 4,190 |
+| | 35 | 110, 106 | 194, 198 | 3,859, 3,814 |
+| | 25 | 135, 116 | 216, 226 | 3,789, 3,666 |
+
+Decision: 35 for a re-index, between the two values measured before. It stays
+near the limit of 15 % more time for a re-index, and 25 does not. A first index keeps
+25. A run without changes ends before this matters.

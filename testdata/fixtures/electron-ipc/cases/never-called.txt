@@ -1,0 +1,31 @@
+Functions that nothing calls, and one whose call was not followed to its end.
+-- package.json --
+{ "name": "one", "main": "main.js", "devDependencies": { "electron": "45.8.1" } }
+-- main.js --
+const { app, ipcMain } = require("electron");
+const { late } = require("./late.js");
+app.on("window-all-closed", () => app.quit());
+function unused() {
+  ipcMain.handle("never", () => 1);
+}
+function outer() {
+  inner();
+}
+function inner() {
+  ipcMain.handle("through", () => 2);
+}
+app.on("browser-window-created", late);
+module.exports = { unused };
+-- late.js --
+const { ipcMain } = require("electron");
+exports.late = function late() {
+  ipcMain.removeHandler("late");
+  ipcMain.handle("late", () => 3);
+};
+exports.forgotten = () => ipcMain.handle("forgotten", () => 4);
+-- preload.js --
+const { ipcRenderer } = require("electron");
+exports.call1 = () => ipcRenderer.invoke("never");
+exports.call2 = () => ipcRenderer.invoke("through");
+exports.call3 = () => ipcRenderer.invoke("late");
+exports.call4 = () => ipcRenderer.invoke("forgotten");

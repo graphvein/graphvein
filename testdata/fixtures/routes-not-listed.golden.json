@@ -1,0 +1,76 @@
+{
+  "Diagnostics": [
+    {
+      "code": "route_registrations_unlisted",
+      "file": "express/api/setup.js",
+      "message": "express/api/setup.js registers routes for 2 calls in 1 file.",
+      "severity": "info",
+      "type": "diagnostic"
+    },
+    {
+      "code": "route_registrations_unlisted",
+      "file": "express/helpers.js",
+      "message": "express/helpers.js registers routes for 2 calls in 1 file.",
+      "severity": "info",
+      "type": "diagnostic"
+    },
+    {
+      "code": "route_registrations_unlisted",
+      "file": "express/shared/express.js",
+      "message": "express/shared/express.js registers routes for 2 calls in 1 file.",
+      "severity": "info",
+      "type": "diagnostic"
+    },
+    {
+      "code": "server_with_few_routes",
+      "file": "few/app.js",
+      "message": "Express server created here, no routes found in its package",
+      "severity": "info",
+      "type": "diagnostic"
+    },
+    {
+      "code": "route_registrations_unlisted",
+      "file": "goapi/web/router.go",
+      "message": "goapi/web/router.go registers routes for 5 calls in 1 file.",
+      "severity": "info",
+      "type": "diagnostic"
+    }
+  ],
+  "Sites": {
+    "express/api/setup.js": {
+      "sites": {
+        "express/api/setup.js": [
+          5,
+          6
+        ]
+      }
+    },
+    "express/helpers.js": {
+      "sites": {
+        "express/pages.js": [
+          5,
+          6
+        ]
+      }
+    },
+    "express/shared/express.js": {
+      "sites": {
+        "express/api/routes.js": [
+          11,
+          12
+        ]
+      }
+    },
+    "goapi/web/router.go": {
+      "sites": {
+        "goapi/routes.go": [
+          14,
+          16,
+          17,
+          18,
+          19
+        ]
+      }
+    }
+  }
+}

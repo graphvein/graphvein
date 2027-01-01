@@ -97,7 +97,7 @@ func tag(row string) {
 // fetch and axios forms and the Node.js clients. Angular, hey-api, Orval
 // and SWR calls are browser code or generated clients and keep today's
 // rules.
-var eligible = map[string]bool{"fetch": true, "axios": true, outbound.LibraryGot: true, outbound.LibraryKy: true, outbound.LibraryUndici: true, outbound.LibraryNodeFetch: true, outbound.LibraryRequest: true}
+var eligible = map[string]bool{"fetch": true, "axios": true, outbound.LibraryGot: true, outbound.LibraryKy: true, outbound.LibraryUndici: true, outbound.LibraryNodeFetch: true, outbound.LibraryRequest: true, outbound.LibraryEffect: true}
 
 // nodeOnly are the libraries that run only in Node.js (side
 // node_library); ky runs in browsers too. npm request needs Node.js's

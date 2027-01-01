@@ -96,7 +96,7 @@ func Results(m Maker) {
 
 func take(b *B) B { return *b }
 
-// Newer has arguments the parser does not know (Go 1.26).
+// Newer has values as the argument of new (Go 1.26).
 func Newer(m Maker) {
 	take(new(newB())).Run()
 	take(new(m.One().Inner))
@@ -158,3 +158,14 @@ func Others(list []B) {
 		x.Run()
 	}
 }
+
+// Newest has literals in new: they are no types (Go 1.26).
+func Newest() {
+	_ = new("text")
+	_ = new(1 + 2)
+	_ = new(func() { newB() })
+	_ = new([]B{newB()})
+	_ = new(map[string]int{"a": flag(new(true))})
+}
+
+func flag(b *bool) int { return 0 }

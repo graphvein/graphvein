@@ -2828,7 +2828,8 @@
         ],
         "directory": "app",
         "ecosystem": "npm",
-        "name": "types-app"
+        "name": "types-app",
+        "private": true
       },
       "content_hash": "sha256:f8f615a27b974d6343e0d40cfeaf214f55008480edbd22554c4acbd5d6d8b75d",
       "file": "app/package.json",
@@ -2852,7 +2853,8 @@
         ],
         "directory": "handwritten",
         "ecosystem": "npm",
-        "name": "types-handwritten"
+        "name": "types-handwritten",
+        "private": true
       },
       "content_hash": "sha256:95088d0cb1cbfd198ff8e644d68f7f7b48e07884610d52fe646f7771fe116340",
       "file": "handwritten/package.json",
@@ -2876,7 +2878,8 @@
         ],
         "directory": "legacy",
         "ecosystem": "npm",
-        "name": "types-legacy"
+        "name": "types-legacy",
+        "private": true
       },
       "content_hash": "sha256:91a46e36bd52d9da62628cb8c78fcab2806e7b406e82aca2d4cfc7d144fae639",
       "file": "legacy/package.json",
@@ -2900,7 +2903,8 @@
         ],
         "directory": "migrated",
         "ecosystem": "npm",
-        "name": "types-migrated"
+        "name": "types-migrated",
+        "private": true
       },
       "content_hash": "sha256:cb0704b3d3c897b772b831dcee17016f4afeed14b9f64e6413dba6c7e6abf701",
       "file": "migrated/package.json",

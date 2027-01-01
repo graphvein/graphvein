@@ -1,0 +1,15 @@
+datasource db {
+  provider = "postgresql"
+}
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+model Log {
+  id Int @id
+}
+
+model Movie {
+  id Int @id
+}

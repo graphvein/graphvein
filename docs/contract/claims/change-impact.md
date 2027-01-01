@@ -80,7 +80,7 @@ reported. "Dependent" is what the traversal reaches.
 
 | id | from (seed or reached kind) | follows | dependent | claim wording |
 |---|---|---|---|---|
-| I1 | function, method, class | incoming `calls` | the caller | "calls the changed code" |
+| I1 | function, method, class | incoming `calls`; for a constructor those of its class (`new X()`, Python's `X()`) | the caller. A class that the traversal reached through a call of its own (a field, a static block) is not followed to what creates it (row WK-1 of [callers](../../lang/callers.md)): counted in `untraversed` | "calls the changed code" |
 | I2 | client_call, ipc_call, rpc_call, ui_route | incoming `contains` from function, method, class, variable | the enclosing symbol | "makes the changed call" |
 | I3 | route | incoming `calls_route` (client_call); incoming `documents_route` (api_operation) | the client call; the operation | "calls this route" / "documents this route" |
 | I4 | function, method | outgoing `exposes_route` (route), outgoing `exposes_command` (ipc_command), outgoing `exposes_procedure` (rpc_procedure, ADR 0104; also from a `variable` that holds the handler, ADR 0137) | the route, command or procedure it handles | "handled by the changed code" |
@@ -89,7 +89,7 @@ reported. "Dependent" is what the traversal reaches.
 | I7 | table, column | incoming `foreign_key` (column) to the table's columns; incoming `alters` (migration) | the referencing column; later migrations that alter the table | "references this column" / "alters this table" |
 | I8 | table, column | incoming `reads_table`, `writes_table` | code using the table | Revision 4: "reads / writes this table" (fact), "may read / may write" (inferred), "builds a query on this table" (`role: builds`); users are a lower bound ("uses found", "may also be used by": entries naming the table and unbound entries that may reach it, `unbound: true`, the rule shared with the MCP table tool); `not_extracted` only for sources no code-to-table row covers; never "no users" |
 | I9 | class, file | incoming `renders`, `injects`, `routes_to`, `loads_children`, `uses_pipe`, `uses_template` | the Angular component, service consumer or UI route | "renders / injects / routes to / loads / uses this" |
-| I10 | file | incoming `imports` (depth 1 only) | the importing file | "imports the changed file" |
+| I10 | file, a seed only | incoming `imports` (depth 1 only) | the importing file. A file reached by another relation did not change: its importers are not reached through it (row WK-2). No item of rows C2 to C24 is a file, so nothing is reached through this row today | "imports the changed file" |
 | I11 | any reached node | containing L1 component and the architecture edges incident to it | the component edge | not extracted yet: `not_extracted` |
 | I12 | route (project scope only, T022 B7) | stored project link `calls_route` (client_call of a member) | the client call in the consumer repository; the traversal continues in that member's graph | "calls this route from another project repository"; inferred, at most the link's confidence, assumption shown; a stale link is followed with its reasons |
 | I13 | route (project scope only, T022 B7) | stored project link `documents_route` (api_operation of a member) | the OpenAPI operation in the other repository | "documents this route from another project repository"; as I12 |

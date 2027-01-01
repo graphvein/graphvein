@@ -346,7 +346,7 @@ func parameterReceiver(p *facts.PythonFacts, c facts.RouteCall) string {
 func (r *fastapiResolver) helperRegistration(p *facts.PythonFacts, file string, c facts.RouteCall, param string, instances map[string][]helperInstance) (helperInstance, string) {
 	h := p.Scopes[c.Scope].Helper
 	if h == nil {
-		return helperInstance{}, "not a module-level helper ADR 0019 binds"
+		return helperInstance{}, "the function that registers it is not one that Graphvein follows"
 	}
 	resolved := instances[helperKey(file, c.Scope)]
 	if h.RegistrationsOnly {

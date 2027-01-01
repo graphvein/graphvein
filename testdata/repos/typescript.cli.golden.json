@@ -44,7 +44,7 @@
     "unknown_calls_in_result_files": 0
   },
   {
-    "blind_spot_data": false,
+    "blind_spot_data": true,
     "bounds": [],
     "candidates": [],
     "caps": [],
@@ -64,8 +64,23 @@
       "indexed": true
     },
     "nodes": [],
-    "possibly_missing_call_sites": [],
-    "possibly_missing_callers": 0,
+    "possibly_missing_call_sites": [
+      {
+        "caller": "function:src/blind.ts#blind",
+        "file": "src/blind.ts",
+        "matches": [
+          "function:src/lib.ts#greet"
+        ],
+        "name": "greet",
+        "span": {
+          "end_column": 15,
+          "end_line": 2,
+          "start_column": 4,
+          "start_line": 2
+        }
+      }
+    ],
+    "possibly_missing_callers": 1,
     "results": [
       {
         "distance": 1,
@@ -610,7 +625,7 @@
       },
       "type": "node"
     },
-    "unknown_calls_in_result_files": 1
+    "unknown_calls_in_result_files": 3
   },
   {
     "blind_spot_data": false,
@@ -672,8 +687,29 @@
           "attributes": {
             "precision": "precise",
             "unresolved_calls_external": 0,
-            "unresolved_calls_unknown": 1,
+            "unresolved_calls_not_linked": 1,
+            "unresolved_calls_unknown": 3,
             "unresolved_unknown_call_sites": [
+              {
+                "caller": "class:src/app.tsx#View",
+                "name": "Component",
+                "span": {
+                  "end_column": 32,
+                  "end_line": 9,
+                  "start_column": 1,
+                  "start_line": 9
+                }
+              },
+              {
+                "caller": "class:src/app.tsx#View",
+                "name": "Injectable",
+                "span": {
+                  "end_column": 15,
+                  "end_line": 11,
+                  "start_column": 3,
+                  "start_line": 11
+                }
+              },
               {
                 "caller": "function:src/app.tsx#shadow",
                 "name": "double",
@@ -1097,7 +1133,7 @@
       },
       "type": "node"
     },
-    "unknown_calls_in_result_files": 1
+    "unknown_calls_in_result_files": 3
   },
   {
     "blind_spot_data": false,

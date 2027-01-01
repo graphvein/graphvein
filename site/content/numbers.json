@@ -223,9 +223,9 @@
   },
   {
     "id": "release-version",
-    "show": "v0.4.4",
+    "show": "v0.4.5",
     "file": "README.md",
-    "quote": "**Preview release (v0.4.4); contributions welcome**"
+    "quote": "**Preview release (v0.4.5); contributions welcome**"
   },
   {
     "id": "go-version",
@@ -368,193 +368,181 @@
   {
     "id": "dokploy-procedures",
     "show": "652",
-    "file": "docs/evidence/counts-v0.4.4.md",
+    "file": "docs/evidence/counts-v0.4.5.md",
     "quote": "652 procedures, 1,497 linked calls"
   },
   {
     "id": "dokploy-calls",
     "show": "1,497",
-    "file": "docs/evidence/counts-v0.4.4.md",
+    "file": "docs/evidence/counts-v0.4.5.md",
     "quote": "652 procedures, 1,497 linked calls"
   },
   {
     "id": "t3code-calls",
-    "show": "643",
-    "file": "docs/evidence/counts-v0.4.4.md",
-    "quote": "| linked calls of Effect RPC procedures | 643 linked calls |"
+    "show": "645",
+    "file": "docs/evidence/counts-v0.4.5.md",
+    "quote": "| linked calls of Effect RPC procedures | 645 linked calls |"
   },
   {
     "id": "karakeep-procedures",
     "show": "152",
-    "file": "docs/evidence/counts-v0.4.4.md",
+    "file": "docs/evidence/counts-v0.4.5.md",
     "quote": "152 procedures, 853 linked calls"
   },
   {
     "id": "karakeep-calls",
     "show": "853",
-    "file": "docs/evidence/counts-v0.4.4.md",
+    "file": "docs/evidence/counts-v0.4.5.md",
     "quote": "152 procedures, 853 linked calls"
   },
   {
     "id": "fastapi-open-writes",
     "show": "4",
-    "file": "docs/evidence/counts-v0.4.4.md",
+    "file": "docs/evidence/counts-v0.4.5.md",
     "quote": "4 routes write to a table and no login check was seen"
   },
   {
     "id": "db-port",
     "show": "5432",
-    "file": "docs/evidence/counts-v0.4.4.md",
+    "file": "docs/evidence/counts-v0.4.5.md",
     "quote": "publishes the database on port 5432"
   },
   {
     "id": "seerr-login",
     "show": "194",
-    "file": "docs/evidence/counts-v0.4.4.md",
+    "file": "docs/evidence/counts-v0.4.5.md",
     "quote": "| login checks of routes | 194 of 217 seen"
   },
   {
     "id": "seerr-routes",
     "show": "217",
-    "file": "docs/evidence/counts-v0.4.4.md",
+    "file": "docs/evidence/counts-v0.4.5.md",
     "quote": "| login checks of routes | 194 of 217 seen"
   },
   {
     "id": "wacrm-rpc",
     "show": "21",
-    "file": "docs/evidence/counts-v0.4.4.md",
+    "file": "docs/evidence/counts-v0.4.5.md",
     "quote": "21 of 22 linked"
   },
   {
     "id": "wacrm-rpc-all",
     "show": "22",
-    "file": "docs/evidence/counts-v0.4.4.md",
+    "file": "docs/evidence/counts-v0.4.5.md",
     "quote": "21 of 22 linked"
   },
   {
     "id": "wacrm-tables",
     "show": "372",
-    "file": "docs/evidence/counts-v0.4.4.md",
-    "quote": "372, against 9 in v0.4.3"
-  },
-  {
-    "id": "wacrm-tables-before",
-    "show": "9",
-    "file": "docs/evidence/counts-v0.4.4.md",
-    "quote": "372, against 9 in v0.4.3"
+    "file": "docs/evidence/counts-v0.4.5.md",
+    "quote": "372 links"
   },
   {
     "id": "ruoyi-responses",
     "show": "132",
-    "file": "docs/evidence/counts-v0.4.4.md",
+    "file": "docs/evidence/counts-v0.4.5.md",
     "quote": "132 of 147"
   },
   {
     "id": "ruoyi-routes",
     "show": "147",
-    "file": "docs/evidence/counts-v0.4.4.md",
+    "file": "docs/evidence/counts-v0.4.5.md",
     "quote": "132 of 147"
   },
   {
     "id": "ris-records",
     "show": "25",
-    "file": "docs/evidence/counts-v0.4.4.md",
+    "file": "docs/evidence/counts-v0.4.5.md",
     "quote": "25 records: 21 accepted, 2 proposed, 2 superseded"
   },
   {
     "id": "ris-accepted",
     "show": "21",
-    "file": "docs/evidence/counts-v0.4.4.md",
+    "file": "docs/evidence/counts-v0.4.5.md",
     "quote": "25 records: 21 accepted, 2 proposed, 2 superseded"
   },
   {
     "id": "ris-proposed",
     "show": "2",
-    "file": "docs/evidence/counts-v0.4.4.md",
+    "file": "docs/evidence/counts-v0.4.5.md",
     "quote": "25 records: 21 accepted, 2 proposed, 2 superseded"
   },
   {
     "id": "ris-superseded",
     "show": "2",
-    "file": "docs/evidence/counts-v0.4.4.md",
+    "file": "docs/evidence/counts-v0.4.5.md",
     "quote": "25 records: 21 accepted, 2 proposed, 2 superseded"
   },
   {
     "id": "npm-calls",
     "show": "67",
-    "file": "docs/evidence/counts-v0.4.4.md",
+    "file": "docs/evidence/counts-v0.4.5.md",
     "quote": "67 after five entries in `clients.wrappers`, 0 before"
   },
   {
     "id": "hoppscotch-files",
     "show": "397",
-    "file": "docs/evidence/counts-v0.4.4.md",
+    "file": "docs/evidence/counts-v0.4.5.md",
     "quote": "397 files in Vue and Svelte"
   },
   {
     "id": "login-seen",
     "show": "140",
-    "file": "docs/evidence/counts-v0.4.4.md",
+    "file": "docs/evidence/counts-v0.4.5.md",
     "quote": "| Login check \"seen\" | 24 | 140 | 140 |"
   },
   {
     "id": "login-none",
     "show": "40",
-    "file": "docs/evidence/counts-v0.4.4.md",
+    "file": "docs/evidence/counts-v0.4.5.md",
     "quote": "| Login check \"none seen\" | 22 | 40 | 40 |"
   },
   {
     "id": "secret-places",
-    "show": "66",
-    "file": "docs/evidence/counts-v0.4.4.md",
-    "quote": "| Passwords and tokens, second sample: the place holds one | 12 | 66 | 63 |"
+    "show": "60",
+    "file": "docs/evidence/counts-v0.4.5.md",
+    "quote": "the place holds one | 20 | 60 | 46 |"
   },
   {
     "id": "secret-places-right",
-    "show": "63",
-    "file": "docs/evidence/counts-v0.4.4.md",
-    "quote": "| Passwords and tokens, second sample: the place holds one | 12 | 66 | 63 |"
+    "show": "46",
+    "file": "docs/evidence/counts-v0.4.5.md",
+    "quote": "the place holds one | 20 | 60 | 46 |"
   },
   {
     "id": "t3code",
     "show": "T3 Code",
     "file": "docs/cli/connect.md",
-    "quote": "T3 Code or Google Antigravity"
+    "quote": "T3 Code, Google Antigravity, VS Code, VS Code Insiders, and the VS Code"
   },
   {
     "id": "login-unknown",
     "show": "17 of 20",
-    "file": "docs/evidence/counts-v0.4.4.md",
+    "file": "docs/evidence/counts-v0.4.5.md",
     "quote": "| Login check \"not known\": the code it names can decide it | 22 | 20 | 17 |"
   },
   {
     "id": "ports-right",
     "show": "44",
-    "file": "docs/evidence/counts-v0.4.4.md",
+    "file": "docs/evidence/counts-v0.4.5.md",
     "quote": "| Ports that Compose files publish, both samples | 25 | 44 | 44 |"
   },
   {
     "id": "outside-right",
     "show": "62",
-    "file": "docs/evidence/counts-v0.4.4.md",
+    "file": "docs/evidence/counts-v0.4.5.md",
     "quote": "| Outside systems the code calls | 17 | 62 | 62 |"
   },
   {
     "id": "address-not-known",
     "show": "11 of 20",
-    "file": "docs/evidence/counts-v0.4.4.md",
+    "file": "docs/evidence/counts-v0.4.5.md",
     "quote": "| Calls listed with \"address not known\" | 17 | 20 | 11 |"
-  },
-  {
-    "id": "secret-groups",
-    "show": "53",
-    "file": "docs/evidence/counts-v0.4.4.md",
-    "quote": "(code, deployment, CI, example, test) | 12 | 66 | 53 |"
   },
   {
     "id": "decisions-right",
     "show": "105 of 119",
-    "file": "docs/evidence/counts-v0.4.4.md",
+    "file": "docs/evidence/counts-v0.4.5.md",
     "quote": "relations and the files they name | 6 | 119 | 105 |"
   },
   {
@@ -562,5 +550,113 @@
     "show": "v0.4.3",
     "file": "docs/evidence/link-precision.md",
     "quote": "extractor version `extractors-71` (v0.4.3)"
+  },
+  {
+    "id": "t3code-routes",
+    "show": "146",
+    "file": "docs/evidence/counts-v0.4.5.md",
+    "quote": "routes in production code, written with Effect | 146 | 0 | 146"
+  },
+  {
+    "id": "t3code-tools",
+    "show": "101",
+    "file": "docs/evidence/counts-v0.4.5.md",
+    "quote": "MCP tools, written with Effect | 105 | 0 | 101"
+  },
+  {
+    "id": "t3code-tools-all",
+    "show": "105",
+    "file": "docs/evidence/counts-v0.4.5.md",
+    "quote": "MCP tools, written with Effect | 105 | 0 | 101"
+  },
+  {
+    "id": "opencode-routes",
+    "show": "216",
+    "file": "docs/evidence/counts-v0.4.5.md",
+    "quote": "routes written with Effect | 217 | 0 | 216"
+  },
+  {
+    "id": "opencode-routes-all",
+    "show": "217",
+    "file": "docs/evidence/counts-v0.4.5.md",
+    "quote": "routes written with Effect | 217 | 0 | 216"
+  },
+  {
+    "id": "cap-routes",
+    "show": "218",
+    "file": "docs/evidence/counts-v0.4.5.md",
+    "quote": "endpoints written with Effect | 218 | 0 | 218"
+  },
+  {
+    "id": "ghost-routes",
+    "show": "336",
+    "file": "docs/evidence/counts-v0.4.5.md",
+    "quote": "Express routes | 417 | 1 | 336"
+  },
+  {
+    "id": "ghost-routes-all",
+    "show": "417",
+    "file": "docs/evidence/counts-v0.4.5.md",
+    "quote": "Express routes | 417 | 1 | 336"
+  },
+  {
+    "id": "langfuse-tables",
+    "show": "2,058",
+    "file": "docs/evidence/counts-v0.4.5.md",
+    "quote": "places that use a Postgres table | 2,340 | 444 | 2,058"
+  },
+  {
+    "id": "langfuse-tables-all",
+    "show": "2,340",
+    "file": "docs/evidence/counts-v0.4.5.md",
+    "quote": "places that use a Postgres table | 2,340 | 444 | 2,058"
+  },
+  {
+    "id": "langfuse-login",
+    "show": "689",
+    "file": "docs/evidence/counts-v0.4.5.md",
+    "quote": "tRPC procedures that need a login: \"seen\" | 709 | 25 | 689"
+  },
+  {
+    "id": "langfuse-login-all",
+    "show": "709",
+    "file": "docs/evidence/counts-v0.4.5.md",
+    "quote": "tRPC procedures that need a login: \"seen\" | 709 | 25 | 689"
+  },
+  {
+    "id": "seerr-calls",
+    "show": "2,050",
+    "file": "docs/evidence/counts-v0.4.5.md",
+    "quote": "calls in production code that the TypeScript compiler resolves | 2,724 | 1,152 | 2,050"
+  },
+  {
+    "id": "seerr-calls-all",
+    "show": "2,724",
+    "file": "docs/evidence/counts-v0.4.5.md",
+    "quote": "calls in production code that the TypeScript compiler resolves | 2,724 | 1,152 | 2,050"
+  },
+  {
+    "id": "goose-messages",
+    "show": "60",
+    "file": "docs/evidence/counts-v0.4.5.md",
+    "quote": "60 of 62 messages, 127 of 127 calls"
+  },
+  {
+    "id": "goose-messages-all",
+    "show": "62",
+    "file": "docs/evidence/counts-v0.4.5.md",
+    "quote": "60 of 62 messages, 127 of 127 calls"
+  },
+  {
+    "id": "goose-page",
+    "show": "127",
+    "file": "docs/evidence/counts-v0.4.5.md",
+    "quote": "60 of 62 messages, 127 of 127 calls"
+  },
+  {
+    "id": "kaneo-commands",
+    "show": "105",
+    "file": "docs/evidence/counts-v0.4.5.md",
+    "quote": "commands written with Effect | 105 | 0 | 105"
   }
 ]

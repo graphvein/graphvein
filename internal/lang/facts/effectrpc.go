@@ -26,6 +26,13 @@ type EffectSyntax struct {
 	// Lists are the elements of the array literals that module constants
 	// hold, by the offset the literal starts at.
 	Lists map[int][]RouteExpr `json:",omitempty"`
+	// Arrays are the elements of every other array literal of a file that
+	// names commands, tools or a list of routes, by the offset it starts at: the lists of
+	// subcommands and tools are longer than RouteExpr keeps.
+	Arrays map[int][]RouteExpr `json:",omitempty"`
+	// Choices are the two arms of every conditional expression of such a
+	// file, by the offset it starts at.
+	Choices map[int][]RouteExpr `json:",omitempty"`
 	// Types are the module's type aliases and interfaces that name a client,
 	// a group or an RPC, Typed the variables and parameters whose declared
 	// type is a name or names one of these.
@@ -37,6 +44,9 @@ type EffectSyntax struct {
 	// Keyed are the constants whose value is a member read with a computed
 	// key: `const method = client[tag]`.
 	Keyed []EffectKeyed `json:",omitempty"`
+	// Parts are the constants that take a property of a value:
+	// `const { client, base: url } = yield* Store`.
+	Parts []EffectPart `json:",omitempty"`
 	// Guards are the conditions a call stands under, by the offset the call
 	// ends at.
 	Guards map[int][]EffectGuard `json:",omitempty"`
@@ -103,10 +113,27 @@ type EffectKeyed struct {
 	Conditional bool `json:",omitempty"`
 }
 
+// EffectPart is `const { Key: Name } = Source` in the scope Scope.
+type EffectPart struct {
+	Scope     int
+	Name, Key string
+	Source    RouteExpr
+}
+
 // EffectGuard is one condition a call stands under: At is where the guarded
 // part starts. Left is the left side of `Left ?? call`, nil for any other
 // condition.
 type EffectGuard struct {
 	At   int
 	Left *RouteExpr `json:",omitempty"`
+}
+
+// EffectUse is one use of a name the module declares or imports, as a value:
+// Name, or Name.Member. Conditional counts the conditions around it that may
+// leave it out.
+type EffectUse struct {
+	At          int
+	Name        string
+	Member      string `json:",omitempty"`
+	Conditional int    `json:",omitempty"`
 }

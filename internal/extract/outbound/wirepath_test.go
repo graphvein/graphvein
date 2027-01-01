@@ -130,7 +130,7 @@ func TestServerSlashOracle(t *testing.T) {
 // sent for a base with and without a path and a final slash
 // (testdata/base-joins.jsonl): requests 2.34.2, httpx 0.28.1, urllib,
 // fetch of Node.js 24, axios 1.21.1, got 14.4.7, ky 2.0.0, request 2.88.2,
-// undici 8.14.0, Go net/http 1.27, reqwest 0.12.24. got takes its path
+// undici 8.14.0, effect 4.2.1, Go net/http 1.27, reqwest 0.12.24. got takes its path
 // without the leading slash, as it requires.
 func TestBaseJoinOracle(t *testing.T) {
 	f, err := os.Open("testdata/base-joins.jsonl")

@@ -169,6 +169,9 @@ func Extract(file string, source []byte, root *parse.Node) facts.Facts {
 			for _, c := range n.Children {
 				if c.Kind == "decorator" {
 					names = append(names, decorator(c))
+					// What a decorator calls runs where the declaration
+					// stands (row CW-5 of docs/lang/callers.md).
+					visit(c, scope, ownerID, caller, class, inClass, nil, nil)
 				}
 			}
 			visit(n.Fields["definition"], scope, ownerID, caller, class, inClass, n, names)
@@ -218,6 +221,13 @@ func Extract(file string, source []byte, root *parse.Node) facts.Facts {
 				structureTag("PS-D6")
 				attrs["decorators"] = decorators
 			}
+			// So do the values of its parameters and its base classes.
+			if params := n.Fields["parameters"]; params != nil {
+				for _, c := range params.Children {
+					visit(c.Fields["value"], scope, ownerID, caller, class, inClass, nil, nil)
+				}
+			}
+			visit(n.Fields["superclasses"], scope, ownerID, caller, class, inClass, nil, nil)
 			identity := addDecl(&out, file, source, location, n, kind, name, q, ownerID, attrs)
 			out.Exports[q] = identity
 			shadows[q] = map[string]bool{}

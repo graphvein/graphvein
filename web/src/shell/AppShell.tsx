@@ -5,6 +5,7 @@ import { ChangesViewProvider, useChangesViewState } from "@/sections/changes/vie
 import { Suspense, lazy, useCallback, useEffect, useRef, useState, type ReactNode } from "react";
 
 import type { ArchitectureClient } from "@/api/architecture";
+import { isOlderIndex } from "@/api/client";
 import type { ConfigClient } from "@/api/config";
 import type { ChangesClient } from "@/api/changes";
 import { httpDecisionsClient, type DecisionsClient } from "@/api/decisions";
@@ -45,8 +46,9 @@ import { JumpToDialog, useJumpShortcut } from "@/shell/JumpTo";
 import { ReportProvider } from "@/shell/report";
 import { deriveReindex } from "@/shell/reindexModel";
 import { ConfigErrorScreen, useConfigProblem } from "@/shell/ConfigGate";
+import { OlderIndexScreen } from "@/shell/OlderIndex";
 import { ServerBanner } from "@/shell/ServerBanner";
-import { SwitchNotice, useRunSwitchNotice } from "@/shell/SwitchNotice";
+import { SwitchNotice, UnchangedNotice, useRunSwitchNotice } from "@/shell/SwitchNotice";
 import { CompareProvider, useCompare } from "@/shell/compare";
 import { MarkersProvider } from "@/shell/markers";
 import { Sidebar, type SubEntries } from "@/shell/Sidebar";
@@ -58,7 +60,7 @@ import { NoCheckoutNote } from "@/shell/ProjectMembers";
 import { useProject } from "@/shell/project";
 import { FirstRunCard } from "@/shell/workspace/AddFolder";
 import { SCROLL_ATTR } from "@/shell/workspace/memory";
-import { OpeningNote, UnknownLinkNotice } from "@/shell/workspace/Notices";
+import { LoadingNote, UnknownLinkNotice } from "@/shell/workspace/Notices";
 import { useWorkspace } from "@/shell/workspace/WorkspaceRoot";
 import { useServicesVersion } from "@/shell/service";
 
@@ -131,7 +133,7 @@ export function ShellPlaceholder() {
             <Skeleton className="h-9 w-80" />
             <Skeleton className="h-28" />
             <Skeleton className="min-h-0 flex-1" />
-            <OpeningNote />
+            <LoadingNote opening />
           </main>
         </div>
       </div>
@@ -197,20 +199,17 @@ export function FirstRunPage() {
  * owns the re-index state (runClient replaces its requests in tests), which
  * reads the status view and asks useStatus for a check on a run switch.
  */
-export function AppShell({
-  fetcher,
-  client,
-  ideFetcher,
-  uiFetcher,
-  schemaClient = httpSchemaClient,
-  runClient = httpIndexRunClient,
-  changesClient,
-  architectureClient,
-  configClient,
-  searchFetcher,
-  unreadFetcher,
-  decisionsClient = httpDecisionsClient,
-}: {
+export function AppShell(props: AppShellProps) {
+  // Everything the shell asked for while an earlier version's index could not
+  // be read was refused; once a re-index upgraded it, the shell starts anew.
+  const [upgrades, setUpgrades] = useState(0);
+  const onUpgrade = useCallback(() => {
+    setUpgrades((n) => n + 1);
+  }, []);
+  return <Shell key={upgrades} {...props} onUpgrade={onUpgrade} />;
+}
+
+interface AppShellProps {
   fetcher?: StatusFetcher;
   client?: ApiClient;
   ideFetcher?: IdeFetcher;
@@ -223,7 +222,23 @@ export function AppShell({
   searchFetcher?: SearchFetcher;
   unreadFetcher?: UnreadFetcher;
   decisionsClient?: DecisionsClient;
-}) {
+}
+
+function Shell({
+  fetcher,
+  client,
+  ideFetcher,
+  uiFetcher,
+  schemaClient = httpSchemaClient,
+  runClient = httpIndexRunClient,
+  changesClient,
+  architectureClient,
+  configClient,
+  searchFetcher,
+  unreadFetcher,
+  decisionsClient = httpDecisionsClient,
+  onUpgrade,
+}: AppShellProps & { onUpgrade: () => void }) {
   const hash = useHash();
   const project = useProject();
   const route = projectRoute(hash, project !== null);
@@ -254,6 +269,12 @@ export function AppShell({
   useEffect(() => {
     if (listJobKey !== "") poll();
   }, [listJobKey, poll]);
+  const older = view.kind === "failed" && isOlderIndex(view.error);
+  const wasOlder = useRef(false);
+  useEffect(() => {
+    if (older) wasOlder.current = true;
+    else if (wasOlder.current && view.kind === "ok") onUpgrade();
+  }, [older, view.kind, onUpgrade]);
   const switched = useRunSwitchNotice(view);
   const summary = useSchemaSummary(schemaClient, view);
   const sets = useShellSchemaSets(schemaClient, view, summary, section === "schema");
@@ -294,11 +315,14 @@ export function AppShell({
               content: (
                 <DecisionsClientContext.Provider value={decisionsClient}>
                   <UnknownLinkNotice />
-                  {view.kind === "loading" && <OpeningNote />}
+                  <LoadingNote key={view.kind === "loading" ? "opening" : "open"} opening={view.kind === "loading"} />
                   <NoCheckoutNote />
-                  {view.kind === "failed" && <ServerBanner error={view.error} checking={result.checking} onRetry={result.check} />}
+                  {view.kind === "failed" && !older && <ServerBanner error={view.error} checking={result.checking} onRetry={result.check} />}
+                  {indexRun.unchanged !== null && <UnchangedNotice since={indexRun.unchanged.run?.finished_at ?? ""} onForce={indexRun.force} onDismiss={indexRun.dismiss} />}
                   {switched.notice !== null && <SwitchNotice notice={switched.notice} onDismiss={switched.dismiss} />}
-                  {gated !== null && problem !== null ? (
+                  {older && section !== "settings" && section !== "help" ? (
+                    <OlderIndexScreen name={workspace?.entry?.name ?? result.repository ?? "this folder"} reindex={{ model: reindexModel, start: indexRun.start }} />
+                  ) : gated !== null && problem !== null ? (
                     <ConfigErrorScreen problem={problem} view={gated} />
                   ) : section === "project" ? (
                     <ProjectSection />
@@ -383,7 +407,7 @@ function Frame({ route, hash, mode, schemaTag, decisionsTag, children }: { route
   const cs = compare.summary.state;
   const shown = view.state;
   if (compare.choice.on && cs.kind === "ok") {
-    tags.changes = { text: formatCount(cs.data.summary.total), tone: "muted", title: `${String(cs.data.summary.total)} changes against the compare chip's base` };
+    tags.changes = { text: formatCount(cs.data.summary.total), tone: "muted", title: `${formatCount(cs.data.summary.total)} changes against the compare chip's base` };
   }
   let sub: SubEntries | undefined;
   if (onChanges && compare.choice.on && shown.kind === "ok") {

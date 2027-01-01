@@ -16,6 +16,7 @@ import { rowsResting, type CatalogueView } from "@/sections/schema/catalogue";
 import { rowEntry } from "@/sections/schema/params";
 import { OUTLINE_BUTTON } from "@/sections/schema/parts";
 import { IdChip } from "@/sections/schema/WhyPopover";
+import { formatCount } from "@/lib/count";
 
 const SOURCE_LABEL: Record<string, string> = { migrations: "Migrations", models: "Models", table_access: "Code to tables" };
 
@@ -145,7 +146,7 @@ export function AssumptionsTab({ catalogue: c, repository, entry, onEntry, onRet
                   return (
                     <li key={g.text} className="list-none" data-testid="assumption-shared">
                       <p className="m-0 border-b bg-muted/40 px-5 py-2">
-                        <b className="font-semibold">{g.entries.length} assumptions:</b> {g.text}
+                        <b className="font-semibold">{formatCount(g.entries.length)} assumptions:</b> {g.text}
                       </p>
                       <ul className="m-0 grid pl-0">{entries}</ul>
                     </li>

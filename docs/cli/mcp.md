@@ -73,7 +73,9 @@ unknown; an answer never calls an index fresh next to a changed file.
 A target is an identity, a name, or a qualified-name suffix that starts
 at a name boundary (`save` for `User.save`), as for `graphvein callers`;
 `request.match` says which. A suffix inside a name (`Items` for
-`listItems`) is never chosen: it is offered as a near name. "METHOD /path" names the routes served at that path, under any
+`listItems`) is never chosen: it is offered as a near name. A remote
+procedure is also found by the path that clients call (`post.byId`), unless
+something has exactly that name. "METHOD /path" names the routes served at that path, under any
 of the paths a route is mounted at in the tool's scope (a test-only
 mount is not a production path), before any other node (an OpenAPI
 operation of the same name is a candidate only). `table` looks up tables
@@ -156,7 +158,9 @@ marked) or tier=inferred; ...") and `refinements` ("the inferred details
 of 1 fact record (handler): call endpoints with tier=all ... or
 tier=inferred ..."). `endpoint`, `chain`, `impact` and `change_impact`
 answer both tiers, each inferred step marked "may" with its assumptions,
-and their descriptions say so. `overview` lists a component whose
+and their descriptions say so. `overview` names the role of each
+component as the map does ("Server", "Web app", "Package"), with
+`role_inferred` when it rests on an assumption. It lists a component whose
 commands or tools are all inferred with `inferred_kinds` (architecture
 rows CK10, CK11: "2 commands, all inferred", the assumptions and the
 weakest evidence band), never in its `kinds` or counts (row MC-42).
@@ -199,9 +203,9 @@ result is ever proof of absence. What each tool and field may claim is the
 
 ## Configuring a client
 
-[`graphvein connect`](connect.md) sets up Claude Code, Codex, OpenCode, T3 Code
-and Google Antigravity: it shows the change for your system and your folder, and
-makes it when you say yes.
+[`graphvein connect`](connect.md) sets up Claude Code, Codex, OpenCode, T3 Code,
+Google Antigravity, VS Code, VS Code Insiders, Cline and Kilo Code: it shows the
+change for your system and your folder, and makes it when you say yes.
 
 By hand, replace `/path/to/repo` with the repository's absolute path (on
 Windows, for example `C:/src/app`). An agent that does not find `graphvein` on
@@ -272,6 +276,45 @@ unverified here): in `~/.t3/userdata/settings.json`,
 **Google Antigravity** (unverified here; the form is the one its
 [documentation](https://antigravity.google/docs/mcp) gives): in
 `~/.gemini/config/mcp_config.json`, the same `mcpServers` entry as for T3 Code.
+
+**VS Code** and **VS Code Insiders** (tried with VS Code 1.151 in code-server on
+Linux: `MCP: List Servers`, `Show locally configured servers...` shows it, and
+starts it after the question of trust):
+in `~/.copilot/mcp-config.json`, which GitHub Copilot CLI reads too,
+
+```json
+{
+  "mcpServers": {
+    "graphvein": {
+      "type": "stdio",
+      "command": "graphvein",
+      "args": ["mcp", "/path/to/repo"],
+      "tools": ["*"]
+    }
+  }
+}
+```
+
+Before 1.142, use `MCP: Open User Configuration` in the Command Palette. There
+the entry stands under `servers` and has no `tools`.
+
+**Cline** (tried with the extension 4.1.30 in the same editor: it starts the
+server): in `~/.cline/data/settings/cline_mcp_settings.json`, the same
+`mcpServers` entry as for T3 Code.
+
+**Kilo Code** (tried with the extension 7.9.1 in the same editor: its settings
+show the server connected): in `~/.config/kilo/kilo.jsonc`,
+
+```json
+{
+  "mcp": {
+    "graphvein": {
+      "type": "local",
+      "command": ["graphvein", "mcp", "/path/to/repo"]
+    }
+  }
+}
+```
 
 For a project, pass `--project /path/to/project` instead of the repository
 path. Postgres storage is configured through `GRAPHVEIN_POSTGRES_URL` in

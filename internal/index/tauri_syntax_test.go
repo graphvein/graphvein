@@ -21,6 +21,24 @@ import (
 
 // tauriPayloads reads every cached Rust fact entry, so tests see exactly what
 // replay will reuse.
+// unmarked is a file's cached row without the mark that its entry point payload
+// has a row of its own (ADR 0006 Revision 4), so that facts.Facts reads it.
+func unmarked(data []byte) []byte {
+	return bytes.ReplaceAll(data, []byte(`"Entry":true`), []byte(`"Entry":null`))
+}
+
+// payloadRow reads the entry point payload of a cached file into payload.
+func payloadRow(t *testing.T, s store.Store, path, hash, version string, payload any) {
+	t.Helper()
+	data, err := s.FactCache(context.Background(), "fixture", store.EntryCachePath(path), hash, version)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if err := json.Unmarshal(data, payload); err != nil {
+		t.Fatalf("the payload of %s: %v", path, err)
+	}
+}
+
 func tauriPayloads(t *testing.T, s store.Store) map[string]facts.Facts {
 	t.Helper()
 	snapshot, err := s.Dump(context.Background(), "fixture")
@@ -37,7 +55,7 @@ func tauriPayloads(t *testing.T, s store.Store) map[string]facts.Facts {
 			t.Fatal(err)
 		}
 		var cached facts.Facts
-		if err := json.Unmarshal(data, &cached); err != nil || !cached.Tauri.Valid() {
+		if err := json.Unmarshal(unmarked(data), &cached); err != nil || !cached.Tauri.Valid() {
 			t.Fatal(f.Path, err)
 		}
 		if cached.Tauri == nil && bytes.Contains(data, []byte(`"Tauri"`)) {
@@ -455,7 +473,7 @@ func TestTauriDamagedCacheEntry(t *testing.T) {
 			t.Fatal(name, err)
 		}
 		var cached facts.Facts
-		if err := json.Unmarshal(data, &cached); err != nil || cached.Tauri == nil {
+		if err := json.Unmarshal(unmarked(data), &cached); err != nil || cached.Tauri == nil {
 			t.Fatal(name, err)
 		}
 		mutate(cached.Tauri)

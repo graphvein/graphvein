@@ -1,0 +1,1933 @@
+{
+  "commands/given": {
+    "Diagnostics": [],
+    "Edges": [
+      {
+        "confidence": 1,
+        "evidence": [
+          {
+            "file": "src/root.ts",
+            "span": {
+              "end_column": 56,
+              "end_line": 6,
+              "start_column": 13,
+              "start_line": 6
+            }
+          }
+        ],
+        "kind": "contains",
+        "provenance": "fact",
+        "source": "file:src/root.ts#src%2Froot.ts",
+        "target": "cli_command:src/root.ts#CLI%20beta",
+        "type": "edge"
+      },
+      {
+        "confidence": 1,
+        "evidence": [
+          {
+            "file": "src/root.ts",
+            "span": {
+              "end_column": 56,
+              "end_line": 5,
+              "start_column": 13,
+              "start_line": 5
+            }
+          }
+        ],
+        "kind": "contains",
+        "provenance": "fact",
+        "source": "file:src/root.ts#src%2Froot.ts",
+        "target": "cli_command:src/root.ts#CLI%20pull",
+        "type": "edge"
+      },
+      {
+        "confidence": 1,
+        "evidence": [
+          {
+            "file": "src/root.ts",
+            "span": {
+              "end_column": 56,
+              "end_line": 4,
+              "start_column": 13,
+              "start_line": 4
+            }
+          }
+        ],
+        "kind": "contains",
+        "provenance": "fact",
+        "source": "file:src/root.ts#src%2Froot.ts",
+        "target": "cli_command:src/root.ts#CLI%20push",
+        "type": "edge"
+      },
+      {
+        "confidence": 1,
+        "evidence": [
+          {
+            "file": "src/root.ts",
+            "span": {
+              "end_column": 23,
+              "end_line": 14,
+              "start_column": 2,
+              "start_line": 14
+            }
+          }
+        ],
+        "kind": "contains",
+        "provenance": "fact",
+        "source": "function:src/root.ts#rootFor",
+        "target": "cli_command:src/root.ts#rootFor.CLI",
+        "type": "edge"
+      },
+      {
+        "confidence": 0.3,
+        "evidence": [
+          {
+            "file": "src/root.ts",
+            "span": {
+              "end_column": 56,
+              "end_line": 6,
+              "start_column": 13,
+              "start_line": 6
+            }
+          }
+        ],
+        "kind": "has_subcommand",
+        "provenance": "inferred",
+        "source": "cli_command:src/root.ts#rootFor.CLI",
+        "target": "cli_command:src/root.ts#CLI%20beta",
+        "type": "edge"
+      },
+      {
+        "confidence": 0.3,
+        "evidence": [
+          {
+            "file": "src/root.ts",
+            "span": {
+              "end_column": 56,
+              "end_line": 5,
+              "start_column": 13,
+              "start_line": 5
+            }
+          }
+        ],
+        "kind": "has_subcommand",
+        "provenance": "inferred",
+        "source": "cli_command:src/root.ts#rootFor.CLI",
+        "target": "cli_command:src/root.ts#CLI%20pull",
+        "type": "edge"
+      },
+      {
+        "confidence": 0.3,
+        "evidence": [
+          {
+            "file": "src/root.ts",
+            "span": {
+              "end_column": 56,
+              "end_line": 4,
+              "start_column": 13,
+              "start_line": 4
+            }
+          }
+        ],
+        "kind": "has_subcommand",
+        "provenance": "inferred",
+        "source": "cli_command:src/root.ts#rootFor.CLI",
+        "target": "cli_command:src/root.ts#CLI%20push",
+        "type": "edge"
+      }
+    ],
+    "Nodes": [
+      {
+        "attributes": {
+          "adjudicated": 0,
+          "aliases": [],
+          "assumes": [
+            "EA-2",
+            "EA-3",
+            "EA-5",
+            "EA-7",
+            "EA-9"
+          ],
+          "conditional": true,
+          "deprecated_unknown": true,
+          "evidence": "unchecked",
+          "framework": "effect",
+          "handler": "inline",
+          "handler_identity": null,
+          "hidden": false,
+          "name": "beta",
+          "path": [
+            "beta"
+          ],
+          "program": "shelf",
+          "runnable": true,
+          "tier": "inferred",
+          "transport": "cli",
+          "version_read": "effect@4.2.1"
+        },
+        "content_hash": "sha256:bba9b919c25b3f3fea5d446a82af39460b3ef1ff1956b608ce88839e1cbd2e10",
+        "file": "src/root.ts",
+        "identity": "cli_command:src/root.ts#CLI%20beta",
+        "kind": "cli_command",
+        "level": 4,
+        "name": "CLI beta",
+        "qualified_name": "CLI beta",
+        "span": {
+          "end_column": 56,
+          "end_line": 6,
+          "start_column": 13,
+          "start_line": 6
+        },
+        "type": "node"
+      },
+      {
+        "attributes": {
+          "adjudicated": 0,
+          "aliases": [],
+          "assumes": [
+            "EA-2",
+            "EA-3",
+            "EA-5",
+            "EA-7",
+            "EA-9"
+          ],
+          "conditional": false,
+          "deprecated_unknown": true,
+          "evidence": "unchecked",
+          "framework": "effect",
+          "handler": "inline",
+          "handler_identity": null,
+          "hidden": false,
+          "name": "pull",
+          "path": [
+            "pull"
+          ],
+          "program": "shelf",
+          "runnable": true,
+          "tier": "inferred",
+          "transport": "cli",
+          "version_read": "effect@4.2.1"
+        },
+        "content_hash": "sha256:1cdd616e39edd5228195b358f99a351051b9de36689a524f3ee9a86d8875d0ef",
+        "file": "src/root.ts",
+        "identity": "cli_command:src/root.ts#CLI%20pull",
+        "kind": "cli_command",
+        "level": 4,
+        "name": "CLI pull",
+        "qualified_name": "CLI pull",
+        "span": {
+          "end_column": 56,
+          "end_line": 5,
+          "start_column": 13,
+          "start_line": 5
+        },
+        "type": "node"
+      },
+      {
+        "attributes": {
+          "adjudicated": 0,
+          "aliases": [],
+          "assumes": [
+            "EA-2",
+            "EA-3",
+            "EA-5",
+            "EA-7",
+            "EA-9"
+          ],
+          "conditional": false,
+          "deprecated_unknown": true,
+          "evidence": "unchecked",
+          "framework": "effect",
+          "handler": "inline",
+          "handler_identity": null,
+          "hidden": false,
+          "name": "push",
+          "path": [
+            "push"
+          ],
+          "program": "shelf",
+          "runnable": true,
+          "tier": "inferred",
+          "transport": "cli",
+          "version_read": "effect@4.2.1"
+        },
+        "content_hash": "sha256:203e61f99e90a933edbe4cccf74629487fdecb585c80290abaeb7d15b4c3b40f",
+        "file": "src/root.ts",
+        "identity": "cli_command:src/root.ts#CLI%20push",
+        "kind": "cli_command",
+        "level": 4,
+        "name": "CLI push",
+        "qualified_name": "CLI push",
+        "span": {
+          "end_column": 56,
+          "end_line": 4,
+          "start_column": 13,
+          "start_line": 4
+        },
+        "type": "node"
+      },
+      {
+        "attributes": {
+          "adjudicated": 0,
+          "aliases": [],
+          "assumes": [
+            "EA-2",
+            "EA-3",
+            "EA-7",
+            "EA-9"
+          ],
+          "conditional": false,
+          "deprecated_unknown": true,
+          "evidence": "unchecked",
+          "framework": "effect",
+          "handler": "none",
+          "handler_identity": null,
+          "hidden": false,
+          "name": null,
+          "path": [],
+          "program": "shelf",
+          "runnable": false,
+          "tier": "inferred",
+          "transport": "cli",
+          "version_read": "effect@4.2.1"
+        },
+        "content_hash": "sha256:31cdf8601230ae2f1e3e8d93dc9fd3c94e7fbeb0c1cea64faa4e6f733ea9cffd",
+        "file": "src/root.ts",
+        "identity": "cli_command:src/root.ts#rootFor.CLI",
+        "kind": "cli_command",
+        "level": 4,
+        "name": "CLI",
+        "qualified_name": "rootFor.CLI",
+        "span": {
+          "end_column": 23,
+          "end_line": 14,
+          "start_column": 2,
+          "start_line": 14
+        },
+        "type": "node"
+      }
+    ]
+  },
+  "commands/v3": {
+    "Diagnostics": [],
+    "Edges": [
+      {
+        "confidence": 1,
+        "evidence": [
+          {
+            "file": "src/main.ts",
+            "span": {
+              "end_column": 58,
+              "end_line": 6,
+              "start_column": 14,
+              "start_line": 6
+            }
+          }
+        ],
+        "kind": "contains",
+        "provenance": "fact",
+        "source": "file:src/main.ts#src%2Fmain.ts",
+        "target": "cli_command:src/main.ts#CLI%20build",
+        "type": "edge"
+      },
+      {
+        "confidence": 1,
+        "evidence": [
+          {
+            "file": "src/main.ts",
+            "span": {
+              "end_column": 58,
+              "end_line": 7,
+              "start_column": 14,
+              "start_line": 7
+            }
+          }
+        ],
+        "kind": "contains",
+        "provenance": "fact",
+        "source": "file:src/main.ts#src%2Fmain.ts",
+        "target": "cli_command:src/main.ts#CLI%20watch",
+        "type": "edge"
+      },
+      {
+        "confidence": 1,
+        "evidence": [
+          {
+            "file": "src/main.ts",
+            "span": {
+              "end_column": 68,
+              "end_line": 8,
+              "start_column": 24,
+              "start_line": 8
+            }
+          }
+        ],
+        "kind": "contains",
+        "provenance": "fact",
+        "source": "variable:src/main.ts#cliForge",
+        "target": "cli_command:src/main.ts#cliForge.CLI",
+        "type": "edge"
+      },
+      {
+        "confidence": 0.3,
+        "evidence": [
+          {
+            "file": "src/main.ts",
+            "span": {
+              "end_column": 58,
+              "end_line": 6,
+              "start_column": 14,
+              "start_line": 6
+            }
+          }
+        ],
+        "kind": "exposes_cli_command",
+        "provenance": "inferred",
+        "source": "function:src/main.ts#runBuild",
+        "target": "cli_command:src/main.ts#CLI%20build",
+        "type": "edge"
+      },
+      {
+        "confidence": 0.3,
+        "evidence": [
+          {
+            "file": "src/main.ts",
+            "span": {
+              "end_column": 58,
+              "end_line": 6,
+              "start_column": 14,
+              "start_line": 6
+            }
+          }
+        ],
+        "kind": "has_subcommand",
+        "provenance": "inferred",
+        "source": "cli_command:src/main.ts#cliForge.CLI",
+        "target": "cli_command:src/main.ts#CLI%20build",
+        "type": "edge"
+      },
+      {
+        "confidence": 0.3,
+        "evidence": [
+          {
+            "file": "src/main.ts",
+            "span": {
+              "end_column": 58,
+              "end_line": 7,
+              "start_column": 14,
+              "start_line": 7
+            }
+          }
+        ],
+        "kind": "has_subcommand",
+        "provenance": "inferred",
+        "source": "cli_command:src/main.ts#cliForge.CLI",
+        "target": "cli_command:src/main.ts#CLI%20watch",
+        "type": "edge"
+      }
+    ],
+    "Nodes": [
+      {
+        "attributes": {
+          "adjudicated": 0,
+          "aliases": [],
+          "assumes": [
+            "EA-2",
+            "EA-3",
+            "EA-7"
+          ],
+          "conditional": false,
+          "deprecated_unknown": true,
+          "evidence": "unchecked",
+          "framework": "effect",
+          "handler": "function",
+          "handler_identity": "function:src/main.ts#runBuild",
+          "hidden": false,
+          "name": "build",
+          "path": [
+            "build"
+          ],
+          "program": "forge",
+          "runnable": true,
+          "tier": "inferred",
+          "transport": "cli",
+          "version_read": "@effect/cli@0.77.2"
+        },
+        "content_hash": "sha256:a081d1c2777f81fff300e9f4f6db52a14f933725b5e2e3717e24d41979365636",
+        "file": "src/main.ts",
+        "identity": "cli_command:src/main.ts#CLI%20build",
+        "kind": "cli_command",
+        "level": 4,
+        "name": "CLI build",
+        "qualified_name": "CLI build",
+        "span": {
+          "end_column": 58,
+          "end_line": 6,
+          "start_column": 14,
+          "start_line": 6
+        },
+        "type": "node"
+      },
+      {
+        "attributes": {
+          "adjudicated": 0,
+          "aliases": [],
+          "assumes": [
+            "EA-2",
+            "EA-3",
+            "EA-7"
+          ],
+          "conditional": false,
+          "deprecated_unknown": true,
+          "evidence": "unchecked",
+          "framework": "effect",
+          "handler": "inline",
+          "handler_identity": null,
+          "hidden": false,
+          "name": "watch",
+          "path": [
+            "watch"
+          ],
+          "program": "forge",
+          "runnable": true,
+          "tier": "inferred",
+          "transport": "cli",
+          "version_read": "@effect/cli@0.77.2"
+        },
+        "content_hash": "sha256:af95a76e90580f506654f3f54482d90e35eb9caca02d072dab80c12ceb01bb29",
+        "file": "src/main.ts",
+        "identity": "cli_command:src/main.ts#CLI%20watch",
+        "kind": "cli_command",
+        "level": 4,
+        "name": "CLI watch",
+        "qualified_name": "CLI watch",
+        "span": {
+          "end_column": 58,
+          "end_line": 7,
+          "start_column": 14,
+          "start_line": 7
+        },
+        "type": "node"
+      },
+      {
+        "attributes": {
+          "adjudicated": 0,
+          "aliases": [],
+          "assumes": [
+            "EA-2",
+            "EA-3",
+            "EA-7"
+          ],
+          "conditional": false,
+          "deprecated_unknown": true,
+          "evidence": "unchecked",
+          "framework": "effect",
+          "handler": "inline",
+          "handler_identity": null,
+          "hidden": false,
+          "name": null,
+          "path": [],
+          "program": "forge",
+          "runnable": true,
+          "tier": "inferred",
+          "transport": "cli",
+          "version_read": "@effect/cli@0.77.2"
+        },
+        "content_hash": "sha256:741660f953f5636df178d9d69e06efa9a3678bc0d671015130fc680446b03656",
+        "file": "src/main.ts",
+        "identity": "cli_command:src/main.ts#cliForge.CLI",
+        "kind": "cli_command",
+        "level": 4,
+        "name": "CLI",
+        "qualified_name": "cliForge.CLI",
+        "span": {
+          "end_column": 68,
+          "end_line": 8,
+          "start_column": 24,
+          "start_line": 8
+        },
+        "type": "node"
+      }
+    ]
+  },
+  "commands/v4": {
+    "Diagnostics": [
+      {
+        "code": "entry_registrations_unread",
+        "file": "src/main.ts",
+        "message": "1 command registered with Effect in this file is not read: Graphvein could not read its name or the program it belongs to",
+        "severity": "info",
+        "type": "diagnostic"
+      }
+    ],
+    "Edges": [
+      {
+        "confidence": 1,
+        "evidence": [
+          {
+            "file": "src/main.ts",
+            "span": {
+              "end_column": 58,
+              "end_line": 5,
+              "start_column": 14,
+              "start_line": 5
+            }
+          }
+        ],
+        "kind": "contains",
+        "provenance": "fact",
+        "source": "file:src/main.ts#src%2Fmain.ts",
+        "target": "cli_command:src/main.ts#CLI%20login",
+        "type": "edge"
+      },
+      {
+        "confidence": 1,
+        "evidence": [
+          {
+            "file": "src/main.ts",
+            "span": {
+              "end_column": 34,
+              "end_line": 8,
+              "start_column": 14,
+              "start_line": 8
+            }
+          }
+        ],
+        "kind": "contains",
+        "provenance": "fact",
+        "source": "file:src/main.ts#src%2Fmain.ts",
+        "target": "cli_command:src/main.ts#CLI%20sync",
+        "type": "edge"
+      },
+      {
+        "confidence": 1,
+        "evidence": [
+          {
+            "file": "src/notes.ts",
+            "span": {
+              "end_column": 40,
+              "end_line": 9,
+              "start_column": 20,
+              "start_line": 9
+            }
+          }
+        ],
+        "kind": "contains",
+        "provenance": "fact",
+        "source": "file:src/notes.ts#src%2Fnotes.ts",
+        "target": "cli_command:src/notes.ts#CLI%20notes%20list",
+        "type": "edge"
+      },
+      {
+        "confidence": 1,
+        "evidence": [
+          {
+            "file": "src/notes.ts",
+            "span": {
+              "end_column": 79,
+              "end_line": 11,
+              "start_column": 38,
+              "start_line": 11
+            }
+          }
+        ],
+        "kind": "contains",
+        "provenance": "fact",
+        "source": "file:src/notes.ts#src%2Fnotes.ts",
+        "target": "cli_command:src/notes.ts#CLI%20notes%20purge",
+        "type": "edge"
+      },
+      {
+        "confidence": 1,
+        "evidence": [
+          {
+            "file": "src/notes.ts",
+            "span": {
+              "end_column": 44,
+              "end_line": 12,
+              "start_column": 22,
+              "start_line": 12
+            }
+          }
+        ],
+        "kind": "contains",
+        "provenance": "fact",
+        "source": "file:src/notes.ts#src%2Fnotes.ts",
+        "target": "cli_command:src/notes.ts#CLI%20notes%20remove",
+        "type": "edge"
+      },
+      {
+        "confidence": 1,
+        "evidence": [
+          {
+            "file": "src/lazy.ts",
+            "span": {
+              "end_column": 29,
+              "end_line": 11,
+              "start_column": 9,
+              "start_line": 11
+            }
+          }
+        ],
+        "kind": "contains",
+        "provenance": "fact",
+        "source": "function:src/lazy.ts#build",
+        "target": "cli_command:src/lazy.ts#build.CLI",
+        "type": "edge"
+      },
+      {
+        "confidence": 1,
+        "evidence": [
+          {
+            "file": "src/main.ts",
+            "span": {
+              "end_column": 43,
+              "end_line": 9,
+              "start_column": 24,
+              "start_line": 9
+            }
+          }
+        ],
+        "kind": "contains",
+        "provenance": "fact",
+        "source": "variable:src/main.ts#cliNotes",
+        "target": "cli_command:src/main.ts#cliNotes.CLI",
+        "type": "edge"
+      },
+      {
+        "confidence": 1,
+        "evidence": [
+          {
+            "file": "src/notes.ts",
+            "span": {
+              "end_column": 57,
+              "end_line": 8,
+              "start_column": 26,
+              "start_line": 8
+            }
+          }
+        ],
+        "kind": "contains",
+        "provenance": "fact",
+        "source": "variable:src/notes.ts#addCommand",
+        "target": "cli_command:src/notes.ts#addCommand.CLI%20notes%20add",
+        "type": "edge"
+      },
+      {
+        "confidence": 1,
+        "evidence": [
+          {
+            "file": "src/notes.ts",
+            "span": {
+              "end_column": 49,
+              "end_line": 16,
+              "start_column": 28,
+              "start_line": 16
+            }
+          }
+        ],
+        "kind": "contains",
+        "provenance": "fact",
+        "source": "variable:src/notes.ts#notesCommand",
+        "target": "cli_command:src/notes.ts#notesCommand.CLI%20notes",
+        "type": "edge"
+      },
+      {
+        "confidence": 1,
+        "evidence": [
+          {
+            "file": "src/up.ts",
+            "span": {
+              "end_column": 70,
+              "end_line": 7,
+              "start_column": 27,
+              "start_line": 7
+            }
+          }
+        ],
+        "kind": "contains",
+        "provenance": "fact",
+        "source": "variable:src/up.ts#downCommand",
+        "target": "cli_command:src/up.ts#downCommand.CLI%20down",
+        "type": "edge"
+      },
+      {
+        "confidence": 1,
+        "evidence": [
+          {
+            "file": "src/up.ts",
+            "span": {
+              "end_column": 66,
+              "end_line": 4,
+              "start_column": 25,
+              "start_line": 4
+            }
+          }
+        ],
+        "kind": "contains",
+        "provenance": "fact",
+        "source": "variable:src/up.ts#upCommand",
+        "target": "cli_command:src/up.ts#upCommand.CLI%20up",
+        "type": "edge"
+      },
+      {
+        "confidence": 1,
+        "evidence": [
+          {
+            "file": "src/up.ts",
+            "span": {
+              "end_column": 69,
+              "end_line": 5,
+              "start_column": 27,
+              "start_line": 5
+            }
+          }
+        ],
+        "kind": "contains",
+        "provenance": "fact",
+        "source": "variable:src/up.ts#upCommand",
+        "target": "cli_command:src/up.ts#upCommand.CLI%20up%20all",
+        "type": "edge"
+      },
+      {
+        "confidence": 0.3,
+        "evidence": [
+          {
+            "file": "src/notes.ts",
+            "span": {
+              "end_column": 57,
+              "end_line": 8,
+              "start_column": 26,
+              "start_line": 8
+            }
+          }
+        ],
+        "kind": "exposes_cli_command",
+        "provenance": "inferred",
+        "source": "function:src/notes.ts#runAdd",
+        "target": "cli_command:src/notes.ts#addCommand.CLI%20notes%20add",
+        "type": "edge"
+      },
+      {
+        "confidence": 0.3,
+        "evidence": [
+          {
+            "file": "src/up.ts",
+            "span": {
+              "end_column": 70,
+              "end_line": 7,
+              "start_column": 27,
+              "start_line": 7
+            }
+          }
+        ],
+        "kind": "has_subcommand",
+        "provenance": "inferred",
+        "source": "cli_command:src/lazy.ts#build.CLI",
+        "target": "cli_command:src/up.ts#downCommand.CLI%20down",
+        "type": "edge"
+      },
+      {
+        "confidence": 0.3,
+        "evidence": [
+          {
+            "file": "src/up.ts",
+            "span": {
+              "end_column": 66,
+              "end_line": 4,
+              "start_column": 25,
+              "start_line": 4
+            }
+          }
+        ],
+        "kind": "has_subcommand",
+        "provenance": "inferred",
+        "source": "cli_command:src/lazy.ts#build.CLI",
+        "target": "cli_command:src/up.ts#upCommand.CLI%20up",
+        "type": "edge"
+      },
+      {
+        "confidence": 0.3,
+        "evidence": [
+          {
+            "file": "src/main.ts",
+            "span": {
+              "end_column": 58,
+              "end_line": 5,
+              "start_column": 14,
+              "start_line": 5
+            }
+          }
+        ],
+        "kind": "has_subcommand",
+        "provenance": "inferred",
+        "source": "cli_command:src/main.ts#cliNotes.CLI",
+        "target": "cli_command:src/main.ts#CLI%20login",
+        "type": "edge"
+      },
+      {
+        "confidence": 0.3,
+        "evidence": [
+          {
+            "file": "src/main.ts",
+            "span": {
+              "end_column": 34,
+              "end_line": 8,
+              "start_column": 14,
+              "start_line": 8
+            }
+          }
+        ],
+        "kind": "has_subcommand",
+        "provenance": "inferred",
+        "source": "cli_command:src/main.ts#cliNotes.CLI",
+        "target": "cli_command:src/main.ts#CLI%20sync",
+        "type": "edge"
+      },
+      {
+        "confidence": 0.3,
+        "evidence": [
+          {
+            "file": "src/notes.ts",
+            "span": {
+              "end_column": 49,
+              "end_line": 16,
+              "start_column": 28,
+              "start_line": 16
+            }
+          }
+        ],
+        "kind": "has_subcommand",
+        "provenance": "inferred",
+        "source": "cli_command:src/main.ts#cliNotes.CLI",
+        "target": "cli_command:src/notes.ts#notesCommand.CLI%20notes",
+        "type": "edge"
+      },
+      {
+        "confidence": 0.3,
+        "evidence": [
+          {
+            "file": "src/notes.ts",
+            "span": {
+              "end_column": 40,
+              "end_line": 9,
+              "start_column": 20,
+              "start_line": 9
+            }
+          }
+        ],
+        "kind": "has_subcommand",
+        "provenance": "inferred",
+        "source": "cli_command:src/notes.ts#notesCommand.CLI%20notes",
+        "target": "cli_command:src/notes.ts#CLI%20notes%20list",
+        "type": "edge"
+      },
+      {
+        "confidence": 0.3,
+        "evidence": [
+          {
+            "file": "src/notes.ts",
+            "span": {
+              "end_column": 79,
+              "end_line": 11,
+              "start_column": 38,
+              "start_line": 11
+            }
+          }
+        ],
+        "kind": "has_subcommand",
+        "provenance": "inferred",
+        "source": "cli_command:src/notes.ts#notesCommand.CLI%20notes",
+        "target": "cli_command:src/notes.ts#CLI%20notes%20purge",
+        "type": "edge"
+      },
+      {
+        "confidence": 0.3,
+        "evidence": [
+          {
+            "file": "src/notes.ts",
+            "span": {
+              "end_column": 44,
+              "end_line": 12,
+              "start_column": 22,
+              "start_line": 12
+            }
+          }
+        ],
+        "kind": "has_subcommand",
+        "provenance": "inferred",
+        "source": "cli_command:src/notes.ts#notesCommand.CLI%20notes",
+        "target": "cli_command:src/notes.ts#CLI%20notes%20remove",
+        "type": "edge"
+      },
+      {
+        "confidence": 0.3,
+        "evidence": [
+          {
+            "file": "src/notes.ts",
+            "span": {
+              "end_column": 57,
+              "end_line": 8,
+              "start_column": 26,
+              "start_line": 8
+            }
+          }
+        ],
+        "kind": "has_subcommand",
+        "provenance": "inferred",
+        "source": "cli_command:src/notes.ts#notesCommand.CLI%20notes",
+        "target": "cli_command:src/notes.ts#addCommand.CLI%20notes%20add",
+        "type": "edge"
+      },
+      {
+        "confidence": 0.3,
+        "evidence": [
+          {
+            "file": "src/up.ts",
+            "span": {
+              "end_column": 69,
+              "end_line": 5,
+              "start_column": 27,
+              "start_line": 5
+            }
+          }
+        ],
+        "kind": "has_subcommand",
+        "provenance": "inferred",
+        "source": "cli_command:src/up.ts#upCommand.CLI%20up",
+        "target": "cli_command:src/up.ts#upCommand.CLI%20up%20all",
+        "type": "edge"
+      }
+    ],
+    "Nodes": [
+      {
+        "attributes": {
+          "adjudicated": 0,
+          "aliases": [],
+          "assumes": [
+            "EA-2",
+            "EA-3",
+            "EA-7"
+          ],
+          "conditional": false,
+          "deprecated_unknown": true,
+          "evidence": "unchecked",
+          "framework": "effect",
+          "handler": "none",
+          "handler_identity": null,
+          "hidden": false,
+          "name": null,
+          "path": [],
+          "program": "lazy",
+          "runnable": false,
+          "tier": "inferred",
+          "transport": "cli",
+          "version_read": "effect@4.2.1"
+        },
+        "content_hash": "sha256:7669efe5ff9bd6ba0f3cdfb74f508006f91b565f3a2bc90b1af008acb01975bc",
+        "file": "src/lazy.ts",
+        "identity": "cli_command:src/lazy.ts#build.CLI",
+        "kind": "cli_command",
+        "level": 4,
+        "name": "CLI",
+        "qualified_name": "build.CLI",
+        "span": {
+          "end_column": 29,
+          "end_line": 11,
+          "start_column": 9,
+          "start_line": 11
+        },
+        "type": "node"
+      },
+      {
+        "attributes": {
+          "adjudicated": 0,
+          "aliases": [],
+          "assumes": [
+            "EA-2",
+            "EA-3",
+            "EA-7"
+          ],
+          "conditional": false,
+          "deprecated_unknown": true,
+          "evidence": "unchecked",
+          "framework": "effect",
+          "handler": "inline",
+          "handler_identity": null,
+          "hidden": false,
+          "name": "login",
+          "path": [
+            "login"
+          ],
+          "program": "jot",
+          "runnable": true,
+          "tier": "inferred",
+          "transport": "cli",
+          "version_read": "effect@4.2.1"
+        },
+        "content_hash": "sha256:98bd4f34785be8f8c295c0d0813a82b81d5ac2cccd9d1e53c5da0b772a21f60a",
+        "file": "src/main.ts",
+        "identity": "cli_command:src/main.ts#CLI%20login",
+        "kind": "cli_command",
+        "level": 4,
+        "name": "CLI login",
+        "qualified_name": "CLI login",
+        "span": {
+          "end_column": 58,
+          "end_line": 5,
+          "start_column": 14,
+          "start_line": 5
+        },
+        "type": "node"
+      },
+      {
+        "attributes": {
+          "adjudicated": 0,
+          "aliases": [
+            "s"
+          ],
+          "assumes": [
+            "EA-2",
+            "EA-3",
+            "EA-7"
+          ],
+          "conditional": false,
+          "deprecated_unknown": true,
+          "evidence": "unchecked",
+          "framework": "effect",
+          "handler": "none",
+          "handler_identity": null,
+          "hidden": false,
+          "name": "sync",
+          "path": [
+            "sync"
+          ],
+          "program": "jot",
+          "runnable": false,
+          "tier": "inferred",
+          "transport": "cli",
+          "version_read": "effect@4.2.1"
+        },
+        "content_hash": "sha256:8e3b1b9496bbbaf21167c15b77a762983b681a3f47182fa44b2761796ecc516b",
+        "file": "src/main.ts",
+        "identity": "cli_command:src/main.ts#CLI%20sync",
+        "kind": "cli_command",
+        "level": 4,
+        "name": "CLI sync",
+        "qualified_name": "CLI sync",
+        "span": {
+          "end_column": 34,
+          "end_line": 8,
+          "start_column": 14,
+          "start_line": 8
+        },
+        "type": "node"
+      },
+      {
+        "attributes": {
+          "adjudicated": 0,
+          "aliases": [],
+          "assumes": [
+            "EA-2",
+            "EA-3",
+            "EA-7"
+          ],
+          "conditional": false,
+          "deprecated_unknown": true,
+          "evidence": "unchecked",
+          "framework": "effect",
+          "handler": "none",
+          "handler_identity": null,
+          "hidden": false,
+          "name": null,
+          "path": [],
+          "program": "jot",
+          "runnable": false,
+          "tier": "inferred",
+          "transport": "cli",
+          "version_read": "effect@4.2.1"
+        },
+        "content_hash": "sha256:2d212704f72a15990d03ca820092413358db55db010851136aefe8d2751d13e1",
+        "file": "src/main.ts",
+        "identity": "cli_command:src/main.ts#cliNotes.CLI",
+        "kind": "cli_command",
+        "level": 4,
+        "name": "CLI",
+        "qualified_name": "cliNotes.CLI",
+        "span": {
+          "end_column": 43,
+          "end_line": 9,
+          "start_column": 24,
+          "start_line": 9
+        },
+        "type": "node"
+      },
+      {
+        "attributes": {
+          "adjudicated": 0,
+          "aliases": [
+            "ls"
+          ],
+          "assumes": [
+            "EA-2",
+            "EA-3",
+            "EA-7"
+          ],
+          "conditional": false,
+          "deprecated_unknown": true,
+          "evidence": "unchecked",
+          "framework": "effect",
+          "handler": "inline",
+          "handler_identity": null,
+          "hidden": false,
+          "name": "list",
+          "path": [
+            "notes",
+            "list"
+          ],
+          "program": "jot",
+          "runnable": true,
+          "tier": "inferred",
+          "transport": "cli",
+          "version_read": "effect@4.2.1"
+        },
+        "content_hash": "sha256:ebc1913cbcea5b5518181303532416ec26902f77833609c7a1278b6229791b2d",
+        "file": "src/notes.ts",
+        "identity": "cli_command:src/notes.ts#CLI%20notes%20list",
+        "kind": "cli_command",
+        "level": 4,
+        "name": "CLI notes list",
+        "qualified_name": "CLI notes list",
+        "span": {
+          "end_column": 40,
+          "end_line": 9,
+          "start_column": 20,
+          "start_line": 9
+        },
+        "type": "node"
+      },
+      {
+        "attributes": {
+          "adjudicated": 0,
+          "aliases": [],
+          "assumes": [
+            "EA-2",
+            "EA-3",
+            "EA-7"
+          ],
+          "conditional": false,
+          "deprecated_unknown": true,
+          "evidence": "unchecked",
+          "framework": "effect",
+          "handler": "inline",
+          "handler_identity": null,
+          "hidden": true,
+          "name": "purge",
+          "path": [
+            "notes",
+            "purge"
+          ],
+          "program": "jot",
+          "runnable": true,
+          "tier": "inferred",
+          "transport": "cli",
+          "version_read": "effect@4.2.1"
+        },
+        "content_hash": "sha256:04a1107f6d64280a279fc3e091abaff5bbd55f79b33ac7e7e3c446c6b7eda05d",
+        "file": "src/notes.ts",
+        "identity": "cli_command:src/notes.ts#CLI%20notes%20purge",
+        "kind": "cli_command",
+        "level": 4,
+        "name": "CLI notes purge",
+        "qualified_name": "CLI notes purge",
+        "span": {
+          "end_column": 79,
+          "end_line": 11,
+          "start_column": 38,
+          "start_line": 11
+        },
+        "type": "node"
+      },
+      {
+        "attributes": {
+          "adjudicated": 0,
+          "aliases": [],
+          "assumes": [
+            "EA-2",
+            "EA-3",
+            "EA-5",
+            "EA-7"
+          ],
+          "conditional": false,
+          "deprecated_unknown": true,
+          "evidence": "unchecked",
+          "framework": "effect",
+          "handler": "unproven",
+          "handler_identity": null,
+          "hidden": false,
+          "name": "remove",
+          "path": [
+            "notes",
+            "remove"
+          ],
+          "program": "jot",
+          "runnable_unknown": true,
+          "tier": "inferred",
+          "transport": "cli",
+          "version_read": "effect@4.2.1"
+        },
+        "content_hash": "sha256:a9c5620b3c0c2359675eaa7586e86c1addf94532eec6ff187fe5f040ca9cd185",
+        "file": "src/notes.ts",
+        "identity": "cli_command:src/notes.ts#CLI%20notes%20remove",
+        "kind": "cli_command",
+        "level": 4,
+        "name": "CLI notes remove",
+        "qualified_name": "CLI notes remove",
+        "span": {
+          "end_column": 44,
+          "end_line": 12,
+          "start_column": 22,
+          "start_line": 12
+        },
+        "type": "node"
+      },
+      {
+        "attributes": {
+          "adjudicated": 0,
+          "aliases": [],
+          "assumes": [
+            "EA-2",
+            "EA-3",
+            "EA-7"
+          ],
+          "conditional": false,
+          "deprecated_unknown": true,
+          "evidence": "unchecked",
+          "framework": "effect",
+          "handler": "function",
+          "handler_identity": "function:src/notes.ts#runAdd",
+          "hidden": false,
+          "name": "add",
+          "path": [
+            "notes",
+            "add"
+          ],
+          "program": "jot",
+          "runnable": true,
+          "tier": "inferred",
+          "transport": "cli",
+          "version_read": "effect@4.2.1"
+        },
+        "content_hash": "sha256:57a9c06e8d9208695a156af04bcc295719c7f3116b1fe8ab0eb62ddf3fa82455",
+        "file": "src/notes.ts",
+        "identity": "cli_command:src/notes.ts#addCommand.CLI%20notes%20add",
+        "kind": "cli_command",
+        "level": 4,
+        "name": "CLI notes add",
+        "qualified_name": "addCommand.CLI notes add",
+        "span": {
+          "end_column": 57,
+          "end_line": 8,
+          "start_column": 26,
+          "start_line": 8
+        },
+        "type": "node"
+      },
+      {
+        "attributes": {
+          "adjudicated": 0,
+          "aliases": [],
+          "assumes": [
+            "EA-2",
+            "EA-3",
+            "EA-7"
+          ],
+          "conditional": false,
+          "deprecated_unknown": true,
+          "evidence": "unchecked",
+          "framework": "effect",
+          "handler": "none",
+          "handler_identity": null,
+          "hidden": false,
+          "name": "notes",
+          "path": [
+            "notes"
+          ],
+          "program": "jot",
+          "runnable": false,
+          "tier": "inferred",
+          "transport": "cli",
+          "version_read": "effect@4.2.1"
+        },
+        "content_hash": "sha256:adc711991d74aa59fed44f4d67a50dc83c9a1d2fad6bc7d02b8cd1ea579df38b",
+        "file": "src/notes.ts",
+        "identity": "cli_command:src/notes.ts#notesCommand.CLI%20notes",
+        "kind": "cli_command",
+        "level": 4,
+        "name": "CLI notes",
+        "qualified_name": "notesCommand.CLI notes",
+        "span": {
+          "end_column": 49,
+          "end_line": 16,
+          "start_column": 28,
+          "start_line": 16
+        },
+        "type": "node"
+      },
+      {
+        "attributes": {
+          "adjudicated": 0,
+          "aliases": [],
+          "assumes": [
+            "EA-2",
+            "EA-3",
+            "EA-7",
+            "EA-8"
+          ],
+          "conditional": false,
+          "deprecated_unknown": true,
+          "evidence": "unchecked",
+          "framework": "effect",
+          "handler": "inline",
+          "handler_identity": null,
+          "hidden": false,
+          "name": "down",
+          "path": [
+            "down"
+          ],
+          "program": "lazy",
+          "runnable": true,
+          "tier": "inferred",
+          "transport": "cli",
+          "version_read": "effect@4.2.1"
+        },
+        "content_hash": "sha256:d1f5662c0cd7ac04eff7de1d3d596e9128c76ac811694915ff7357f730237011",
+        "file": "src/up.ts",
+        "identity": "cli_command:src/up.ts#downCommand.CLI%20down",
+        "kind": "cli_command",
+        "level": 4,
+        "name": "CLI down",
+        "qualified_name": "downCommand.CLI down",
+        "span": {
+          "end_column": 70,
+          "end_line": 7,
+          "start_column": 27,
+          "start_line": 7
+        },
+        "type": "node"
+      },
+      {
+        "attributes": {
+          "adjudicated": 0,
+          "aliases": [],
+          "assumes": [
+            "EA-2",
+            "EA-3",
+            "EA-7",
+            "EA-8"
+          ],
+          "conditional": false,
+          "deprecated_unknown": true,
+          "evidence": "unchecked",
+          "framework": "effect",
+          "handler": "inline",
+          "handler_identity": null,
+          "hidden": false,
+          "name": "up",
+          "path": [
+            "up"
+          ],
+          "program": "lazy",
+          "runnable": true,
+          "tier": "inferred",
+          "transport": "cli",
+          "version_read": "effect@4.2.1"
+        },
+        "content_hash": "sha256:d2e8fba81451b7305bdf5f2b5305ce8678fa65a2538281f4fd8113cbf8675237",
+        "file": "src/up.ts",
+        "identity": "cli_command:src/up.ts#upCommand.CLI%20up",
+        "kind": "cli_command",
+        "level": 4,
+        "name": "CLI up",
+        "qualified_name": "upCommand.CLI up",
+        "span": {
+          "end_column": 66,
+          "end_line": 4,
+          "start_column": 25,
+          "start_line": 4
+        },
+        "type": "node"
+      },
+      {
+        "attributes": {
+          "adjudicated": 0,
+          "aliases": [],
+          "assumes": [
+            "EA-2",
+            "EA-3",
+            "EA-7",
+            "EA-8"
+          ],
+          "conditional": false,
+          "deprecated_unknown": true,
+          "evidence": "unchecked",
+          "framework": "effect",
+          "handler": "inline",
+          "handler_identity": null,
+          "hidden": false,
+          "name": "all",
+          "path": [
+            "up",
+            "all"
+          ],
+          "program": "lazy",
+          "runnable": true,
+          "tier": "inferred",
+          "transport": "cli",
+          "version_read": "effect@4.2.1"
+        },
+        "content_hash": "sha256:3059ef582b8f7fb962ec1eb4c0515f19b8ad0d6ceb285f049e5d3917f57f5e69",
+        "file": "src/up.ts",
+        "identity": "cli_command:src/up.ts#upCommand.CLI%20up%20all",
+        "kind": "cli_command",
+        "level": 4,
+        "name": "CLI up all",
+        "qualified_name": "upCommand.CLI up all",
+        "span": {
+          "end_column": 69,
+          "end_line": 5,
+          "start_column": 27,
+          "start_line": 5
+        },
+        "type": "node"
+      }
+    ]
+  },
+  "tools/v4": {
+    "Diagnostics": [
+      {
+        "code": "entry_registrations_unread",
+        "file": "src/tools.ts",
+        "message": "2 tools registered with Effect in this file are not read: Graphvein could not read their names or the MCP server they belong to",
+        "severity": "info",
+        "type": "diagnostic"
+      }
+    ],
+    "Edges": [
+      {
+        "confidence": 1,
+        "evidence": [
+          {
+            "file": "src/tools.ts",
+            "span": {
+              "end_column": 49,
+              "end_line": 21,
+              "start_column": 20,
+              "start_line": 21
+            }
+          }
+        ],
+        "kind": "contains",
+        "provenance": "fact",
+        "source": "file:src/tools.ts#src%2Ftools.ts",
+        "target": "mcp_tool:src/tools.ts#TOOL%20beta_own",
+        "type": "edge"
+      },
+      {
+        "confidence": 1,
+        "evidence": [
+          {
+            "file": "src/tools.ts",
+            "span": {
+              "end_column": 52,
+              "end_line": 14,
+              "start_column": 22,
+              "start_line": 14
+            }
+          }
+        ],
+        "kind": "contains",
+        "provenance": "fact",
+        "source": "file:src/tools.ts#src%2Ftools.ts",
+        "target": "mcp_tool:src/tools.ts#TOOL%20note_drop",
+        "type": "edge"
+      },
+      {
+        "confidence": 1,
+        "evidence": [
+          {
+            "file": "src/tools.ts",
+            "span": {
+              "end_column": 81,
+              "end_line": 8,
+              "start_column": 17,
+              "start_line": 8
+            }
+          }
+        ],
+        "kind": "contains",
+        "provenance": "fact",
+        "source": "file:src/tools.ts#src%2Ftools.ts",
+        "target": "mcp_tool:src/tools.ts#TOOL%20note_find",
+        "type": "edge"
+      },
+      {
+        "confidence": 1,
+        "evidence": [
+          {
+            "file": "src/tools.ts",
+            "span": {
+              "end_column": 99,
+              "end_line": 11,
+              "start_column": 17,
+              "start_line": 11
+            }
+          }
+        ],
+        "kind": "contains",
+        "provenance": "fact",
+        "source": "file:src/tools.ts#src%2Ftools.ts",
+        "target": "mcp_tool:src/tools.ts#TOOL%20note_save",
+        "type": "edge"
+      },
+      {
+        "confidence": 1,
+        "evidence": [
+          {
+            "file": "src/tools.ts",
+            "span": {
+              "end_column": 101,
+              "end_line": 22,
+              "start_column": 67,
+              "start_line": 22
+            }
+          }
+        ],
+        "kind": "contains",
+        "provenance": "fact",
+        "source": "variable:src/tools.ts#BetaToolkit",
+        "target": "mcp_tool:src/tools.ts#BetaToolkit.TOOL%20beta_function",
+        "type": "edge"
+      },
+      {
+        "confidence": 1,
+        "evidence": [
+          {
+            "file": "src/tools.ts",
+            "span": {
+              "end_column": 71,
+              "end_line": 18,
+              "start_column": 41,
+              "start_line": 18
+            }
+          }
+        ],
+        "kind": "contains",
+        "provenance": "fact",
+        "source": "variable:src/tools.ts#ClockToolkit",
+        "target": "mcp_tool:src/tools.ts#ClockToolkit.TOOL%20clock_now",
+        "type": "edge"
+      },
+      {
+        "confidence": 1,
+        "evidence": [
+          {
+            "file": "src/tools.ts",
+            "span": {
+              "end_column": 67,
+              "end_line": 24,
+              "start_column": 41,
+              "start_line": 24
+            }
+          }
+        ],
+        "kind": "contains",
+        "provenance": "fact",
+        "source": "variable:src/tools.ts#ExtraToolkit",
+        "target": "mcp_tool:src/tools.ts#ExtraToolkit.TOOL%20extra",
+        "type": "edge"
+      },
+      {
+        "confidence": 0.3,
+        "evidence": [
+          {
+            "file": "src/tools.ts",
+            "span": {
+              "end_column": 81,
+              "end_line": 8,
+              "start_column": 17,
+              "start_line": 8
+            }
+          }
+        ],
+        "kind": "exposes_tool",
+        "provenance": "inferred",
+        "source": "function:src/tools.ts#findNotes",
+        "target": "mcp_tool:src/tools.ts#TOOL%20note_find",
+        "type": "edge"
+      }
+    ],
+    "Nodes": [
+      {
+        "attributes": {
+          "adjudicated": 0,
+          "assumes": [
+            "EA-2",
+            "EA-3",
+            "EA-7"
+          ],
+          "conditional": true,
+          "evidence": "unchecked",
+          "handler": "inline",
+          "handler_identity": null,
+          "library": "effect",
+          "name": "beta_function",
+          "runtime_changed": false,
+          "task": false,
+          "tier": "inferred",
+          "title": null,
+          "transport": "mcp",
+          "version_read": "effect@4.2.1"
+        },
+        "content_hash": "sha256:af6f60ec04ed8dc15f57725f3deb47196894eb948dbb413c43c5997fb7b400c7",
+        "file": "src/tools.ts",
+        "identity": "mcp_tool:src/tools.ts#BetaToolkit.TOOL%20beta_function",
+        "kind": "mcp_tool",
+        "level": 4,
+        "name": "TOOL beta_function",
+        "qualified_name": "BetaToolkit.TOOL beta_function",
+        "span": {
+          "end_column": 101,
+          "end_line": 22,
+          "start_column": 67,
+          "start_line": 22
+        },
+        "type": "node"
+      },
+      {
+        "attributes": {
+          "adjudicated": 0,
+          "assumes": [
+            "EA-2",
+            "EA-3",
+            "EA-4",
+            "EA-5",
+            "EA-7"
+          ],
+          "conditional": false,
+          "evidence": "unchecked",
+          "handler": "inline",
+          "handler_identity": null,
+          "library": "effect",
+          "name": "clock_now",
+          "runtime_changed": false,
+          "task": false,
+          "tier": "inferred",
+          "title": null,
+          "transport": "mcp",
+          "version_read": "effect@4.2.1"
+        },
+        "content_hash": "sha256:b5fc92cc10955a19071039da8e52bb90516a9f27d9a8e7d78f71b11213d14bca",
+        "file": "src/tools.ts",
+        "identity": "mcp_tool:src/tools.ts#ClockToolkit.TOOL%20clock_now",
+        "kind": "mcp_tool",
+        "level": 4,
+        "name": "TOOL clock_now",
+        "qualified_name": "ClockToolkit.TOOL clock_now",
+        "span": {
+          "end_column": 71,
+          "end_line": 18,
+          "start_column": 41,
+          "start_line": 18
+        },
+        "type": "node"
+      },
+      {
+        "attributes": {
+          "adjudicated": 0,
+          "assumes": [
+            "EA-2",
+            "EA-3",
+            "EA-4",
+            "EA-7"
+          ],
+          "conditional": true,
+          "evidence": "unchecked",
+          "handler": "inline",
+          "handler_identity": null,
+          "library": "effect",
+          "name": "extra",
+          "runtime_changed": false,
+          "task": false,
+          "tier": "inferred",
+          "title": null,
+          "transport": "mcp",
+          "version_read": "effect@4.2.1"
+        },
+        "content_hash": "sha256:050bc7c7234eeb74a0d965bdba4465c89f9ba625ae5959e4d5dd74b75429b1da",
+        "file": "src/tools.ts",
+        "identity": "mcp_tool:src/tools.ts#ExtraToolkit.TOOL%20extra",
+        "kind": "mcp_tool",
+        "level": 4,
+        "name": "TOOL extra",
+        "qualified_name": "ExtraToolkit.TOOL extra",
+        "span": {
+          "end_column": 67,
+          "end_line": 24,
+          "start_column": 41,
+          "start_line": 24
+        },
+        "type": "node"
+      },
+      {
+        "attributes": {
+          "adjudicated": 0,
+          "assumes": [
+            "EA-2",
+            "EA-3",
+            "EA-7"
+          ],
+          "conditional": true,
+          "evidence": "unchecked",
+          "handler": "inline",
+          "handler_identity": null,
+          "library": "effect",
+          "name": "beta_own",
+          "runtime_changed": false,
+          "task": false,
+          "tier": "inferred",
+          "title": null,
+          "transport": "mcp",
+          "version_read": "effect@4.2.1"
+        },
+        "content_hash": "sha256:11412e828eadd61b561d77af7dfbf0e98eb6aecde64d5661f3348eb64fcfeda5",
+        "file": "src/tools.ts",
+        "identity": "mcp_tool:src/tools.ts#TOOL%20beta_own",
+        "kind": "mcp_tool",
+        "level": 4,
+        "name": "TOOL beta_own",
+        "qualified_name": "TOOL beta_own",
+        "span": {
+          "end_column": 49,
+          "end_line": 21,
+          "start_column": 20,
+          "start_line": 21
+        },
+        "type": "node"
+      },
+      {
+        "attributes": {
+          "adjudicated": 0,
+          "assumes": [
+            "EA-2",
+            "EA-3",
+            "EA-4",
+            "EA-7"
+          ],
+          "conditional": false,
+          "evidence": "unchecked",
+          "handler": "inline",
+          "handler_identity": null,
+          "library": "effect",
+          "name": "note_drop",
+          "runtime_changed": false,
+          "task": false,
+          "tier": "inferred",
+          "title": null,
+          "transport": "mcp",
+          "version_read": "effect@4.2.1"
+        },
+        "content_hash": "sha256:01891ebe70a26be98f01f67cc515cbf0707b0000ef94c250402dcc08d8c025ec",
+        "file": "src/tools.ts",
+        "identity": "mcp_tool:src/tools.ts#TOOL%20note_drop",
+        "kind": "mcp_tool",
+        "level": 4,
+        "name": "TOOL note_drop",
+        "qualified_name": "TOOL note_drop",
+        "span": {
+          "end_column": 52,
+          "end_line": 14,
+          "start_column": 22,
+          "start_line": 14
+        },
+        "type": "node"
+      },
+      {
+        "attributes": {
+          "adjudicated": 0,
+          "assumes": [
+            "EA-2",
+            "EA-3",
+            "EA-4",
+            "EA-7"
+          ],
+          "conditional": false,
+          "destructive": false,
+          "evidence": "unchecked",
+          "handler": "function",
+          "handler_identity": "function:src/tools.ts#findNotes",
+          "library": "effect",
+          "name": "note_find",
+          "read_only": true,
+          "runtime_changed": false,
+          "task": false,
+          "tier": "inferred",
+          "title": null,
+          "transport": "mcp",
+          "version_read": "effect@4.2.1"
+        },
+        "content_hash": "sha256:a96aa00f50a000114ee2a687ddaab8805f9983c21779556e83488f777edf188f",
+        "file": "src/tools.ts",
+        "identity": "mcp_tool:src/tools.ts#TOOL%20note_find",
+        "kind": "mcp_tool",
+        "level": 4,
+        "name": "TOOL note_find",
+        "qualified_name": "TOOL note_find",
+        "span": {
+          "end_column": 81,
+          "end_line": 8,
+          "start_column": 17,
+          "start_line": 8
+        },
+        "type": "node"
+      },
+      {
+        "attributes": {
+          "adjudicated": 0,
+          "assumes": [
+            "EA-2",
+            "EA-3",
+            "EA-4",
+            "EA-7"
+          ],
+          "conditional": false,
+          "evidence": "unchecked",
+          "handler": "inline",
+          "handler_identity": null,
+          "library": "effect",
+          "name": "note_save",
+          "runtime_changed": false,
+          "task": false,
+          "tier": "inferred",
+          "title": null,
+          "transport": "mcp",
+          "version_read": "effect@4.2.1"
+        },
+        "content_hash": "sha256:642cbbb0f43a716c506e004e461f0bd5edeb5d6e99d009f031d5750e36360f9f",
+        "file": "src/tools.ts",
+        "identity": "mcp_tool:src/tools.ts#TOOL%20note_save",
+        "kind": "mcp_tool",
+        "level": 4,
+        "name": "TOOL note_save",
+        "qualified_name": "TOOL note_save",
+        "span": {
+          "end_column": 99,
+          "end_line": 11,
+          "start_column": 17,
+          "start_line": 11
+        },
+        "type": "node"
+      }
+    ]
+  }
+}

@@ -1,12 +1,17 @@
 package query
 
 import (
+	"context"
+	"fmt"
+	"slices"
 	"strings"
 	"unicode"
 	"unicode/utf8"
 
 	"github.com/graphvein/graphvein/internal/contract"
 	"github.com/graphvein/graphvein/internal/decision"
+	"github.com/graphvein/graphvein/internal/extract/rpc"
+	"github.com/graphvein/graphvein/internal/store"
 )
 
 // Match tiers of a target lookup (T030 review). A store lookup by term
@@ -25,6 +30,9 @@ const (
 	// ("Items" in "listItems"). Such a node is offered as a candidate,
 	// never resolved: the term does not name it.
 	MatchPartial = "partial_suffix"
+	// MatchPath: the term is a path under which a client calls a remote
+	// procedure (`post.byId`), WithProcedures.
+	MatchPath = "path"
 )
 
 // MatchOf is the tier at which term matches n; "" when it does not match.
@@ -42,12 +50,50 @@ func MatchOf(n contract.Node, term string) string {
 		return ""
 	case n.Name == term || n.QualifiedName == term:
 		return MatchName
+	case n.Kind == rpc.KindProcedure && slices.Contains(rpc.PathsOf(n), term):
+		return MatchPath
 	case !strings.HasSuffix(n.QualifiedName, term):
 		return ""
 	case atBoundary(n.QualifiedName, term):
 		return MatchQualifiedSuffix
 	}
 	return MatchPartial
+}
+
+// WithProcedures is what term names in repository, given the nodes of its
+// TargetFilter lookup: the remote procedures that clients call under that
+// path, unless a node has the term as its whole name. A term without a dot is
+// a path only when it names nothing else, not even the end of a longer name.
+func WithProcedures(ctx context.Context, s store.Store, repository, term string, nodes []contract.Node) ([]contract.Node, error) {
+	for _, n := range nodes {
+		switch MatchOf(n, term) {
+		case MatchIdentity, MatchName:
+			return nodes, nil
+		case MatchQualifiedSuffix:
+			if !strings.Contains(term, ".") {
+				return nodes, nil
+			}
+		}
+	}
+	procedures, err := ProceduresAt(ctx, s, repository, term)
+	if err != nil || len(procedures) == 0 {
+		return nodes, err
+	}
+	return procedures, nil
+}
+
+// ProceduresAt are the remote procedures that clients call under the path
+// term. The path is an attribute, which the store's lookup by term does not
+// see.
+func ProceduresAt(ctx context.Context, s store.Store, repository, term string) ([]contract.Node, error) {
+	if term == "" || IsIdentity(term) {
+		return nil, nil
+	}
+	nodes, err := s.Nodes(ctx, repository, store.Query{Kind: rpc.KindProcedure})
+	if err != nil {
+		return nil, fmt.Errorf("reading the remote procedures: %w", err)
+	}
+	return slices.DeleteFunc(nodes, func(n contract.Node) bool { return MatchOf(n, term) != MatchPath }), nil
 }
 
 // atBoundary reports whether the suffix term of qualified starts at a name
@@ -74,7 +120,7 @@ func identifierRune(r rune) bool {
 func Resolve(term string, nodes []contract.Node) (resolving, partial []contract.Node) {
 	for _, n := range nodes {
 		switch MatchOf(n, term) {
-		case MatchIdentity, MatchName, MatchQualifiedSuffix:
+		case MatchIdentity, MatchName, MatchQualifiedSuffix, MatchPath:
 			resolving = append(resolving, n)
 		case MatchPartial:
 			partial = append(partial, n)

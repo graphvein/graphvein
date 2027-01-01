@@ -174,6 +174,9 @@ Known gaps:
 1. A dynamic first call segment is a call parameter, so it still anchors a
    parameter-first remainder: `${API}/${x}/edit` links `/users/{id}/edit` as
    suffix 0.6, although `${x}` may be a prefix segment rather than the id.
+   Since extractors-73 there is no such link when `edit` stands in the path of
+   another route too (row LF-6 of `docs/extract/clients.md`); where one route
+   alone has the word, the link stays.
 2. Recall loss: a versioned route `/api/{version}/users` no longer matches
    `${API}/v1/users` (Rule P rejects the remainder `{version}/users`); the
    call is `unmatched`. The remedy is `clients.base_paths`: mapping the

@@ -143,7 +143,7 @@
     {
       "code": "syntax_error",
       "file": "pg/src/lexbad.rs",
-      "message": "tree-sitter recovered from invalid syntax",
+      "message": "Graphvein can't read some of this file's syntax yet",
       "severity": "warning",
       "type": "diagnostic"
     },
@@ -4401,7 +4401,7 @@
             "fact": "type",
             "file": "mysql/src/schema.rs",
             "line": 26,
-            "reason": "ItemsStateEnum: the enum's labels are not in schema.rs and a type family has no labels modifier (ADR 0065): the type is unknown",
+            "reason": "ItemsStateEnum: the enum's labels are not in schema.rs and a type family has no labels modifier: the type is unknown",
             "row": "DI-C2"
           }
         ],

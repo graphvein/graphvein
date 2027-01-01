@@ -343,6 +343,7 @@
         "image_name": "traefik",
         "image_tag": "v3.7",
         "interpolated": [],
+        "own_command": true,
         "ports": [
           {
             "as_written": "80:80",
@@ -642,6 +643,10 @@
         "image_name": null,
         "image_tag": null,
         "interpolated": [],
+        "names_files": [
+          "shared/compose.yml",
+          "base.yml"
+        ],
         "ports": [],
         "service": "escapee",
         "traefik_enable": null,
@@ -677,6 +682,10 @@
         "interpolated": [
           "build.context"
         ],
+        "names_files": [
+          "shared/compose.yml",
+          "base.yml"
+        ],
         "ports": [],
         "service": "inline",
         "traefik_enable": null,
@@ -710,6 +719,10 @@
         "image_name": "docker.io/library/rabbitmq",
         "image_tag": "3-management",
         "interpolated": [],
+        "names_files": [
+          "shared/compose.yml",
+          "base.yml"
+        ],
         "ports": [],
         "service": "queue",
         "traefik_enable": null,
@@ -743,6 +756,10 @@
         "image_name": null,
         "image_tag": null,
         "interpolated": [],
+        "names_files": [
+          "shared/compose.yml",
+          "base.yml"
+        ],
         "ports": [],
         "service": "remote",
         "traefik_enable": null,
@@ -786,6 +803,10 @@
         "image_name": null,
         "image_tag": null,
         "interpolated": [],
+        "names_files": [
+          "shared/compose.yml",
+          "base.yml"
+        ],
         "ports": [
           {
             "as_written": "${WORKER_PORT}:9000",

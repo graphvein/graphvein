@@ -5,6 +5,7 @@
 import { createContext, useContext } from "react";
 
 import { httpDecisionsClient, type DecisionsClient } from "@/api/decisions";
+import { RowActions } from "@/components/RowPair";
 import { SideIcon, SideSection } from "@/components/SideSection";
 import { useApiRequest } from "@/hooks/useApiRequest";
 import { useEditor, withEditor } from "@/hooks/useEditor";
@@ -38,7 +39,7 @@ export function NamedInDecisions({ name, run }: { name: string; run: string }) {
     >
         <ul className="m-0 grid list-none gap-px p-0">
           {records.map((r) => (
-            <li key={r.path} className="flex h-7 min-w-0 items-center gap-2">
+            <li key={r.path} className="group/mrow flex h-7 min-w-0 items-center gap-2">
               {r.number !== null && <span className="flex-none font-mono text-xs text-muted-foreground">{r.number}</span>}
               <a href={decisionsHash({ sel: r.path })} className="min-w-0 flex-1 truncate rounded-[4px] font-medium outline-none hover:underline focus-visible:ring-2 focus-visible:ring-ring" title={r.path}>
                 {titleOf(r)}
@@ -47,7 +48,9 @@ export function NamedInDecisions({ name, run }: { name: string; run: string }) {
                 <span aria-hidden="true" className={cn("size-2 rounded-full", GROUP_DOT[groupOf(r)])} />
                 {GROUP_WORD[groupOf(r)]}
               </span>
-              <IdeButton ide={r.ide} status={ide} place={`${r.path}:1`} />
+              <RowActions>
+                <IdeButton ide={r.ide} status={ide} place={`${r.path}:1`} />
+              </RowActions>
             </li>
           ))}
         </ul>

@@ -163,8 +163,8 @@ func branchStores(l facts.GoOutLocalVar, line int) (int, int, bool) {
 // packageValue reads a package-level name of file's package: a string
 // constant (the Consts of every file of the package), or a var whose
 // initializer is its only value (no file of the package stores to it, and
-// every file of the package carries the outbound payload, so that every
-// store is known).
+// every file of the package was read and carries the outbound payload, so
+// that every store is known).
 func (ev *evaluator) packageValue(file, name string) ([]segment, bool) {
 	if ev.l.binding(file, name) != "" {
 		return nil, false
@@ -176,7 +176,7 @@ func (ev *evaluator) packageValue(file, name string) ([]segment, bool) {
 	if v, ok := ev.constIn(pkg.dir, name); ok {
 		return v, true
 	}
-	if !pkg.allOutbound || pkg.stores[name] {
+	if !pkg.allOutbound || pkg.unread || pkg.stores[name] {
 		return nil, false
 	}
 	var found *facts.GoOutVar

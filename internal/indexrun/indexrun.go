@@ -51,6 +51,9 @@ const (
 	// PhaseStarting is opening the writer store (and migrating it), before
 	// the scan.
 	PhaseStarting = "starting"
+	// PhaseCompacting is giving back the space of an older version's parse
+	// cache: once, in the first run after an update.
+	PhaseCompacting = "compacting"
 	// PhaseWriting is ingest: the snapshot is written into the run
 	// transaction.
 	PhaseWriting = "writing"
@@ -114,6 +117,9 @@ type Options struct {
 	// ShapeDepth is graphvein index --shape-depth (0: graphvein.yaml or
 	// the default); see index.Options.ShapeDepth.
 	ShapeDepth int
+	// Force does all the work also when nothing has changed since the last
+	// run (graphvein index --force). A run with an EmitPath always does.
+	Force bool
 	// EmitPath, when set, receives a copy of the snapshot after it
 	// committed (graphvein index --emit).
 	EmitPath string
@@ -123,6 +129,12 @@ type Options struct {
 	// OnCommit, when set, is called right after the run transaction
 	// committed, before the writer store closes, with the committed run.
 	OnCommit func(store.Run)
+	// Finish, when set, is called with the writer store after the run
+	// committed, still under the lock: what is kept with an index is made
+	// here. It can't fail the run. Stopped before it returned, the run is
+	// followed by one that does all its work, and with it this, also when
+	// nothing has changed.
+	Finish func(context.Context, store.Store)
 	// Emit replaces index.Emit; nil means index.Emit.
 	Emit EmitFunc
 	// SnapshotDir is the directory of the store's own files (for SQLite
@@ -150,10 +162,14 @@ type Result struct {
 	Run store.Run
 	// Ingest is the time spent in ingest, commit included.
 	Ingest time.Duration
+	// Unchanged: everything the run would read is as the last run read it, so
+	// it ended after the scan and wrote no run. Run is the last one.
+	Unchanged bool
 }
 
 // Run indexes opt.Root with the built-in indexer and commits the snapshot
-// as one run transaction. It opens the writer store, writes the snapshot to
+// as one run transaction. When nothing the run would read has changed since
+// the last one, it ends after the scan (Result.Unchanged), unless opt.Force. It opens the writer store, writes the snapshot to
 // a temporary file next to the store (see Options.SnapshotDir), ingests it, and closes the store before it returns. Any failure rolls the
 // transaction back and leaves the previous run in place.
 //
@@ -173,6 +189,7 @@ func Run(ctx context.Context, opt Options) (Result, error) {
 	return run(ctx, opt, runExtra{
 		runOptions: store.RunOptions{Journal: store.JournalLimits{Runs: cfg.Changes.JournalRuns, Budget: cfg.Changes.JournalBudget}},
 		gitState:   true,
+		endEarly:   !opt.Force && opt.EmitPath == "",
 	})
 }
 
@@ -185,9 +202,22 @@ type runExtra struct {
 	diagnostics []contract.Diagnostic
 	// gitState reads the root's git state into the run metadata.
 	gitState bool
+	// endEarly ends a run that would store what is stored already.
+	endEarly bool
 }
 
+// run is one run. A damaged parse cache fails the attempt that meets it and is
+// removed by the store, so a second attempt has everything it needs.
 func run(ctx context.Context, opt Options, extra runExtra) (Result, error) {
+	result, err := attempt(ctx, opt, extra)
+	if errors.Is(err, store.ErrCacheDamaged) && ctx.Err() == nil {
+		slog.Warn("the parse cache was damaged and has been removed; this run parses every file", "error", err)
+		return attempt(ctx, opt, extra)
+	}
+	return result, err
+}
+
+func attempt(ctx context.Context, opt Options, extra runExtra) (Result, error) {
 	// Lower GC targets while the run holds its facts, lowest for a first
 	// index (ADR 0094 revision 1), restored when it ends, since graphvein
 	// serve continues. GOGC or GOMEMLIMIT set by the user win.
@@ -215,6 +245,18 @@ func run(ctx context.Context, opt Options, extra runExtra) (Result, error) {
 			return err
 		}
 		defer cleanup()
+		var last *store.Run
+		var before *storedInputs
+		if extra.endEarly {
+			if last, before, err = lastRun(ctx, s, opt.Repository); err != nil {
+				return err
+			}
+		}
+		var unchanged func(index.Inputs, []scan.File) bool
+		if before != nil {
+			unchanged = func(now index.Inputs, files []scan.File) bool { return before.same(ctx, opt.Root, now, files) }
+		}
+		started := time.Now()
 		lines := &lineCounter{w: stream}
 		result.Summary, err = emit(ctx, opt.Root, s, lines, index.Options{
 			Repository:    opt.Repository,
@@ -223,6 +265,7 @@ func run(ctx context.Context, opt Options, extra runExtra) (Result, error) {
 			ShapeDepth:    opt.ShapeDepth,
 			CacheFallback: extra.cacheFallback,
 			ConfigRoot:    extra.configRoot,
+			Unchanged:     unchanged,
 			Progress: func(p index.Progress) {
 				// The cache phase counts the scanned files, the parsing
 				// phase the files to parse.
@@ -239,6 +282,16 @@ func run(ctx context.Context, opt Options, extra runExtra) (Result, error) {
 				report(out)
 			},
 		})
+		if errors.Is(err, index.ErrUnchanged) {
+			// The record says when, from the start of the check on.
+			if err := opt.Lease.Check(ctx); err != nil {
+				return fmt.Errorf("%w: %v", ErrLockLost, err)
+			}
+			before.CheckedAt = stamp(started)
+			saveInputs(ctx, s, opt.Repository, last.ID, *before)
+			result.Run, result.Unchanged = *last, true
+			return nil
+		}
 		if err != nil {
 			return err
 		}
@@ -266,7 +319,7 @@ func run(ctx context.Context, opt Options, extra runExtra) (Result, error) {
 		}
 		total := lines.n
 		report(Progress{Phase: PhaseWriting, Total: total, Unit: UnitRecords, Counted: true})
-		started := time.Now()
+		started = time.Now()
 		result.Writes, err = ingest.StreamWithOptions(ctx, stream, target, ingest.Options{ReadAhead: true, Progress: func(records int) {
 			if records > total {
 				// A final line without a newline: the count is not proven.
@@ -278,6 +331,15 @@ func run(ctx context.Context, opt Options, extra runExtra) (Result, error) {
 		result.Ingest = time.Since(started)
 		if err != nil {
 			return err
+		}
+		if opt.Finish != nil {
+			report(Progress{Phase: PhaseFinishing})
+			opt.Finish(ctx, s)
+		}
+		// Only now: a run that was stopped or cancelled in Finish is not
+		// followed by one that finds nothing to do.
+		if in := result.Summary.Inputs; in != nil && extra.gitState && ctx.Err() == nil {
+			saveInputs(ctx, s, opt.Repository, result.Run.ID, storedInputs{Inputs: *in, Commit: runOptions.Commit, Dirty: runOptions.Dirty})
 		}
 		if opt.EmitPath != "" {
 			if err := copySnapshot(stream, opt.EmitPath); err != nil {
@@ -453,6 +515,14 @@ func WithStore(ctx context.Context, lease store.IndexLease, open func(context.Co
 	s, err := open(ctx)
 	if err != nil {
 		return &StoreError{Err: err}
+	}
+	tidy := store.WithUpkeep(ctx, func() {
+		if hooks.Progress != nil {
+			hooks.Progress(Progress{Phase: PhaseCompacting})
+		}
+	})
+	if err := s.Tidy(tidy); err != nil {
+		slog.Warn("tidying the store failed; the next graphvein index retries", "error", err)
 	}
 	// Deferred so the store also closes, under the caller's lock, when fn
 	// panics and the caller recovers.

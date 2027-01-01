@@ -27,12 +27,13 @@ import {
   rawLabel,
 } from "@/api/categories";
 import type { TransportSummary } from "@/api/endpoints";
-import { frameworkName } from "@/lib/rpcFrameworks";
+import { frameworksBeside } from "@/lib/frameworks";
 import { cn } from "@/lib/utils";
 import { barParts, noneFound, type CoverageActions } from "@/sections/api/coverage";
 import { LoginChip } from "@/sections/api/login/LoginControls";
 import { loginCounts } from "@/sections/api/login/loginFilter";
 import { BAR_CLASS, StackedBar, TransportBadge } from "@/sections/api/parts";
+import { formatCount } from "@/lib/count";
 
 const ACCENT: Record<string, string> = { http: "bg-http-bar", tauri_ipc: "bg-ipc-bar", server_action: "bg-action-bar", rpc: "bg-action-bar" };
 const CHIP =
@@ -92,17 +93,18 @@ function Row({ t, scope, actions, filtered, login }: { t: TransportSummary; scop
   const project = t.calls.repository_by_status !== null;
   const pct = linkedPercent(linkedCount(t.calls.by_status), t.calls.total);
   const ownPct = project ? linkedPercent(t.calls.repository_by_status?.linked ?? 0, t.calls.total) : null;
+  const beside = frameworksBeside(t.transport, t.frameworks);
   return (
     <div className="flex min-h-10 min-w-0 flex-wrap items-center gap-x-3 gap-y-1 py-[5px] pr-2.5 pl-3 max-[1299px]:gap-x-2" data-testid={`strip-${t.transport}`}>
       <span className="flex flex-none items-center gap-2 text-[12.5px] whitespace-nowrap">
-        <TransportBadge transport={t.transport} />
+        <TransportBadge transport={t.transport} frameworks={t.frameworks} />
         <span data-testid={`strip-count-${t.transport}`}>
-          <b className="text-[13px] font-semibold tabular-nums">{t.endpoint_count}</b>{" "}
-          <span className="text-muted-foreground">{endpointNoun(t.transport, t.endpoint_count)}</span>
+          <b className="text-[13px] font-semibold tabular-nums">{formatCount(t.endpoint_count)}</b>{" "}
+          <span className="text-muted-foreground">{endpointNoun(t.transport, t.endpoint_count, t.frameworks)}</span>
         </span>
-        {t.frameworks.length > 0 && (
+        {beside.length > 0 && (
           // Below 1300 px the list group header still names them.
-          <span className="max-w-[180px] truncate text-muted-foreground max-[1299px]:hidden">{t.frameworks.map(frameworkName).join(", ")}</span>
+          <span className="max-w-[180px] truncate text-muted-foreground max-[1299px]:hidden">{beside.join(", ")}</span>
         )}
       </span>
       {!filtered && (
@@ -117,7 +119,7 @@ function Row({ t, scope, actions, filtered, login }: { t: TransportSummary; scop
         </span>
         <span className="text-muted-foreground" data-testid={`strip-total-${t.transport}`}>
           {" "}
-          of {t.calls.total} {callNoun(t.transport, t.calls.total)}
+          of {formatCount(t.calls.total)} {callNoun(t.transport, t.calls.total, t.frameworks)}
         </span>
       </span>
       </>
@@ -149,7 +151,7 @@ function Row({ t, scope, actions, filtered, login }: { t: TransportSummary; scop
             type="button"
             disabled={!clickable}
             data-cell={category}
-            title={`${String(cell.count)} ${label}${detail === "" ? "" : `. ${detail}`}`}
+            title={`${formatCount(cell.count)} ${label}${detail === "" ? "" : `. ${detail}`}`}
             className={cn(
               CHIP,
               clickable ? "cursor-pointer hover:bg-accent" : "cursor-default",
@@ -162,7 +164,7 @@ function Row({ t, scope, actions, filtered, login }: { t: TransportSummary; scop
             }}
           >
             <i aria-hidden="true" className={cn("size-[7px] rounded-[2px]", BAR_CLASS[tone])} />
-            <b className="font-semibold text-foreground tabular-nums">{cell.count}</b>
+            <b className="font-semibold text-foreground tabular-nums">{formatCount(cell.count)}</b>
             <span className={WORDS}>{label}</span>
             {clickable && <span aria-hidden="true">›</span>}
           </button>

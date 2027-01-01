@@ -25,7 +25,7 @@ vi.mock("@/hooks/useAgentContent", () => ({ useAgentContent: () => agentContent.
 type Raw = Record<string, unknown>;
 type RawSection = (typeof golden.sections)[number];
 
-const INDEX = { finished_at: "2026-12-27T10:00:00Z", indexer: { name: "graphvein", version: "extractors-72" }, contract_version: 1 };
+const INDEX = { finished_at: "2026-12-27T10:00:00Z", indexer: { name: "graphvein", version: "extractors-73" }, contract_version: 1 };
 const INSTRUCTION = 'Write the overview page of this repository for Graphvein.\n1. Run: "graphvein" task show overview "/home/ana/shop"\n';
 /** WRITTEN is the server's golden answer with the fields it leaves out. */
 const WRITTEN: Raw = { ...golden, repository: "shop", index: INDEX, instruction: INSTRUCTION, written: { at: "2026-12-27T10:09:40Z", agent: "Codex", model: null } };

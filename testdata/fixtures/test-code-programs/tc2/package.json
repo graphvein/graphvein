@@ -1,0 +1,1 @@
+{"name":"tc2","bin":{"x":"src/testing/cli.js"},"main":"src/e2e/index.js","dependencies":{"express":"5.1.0"},"scripts":{"start":"node src/e2e/server.js"}}

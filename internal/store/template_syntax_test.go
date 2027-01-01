@@ -66,7 +66,7 @@ func TestAngularTemplateSyntaxCache(t *testing.T) {
 					got[f.Path] = v
 				} else {
 					var v typescript.CachedFacts
-					if json.Unmarshal(payload, &v) != nil || !v.TemplateSyntax.Valid() {
+					if json.Unmarshal(unmarked(payload), &v) != nil || !v.TemplateSyntax.Valid() {
 						t.Fatal("invalid TS cache")
 					}
 					got[f.Path] = *v.TemplateSyntax

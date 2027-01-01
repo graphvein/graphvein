@@ -23,6 +23,25 @@
       "confidence": 1,
       "evidence": [
         {
+          "file": "src/wrapped-router.tsx",
+          "span": {
+            "end_column": 50,
+            "end_line": 15,
+            "start_column": 35,
+            "start_line": 15
+          }
+        }
+      ],
+      "kind": "contains",
+      "provenance": "fact",
+      "source": "file:src/wrapped-router.tsx#src%2Fwrapped-router.tsx",
+      "target": "ui_route:src/wrapped-router.tsx#ROUTE%20faq",
+      "type": "edge"
+    },
+    {
+      "confidence": 1,
+      "evidence": [
+        {
           "file": "src/App.tsx",
           "span": {
             "end_column": 55,
@@ -270,6 +289,25 @@
       "confidence": 1,
       "evidence": [
         {
+          "file": "src/element-router.tsx",
+          "span": {
+            "end_column": 95,
+            "end_line": 4,
+            "start_column": 74,
+            "start_line": 4
+          }
+        }
+      ],
+      "kind": "contains",
+      "provenance": "fact",
+      "source": "variable:src/element-router.tsx#elementRouter",
+      "target": "ui_route:src/element-router.tsx#elementRouter.ROUTE%20help",
+      "type": "edge"
+    },
+    {
+      "confidence": 1,
+      "evidence": [
+        {
           "file": "src/extra-routes.tsx",
           "span": {
             "end_column": 53,
@@ -340,6 +378,44 @@
       "provenance": "fact",
       "source": "variable:src/pages/article/article.route.ts#articleRoute",
       "target": "ui_route:src/pages/article/article.route.ts#articleRoute.ROUTE%20article%2F%3Aslug",
+      "type": "edge"
+    },
+    {
+      "confidence": 1,
+      "evidence": [
+        {
+          "file": "src/wrapped-router.tsx",
+          "span": {
+            "end_column": 82,
+            "end_line": 16,
+            "start_column": 44,
+            "start_line": 16
+          }
+        }
+      ],
+      "kind": "contains",
+      "provenance": "fact",
+      "source": "variable:src/wrapped-router.tsx#helpRouter",
+      "target": "ui_route:src/wrapped-router.tsx#helpRouter.ROUTE%20help",
+      "type": "edge"
+    },
+    {
+      "confidence": 1,
+      "evidence": [
+        {
+          "file": "src/wrapped-router.tsx",
+          "span": {
+            "end_column": 70,
+            "end_line": 11,
+            "start_column": 2,
+            "start_line": 11
+          }
+        }
+      ],
+      "kind": "contains",
+      "provenance": "fact",
+      "source": "variable:src/wrapped-router.tsx#settingsRouter",
+      "target": "ui_route:src/wrapped-router.tsx#settingsRouter.ROUTE%20settings",
       "type": "edge"
     },
     {
@@ -1403,6 +1479,26 @@
     },
     {
       "attributes": {
+        "framework": "react-router",
+        "path": "help"
+      },
+      "content_hash": "sha256:a46edfb9a69e959996c8f69ebe85361933204613b2ff9b4b0bcd36a52dccd562",
+      "file": "src/element-router.tsx",
+      "identity": "ui_route:src/element-router.tsx#elementRouter.ROUTE%20help",
+      "kind": "ui_route",
+      "level": 4,
+      "name": "ROUTE help",
+      "qualified_name": "elementRouter.ROUTE help",
+      "span": {
+        "end_column": 95,
+        "end_line": 4,
+        "start_column": 74,
+        "start_line": 4
+      },
+      "type": "node"
+    },
+    {
+      "attributes": {
         "element": [
           "class:src/components/shell.tsx#Shell",
           "function:src/components/home.tsx#Home"
@@ -1658,6 +1754,70 @@
         "start_line": 20
       },
       "type": "node"
+    },
+    {
+      "attributes": {
+        "framework": "react-router",
+        "path": "faq"
+      },
+      "content_hash": "sha256:cafe374109fabf022cb5136153f99b2b1e03a358733c296cab89924d4df54700",
+      "file": "src/wrapped-router.tsx",
+      "identity": "ui_route:src/wrapped-router.tsx#ROUTE%20faq",
+      "kind": "ui_route",
+      "level": 4,
+      "name": "ROUTE faq",
+      "qualified_name": "ROUTE faq",
+      "span": {
+        "end_column": 50,
+        "end_line": 15,
+        "start_column": 35,
+        "start_line": 15
+      },
+      "type": "node"
+    },
+    {
+      "attributes": {
+        "framework": "react-router",
+        "path": "help"
+      },
+      "content_hash": "sha256:3de795df8ded71c98b6615d597bd66d7fc4c56d24151ab5ad9a1868eed9e9beb",
+      "file": "src/wrapped-router.tsx",
+      "identity": "ui_route:src/wrapped-router.tsx#helpRouter.ROUTE%20help",
+      "kind": "ui_route",
+      "level": 4,
+      "name": "ROUTE help",
+      "qualified_name": "helpRouter.ROUTE help",
+      "span": {
+        "end_column": 82,
+        "end_line": 16,
+        "start_column": 44,
+        "start_line": 16
+      },
+      "type": "node"
+    },
+    {
+      "attributes": {
+        "framework": "react-router",
+        "path": "settings"
+      },
+      "content_hash": "sha256:ee17d54d7424f13a245da8aca6ca855ebb54d9a1f4d2849b6ca332c7b191a236",
+      "file": "src/wrapped-router.tsx",
+      "identity": "ui_route:src/wrapped-router.tsx#settingsRouter.ROUTE%20settings",
+      "kind": "ui_route",
+      "level": 4,
+      "name": "ROUTE settings",
+      "qualified_name": "settingsRouter.ROUTE settings",
+      "span": {
+        "end_column": 70,
+        "end_line": 11,
+        "start_column": 2,
+        "start_line": 11
+      },
+      "type": "node"
     }
+  ],
+  "Unread": [
+    "src/wrapped-router.tsx:6: createHashRouter gets page routes that aren't read. They aren't listed.",
+    "src/wrapped-router.tsx:11: this page route has children that aren't read. They aren't listed."
   ]
 }

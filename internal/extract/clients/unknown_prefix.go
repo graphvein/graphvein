@@ -165,6 +165,9 @@ func (m matcher) linkUnknownPrefix(identity, file string, span contract.Span, at
 	} else {
 		upTag("UP-14")
 	}
+	if found.isTest && m.unmountedRival(call, method) {
+		return nil
+	}
 	attrs[unknownPrefixTier] = true
 	if found.isTest {
 		upTag("UP-18")
@@ -246,6 +249,32 @@ func (m matcher) catchAllRival(attrs map[string]any, call []string, method strin
 func (m matcher) productionPrefixRival(attrs map[string]any, call []string, method string) bool {
 	found, _ := m.upCandidates(attrs, call, method, func(string) {})
 	return !found.isTest && len(found.ids) > 0
+}
+
+// unmountedRival is row UP-27: a production route that nothing readable
+// mounts has the end of the call's path as its own, with at least one equal
+// literal segment, so the call may reach it. "Only test routes match" is then
+// not proven. The route never becomes a candidate.
+func (m matcher) unmountedRival(call []string, method string) bool {
+	for _, r := range m {
+		if len(r.unmounted) == 0 || r.method != method && r.method != "ANY" && !(method == "HEAD" && r.method == "GET") {
+			continue
+		}
+		for at := range call {
+			if n, ok := pathScore(call[at:], r.unmounted); ok && n > 0 {
+				upTag("UP-27")
+				return true
+			}
+		}
+		// The start of the call's path may be what is not known.
+		for at := 1; at < len(r.unmounted); at++ {
+			if n, ok := pathScore(call, r.unmounted[at:]); ok && n > 0 {
+				upTag("UP-27")
+				return true
+			}
+		}
+	}
+	return false
 }
 
 // upCandidates matches one alternative against every route's

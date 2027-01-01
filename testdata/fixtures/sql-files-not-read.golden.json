@@ -1,0 +1,104 @@
+{
+  "migrations_read": [
+    "api/db/changes/0001_orders.sql",
+    "api/db/changes/0002_note.sql"
+  ],
+  "not_read": {
+    "api/ops/steps/0001_audit.sql": [
+      {
+        "area": "migrations",
+        "evidence": "code",
+        "framework": "sqlx",
+        "package": ".sql"
+      }
+    ],
+    "flyway/pom.xml": [
+      {
+        "area": "migrations",
+        "framework": "Flyway",
+        "package": "org.flywaydb:flyway-core"
+      }
+    ],
+    "flyway/src/main/resources/db/migration/V1__invoices.sql": [
+      {
+        "area": "migrations",
+        "evidence": "code",
+        "framework": "Flyway",
+        "package": ".sql"
+      }
+    ],
+    "goose/db/migrations/20260101_users.sql": [
+      {
+        "area": "migrations",
+        "evidence": "code",
+        "framework": "goose",
+        "package": ".sql"
+      }
+    ],
+    "migrate/go.mod": [
+      {
+        "area": "migrations",
+        "framework": "golang-migrate",
+        "package": "github.com/golang-migrate/migrate"
+      }
+    ],
+    "migrate/schema/000001_teams.down.sql": [
+      {
+        "area": "migrations",
+        "evidence": "code",
+        "framework": "golang-migrate",
+        "package": ".sql"
+      }
+    ],
+    "migrate/schema/000001_teams.up.sql": [
+      {
+        "area": "migrations",
+        "evidence": "code",
+        "framework": "golang-migrate",
+        "package": ".sql"
+      }
+    ],
+    "pg/migrations/1700000000000_events.sql": [
+      {
+        "area": "migrations",
+        "evidence": "code",
+        "framework": "node-pg-migrate",
+        "package": ".sql"
+      }
+    ],
+    "pg/package.json": [
+      {
+        "area": "migrations",
+        "framework": "node-pg-migrate",
+        "package": "node-pg-migrate"
+      }
+    ],
+    "plain/db/migrations/001_notes.sql": [
+      {
+        "area": "migrations",
+        "evidence": "code",
+        "framework": "SQL migrations",
+        "package": ".sql"
+      }
+    ],
+    "plain/db/migrations/002_fill.sql": [
+      {
+        "area": "migrations",
+        "evidence": "code",
+        "framework": "SQL migrations",
+        "package": ".sql"
+      }
+    ],
+    "plain/sql/20-ratings.sql": [
+      {
+        "area": "migrations",
+        "evidence": "code",
+        "framework": "SQL scripts",
+        "package": ".sql"
+      }
+    ]
+  },
+  "tables": [
+    "orders"
+  ]
+}

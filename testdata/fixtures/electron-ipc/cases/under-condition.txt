@@ -1,0 +1,37 @@
+Handlers that are registered under a condition.
+-- main.js --
+const { ipcMain } = require("electron");
+for (const channel of ["a", "b"]) {
+  if (channel === "b") continue;
+  ipcMain.handle(channel, () => channel);
+}
+if (process.platform === "darwin") ipcMain.handle("mac", () => 1);
+if (process.platform !== "darwin") ipcMain.handle("rest", () => 1);
+for (const channel of ["c", "d"]) {
+  if (channel.length > 9) ipcMain.handle(channel, () => 1);
+}
+let started = false;
+function start() {
+  if (started) return;
+  started = true;
+  ipcMain.handle("once", () => 1);
+}
+start();
+start();
+for (const channel of ["e", "f"]) {
+  if (channel === "e") {
+    ipcMain.handle(channel, () => "e");
+  } else {
+    ipcMain.handle(channel, () => "other");
+  }
+}
+-- preload.js --
+const { ipcRenderer } = require("electron");
+exports.call1 = () => ipcRenderer.invoke("a");
+exports.call2 = () => ipcRenderer.invoke("b");
+exports.call3 = () => ipcRenderer.invoke("mac");
+exports.call4 = () => ipcRenderer.invoke("rest");
+exports.call5 = () => ipcRenderer.invoke("c");
+exports.call6 = () => ipcRenderer.invoke("once");
+exports.call7 = () => ipcRenderer.invoke("e");
+exports.call8 = () => ipcRenderer.invoke("f");

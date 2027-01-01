@@ -1,0 +1,11 @@
+A module that exports ipcMain, loaded under a name that is put together.
+-- bus.js --
+exports.bus = require("electron").ipcMain;
+-- main.js --
+require("electron");
+const name = ["bus", "js"].join(".");
+require("./" + name).bus.handle("x", () => 1);
+-- preload.js --
+const { ipcRenderer } = require("electron");
+exports.call1 = () => ipcRenderer.invoke("x");
+exports.call2 = () => ipcRenderer.invoke("y");

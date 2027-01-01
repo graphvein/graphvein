@@ -29,6 +29,9 @@ import (
 type Input struct {
 	// Files are the Go facts of every retained Go file.
 	Files map[string]facts.Facts
+	// Unread are the paths that are on disk and were not read: ignored by Git
+	// or by a rule, too large, or refused.
+	Unread []string
 	// Modules maps a go.mod directory to its module path
 	// (golang.ModulePaths).
 	Modules map[string]string
@@ -57,13 +60,18 @@ type pkgInfo struct {
 	// outbound payload, so that stores holds every package-level name
 	// some file stores to.
 	allOutbound bool
-	stores      map[string]bool
+	// unread is a Go file of the directory that was not read: it may set any
+	// variable of the package (row OB-GO4).
+	unread bool
+	stores map[string]bool
 }
 
 type linker struct {
-	files    map[string]facts.Facts
-	modules  map[string]string
-	packages map[string]*pkgInfo
+	files map[string]facts.Facts
+	// unreadDirs hold a Go file that was not read.
+	unreadDirs map[string]bool
+	modules    map[string]string
+	packages   map[string]*pkgInfo
 	// bindings maps a file to its import names: the standard library path
 	// or the module package directory each binds ("" when refused).
 	bindings map[string]map[string]binding
@@ -116,6 +124,12 @@ func run(in Input) *linker {
 		wrappers: map[string]*goWrapper{}}
 	if l.resolver == nil {
 		l.resolver = noResolver{}
+	}
+	l.unreadDirs = map[string]bool{}
+	for _, p := range in.Unread {
+		if goSource(p) {
+			l.unreadDirs[path.Dir(p)] = true
+		}
 	}
 	for _, n := range in.Routes {
 		if n.Kind == "route" && n.Span != nil {
@@ -195,7 +209,7 @@ func (l *linker) packageAt(dir string) *pkgInfo {
 	g := golang.Package(dir, l.files)
 	var p *pkgInfo
 	if g.Refusal == "" && len(g.Files) > 0 {
-		p = &pkgInfo{dir: dir, files: g.Files, allOutbound: true, stores: map[string]bool{}}
+		p = &pkgInfo{dir: dir, files: g.Files, allOutbound: true, unread: l.unreadDirs[dir], stores: map[string]bool{}}
 		for _, f := range g.Files {
 			o := l.files[f].Go
 			if o == nil || o.Outbound == nil {
@@ -209,6 +223,13 @@ func (l *linker) packageAt(dir string) *pkgInfo {
 	}
 	l.packages[dir] = p
 	return p
+}
+
+// goSource reports a file the go command compiles into a package: not a test,
+// and not one whose name starts with "_" or ".".
+func goSource(file string) bool {
+	base := path.Base(file)
+	return strings.HasSuffix(base, ".go") && !strings.HasSuffix(base, "_test.go") && base[0] != '_' && base[0] != '.'
 }
 
 // binding returns the standard library path an import name of file

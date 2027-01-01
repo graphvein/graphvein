@@ -46,3 +46,10 @@ export async function outside() {
   await db.execute(sql`create table if not exists scratch (id int)`);
   await db.execute(sql`select * from active_users`);
 }
+
+// CT-Z4 with type arguments: the long form and a plain name.
+type Total = { n: number };
+export async function typedTemplates() {
+  await db.execute(sql<{ id: number }>`select id from ${posts}`);
+  await db.execute(sql<Total>`select count(*) as n from ${users}`);
+}

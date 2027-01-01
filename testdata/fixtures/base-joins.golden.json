@@ -2,6 +2,13 @@
   "diagnostics": [
     {
       "code": "unresolved_calls",
+      "file": "billing/server.js",
+      "message": "7 calls could not be resolved without a type checker (external=2, unknown=5)",
+      "severity": "info",
+      "type": "diagnostic"
+    },
+    {
+      "code": "unresolved_calls",
       "file": "gocaller/main.go",
       "message": "10 calls could not be resolved without a type checker (external=10, unknown=0)",
       "severity": "info",
@@ -10,7 +17,7 @@
     {
       "code": "unresolved_calls",
       "file": "page/src/api.js",
-      "message": "3 calls could not be resolved without a type checker (external=2, unknown=1)",
+      "message": "4 calls could not be resolved without a type checker (external=3, unknown=1)",
       "severity": "info",
       "type": "diagnostic"
     },
@@ -25,6 +32,20 @@
       "code": "unresolved_calls",
       "file": "rscaller/src/main.rs",
       "message": "20 calls could not be resolved without a type checker (external=5, unknown=15)",
+      "severity": "info",
+      "type": "diagnostic"
+    },
+    {
+      "code": "server_with_few_routes",
+      "file": "tscaller/server.js",
+      "message": "Express server created here, only 1 route found in its package",
+      "severity": "info",
+      "type": "diagnostic"
+    },
+    {
+      "code": "unresolved_calls",
+      "file": "tscaller/server.js",
+      "message": "17 calls could not be resolved without a type checker (external=10, unknown=7)",
       "severity": "info",
       "type": "diagnostic"
     }
@@ -4984,9 +5005,60 @@
     {
       "attributes": {
         "precision": "precise",
-        "unresolved_calls_external": 0,
-        "unresolved_calls_unknown": 0,
-        "unresolved_unknown_call_sites": []
+        "unresolved_calls_external": 2,
+        "unresolved_calls_unknown": 5,
+        "unresolved_unknown_call_sites": [
+          {
+            "caller": null,
+            "name": "post",
+            "span": {
+              "end_column": 47,
+              "end_line": 4,
+              "start_column": 0,
+              "start_line": 4
+            }
+          },
+          {
+            "caller": "route:billing/server.js#POST%20%2Fcharge",
+            "name": "json",
+            "span": {
+              "end_column": 46,
+              "end_line": 4,
+              "start_column": 34,
+              "start_line": 4
+            }
+          },
+          {
+            "caller": null,
+            "name": "post",
+            "span": {
+              "end_column": 51,
+              "end_line": 5,
+              "start_column": 0,
+              "start_line": 5
+            }
+          },
+          {
+            "caller": "route:billing/server.js#POST%20%2Fapi%2Frefund",
+            "name": "json",
+            "span": {
+              "end_column": 50,
+              "end_line": 5,
+              "start_column": 38,
+              "start_line": 5
+            }
+          },
+          {
+            "caller": null,
+            "name": "listen",
+            "span": {
+              "end_column": 16,
+              "end_line": 6,
+              "start_column": 0,
+              "start_line": 6
+            }
+          }
+        ]
       },
       "content_hash": "sha256:297b71e4c55bd7ed8847db3fab44cae29bc042f2541de2aaaf5a9f6b157e352d",
       "file": "billing/server.js",
@@ -5138,7 +5210,7 @@
     {
       "attributes": {
         "precision": "precise",
-        "unresolved_calls_external": 2,
+        "unresolved_calls_external": 3,
         "unresolved_calls_unknown": 1,
         "unresolved_unknown_call_sites": [
           {
@@ -5519,9 +5591,80 @@
     {
       "attributes": {
         "precision": "precise",
-        "unresolved_calls_external": 0,
-        "unresolved_calls_unknown": 0,
-        "unresolved_unknown_call_sites": []
+        "unresolved_calls_external": 10,
+        "unresolved_calls_unknown": 7,
+        "unresolved_unknown_call_sites": [
+          {
+            "caller": null,
+            "name": "post",
+            "span": {
+              "end_column": 2,
+              "end_line": 24,
+              "start_column": 0,
+              "start_line": 13
+            }
+          },
+          {
+            "caller": "route:tscaller/server.js#POST%20%2Fcalls",
+            "name": "post",
+            "span": {
+              "end_column": 32,
+              "end_line": 19,
+              "start_column": 8,
+              "start_line": 19
+            }
+          },
+          {
+            "caller": "route:tscaller/server.js#POST%20%2Fcalls",
+            "name": "post",
+            "span": {
+              "end_column": 31,
+              "end_line": 20,
+              "start_column": 8,
+              "start_line": 20
+            }
+          },
+          {
+            "caller": "route:tscaller/server.js#POST%20%2Fcalls",
+            "name": "post",
+            "span": {
+              "end_column": 33,
+              "end_line": 21,
+              "start_column": 8,
+              "start_line": 21
+            }
+          },
+          {
+            "caller": "route:tscaller/server.js#POST%20%2Fcalls",
+            "name": "post",
+            "span": {
+              "end_column": 31,
+              "end_line": 22,
+              "start_column": 8,
+              "start_line": 22
+            }
+          },
+          {
+            "caller": "route:tscaller/server.js#POST%20%2Fcalls",
+            "name": "json",
+            "span": {
+              "end_column": 14,
+              "end_line": 23,
+              "start_column": 2,
+              "start_line": 23
+            }
+          },
+          {
+            "caller": null,
+            "name": "listen",
+            "span": {
+              "end_column": 16,
+              "end_line": 25,
+              "start_column": 0,
+              "start_line": 25
+            }
+          }
+        ]
       },
       "content_hash": "sha256:926d4637ab239f0d3fee49b954552b8ebbba32a2f3e50878b9adebbf1aed9d7b",
       "file": "tscaller/server.js",
@@ -5935,7 +6078,13 @@
         ],
         "directory": "billing",
         "ecosystem": "npm",
-        "name": "billing"
+        "name": "billing",
+        "servers": [
+          {
+            "call": "listen",
+            "file": "billing/server.js"
+          }
+        ]
       },
       "content_hash": "sha256:64e0d2958b1fd28751f8334932e01b869d31498a2fcded147676a97ce825bf47",
       "file": "billing/package.json",
@@ -6038,7 +6187,13 @@
         ],
         "directory": "tscaller",
         "ecosystem": "npm",
-        "name": "tscaller"
+        "name": "tscaller",
+        "servers": [
+          {
+            "call": "listen",
+            "file": "tscaller/server.js"
+          }
+        ]
       },
       "content_hash": "sha256:8a41830e817d59b1041c0edf24f8d499f939e0904742569bb18eb2d44311ed94",
       "file": "tscaller/package.json",

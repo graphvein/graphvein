@@ -199,6 +199,13 @@ func TestChangeClaimContract(t *testing.T) {
 		}
 	}
 	for _, r := range Relations {
+		if r.ID == "I10" {
+			// It starts at a changed file, and no change item is a file yet.
+			if exercised[r.ID] {
+				t.Error("I10 is reached: name the golden in the contract")
+			}
+			continue
+		}
 		if !exercised[r.ID] {
 			missing = append(missing, r.ID)
 		}

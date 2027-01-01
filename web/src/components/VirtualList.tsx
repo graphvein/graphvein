@@ -152,7 +152,9 @@ export function VirtualList<T extends VirtualItem>(props: VirtualListProps<T>) {
   };
 
   const onKeyDown = (event: KeyboardEvent<HTMLDivElement>) => {
-    if (layout.rows.length === 0) return;
+    // A window opened from a row stands elsewhere in the page: its keys and
+    // clicks reach this list through React only.
+    if (layout.rows.length === 0 || (event.target instanceof Node && !event.currentTarget.contains(event.target))) return;
     const cur = selectedKey === null ? -1 : (rowPos.get(selectedKey) ?? -1);
     const page = Math.max(1, Math.floor(height / rowHeight) - 1);
     let next: number;
@@ -209,7 +211,8 @@ export function VirtualList<T extends VirtualItem>(props: VirtualListProps<T>) {
           aria-posinset={(rowPos.get(item.key) ?? 0) + 1}
           className="absolute inset-x-0 top-0"
           style={style}
-          onClick={() => {
+          onClick={(event) => {
+            if (event.target instanceof Node && !event.currentTarget.contains(event.target)) return;
             onSelect(item.key);
           }}
         >

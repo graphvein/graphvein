@@ -64,6 +64,7 @@ import {
   type LucideIcon,
   Scale,
 } from "lucide-react";
+import { formatCount } from "@/lib/count";
 
 /** LinkQuestion is "handler not confirmed": Lucide's link-2 at two
  * thirds of its size in the upper left, with a question mark (Lucide's
@@ -671,7 +672,7 @@ export function markerCounts(rows: readonly (readonly MarkerHit[])[]): Map<Marke
 export function countWords(n: number, of: number, all = false): string {
   if (all) return "all";
   if (n === of) return String(n);
-  return `${String(n)} of ${String(of)}`;
+  return `${formatCount(n)} of ${formatCount(of)}`;
 }
 
 /** legendText is one legend entry: the plain words (or, in the technical

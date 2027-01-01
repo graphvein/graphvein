@@ -36,7 +36,7 @@
           ],
           "resolution": "literal",
           "route": "route:routes.ts#GET%20%2Ft013b%2Fa%2Fmulti",
-          "rule": "Express routes (ADR 0013, docs/extract/routes.md)",
+          "rule": "Express routes",
           "shape": {
             "depth_cap": [],
             "depth_limit": 6,
@@ -145,7 +145,7 @@
           ],
           "resolution": "literal",
           "route": "route:routes.ts#GET%20%2Ft013b%2Fabsolute",
-          "rule": "Express routes (ADR 0013, docs/extract/routes.md)",
+          "rule": "Express routes",
           "shape": {
             "depth_cap": [],
             "depth_limit": 6,
@@ -275,7 +275,7 @@
           ],
           "resolution": "literal",
           "route": "route:routes.ts#GET%20%2Ft013b%2Fb%2Fmulti",
-          "rule": "Express routes (ADR 0013, docs/extract/routes.md)",
+          "rule": "Express routes",
           "shape": {
             "depth_cap": [],
             "depth_limit": 6,
@@ -388,7 +388,7 @@
           ],
           "resolution": "literal",
           "route": "route:routes.ts#GET%20%2Ft013b%2Fduplicate",
-          "rule": "Express routes (ADR 0013, docs/extract/routes.md)",
+          "rule": "Express routes",
           "shape": {
             "depth_cap": [],
             "depth_limit": 6,
@@ -498,7 +498,7 @@
           ],
           "resolution": "literal",
           "route": "route:routes.ts#GET%20%2Ft013b%2Fget-only",
-          "rule": "Express routes (ADR 0013, docs/extract/routes.md)",
+          "rule": "Express routes",
           "shape": {
             "depth_cap": [],
             "depth_limit": 6,
@@ -607,7 +607,7 @@
           ],
           "resolution": "literal",
           "route": "route:routes.ts#GET%20%2Ft013b%2Fhead",
-          "rule": "Express routes (ADR 0013, docs/extract/routes.md)",
+          "rule": "Express routes",
           "shape": {
             "depth_cap": [],
             "depth_limit": 6,
@@ -710,7 +710,7 @@
           ],
           "resolution": "literal",
           "route": "route:routes.ts#GET%20%2Ft013b%2Fliteral%2Ffixed",
-          "rule": "Express routes (ADR 0013, docs/extract/routes.md)",
+          "rule": "Express routes",
           "shape": {
             "depth_cap": [],
             "depth_limit": 6,
@@ -819,7 +819,7 @@
           ],
           "resolution": "literal",
           "route": "route:routes.ts#GET%20%2Ft013b%2Foverridden",
-          "rule": "Express routes (ADR 0013, docs/extract/routes.md)",
+          "rule": "Express routes",
           "shape": {
             "depth_cap": [],
             "depth_limit": 6,
@@ -948,7 +948,7 @@
           ],
           "resolution": "literal",
           "route": "route:routes.ts#GET%20%2Ft013b%2Fparam%2F%3Aid",
-          "rule": "Express routes (ADR 0013, docs/extract/routes.md)",
+          "rule": "Express routes",
           "shape": {
             "depth_cap": [],
             "depth_limit": 6,
@@ -1057,7 +1057,7 @@
           ],
           "resolution": "literal",
           "route": "route:routes.ts#GET%20%2Ft013b%2Frelative",
-          "rule": "Express routes (ADR 0013, docs/extract/routes.md)",
+          "rule": "Express routes",
           "shape": {
             "depth_cap": [],
             "depth_limit": 6,
@@ -1166,7 +1166,7 @@
           ],
           "resolution": "literal",
           "route": "route:routes.ts#GET%20%2Ft013b%2Frepaired",
-          "rule": "Express routes (ADR 0013, docs/extract/routes.md)",
+          "rule": "Express routes",
           "shape": {
             "depth_cap": [],
             "depth_limit": 6,
@@ -1301,7 +1301,7 @@
           ],
           "resolution": "literal",
           "route": "route:twins.py#GET%20%2Ft013b%2Fslash",
-          "rule": "FastAPI routes (ADR 0015, ADR 0019)",
+          "rule": "FastAPI routes",
           "shape": {
             "depth_cap": [],
             "depth_limit": 6,
@@ -1459,7 +1459,7 @@
           ],
           "resolution": "literal",
           "route": "route:twins.py#GET%20%2Ft013b%2Fslash%2F",
-          "rule": "FastAPI routes (ADR 0015, ADR 0019)",
+          "rule": "FastAPI routes",
           "shape": {
             "depth_cap": [],
             "depth_limit": 6,
@@ -1599,7 +1599,7 @@
           ],
           "resolution": "literal",
           "route": "route:routes.ts#GET%20%2Ft013b%2Fspecific%2Ffixed",
-          "rule": "Express routes (ADR 0013, docs/extract/routes.md)",
+          "rule": "Express routes",
           "shape": {
             "depth_cap": [],
             "depth_limit": 6,
@@ -1753,7 +1753,7 @@
           ],
           "resolution": "literal",
           "route": "route:routes.ts#GET%20%2Ft013b%2Fspecific%2F%3Aid",
-          "rule": "Express routes (ADR 0013, docs/extract/routes.md)",
+          "rule": "Express routes",
           "shape": {
             "depth_cap": [],
             "depth_limit": 6,

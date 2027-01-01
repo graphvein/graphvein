@@ -1,0 +1,6114 @@
+{
+  "app": {
+    "Diagnostics": [],
+    "Edges": [
+      {
+        "confidence": 1,
+        "evidence": [
+          {
+            "file": "src/main/index.ts",
+            "span": {
+              "end_column": 46,
+              "end_line": 32,
+              "start_column": 33,
+              "start_line": 32
+            }
+          }
+        ],
+        "kind": "calls",
+        "provenance": "fact",
+        "source": "ipc_command:src/main/index.ts#HANDLE%20files%3Aclose",
+        "target": "function:src/main/index.ts#note",
+        "type": "edge"
+      },
+      {
+        "confidence": 1,
+        "evidence": [
+          {
+            "file": "src/main/index.ts",
+            "span": {
+              "end_column": 44,
+              "end_line": 31,
+              "start_column": 32,
+              "start_line": 31
+            }
+          }
+        ],
+        "kind": "calls",
+        "provenance": "fact",
+        "source": "ipc_command:src/main/index.ts#HANDLE%20files%3Aopen",
+        "target": "function:src/main/index.ts#note",
+        "type": "edge"
+      },
+      {
+        "confidence": 1,
+        "evidence": [
+          {
+            "file": "src/main/index.ts",
+            "span": {
+              "end_column": 23,
+              "end_line": 16,
+              "start_column": 9,
+              "start_line": 16
+            }
+          }
+        ],
+        "kind": "calls",
+        "provenance": "fact",
+        "source": "ipc_command:src/main/index.ts#HANDLE%20notes%3Asave",
+        "target": "function:src/main/notes.ts#saveNote",
+        "type": "edge"
+      },
+      {
+        "confidence": 1,
+        "evidence": [
+          {
+            "file": "src/main/index.ts",
+            "span": {
+              "end_column": 47,
+              "end_line": 42,
+              "start_column": 32,
+              "start_line": 42
+            }
+          }
+        ],
+        "kind": "calls",
+        "provenance": "fact",
+        "source": "ipc_command:src/main/index.ts#ON%20app%3Aone-way",
+        "target": "function:src/main/index.ts#note",
+        "type": "edge"
+      },
+      {
+        "confidence": 1,
+        "evidence": [
+          {
+            "file": "src/main/index.ts",
+            "span": {
+              "end_column": 47,
+              "end_line": 22,
+              "start_column": 30,
+              "start_line": 22
+            }
+          }
+        ],
+        "kind": "calls",
+        "provenance": "fact",
+        "source": "ipc_command:src/main/index.ts#ON%20app%3Aready",
+        "target": "function:src/main/index.ts#note",
+        "type": "edge"
+      },
+      {
+        "confidence": 1,
+        "evidence": [
+          {
+            "file": "src/main/index.ts",
+            "span": {
+              "end_column": 49,
+              "end_line": 23,
+              "start_column": 32,
+              "start_line": 23
+            }
+          }
+        ],
+        "kind": "calls",
+        "provenance": "fact",
+        "source": "ipc_command:src/main/index.ts#ON%20app%3Aready%402",
+        "target": "function:src/main/index.ts#note",
+        "type": "edge"
+      },
+      {
+        "confidence": 1,
+        "evidence": [
+          {
+            "file": "src/main/index.ts",
+            "span": {
+              "end_column": 45,
+              "end_line": 45,
+              "start_column": 31,
+              "start_line": 45
+            }
+          }
+        ],
+        "kind": "calls",
+        "provenance": "fact",
+        "source": "ipc_command:src/main/index.ts#ON%20app%3Areload",
+        "target": "function:src/main/index.ts#note",
+        "type": "edge"
+      },
+      {
+        "confidence": 1,
+        "evidence": [
+          {
+            "file": "src/main/index.ts",
+            "span": {
+              "end_column": 57,
+              "end_line": 18,
+              "start_column": 43,
+              "start_line": 18
+            }
+          }
+        ],
+        "kind": "calls",
+        "provenance": "fact",
+        "source": "ipc_command:src/main/index.ts#ON%20notes%3Aclosed",
+        "target": "function:src/main/index.ts#note",
+        "type": "edge"
+      },
+      {
+        "confidence": 1,
+        "evidence": [
+          {
+            "file": "src/main/tray.ts",
+            "span": {
+              "end_column": 50,
+              "end_line": 7,
+              "start_column": 39,
+              "start_line": 7
+            }
+          }
+        ],
+        "kind": "calls",
+        "provenance": "fact",
+        "source": "ipc_command:src/main/tray.ts#Tray.register.HANDLE%20tray%3Ashow",
+        "target": "method:src/main/tray.ts#Tray.show",
+        "type": "edge"
+      },
+      {
+        "confidence": 1,
+        "evidence": [
+          {
+            "file": "src/main/index.test.ts",
+            "span": {
+              "end_column": 53,
+              "end_line": 4,
+              "start_column": 22,
+              "start_line": 4
+            }
+          }
+        ],
+        "kind": "contains",
+        "provenance": "fact",
+        "source": "file:src/main/index.test.ts#src%2Fmain%2Findex.test.ts",
+        "target": "ipc_call:src/main/index.test.ts#INVOKE%20test%3Aonly",
+        "type": "edge"
+      },
+      {
+        "confidence": 1,
+        "evidence": [
+          {
+            "file": "src/main/index.test.ts",
+            "span": {
+              "end_column": 36,
+              "end_line": 3,
+              "start_column": 0,
+              "start_line": 3
+            }
+          }
+        ],
+        "kind": "contains",
+        "provenance": "fact",
+        "source": "file:src/main/index.test.ts#src%2Fmain%2Findex.test.ts",
+        "target": "ipc_command:src/main/index.test.ts#HANDLE%20test%3Aonly",
+        "type": "edge"
+      },
+      {
+        "confidence": 1,
+        "evidence": [
+          {
+            "file": "src/main/index.ts",
+            "span": {
+              "end_column": 47,
+              "end_line": 19,
+              "start_column": 0,
+              "start_line": 19
+            }
+          }
+        ],
+        "kind": "contains",
+        "provenance": "fact",
+        "source": "file:src/main/index.ts#src%2Fmain%2Findex.ts",
+        "target": "ipc_command:src/main/index.ts#HANDLE%20app%3Afirst-run",
+        "type": "edge"
+      },
+      {
+        "confidence": 1,
+        "evidence": [
+          {
+            "file": "src/main/index.ts",
+            "span": {
+              "end_column": 42,
+              "end_line": 36,
+              "start_column": 2,
+              "start_line": 36
+            }
+          }
+        ],
+        "kind": "contains",
+        "provenance": "fact",
+        "source": "file:src/main/index.ts#src%2Fmain%2Findex.ts",
+        "target": "ipc_command:src/main/index.ts#HANDLE%20app%3Ashell",
+        "type": "edge"
+      },
+      {
+        "confidence": 1,
+        "evidence": [
+          {
+            "file": "src/main/index.ts",
+            "span": {
+              "end_column": 41,
+              "end_line": 38,
+              "start_column": 2,
+              "start_line": 38
+            }
+          }
+        ],
+        "kind": "contains",
+        "provenance": "fact",
+        "source": "file:src/main/index.ts#src%2Fmain%2Findex.ts",
+        "target": "ipc_command:src/main/index.ts#HANDLE%20app%3Ashell%402",
+        "type": "edge"
+      },
+      {
+        "confidence": 1,
+        "evidence": [
+          {
+            "file": "src/main/index.ts",
+            "span": {
+              "end_column": 43,
+              "end_line": 30,
+              "start_column": 0,
+              "start_line": 30
+            }
+          }
+        ],
+        "kind": "contains",
+        "provenance": "fact",
+        "source": "file:src/main/index.ts#src%2Fmain%2Findex.ts",
+        "target": "ipc_command:src/main/index.ts#HANDLE%20app%3Atheme",
+        "type": "edge"
+      },
+      {
+        "confidence": 1,
+        "evidence": [
+          {
+            "file": "src/main/index.ts",
+            "span": {
+              "end_column": 47,
+              "end_line": 32,
+              "start_column": 0,
+              "start_line": 32
+            }
+          }
+        ],
+        "kind": "contains",
+        "provenance": "fact",
+        "source": "file:src/main/index.ts#src%2Fmain%2Findex.ts",
+        "target": "ipc_command:src/main/index.ts#HANDLE%20files%3Aclose",
+        "type": "edge"
+      },
+      {
+        "confidence": 1,
+        "evidence": [
+          {
+            "file": "src/main/index.ts",
+            "span": {
+              "end_column": 45,
+              "end_line": 31,
+              "start_column": 0,
+              "start_line": 31
+            }
+          }
+        ],
+        "kind": "contains",
+        "provenance": "fact",
+        "source": "file:src/main/index.ts#src%2Fmain%2Findex.ts",
+        "target": "ipc_command:src/main/index.ts#HANDLE%20files%3Aopen",
+        "type": "edge"
+      },
+      {
+        "confidence": 1,
+        "evidence": [
+          {
+            "file": "src/main/index.ts",
+            "span": {
+              "end_column": 39,
+              "end_line": 14,
+              "start_column": 0,
+              "start_line": 14
+            }
+          }
+        ],
+        "kind": "contains",
+        "provenance": "fact",
+        "source": "file:src/main/index.ts#src%2Fmain%2Findex.ts",
+        "target": "ipc_command:src/main/index.ts#HANDLE%20notes%3Aload",
+        "type": "edge"
+      },
+      {
+        "confidence": 1,
+        "evidence": [
+          {
+            "file": "src/main/index.ts",
+            "span": {
+              "end_column": 2,
+              "end_line": 17,
+              "start_column": 0,
+              "start_line": 15
+            }
+          }
+        ],
+        "kind": "contains",
+        "provenance": "fact",
+        "source": "file:src/main/index.ts#src%2Fmain%2Findex.ts",
+        "target": "ipc_command:src/main/index.ts#HANDLE%20notes%3Asave",
+        "type": "edge"
+      },
+      {
+        "confidence": 1,
+        "evidence": [
+          {
+            "file": "src/main/index.ts",
+            "span": {
+              "end_column": 71,
+              "end_line": 53,
+              "start_column": 0,
+              "start_line": 53
+            }
+          }
+        ],
+        "kind": "contains",
+        "provenance": "fact",
+        "source": "file:src/main/index.ts#src%2Fmain%2Findex.ts",
+        "target": "ipc_command:src/main/index.ts#HANDLE%20trusted%3Aread",
+        "type": "edge"
+      },
+      {
+        "confidence": 1,
+        "evidence": [
+          {
+            "file": "src/main/index.ts",
+            "span": {
+              "end_column": 48,
+              "end_line": 42,
+              "start_column": 0,
+              "start_line": 42
+            }
+          }
+        ],
+        "kind": "contains",
+        "provenance": "fact",
+        "source": "file:src/main/index.ts#src%2Fmain%2Findex.ts",
+        "target": "ipc_command:src/main/index.ts#ON%20app%3Aone-way",
+        "type": "edge"
+      },
+      {
+        "confidence": 1,
+        "evidence": [
+          {
+            "file": "src/main/index.ts",
+            "span": {
+              "end_column": 48,
+              "end_line": 22,
+              "start_column": 0,
+              "start_line": 22
+            }
+          }
+        ],
+        "kind": "contains",
+        "provenance": "fact",
+        "source": "file:src/main/index.ts#src%2Fmain%2Findex.ts",
+        "target": "ipc_command:src/main/index.ts#ON%20app%3Aready",
+        "type": "edge"
+      },
+      {
+        "confidence": 1,
+        "evidence": [
+          {
+            "file": "src/main/index.ts",
+            "span": {
+              "end_column": 50,
+              "end_line": 23,
+              "start_column": 0,
+              "start_line": 23
+            }
+          }
+        ],
+        "kind": "contains",
+        "provenance": "fact",
+        "source": "file:src/main/index.ts#src%2Fmain%2Findex.ts",
+        "target": "ipc_command:src/main/index.ts#ON%20app%3Aready%402",
+        "type": "edge"
+      },
+      {
+        "confidence": 1,
+        "evidence": [
+          {
+            "file": "src/main/index.ts",
+            "span": {
+              "end_column": 46,
+              "end_line": 45,
+              "start_column": 0,
+              "start_line": 45
+            }
+          }
+        ],
+        "kind": "contains",
+        "provenance": "fact",
+        "source": "file:src/main/index.ts#src%2Fmain%2Findex.ts",
+        "target": "ipc_command:src/main/index.ts#ON%20app%3Areload",
+        "type": "edge"
+      },
+      {
+        "confidence": 1,
+        "evidence": [
+          {
+            "file": "src/main/index.ts",
+            "span": {
+              "end_column": 2,
+              "end_line": 28,
+              "start_column": 0,
+              "start_line": 26
+            }
+          }
+        ],
+        "kind": "contains",
+        "provenance": "fact",
+        "source": "file:src/main/index.ts#src%2Fmain%2Findex.ts",
+        "target": "ipc_command:src/main/index.ts#ON%20app%3Aversion",
+        "type": "edge"
+      },
+      {
+        "confidence": 1,
+        "evidence": [
+          {
+            "file": "src/main/index.ts",
+            "span": {
+              "end_column": 58,
+              "end_line": 18,
+              "start_column": 0,
+              "start_line": 18
+            }
+          }
+        ],
+        "kind": "contains",
+        "provenance": "fact",
+        "source": "file:src/main/index.ts#src%2Fmain%2Findex.ts",
+        "target": "ipc_command:src/main/index.ts#ON%20notes%3Aclosed",
+        "type": "edge"
+      },
+      {
+        "confidence": 1,
+        "evidence": [
+          {
+            "file": "src/main/index.ts",
+            "span": {
+              "end_column": 31,
+              "end_line": 54,
+              "start_column": 0,
+              "start_line": 54
+            }
+          }
+        ],
+        "kind": "contains",
+        "provenance": "fact",
+        "source": "file:src/main/index.ts#src%2Fmain%2Findex.ts",
+        "target": "ipc_command:src/main/index.ts#ON%20trusted%3Aping",
+        "type": "edge"
+      },
+      {
+        "confidence": 1,
+        "evidence": [
+          {
+            "file": "src/main/register.ts",
+            "span": {
+              "end_column": 34,
+              "end_line": 5,
+              "start_column": 2,
+              "start_line": 5
+            }
+          }
+        ],
+        "kind": "contains",
+        "provenance": "fact",
+        "source": "file:src/main/register.ts#src%2Fmain%2Fregister.ts",
+        "target": "ipc_command:src/main/register.ts#HANDLE%20table%3Aread",
+        "type": "edge"
+      },
+      {
+        "confidence": 1,
+        "evidence": [
+          {
+            "file": "src/main/register.ts",
+            "span": {
+              "end_column": 27,
+              "end_line": 6,
+              "start_column": 2,
+              "start_line": 6
+            }
+          }
+        ],
+        "kind": "contains",
+        "provenance": "fact",
+        "source": "file:src/main/register.ts#src%2Fmain%2Fregister.ts",
+        "target": "ipc_command:src/main/register.ts#HANDLE%20table%3Awrite",
+        "type": "edge"
+      },
+      {
+        "confidence": 1,
+        "evidence": [
+          {
+            "file": "src/main/updates.ts",
+            "span": {
+              "end_column": 46,
+              "end_line": 17,
+              "start_column": 2,
+              "start_line": 17
+            }
+          }
+        ],
+        "kind": "contains",
+        "provenance": "fact",
+        "source": "file:src/main/updates.ts#src%2Fmain%2Fupdates.ts",
+        "target": "ipc_call:src/main/updates.ts#SEND%20updates%3Aanswer",
+        "type": "edge"
+      },
+      {
+        "confidence": 1,
+        "evidence": [
+          {
+            "file": "src/main/updates.ts",
+            "span": {
+              "end_column": 2,
+              "end_line": 18,
+              "start_column": 0,
+              "start_line": 16
+            }
+          }
+        ],
+        "kind": "contains",
+        "provenance": "fact",
+        "source": "file:src/main/updates.ts#src%2Fmain%2Fupdates.ts",
+        "target": "ipc_command:src/main/updates.ts#ON%20updates%3Aask",
+        "type": "edge"
+      },
+      {
+        "confidence": 1,
+        "evidence": [
+          {
+            "file": "src/page/panel.vue",
+            "span": {
+              "end_column": 43,
+              "end_line": 2,
+              "start_column": 19,
+              "start_line": 2
+            }
+          }
+        ],
+        "kind": "contains",
+        "provenance": "fact",
+        "source": "file:src/page/panel.vue#src%2Fpage%2Fpanel.vue",
+        "target": "ipc_call:src/page/panel.vue#INVOKE%20notes%3Aload",
+        "type": "edge"
+      },
+      {
+        "confidence": 1,
+        "evidence": [
+          {
+            "file": "src/preload/index.ts",
+            "span": {
+              "end_column": 48,
+              "end_line": 18,
+              "start_column": 15,
+              "start_line": 18
+            }
+          }
+        ],
+        "kind": "contains",
+        "provenance": "fact",
+        "source": "file:src/preload/index.ts#src%2Fpreload%2Findex.ts",
+        "target": "ipc_call:src/preload/index.ts#INVOKE%20app%3Atheme",
+        "type": "edge"
+      },
+      {
+        "confidence": 1,
+        "evidence": [
+          {
+            "file": "src/preload/index.ts",
+            "span": {
+              "end_column": 87,
+              "end_line": 22,
+              "start_column": 51,
+              "start_line": 22
+            }
+          }
+        ],
+        "kind": "contains",
+        "provenance": "fact",
+        "source": "file:src/preload/index.ts#src%2Fpreload%2Findex.ts",
+        "target": "ipc_call:src/preload/index.ts#INVOKE%20channel",
+        "type": "edge"
+      },
+      {
+        "confidence": 1,
+        "evidence": [
+          {
+            "file": "src/preload/index.ts",
+            "span": {
+              "end_column": 49,
+              "end_line": 20,
+              "start_column": 19,
+              "start_line": 20
+            }
+          }
+        ],
+        "kind": "contains",
+        "provenance": "fact",
+        "source": "file:src/preload/index.ts#src%2Fpreload%2Findex.ts",
+        "target": "ipc_call:src/preload/index.ts#INVOKE%20files%3Aclose",
+        "type": "edge"
+      },
+      {
+        "confidence": 1,
+        "evidence": [
+          {
+            "file": "src/preload/index.ts",
+            "span": {
+              "end_column": 76,
+              "end_line": 19,
+              "start_column": 47,
+              "start_line": 19
+            }
+          }
+        ],
+        "kind": "contains",
+        "provenance": "fact",
+        "source": "file:src/preload/index.ts#src%2Fpreload%2Findex.ts",
+        "target": "ipc_call:src/preload/index.ts#INVOKE%20files%3Aopen",
+        "type": "edge"
+      },
+      {
+        "confidence": 1,
+        "evidence": [
+          {
+            "file": "src/preload/index.ts",
+            "span": {
+              "end_column": 61,
+              "end_line": 9,
+              "start_column": 24,
+              "start_line": 9
+            }
+          }
+        ],
+        "kind": "contains",
+        "provenance": "fact",
+        "source": "file:src/preload/index.ts#src%2Fpreload%2Findex.ts",
+        "target": "ipc_call:src/preload/index.ts#INVOKE%20notes%3Aload",
+        "type": "edge"
+      },
+      {
+        "confidence": 1,
+        "evidence": [
+          {
+            "file": "src/preload/index.ts",
+            "span": {
+              "end_column": 62,
+              "end_line": 11,
+              "start_column": 23,
+              "start_line": 11
+            }
+          }
+        ],
+        "kind": "contains",
+        "provenance": "fact",
+        "source": "file:src/preload/index.ts#src%2Fpreload%2Findex.ts",
+        "target": "ipc_call:src/preload/index.ts#INVOKE%20notes%3Asave",
+        "type": "edge"
+      },
+      {
+        "confidence": 1,
+        "evidence": [
+          {
+            "file": "src/preload/index.ts",
+            "span": {
+              "end_column": 50,
+              "end_line": 30,
+              "start_column": 21,
+              "start_line": 30
+            }
+          }
+        ],
+        "kind": "contains",
+        "provenance": "fact",
+        "source": "file:src/preload/index.ts#src%2Fpreload%2Findex.ts",
+        "target": "ipc_call:src/preload/index.ts#SEND%20app%3Aready",
+        "type": "edge"
+      },
+      {
+        "confidence": 1,
+        "evidence": [
+          {
+            "file": "src/preload/index.ts",
+            "span": {
+              "end_column": 52,
+              "end_line": 17,
+              "start_column": 17,
+              "start_line": 17
+            }
+          }
+        ],
+        "kind": "contains",
+        "provenance": "fact",
+        "source": "file:src/preload/index.ts#src%2Fpreload%2Findex.ts",
+        "target": "ipc_call:src/preload/index.ts#SEND%20app%3Aversion",
+        "type": "edge"
+      },
+      {
+        "confidence": 1,
+        "evidence": [
+          {
+            "file": "src/preload/index.ts",
+            "span": {
+              "end_column": 38,
+              "end_line": 25,
+              "start_column": 4,
+              "start_line": 25
+            }
+          }
+        ],
+        "kind": "contains",
+        "provenance": "fact",
+        "source": "file:src/preload/index.ts#src%2Fpreload%2Findex.ts",
+        "target": "ipc_call:src/preload/index.ts#SEND%20clipboard%3Acopy",
+        "type": "edge"
+      },
+      {
+        "confidence": 1,
+        "evidence": [
+          {
+            "file": "src/preload/index.ts",
+            "span": {
+              "end_column": 39,
+              "end_line": 26,
+              "start_column": 4,
+              "start_line": 26
+            }
+          }
+        ],
+        "kind": "contains",
+        "provenance": "fact",
+        "source": "file:src/preload/index.ts#src%2Fpreload%2Findex.ts",
+        "target": "ipc_call:src/preload/index.ts#SEND%20clipboard%3Apaste",
+        "type": "edge"
+      },
+      {
+        "confidence": 1,
+        "evidence": [
+          {
+            "file": "src/preload/index.ts",
+            "span": {
+              "end_column": 44,
+              "end_line": 42,
+              "start_column": 0,
+              "start_line": 42
+            }
+          }
+        ],
+        "kind": "contains",
+        "provenance": "fact",
+        "source": "file:src/preload/index.ts#src%2Fpreload%2Findex.ts",
+        "target": "ipc_command:src/preload/index.ts#LISTEN%20updates%3Aanswer",
+        "type": "edge"
+      },
+      {
+        "confidence": 1,
+        "evidence": [
+          {
+            "file": "src/preload/index.ts",
+            "span": {
+              "end_column": 48,
+              "end_line": 41,
+              "start_column": 0,
+              "start_line": 41
+            }
+          }
+        ],
+        "kind": "contains",
+        "provenance": "fact",
+        "source": "file:src/preload/index.ts#src%2Fpreload%2Findex.ts",
+        "target": "ipc_command:src/preload/index.ts#LISTEN%20updates%3Aprogress",
+        "type": "edge"
+      },
+      {
+        "confidence": 1,
+        "evidence": [
+          {
+            "file": "src/preload/index.ts",
+            "span": {
+              "end_column": 45,
+              "end_line": 34,
+              "start_column": 4,
+              "start_line": 34
+            }
+          }
+        ],
+        "kind": "contains",
+        "provenance": "fact",
+        "source": "file:src/preload/index.ts#src%2Fpreload%2Findex.ts",
+        "target": "ipc_command:src/preload/index.ts#LISTEN%20updates%3Aready",
+        "type": "edge"
+      },
+      {
+        "confidence": 1,
+        "evidence": [
+          {
+            "file": "src/main/files.ts",
+            "span": {
+              "end_column": 44,
+              "end_line": 5,
+              "start_column": 2,
+              "start_line": 5
+            }
+          }
+        ],
+        "kind": "contains",
+        "provenance": "fact",
+        "source": "function:src/main/files.ts#registerFiles",
+        "target": "ipc_command:src/main/files.ts#registerFiles.HANDLE%20files%3Alist",
+        "type": "edge"
+      },
+      {
+        "confidence": 1,
+        "evidence": [
+          {
+            "file": "src/main/files.ts",
+            "span": {
+              "end_column": 31,
+              "end_line": 7,
+              "start_column": 2,
+              "start_line": 7
+            }
+          }
+        ],
+        "kind": "contains",
+        "provenance": "fact",
+        "source": "function:src/main/files.ts#registerFiles",
+        "target": "ipc_command:src/main/files.ts#registerFiles.HANDLE%20files%3Astat",
+        "type": "edge"
+      },
+      {
+        "confidence": 1,
+        "evidence": [
+          {
+            "file": "src/main/index.ts",
+            "span": {
+              "end_column": 28,
+              "end_line": 47,
+              "start_column": 2,
+              "start_line": 47
+            }
+          }
+        ],
+        "kind": "contains",
+        "provenance": "fact",
+        "source": "function:src/main/index.ts#callReload",
+        "target": "ipc_call:src/main/index.ts#callReload.EMIT%20app%3Areload",
+        "type": "edge"
+      },
+      {
+        "confidence": 1,
+        "evidence": [
+          {
+            "file": "src/main/register.ts",
+            "span": {
+              "end_column": 55,
+              "end_line": 16,
+              "start_column": 4,
+              "start_line": 16
+            }
+          }
+        ],
+        "kind": "contains",
+        "provenance": "fact",
+        "source": "function:src/main/register.ts#registerAll",
+        "target": "ipc_command:src/main/register.ts#registerAll.HANDLE%20window%3Amaximize",
+        "type": "edge"
+      },
+      {
+        "confidence": 1,
+        "evidence": [
+          {
+            "file": "src/main/register.ts",
+            "span": {
+              "end_column": 55,
+              "end_line": 16,
+              "start_column": 4,
+              "start_line": 16
+            }
+          }
+        ],
+        "kind": "contains",
+        "provenance": "fact",
+        "source": "function:src/main/register.ts#registerAll",
+        "target": "ipc_command:src/main/register.ts#registerAll.HANDLE%20window%3Aminimize",
+        "type": "edge"
+      },
+      {
+        "confidence": 1,
+        "evidence": [
+          {
+            "file": "src/main/register.ts",
+            "span": {
+              "end_column": 55,
+              "end_line": 16,
+              "start_column": 4,
+              "start_line": 16
+            }
+          }
+        ],
+        "kind": "contains",
+        "provenance": "fact",
+        "source": "function:src/main/register.ts#registerAll",
+        "target": "ipc_command:src/main/register.ts#registerAll.HANDLE%20window%3Arestore",
+        "type": "edge"
+      },
+      {
+        "confidence": 1,
+        "evidence": [
+          {
+            "file": "src/main/register.ts",
+            "span": {
+              "end_column": 56,
+              "end_line": 24,
+              "start_column": 4,
+              "start_line": 24
+            }
+          }
+        ],
+        "kind": "contains",
+        "provenance": "fact",
+        "source": "function:src/main/register.ts#registerAll",
+        "target": "ipc_command:src/main/register.ts#registerAll.ON%20clipboard%3Acopy",
+        "type": "edge"
+      },
+      {
+        "confidence": 1,
+        "evidence": [
+          {
+            "file": "src/main/register.ts",
+            "span": {
+              "end_column": 56,
+              "end_line": 24,
+              "start_column": 4,
+              "start_line": 24
+            }
+          }
+        ],
+        "kind": "contains",
+        "provenance": "fact",
+        "source": "function:src/main/register.ts#registerAll",
+        "target": "ipc_command:src/main/register.ts#registerAll.ON%20clipboard%3Apaste",
+        "type": "edge"
+      },
+      {
+        "confidence": 1,
+        "evidence": [
+          {
+            "file": "src/main/updates.ts",
+            "span": {
+              "end_column": 68,
+              "end_line": 5,
+              "start_column": 29,
+              "start_line": 5
+            }
+          }
+        ],
+        "kind": "contains",
+        "provenance": "fact",
+        "source": "function:src/main/updates.ts#broadcast",
+        "target": "ipc_call:src/main/updates.ts#broadcast.SEND%20channel",
+        "type": "edge"
+      },
+      {
+        "confidence": 1,
+        "evidence": [
+          {
+            "file": "src/main/updates.ts",
+            "span": {
+              "end_column": 42,
+              "end_line": 12,
+              "start_column": 4,
+              "start_line": 12
+            }
+          }
+        ],
+        "kind": "contains",
+        "provenance": "fact",
+        "source": "function:src/main/updates.ts#pushUpdates",
+        "target": "ipc_call:src/main/updates.ts#pushUpdates.SEND%20updates%3Anobody",
+        "type": "edge"
+      },
+      {
+        "confidence": 1,
+        "evidence": [
+          {
+            "file": "src/main/updates.ts",
+            "span": {
+              "end_column": 45,
+              "end_line": 11,
+              "start_column": 4,
+              "start_line": 11
+            }
+          }
+        ],
+        "kind": "contains",
+        "provenance": "fact",
+        "source": "function:src/main/updates.ts#pushUpdates",
+        "target": "ipc_call:src/main/updates.ts#pushUpdates.SEND%20updates%3Aprogress",
+        "type": "edge"
+      },
+      {
+        "confidence": 1,
+        "evidence": [
+          {
+            "file": "src/main/updates.ts",
+            "span": {
+              "end_column": 53,
+              "end_line": 10,
+              "start_column": 4,
+              "start_line": 10
+            }
+          }
+        ],
+        "kind": "contains",
+        "provenance": "fact",
+        "source": "function:src/main/updates.ts#pushUpdates",
+        "target": "ipc_call:src/main/updates.ts#pushUpdates.SEND%20updates%3Aready",
+        "type": "edge"
+      },
+      {
+        "confidence": 1,
+        "evidence": [
+          {
+            "file": "src/main/window.ts",
+            "span": {
+              "end_column": 43,
+              "end_line": 5,
+              "start_column": 2,
+              "start_line": 5
+            }
+          }
+        ],
+        "kind": "contains",
+        "provenance": "fact",
+        "source": "function:src/main/window.ts#registerWindow",
+        "target": "ipc_command:src/main/window.ts#registerWindow.HANDLE%20window%3Atitle",
+        "type": "edge"
+      },
+      {
+        "confidence": 1,
+        "evidence": [
+          {
+            "file": "src/page/app.ts",
+            "span": {
+              "end_column": 76,
+              "end_line": 13,
+              "start_column": 36,
+              "start_line": 13
+            }
+          }
+        ],
+        "kind": "contains",
+        "provenance": "fact",
+        "source": "function:src/page/app.ts#callAnyChannel",
+        "target": "ipc_call:src/page/app.ts#callAnyChannel.INVOKE%20window%3Amaximize",
+        "type": "edge"
+      },
+      {
+        "confidence": 1,
+        "evidence": [
+          {
+            "file": "src/page/app.ts",
+            "span": {
+              "end_column": 51,
+              "end_line": 17,
+              "start_column": 30,
+              "start_line": 17
+            }
+          }
+        ],
+        "kind": "contains",
+        "provenance": "fact",
+        "source": "function:src/page/app.ts#callBoth",
+        "target": "ipc_call:src/page/app.ts#callBoth.SEND%20window.desktop.both",
+        "type": "edge"
+      },
+      {
+        "confidence": 1,
+        "evidence": [
+          {
+            "file": "src/page/app.ts",
+            "span": {
+              "end_column": 48,
+              "end_line": 8,
+              "start_column": 31,
+              "start_line": 8
+            }
+          }
+        ],
+        "kind": "contains",
+        "provenance": "fact",
+        "source": "function:src/page/app.ts#callClose",
+        "target": "ipc_call:src/page/app.ts#callClose.SEND%20notes%3Aclosed",
+        "type": "edge"
+      },
+      {
+        "confidence": 1,
+        "evidence": [
+          {
+            "file": "src/page/app.ts",
+            "span": {
+              "end_column": 61,
+              "end_line": 12,
+              "start_column": 35,
+              "start_line": 12
+            }
+          }
+        ],
+        "kind": "contains",
+        "provenance": "fact",
+        "source": "function:src/page/app.ts#callCloseFile",
+        "target": "ipc_call:src/page/app.ts#callCloseFile.INVOKE%20files%3Aclose",
+        "type": "edge"
+      },
+      {
+        "confidence": 1,
+        "evidence": [
+          {
+            "file": "src/page/app.ts",
+            "span": {
+              "end_column": 53,
+              "end_line": 18,
+              "start_column": 31,
+              "start_line": 18
+            }
+          }
+        ],
+        "kind": "contains",
+        "provenance": "fact",
+        "source": "function:src/page/app.ts#callLater",
+        "target": "ipc_call:src/page/app.ts#callLater.CALL%20window.desktop.later",
+        "type": "edge"
+      },
+      {
+        "confidence": 1,
+        "evidence": [
+          {
+            "file": "src/page/app.ts",
+            "span": {
+              "end_column": 54,
+              "end_line": 3,
+              "start_column": 30,
+              "start_line": 3
+            }
+          }
+        ],
+        "kind": "contains",
+        "provenance": "fact",
+        "source": "function:src/page/app.ts#callLoad",
+        "target": "ipc_call:src/page/app.ts#callLoad.INVOKE%20notes%3Aload",
+        "type": "edge"
+      },
+      {
+        "confidence": 1,
+        "evidence": [
+          {
+            "file": "src/page/app.ts",
+            "span": {
+              "end_column": 51,
+              "end_line": 11,
+              "start_column": 30,
+              "start_line": 11
+            }
+          }
+        ],
+        "kind": "contains",
+        "provenance": "fact",
+        "source": "function:src/page/app.ts#callOpen",
+        "target": "ipc_call:src/page/app.ts#callOpen.INVOKE%20files%3Aopen",
+        "type": "edge"
+      },
+      {
+        "confidence": 1,
+        "evidence": [
+          {
+            "file": "src/page/app.ts",
+            "span": {
+              "end_column": 21,
+              "end_line": 6,
+              "start_column": 9,
+              "start_line": 6
+            }
+          }
+        ],
+        "kind": "contains",
+        "provenance": "fact",
+        "source": "function:src/page/app.ts#callSave",
+        "target": "ipc_call:src/page/app.ts#callSave.INVOKE%20notes%3Asave",
+        "type": "edge"
+      },
+      {
+        "confidence": 1,
+        "evidence": [
+          {
+            "file": "src/page/app.ts",
+            "span": {
+              "end_column": 59,
+              "end_line": 14,
+              "start_column": 31,
+              "start_line": 14
+            }
+          }
+        ],
+        "kind": "contains",
+        "provenance": "fact",
+        "source": "function:src/page/app.ts#callTable",
+        "target": "ipc_call:src/page/app.ts#callTable.INVOKE%20table%3Awrite",
+        "type": "edge"
+      },
+      {
+        "confidence": 1,
+        "evidence": [
+          {
+            "file": "src/page/app.ts",
+            "span": {
+              "end_column": 62,
+              "end_line": 10,
+              "start_column": 31,
+              "start_line": 10
+            }
+          }
+        ],
+        "kind": "contains",
+        "provenance": "fact",
+        "source": "function:src/page/app.ts#callTheme",
+        "target": "ipc_call:src/page/app.ts#callTheme.INVOKE%20app%3Atheme",
+        "type": "edge"
+      },
+      {
+        "confidence": 1,
+        "evidence": [
+          {
+            "file": "src/page/app.ts",
+            "span": {
+              "end_column": 90,
+              "end_line": 15,
+              "start_column": 33,
+              "start_line": 15
+            }
+          }
+        ],
+        "kind": "contains",
+        "provenance": "fact",
+        "source": "function:src/page/app.ts#callToolkit",
+        "target": "ipc_call:src/page/app.ts#callToolkit.INVOKE%20table%3Aread",
+        "type": "edge"
+      },
+      {
+        "confidence": 1,
+        "evidence": [
+          {
+            "file": "src/page/app.ts",
+            "span": {
+              "end_column": 58,
+              "end_line": 9,
+              "start_column": 33,
+              "start_line": 9
+            }
+          }
+        ],
+        "kind": "contains",
+        "provenance": "fact",
+        "source": "function:src/page/app.ts#callVersion",
+        "target": "ipc_call:src/page/app.ts#callVersion.SEND%20app%3Aversion",
+        "type": "edge"
+      },
+      {
+        "confidence": 1,
+        "evidence": [
+          {
+            "file": "src/preload/index.ts",
+            "span": {
+              "end_column": 60,
+              "end_line": 66,
+              "start_column": 29,
+              "start_line": 66
+            }
+          }
+        ],
+        "kind": "contains",
+        "provenance": "fact",
+        "source": "function:src/preload/index.ts#callAsk",
+        "target": "ipc_call:src/preload/index.ts#callAsk.SEND%20updates%3Aask",
+        "type": "edge"
+      },
+      {
+        "confidence": 1,
+        "evidence": [
+          {
+            "file": "src/preload/index.ts",
+            "span": {
+              "end_column": 64,
+              "end_line": 67,
+              "start_column": 30,
+              "start_line": 67
+            }
+          }
+        ],
+        "kind": "contains",
+        "provenance": "fact",
+        "source": "function:src/preload/index.ts#callCopy",
+        "target": "ipc_call:src/preload/index.ts#callCopy.SEND%20clipboard%3Acopy",
+        "type": "edge"
+      },
+      {
+        "confidence": 1,
+        "evidence": [
+          {
+            "file": "src/preload/index.ts",
+            "span": {
+              "end_column": 102,
+              "end_line": 69,
+              "start_column": 45,
+              "start_line": 69
+            }
+          }
+        ],
+        "kind": "contains",
+        "provenance": "fact",
+        "source": "function:src/preload/index.ts#callEither",
+        "target": "ipc_call:src/preload/index.ts#callEither.INVOKE%20copy%3F%22files%3Alist%22%3A%22files%3Anothing%22",
+        "type": "edge"
+      },
+      {
+        "confidence": 1,
+        "evidence": [
+          {
+            "file": "src/preload/index.ts",
+            "span": {
+              "end_column": 67,
+              "end_line": 60,
+              "start_column": 35,
+              "start_line": 60
+            }
+          }
+        ],
+        "kind": "contains",
+        "provenance": "fact",
+        "source": "function:src/preload/index.ts#callFilesList",
+        "target": "ipc_call:src/preload/index.ts#callFilesList.INVOKE%20files%3Alist",
+        "type": "edge"
+      },
+      {
+        "confidence": 1,
+        "evidence": [
+          {
+            "file": "src/preload/index.ts",
+            "span": {
+              "end_column": 67,
+              "end_line": 61,
+              "start_column": 35,
+              "start_line": 61
+            }
+          }
+        ],
+        "kind": "contains",
+        "provenance": "fact",
+        "source": "function:src/preload/index.ts#callFilesStat",
+        "target": "ipc_call:src/preload/index.ts#callFilesStat.INVOKE%20files%3Astat",
+        "type": "edge"
+      },
+      {
+        "confidence": 1,
+        "evidence": [
+          {
+            "file": "src/preload/index.ts",
+            "span": {
+              "end_column": 69,
+              "end_line": 55,
+              "start_column": 34,
+              "start_line": 55
+            }
+          }
+        ],
+        "kind": "contains",
+        "provenance": "fact",
+        "source": "function:src/preload/index.ts#callFirstRun",
+        "target": "ipc_call:src/preload/index.ts#callFirstRun.INVOKE%20app%3Afirst-run",
+        "type": "edge"
+      },
+      {
+        "confidence": 1,
+        "evidence": [
+          {
+            "file": "src/preload/index.ts",
+            "span": {
+              "end_column": 66,
+              "end_line": 59,
+              "start_column": 33,
+              "start_line": 59
+            }
+          }
+        ],
+        "kind": "contains",
+        "provenance": "fact",
+        "source": "function:src/preload/index.ts#callMissing",
+        "target": "ipc_call:src/preload/index.ts#callMissing.INVOKE%20app%3Amissing",
+        "type": "edge"
+      },
+      {
+        "confidence": 1,
+        "evidence": [
+          {
+            "file": "src/preload/index.ts",
+            "span": {
+              "end_column": 63,
+              "end_line": 57,
+              "start_column": 32,
+              "start_line": 57
+            }
+          }
+        ],
+        "kind": "contains",
+        "provenance": "fact",
+        "source": "function:src/preload/index.ts#callOneWay",
+        "target": "ipc_call:src/preload/index.ts#callOneWay.SEND%20app%3Aone-way",
+        "type": "edge"
+      },
+      {
+        "confidence": 1,
+        "evidence": [
+          {
+            "file": "src/preload/index.ts",
+            "span": {
+              "end_column": 75,
+              "end_line": 65,
+              "start_column": 30,
+              "start_line": 65
+            }
+          }
+        ],
+        "kind": "contains",
+        "provenance": "fact",
+        "source": "function:src/preload/index.ts#callPing",
+        "target": "ipc_call:src/preload/index.ts#callPing.SEND%20trusted%3Aping",
+        "type": "edge"
+      },
+      {
+        "confidence": 1,
+        "evidence": [
+          {
+            "file": "src/preload/index.ts",
+            "span": {
+              "end_column": 60,
+              "end_line": 54,
+              "start_column": 31,
+              "start_line": 54
+            }
+          }
+        ],
+        "kind": "contains",
+        "provenance": "fact",
+        "source": "function:src/preload/index.ts#callReady",
+        "target": "ipc_call:src/preload/index.ts#callReady.SEND%20app%3Aready",
+        "type": "edge"
+      },
+      {
+        "confidence": 1,
+        "evidence": [
+          {
+            "file": "src/preload/index.ts",
+            "span": {
+              "end_column": 69,
+              "end_line": 68,
+              "start_column": 33,
+              "start_line": 68
+            }
+          }
+        ],
+        "kind": "contains",
+        "provenance": "fact",
+        "source": "function:src/preload/index.ts#callRestore",
+        "target": "ipc_call:src/preload/index.ts#callRestore.INVOKE%20window%3Arestore",
+        "type": "edge"
+      },
+      {
+        "confidence": 1,
+        "evidence": [
+          {
+            "file": "src/preload/index.ts",
+            "span": {
+              "end_column": 62,
+              "end_line": 56,
+              "start_column": 31,
+              "start_line": 56
+            }
+          }
+        ],
+        "kind": "contains",
+        "provenance": "fact",
+        "source": "function:src/preload/index.ts#callShell",
+        "target": "ipc_call:src/preload/index.ts#callShell.INVOKE%20app%3Ashell",
+        "type": "edge"
+      },
+      {
+        "confidence": 1,
+        "evidence": [
+          {
+            "file": "src/preload/index.ts",
+            "span": {
+              "end_column": 65,
+              "end_line": 70,
+              "start_column": 34,
+              "start_line": 70
+            }
+          }
+        ],
+        "kind": "contains",
+        "provenance": "fact",
+        "source": "function:src/preload/index.ts#callTestOnly",
+        "target": "ipc_call:src/preload/index.ts#callTestOnly.INVOKE%20test%3Aonly",
+        "type": "edge"
+      },
+      {
+        "confidence": 1,
+        "evidence": [
+          {
+            "file": "src/preload/index.ts",
+            "span": {
+              "end_column": 65,
+              "end_line": 63,
+              "start_column": 31,
+              "start_line": 63
+            }
+          }
+        ],
+        "kind": "contains",
+        "provenance": "fact",
+        "source": "function:src/preload/index.ts#callTitle",
+        "target": "ipc_call:src/preload/index.ts#callTitle.INVOKE%20window%3Atitle",
+        "type": "edge"
+      },
+      {
+        "confidence": 1,
+        "evidence": [
+          {
+            "file": "src/preload/index.ts",
+            "span": {
+              "end_column": 61,
+              "end_line": 62,
+              "start_column": 30,
+              "start_line": 62
+            }
+          }
+        ],
+        "kind": "contains",
+        "provenance": "fact",
+        "source": "function:src/preload/index.ts#callTray",
+        "target": "ipc_call:src/preload/index.ts#callTray.INVOKE%20tray%3Ashow",
+        "type": "edge"
+      },
+      {
+        "confidence": 1,
+        "evidence": [
+          {
+            "file": "src/preload/index.ts",
+            "span": {
+              "end_column": 72,
+              "end_line": 64,
+              "start_column": 33,
+              "start_line": 64
+            }
+          }
+        ],
+        "kind": "contains",
+        "provenance": "fact",
+        "source": "function:src/preload/index.ts#callTrusted",
+        "target": "ipc_call:src/preload/index.ts#callTrusted.INVOKE%20trusted%3Aread",
+        "type": "edge"
+      },
+      {
+        "confidence": 1,
+        "evidence": [
+          {
+            "file": "src/preload/index.ts",
+            "span": {
+              "end_column": 67,
+              "end_line": 58,
+              "start_column": 34,
+              "start_line": 58
+            }
+          }
+        ],
+        "kind": "contains",
+        "provenance": "fact",
+        "source": "function:src/preload/index.ts#callWrongWay",
+        "target": "ipc_call:src/preload/index.ts#callWrongWay.INVOKE%20app%3Aone-way",
+        "type": "edge"
+      },
+      {
+        "confidence": 1,
+        "evidence": [
+          {
+            "file": "src/preload/index.ts",
+            "span": {
+              "end_column": 88,
+              "end_line": 6,
+              "start_column": 54,
+              "start_line": 6
+            }
+          }
+        ],
+        "kind": "contains",
+        "provenance": "fact",
+        "source": "function:src/preload/index.ts#send",
+        "target": "ipc_call:src/preload/index.ts#send.SEND%20channel",
+        "type": "edge"
+      },
+      {
+        "confidence": 1,
+        "evidence": [
+          {
+            "file": "src/main/tray.ts",
+            "span": {
+              "end_column": 51,
+              "end_line": 7,
+              "start_column": 4,
+              "start_line": 7
+            }
+          }
+        ],
+        "kind": "contains",
+        "provenance": "fact",
+        "source": "method:src/main/tray.ts#Tray.register",
+        "target": "ipc_command:src/main/tray.ts#Tray.register.HANDLE%20tray%3Ashow",
+        "type": "edge"
+      },
+      {
+        "confidence": 1,
+        "evidence": [
+          {
+            "file": "src/preload/index.ts",
+            "span": {
+              "end_column": 24,
+              "end_line": 15,
+              "start_column": 4,
+              "start_line": 15
+            }
+          }
+        ],
+        "kind": "contains",
+        "provenance": "fact",
+        "source": "method:src/preload/index.ts#desktop.close",
+        "target": "ipc_call:src/preload/index.ts#desktop.close.SEND%20notes%3Aclosed",
+        "type": "edge"
+      },
+      {
+        "confidence": 1,
+        "evidence": [
+          {
+            "file": "src/preload/table.ts",
+            "span": {
+              "end_column": 46,
+              "end_line": 4,
+              "start_column": 14,
+              "start_line": 4
+            }
+          }
+        ],
+        "kind": "contains",
+        "provenance": "fact",
+        "source": "variable:src/preload/table.ts#tableApi",
+        "target": "ipc_call:src/preload/table.ts#tableApi.INVOKE%20table%3Aread",
+        "type": "edge"
+      },
+      {
+        "confidence": 1,
+        "evidence": [
+          {
+            "file": "src/preload/table.ts",
+            "span": {
+              "end_column": 48,
+              "end_line": 5,
+              "start_column": 15,
+              "start_line": 5
+            }
+          }
+        ],
+        "kind": "contains",
+        "provenance": "fact",
+        "source": "variable:src/preload/table.ts#tableApi",
+        "target": "ipc_call:src/preload/table.ts#tableApi.INVOKE%20table%3Awrite",
+        "type": "edge"
+      },
+      {
+        "confidence": 1,
+        "evidence": [
+          {
+            "file": "src/main/index.ts",
+            "span": {
+              "end_column": 31,
+              "end_line": 54,
+              "start_column": 0,
+              "start_line": 54
+            }
+          }
+        ],
+        "kind": "exposes_command",
+        "provenance": "fact",
+        "source": "function:src/main/index.ts#ping",
+        "target": "ipc_command:src/main/index.ts#ON%20trusted%3Aping",
+        "type": "edge"
+      },
+      {
+        "confidence": 1,
+        "evidence": [
+          {
+            "file": "src/main/index.ts",
+            "span": {
+              "end_column": 39,
+              "end_line": 14,
+              "start_column": 0,
+              "start_line": 14
+            }
+          }
+        ],
+        "kind": "exposes_command",
+        "provenance": "fact",
+        "source": "function:src/main/notes.ts#loadNote",
+        "target": "ipc_command:src/main/index.ts#HANDLE%20notes%3Aload",
+        "type": "edge"
+      },
+      {
+        "confidence": 1,
+        "evidence": [
+          {
+            "file": "src/main/register.ts",
+            "span": {
+              "end_column": 27,
+              "end_line": 6,
+              "start_column": 2,
+              "start_line": 6
+            }
+          }
+        ],
+        "kind": "exposes_command",
+        "provenance": "fact",
+        "source": "function:src/main/register.ts#writeTable",
+        "target": "ipc_command:src/main/register.ts#HANDLE%20table%3Awrite",
+        "type": "edge"
+      },
+      {
+        "confidence": 1,
+        "evidence": [
+          {
+            "file": "src/preload/index.ts",
+            "span": {
+              "end_column": 45,
+              "end_line": 34,
+              "start_column": 4,
+              "start_line": 34
+            }
+          }
+        ],
+        "kind": "exposes_command",
+        "provenance": "fact",
+        "source": "function:src/preload/index.ts#desktop.listener",
+        "target": "ipc_command:src/preload/index.ts#LISTEN%20updates%3Aready",
+        "type": "edge"
+      },
+      {
+        "confidence": 1,
+        "evidence": [
+          {
+            "file": "src/preload/index.ts",
+            "span": {
+              "end_column": 48,
+              "end_line": 41,
+              "start_column": 0,
+              "start_line": 41
+            }
+          }
+        ],
+        "kind": "exposes_command",
+        "provenance": "fact",
+        "source": "function:src/preload/index.ts#showProgress",
+        "target": "ipc_command:src/preload/index.ts#LISTEN%20updates%3Aprogress",
+        "type": "edge"
+      },
+      {
+        "confidence": 1,
+        "evidence": [
+          {
+            "file": "src/main/index.test.ts",
+            "span": {
+              "end_column": 53,
+              "end_line": 4,
+              "start_column": 22,
+              "start_line": 4
+            }
+          }
+        ],
+        "kind": "invokes_command",
+        "provenance": "fact",
+        "source": "ipc_call:src/main/index.test.ts#INVOKE%20test%3Aonly",
+        "target": "ipc_command:src/main/index.test.ts#HANDLE%20test%3Aonly",
+        "type": "edge"
+      },
+      {
+        "confidence": 1,
+        "evidence": [
+          {
+            "file": "src/main/index.ts",
+            "span": {
+              "end_column": 28,
+              "end_line": 47,
+              "start_column": 2,
+              "start_line": 47
+            }
+          }
+        ],
+        "kind": "invokes_command",
+        "provenance": "fact",
+        "source": "ipc_call:src/main/index.ts#callReload.EMIT%20app%3Areload",
+        "target": "ipc_command:src/main/index.ts#ON%20app%3Areload",
+        "type": "edge"
+      },
+      {
+        "confidence": 0.6,
+        "evidence": [
+          {
+            "file": "src/main/updates.ts",
+            "span": {
+              "end_column": 46,
+              "end_line": 17,
+              "start_column": 2,
+              "start_line": 17
+            }
+          }
+        ],
+        "kind": "invokes_command",
+        "provenance": "inferred",
+        "source": "ipc_call:src/main/updates.ts#SEND%20updates%3Aanswer",
+        "target": "ipc_command:src/preload/index.ts#LISTEN%20updates%3Aanswer",
+        "type": "edge"
+      },
+      {
+        "confidence": 0.6,
+        "evidence": [
+          {
+            "file": "src/main/updates.ts",
+            "span": {
+              "end_column": 45,
+              "end_line": 11,
+              "start_column": 4,
+              "start_line": 11
+            }
+          }
+        ],
+        "kind": "invokes_command",
+        "provenance": "inferred",
+        "source": "ipc_call:src/main/updates.ts#pushUpdates.SEND%20updates%3Aprogress",
+        "target": "ipc_command:src/preload/index.ts#LISTEN%20updates%3Aprogress",
+        "type": "edge"
+      },
+      {
+        "confidence": 0.6,
+        "evidence": [
+          {
+            "file": "src/main/updates.ts",
+            "span": {
+              "end_column": 53,
+              "end_line": 10,
+              "start_column": 4,
+              "start_line": 10
+            }
+          }
+        ],
+        "kind": "invokes_command",
+        "provenance": "inferred",
+        "source": "ipc_call:src/main/updates.ts#pushUpdates.SEND%20updates%3Aready",
+        "target": "ipc_command:src/preload/index.ts#LISTEN%20updates%3Aready",
+        "type": "edge"
+      },
+      {
+        "confidence": 0.6,
+        "evidence": [
+          {
+            "file": "src/page/app.ts",
+            "span": {
+              "end_column": 76,
+              "end_line": 13,
+              "start_column": 36,
+              "start_line": 13
+            }
+          }
+        ],
+        "kind": "invokes_command",
+        "provenance": "inferred",
+        "source": "ipc_call:src/page/app.ts#callAnyChannel.INVOKE%20window%3Amaximize",
+        "target": "ipc_command:src/main/register.ts#registerAll.HANDLE%20window%3Amaximize",
+        "type": "edge"
+      },
+      {
+        "confidence": 0.6,
+        "evidence": [
+          {
+            "file": "src/page/app.ts",
+            "span": {
+              "end_column": 48,
+              "end_line": 8,
+              "start_column": 31,
+              "start_line": 8
+            }
+          }
+        ],
+        "kind": "invokes_command",
+        "provenance": "inferred",
+        "source": "ipc_call:src/page/app.ts#callClose.SEND%20notes%3Aclosed",
+        "target": "ipc_command:src/main/index.ts#ON%20notes%3Aclosed",
+        "type": "edge"
+      },
+      {
+        "confidence": 0.6,
+        "evidence": [
+          {
+            "file": "src/page/app.ts",
+            "span": {
+              "end_column": 61,
+              "end_line": 12,
+              "start_column": 35,
+              "start_line": 12
+            }
+          }
+        ],
+        "kind": "invokes_command",
+        "provenance": "inferred",
+        "source": "ipc_call:src/page/app.ts#callCloseFile.INVOKE%20files%3Aclose",
+        "target": "ipc_command:src/main/index.ts#HANDLE%20files%3Aclose",
+        "type": "edge"
+      },
+      {
+        "confidence": 0.6,
+        "evidence": [
+          {
+            "file": "src/page/app.ts",
+            "span": {
+              "end_column": 54,
+              "end_line": 3,
+              "start_column": 30,
+              "start_line": 3
+            }
+          }
+        ],
+        "kind": "invokes_command",
+        "provenance": "inferred",
+        "source": "ipc_call:src/page/app.ts#callLoad.INVOKE%20notes%3Aload",
+        "target": "ipc_command:src/main/index.ts#HANDLE%20notes%3Aload",
+        "type": "edge"
+      },
+      {
+        "confidence": 0.6,
+        "evidence": [
+          {
+            "file": "src/page/app.ts",
+            "span": {
+              "end_column": 51,
+              "end_line": 11,
+              "start_column": 30,
+              "start_line": 11
+            }
+          }
+        ],
+        "kind": "invokes_command",
+        "provenance": "inferred",
+        "source": "ipc_call:src/page/app.ts#callOpen.INVOKE%20files%3Aopen",
+        "target": "ipc_command:src/main/index.ts#HANDLE%20files%3Aopen",
+        "type": "edge"
+      },
+      {
+        "confidence": 0.6,
+        "evidence": [
+          {
+            "file": "src/page/app.ts",
+            "span": {
+              "end_column": 21,
+              "end_line": 6,
+              "start_column": 9,
+              "start_line": 6
+            }
+          }
+        ],
+        "kind": "invokes_command",
+        "provenance": "inferred",
+        "source": "ipc_call:src/page/app.ts#callSave.INVOKE%20notes%3Asave",
+        "target": "ipc_command:src/main/index.ts#HANDLE%20notes%3Asave",
+        "type": "edge"
+      },
+      {
+        "confidence": 0.6,
+        "evidence": [
+          {
+            "file": "src/page/app.ts",
+            "span": {
+              "end_column": 59,
+              "end_line": 14,
+              "start_column": 31,
+              "start_line": 14
+            }
+          }
+        ],
+        "kind": "invokes_command",
+        "provenance": "inferred",
+        "source": "ipc_call:src/page/app.ts#callTable.INVOKE%20table%3Awrite",
+        "target": "ipc_command:src/main/register.ts#HANDLE%20table%3Awrite",
+        "type": "edge"
+      },
+      {
+        "confidence": 0.6,
+        "evidence": [
+          {
+            "file": "src/page/app.ts",
+            "span": {
+              "end_column": 62,
+              "end_line": 10,
+              "start_column": 31,
+              "start_line": 10
+            }
+          }
+        ],
+        "kind": "invokes_command",
+        "provenance": "inferred",
+        "source": "ipc_call:src/page/app.ts#callTheme.INVOKE%20app%3Atheme",
+        "target": "ipc_command:src/main/index.ts#HANDLE%20app%3Atheme",
+        "type": "edge"
+      },
+      {
+        "confidence": 0.6,
+        "evidence": [
+          {
+            "file": "src/page/app.ts",
+            "span": {
+              "end_column": 90,
+              "end_line": 15,
+              "start_column": 33,
+              "start_line": 15
+            }
+          }
+        ],
+        "kind": "invokes_command",
+        "provenance": "inferred",
+        "source": "ipc_call:src/page/app.ts#callToolkit.INVOKE%20table%3Aread",
+        "target": "ipc_command:src/main/register.ts#HANDLE%20table%3Aread",
+        "type": "edge"
+      },
+      {
+        "confidence": 0.6,
+        "evidence": [
+          {
+            "file": "src/page/app.ts",
+            "span": {
+              "end_column": 58,
+              "end_line": 9,
+              "start_column": 33,
+              "start_line": 9
+            }
+          }
+        ],
+        "kind": "invokes_command",
+        "provenance": "inferred",
+        "source": "ipc_call:src/page/app.ts#callVersion.SEND%20app%3Aversion",
+        "target": "ipc_command:src/main/index.ts#ON%20app%3Aversion",
+        "type": "edge"
+      },
+      {
+        "confidence": 0.6,
+        "evidence": [
+          {
+            "file": "src/page/panel.vue",
+            "span": {
+              "end_column": 43,
+              "end_line": 2,
+              "start_column": 19,
+              "start_line": 2
+            }
+          }
+        ],
+        "kind": "invokes_command",
+        "provenance": "inferred",
+        "source": "ipc_call:src/page/panel.vue#INVOKE%20notes%3Aload",
+        "target": "ipc_command:src/main/index.ts#HANDLE%20notes%3Aload",
+        "type": "edge"
+      },
+      {
+        "confidence": 1,
+        "evidence": [
+          {
+            "file": "src/preload/index.ts",
+            "span": {
+              "end_column": 48,
+              "end_line": 18,
+              "start_column": 15,
+              "start_line": 18
+            }
+          }
+        ],
+        "kind": "invokes_command",
+        "provenance": "fact",
+        "source": "ipc_call:src/preload/index.ts#INVOKE%20app%3Atheme",
+        "target": "ipc_command:src/main/index.ts#HANDLE%20app%3Atheme",
+        "type": "edge"
+      },
+      {
+        "confidence": 1,
+        "evidence": [
+          {
+            "file": "src/preload/index.ts",
+            "span": {
+              "end_column": 49,
+              "end_line": 20,
+              "start_column": 19,
+              "start_line": 20
+            }
+          }
+        ],
+        "kind": "invokes_command",
+        "provenance": "fact",
+        "source": "ipc_call:src/preload/index.ts#INVOKE%20files%3Aclose",
+        "target": "ipc_command:src/main/index.ts#HANDLE%20files%3Aclose",
+        "type": "edge"
+      },
+      {
+        "confidence": 1,
+        "evidence": [
+          {
+            "file": "src/preload/index.ts",
+            "span": {
+              "end_column": 76,
+              "end_line": 19,
+              "start_column": 47,
+              "start_line": 19
+            }
+          }
+        ],
+        "kind": "invokes_command",
+        "provenance": "fact",
+        "source": "ipc_call:src/preload/index.ts#INVOKE%20files%3Aopen",
+        "target": "ipc_command:src/main/index.ts#HANDLE%20files%3Aopen",
+        "type": "edge"
+      },
+      {
+        "confidence": 1,
+        "evidence": [
+          {
+            "file": "src/preload/index.ts",
+            "span": {
+              "end_column": 61,
+              "end_line": 9,
+              "start_column": 24,
+              "start_line": 9
+            }
+          }
+        ],
+        "kind": "invokes_command",
+        "provenance": "fact",
+        "source": "ipc_call:src/preload/index.ts#INVOKE%20notes%3Aload",
+        "target": "ipc_command:src/main/index.ts#HANDLE%20notes%3Aload",
+        "type": "edge"
+      },
+      {
+        "confidence": 1,
+        "evidence": [
+          {
+            "file": "src/preload/index.ts",
+            "span": {
+              "end_column": 62,
+              "end_line": 11,
+              "start_column": 23,
+              "start_line": 11
+            }
+          }
+        ],
+        "kind": "invokes_command",
+        "provenance": "fact",
+        "source": "ipc_call:src/preload/index.ts#INVOKE%20notes%3Asave",
+        "target": "ipc_command:src/main/index.ts#HANDLE%20notes%3Asave",
+        "type": "edge"
+      },
+      {
+        "confidence": 1,
+        "evidence": [
+          {
+            "file": "src/preload/index.ts",
+            "span": {
+              "end_column": 50,
+              "end_line": 30,
+              "start_column": 21,
+              "start_line": 30
+            }
+          }
+        ],
+        "kind": "invokes_command",
+        "provenance": "fact",
+        "source": "ipc_call:src/preload/index.ts#SEND%20app%3Aready",
+        "target": "ipc_command:src/main/index.ts#ON%20app%3Aready",
+        "type": "edge"
+      },
+      {
+        "confidence": 1,
+        "evidence": [
+          {
+            "file": "src/preload/index.ts",
+            "span": {
+              "end_column": 50,
+              "end_line": 30,
+              "start_column": 21,
+              "start_line": 30
+            }
+          }
+        ],
+        "kind": "invokes_command",
+        "provenance": "fact",
+        "source": "ipc_call:src/preload/index.ts#SEND%20app%3Aready",
+        "target": "ipc_command:src/main/index.ts#ON%20app%3Aready%402",
+        "type": "edge"
+      },
+      {
+        "confidence": 1,
+        "evidence": [
+          {
+            "file": "src/preload/index.ts",
+            "span": {
+              "end_column": 52,
+              "end_line": 17,
+              "start_column": 17,
+              "start_line": 17
+            }
+          }
+        ],
+        "kind": "invokes_command",
+        "provenance": "fact",
+        "source": "ipc_call:src/preload/index.ts#SEND%20app%3Aversion",
+        "target": "ipc_command:src/main/index.ts#ON%20app%3Aversion",
+        "type": "edge"
+      },
+      {
+        "confidence": 1,
+        "evidence": [
+          {
+            "file": "src/preload/index.ts",
+            "span": {
+              "end_column": 38,
+              "end_line": 25,
+              "start_column": 4,
+              "start_line": 25
+            }
+          }
+        ],
+        "kind": "invokes_command",
+        "provenance": "fact",
+        "source": "ipc_call:src/preload/index.ts#SEND%20clipboard%3Acopy",
+        "target": "ipc_command:src/main/register.ts#registerAll.ON%20clipboard%3Acopy",
+        "type": "edge"
+      },
+      {
+        "confidence": 1,
+        "evidence": [
+          {
+            "file": "src/preload/index.ts",
+            "span": {
+              "end_column": 39,
+              "end_line": 26,
+              "start_column": 4,
+              "start_line": 26
+            }
+          }
+        ],
+        "kind": "invokes_command",
+        "provenance": "fact",
+        "source": "ipc_call:src/preload/index.ts#SEND%20clipboard%3Apaste",
+        "target": "ipc_command:src/main/register.ts#registerAll.ON%20clipboard%3Apaste",
+        "type": "edge"
+      },
+      {
+        "confidence": 1,
+        "evidence": [
+          {
+            "file": "src/preload/index.ts",
+            "span": {
+              "end_column": 60,
+              "end_line": 66,
+              "start_column": 29,
+              "start_line": 66
+            }
+          }
+        ],
+        "kind": "invokes_command",
+        "provenance": "fact",
+        "source": "ipc_call:src/preload/index.ts#callAsk.SEND%20updates%3Aask",
+        "target": "ipc_command:src/main/updates.ts#ON%20updates%3Aask",
+        "type": "edge"
+      },
+      {
+        "confidence": 1,
+        "evidence": [
+          {
+            "file": "src/preload/index.ts",
+            "span": {
+              "end_column": 64,
+              "end_line": 67,
+              "start_column": 30,
+              "start_line": 67
+            }
+          }
+        ],
+        "kind": "invokes_command",
+        "provenance": "fact",
+        "source": "ipc_call:src/preload/index.ts#callCopy.SEND%20clipboard%3Acopy",
+        "target": "ipc_command:src/main/register.ts#registerAll.ON%20clipboard%3Acopy",
+        "type": "edge"
+      },
+      {
+        "confidence": 1,
+        "evidence": [
+          {
+            "file": "src/preload/index.ts",
+            "span": {
+              "end_column": 102,
+              "end_line": 69,
+              "start_column": 45,
+              "start_line": 69
+            }
+          }
+        ],
+        "kind": "invokes_command",
+        "provenance": "fact",
+        "source": "ipc_call:src/preload/index.ts#callEither.INVOKE%20copy%3F%22files%3Alist%22%3A%22files%3Anothing%22",
+        "target": "ipc_command:src/main/files.ts#registerFiles.HANDLE%20files%3Alist",
+        "type": "edge"
+      },
+      {
+        "confidence": 1,
+        "evidence": [
+          {
+            "file": "src/preload/index.ts",
+            "span": {
+              "end_column": 67,
+              "end_line": 60,
+              "start_column": 35,
+              "start_line": 60
+            }
+          }
+        ],
+        "kind": "invokes_command",
+        "provenance": "fact",
+        "source": "ipc_call:src/preload/index.ts#callFilesList.INVOKE%20files%3Alist",
+        "target": "ipc_command:src/main/files.ts#registerFiles.HANDLE%20files%3Alist",
+        "type": "edge"
+      },
+      {
+        "confidence": 1,
+        "evidence": [
+          {
+            "file": "src/preload/index.ts",
+            "span": {
+              "end_column": 67,
+              "end_line": 61,
+              "start_column": 35,
+              "start_line": 61
+            }
+          }
+        ],
+        "kind": "invokes_command",
+        "provenance": "fact",
+        "source": "ipc_call:src/preload/index.ts#callFilesStat.INVOKE%20files%3Astat",
+        "target": "ipc_command:src/main/files.ts#registerFiles.HANDLE%20files%3Astat",
+        "type": "edge"
+      },
+      {
+        "confidence": 1,
+        "evidence": [
+          {
+            "file": "src/preload/index.ts",
+            "span": {
+              "end_column": 69,
+              "end_line": 55,
+              "start_column": 34,
+              "start_line": 55
+            }
+          }
+        ],
+        "kind": "invokes_command",
+        "provenance": "fact",
+        "source": "ipc_call:src/preload/index.ts#callFirstRun.INVOKE%20app%3Afirst-run",
+        "target": "ipc_command:src/main/index.ts#HANDLE%20app%3Afirst-run",
+        "type": "edge"
+      },
+      {
+        "confidence": 1,
+        "evidence": [
+          {
+            "file": "src/preload/index.ts",
+            "span": {
+              "end_column": 63,
+              "end_line": 57,
+              "start_column": 32,
+              "start_line": 57
+            }
+          }
+        ],
+        "kind": "invokes_command",
+        "provenance": "fact",
+        "source": "ipc_call:src/preload/index.ts#callOneWay.SEND%20app%3Aone-way",
+        "target": "ipc_command:src/main/index.ts#ON%20app%3Aone-way",
+        "type": "edge"
+      },
+      {
+        "confidence": 1,
+        "evidence": [
+          {
+            "file": "src/preload/index.ts",
+            "span": {
+              "end_column": 75,
+              "end_line": 65,
+              "start_column": 30,
+              "start_line": 65
+            }
+          }
+        ],
+        "kind": "invokes_command",
+        "provenance": "fact",
+        "source": "ipc_call:src/preload/index.ts#callPing.SEND%20trusted%3Aping",
+        "target": "ipc_command:src/main/index.ts#ON%20trusted%3Aping",
+        "type": "edge"
+      },
+      {
+        "confidence": 1,
+        "evidence": [
+          {
+            "file": "src/preload/index.ts",
+            "span": {
+              "end_column": 60,
+              "end_line": 54,
+              "start_column": 31,
+              "start_line": 54
+            }
+          }
+        ],
+        "kind": "invokes_command",
+        "provenance": "fact",
+        "source": "ipc_call:src/preload/index.ts#callReady.SEND%20app%3Aready",
+        "target": "ipc_command:src/main/index.ts#ON%20app%3Aready",
+        "type": "edge"
+      },
+      {
+        "confidence": 1,
+        "evidence": [
+          {
+            "file": "src/preload/index.ts",
+            "span": {
+              "end_column": 60,
+              "end_line": 54,
+              "start_column": 31,
+              "start_line": 54
+            }
+          }
+        ],
+        "kind": "invokes_command",
+        "provenance": "fact",
+        "source": "ipc_call:src/preload/index.ts#callReady.SEND%20app%3Aready",
+        "target": "ipc_command:src/main/index.ts#ON%20app%3Aready%402",
+        "type": "edge"
+      },
+      {
+        "confidence": 1,
+        "evidence": [
+          {
+            "file": "src/preload/index.ts",
+            "span": {
+              "end_column": 69,
+              "end_line": 68,
+              "start_column": 33,
+              "start_line": 68
+            }
+          }
+        ],
+        "kind": "invokes_command",
+        "provenance": "fact",
+        "source": "ipc_call:src/preload/index.ts#callRestore.INVOKE%20window%3Arestore",
+        "target": "ipc_command:src/main/register.ts#registerAll.HANDLE%20window%3Arestore",
+        "type": "edge"
+      },
+      {
+        "confidence": 1,
+        "evidence": [
+          {
+            "file": "src/preload/index.ts",
+            "span": {
+              "end_column": 65,
+              "end_line": 63,
+              "start_column": 31,
+              "start_line": 63
+            }
+          }
+        ],
+        "kind": "invokes_command",
+        "provenance": "fact",
+        "source": "ipc_call:src/preload/index.ts#callTitle.INVOKE%20window%3Atitle",
+        "target": "ipc_command:src/main/window.ts#registerWindow.HANDLE%20window%3Atitle",
+        "type": "edge"
+      },
+      {
+        "confidence": 1,
+        "evidence": [
+          {
+            "file": "src/preload/index.ts",
+            "span": {
+              "end_column": 61,
+              "end_line": 62,
+              "start_column": 30,
+              "start_line": 62
+            }
+          }
+        ],
+        "kind": "invokes_command",
+        "provenance": "fact",
+        "source": "ipc_call:src/preload/index.ts#callTray.INVOKE%20tray%3Ashow",
+        "target": "ipc_command:src/main/tray.ts#Tray.register.HANDLE%20tray%3Ashow",
+        "type": "edge"
+      },
+      {
+        "confidence": 1,
+        "evidence": [
+          {
+            "file": "src/preload/index.ts",
+            "span": {
+              "end_column": 72,
+              "end_line": 64,
+              "start_column": 33,
+              "start_line": 64
+            }
+          }
+        ],
+        "kind": "invokes_command",
+        "provenance": "fact",
+        "source": "ipc_call:src/preload/index.ts#callTrusted.INVOKE%20trusted%3Aread",
+        "target": "ipc_command:src/main/index.ts#HANDLE%20trusted%3Aread",
+        "type": "edge"
+      },
+      {
+        "confidence": 1,
+        "evidence": [
+          {
+            "file": "src/preload/index.ts",
+            "span": {
+              "end_column": 24,
+              "end_line": 15,
+              "start_column": 4,
+              "start_line": 15
+            }
+          }
+        ],
+        "kind": "invokes_command",
+        "provenance": "fact",
+        "source": "ipc_call:src/preload/index.ts#desktop.close.SEND%20notes%3Aclosed",
+        "target": "ipc_command:src/main/index.ts#ON%20notes%3Aclosed",
+        "type": "edge"
+      },
+      {
+        "confidence": 1,
+        "evidence": [
+          {
+            "file": "src/preload/table.ts",
+            "span": {
+              "end_column": 46,
+              "end_line": 4,
+              "start_column": 14,
+              "start_line": 4
+            }
+          }
+        ],
+        "kind": "invokes_command",
+        "provenance": "fact",
+        "source": "ipc_call:src/preload/table.ts#tableApi.INVOKE%20table%3Aread",
+        "target": "ipc_command:src/main/register.ts#HANDLE%20table%3Aread",
+        "type": "edge"
+      },
+      {
+        "confidence": 1,
+        "evidence": [
+          {
+            "file": "src/preload/table.ts",
+            "span": {
+              "end_column": 48,
+              "end_line": 5,
+              "start_column": 15,
+              "start_line": 5
+            }
+          }
+        ],
+        "kind": "invokes_command",
+        "provenance": "fact",
+        "source": "ipc_call:src/preload/table.ts#tableApi.INVOKE%20table%3Awrite",
+        "target": "ipc_command:src/main/register.ts#HANDLE%20table%3Awrite",
+        "type": "edge"
+      }
+    ],
+    "Nodes": [
+      {
+        "attributes": {
+          "command": "test:only",
+          "conditional": false,
+          "direction": "to_main",
+          "form": "direct",
+          "framework": "electron",
+          "method": "invoke",
+          "scope": "test",
+          "status": "linked",
+          "transport": "electron_ipc"
+        },
+        "content_hash": "sha256:b9133b38ec4b4ac9dc8dcba5dbb281cc708cf953bd84355307524c0d7a0e67f4",
+        "file": "src/main/index.test.ts",
+        "identity": "ipc_call:src/main/index.test.ts#INVOKE%20test%3Aonly",
+        "kind": "ipc_call",
+        "level": 4,
+        "name": "INVOKE test:only",
+        "qualified_name": "INVOKE test:only",
+        "span": {
+          "end_column": 53,
+          "end_line": 4,
+          "start_column": 22,
+          "start_line": 4
+        },
+        "type": "node"
+      },
+      {
+        "attributes": {
+          "command": "app:reload",
+          "conditional": false,
+          "direction": "to_main",
+          "form": "direct",
+          "framework": "electron",
+          "method": "emit",
+          "status": "linked",
+          "transport": "electron_ipc"
+        },
+        "content_hash": "sha256:ded678ce6521e1a43c4bf2881c2668c1f2e07fe1645fcc59d3dca4dc213b363c",
+        "file": "src/main/index.ts",
+        "identity": "ipc_call:src/main/index.ts#callReload.EMIT%20app%3Areload",
+        "kind": "ipc_call",
+        "level": 4,
+        "name": "EMIT app:reload",
+        "qualified_name": "callReload.EMIT app:reload",
+        "span": {
+          "end_column": 28,
+          "end_line": 47,
+          "start_column": 2,
+          "start_line": 47
+        },
+        "type": "node"
+      },
+      {
+        "attributes": {
+          "assumes": [
+            "electron_window"
+          ],
+          "assumption_texts": [
+            "The link assumes that the message goes to a window that runs src/preload/index.ts, the only file that listens to \"updates:answer\"."
+          ],
+          "command": "updates:answer",
+          "conditional": false,
+          "direction": "to_window",
+          "form": "direct",
+          "framework": "electron",
+          "method": "reply",
+          "status": "linked",
+          "transport": "electron_ipc"
+        },
+        "content_hash": "sha256:78823ba3ade9cf8b280779098fcc744084c83b3ca3801e0f96d2a188fe059d79",
+        "file": "src/main/updates.ts",
+        "identity": "ipc_call:src/main/updates.ts#SEND%20updates%3Aanswer",
+        "kind": "ipc_call",
+        "level": 4,
+        "name": "SEND updates:answer",
+        "qualified_name": "SEND updates:answer",
+        "span": {
+          "end_column": 46,
+          "end_line": 17,
+          "start_column": 2,
+          "start_line": 17
+        },
+        "type": "node"
+      },
+      {
+        "attributes": {
+          "command": null,
+          "conditional": false,
+          "direction": "to_window",
+          "form": "direct",
+          "framework": "electron",
+          "method": "send",
+          "status": "wrapper",
+          "transport": "electron_ipc",
+          "wrapper": true
+        },
+        "content_hash": "sha256:8fff923747f745b87fe162a56742603f2e3b7ba765ff6cebf77bce1ceb35f93a",
+        "file": "src/main/updates.ts",
+        "identity": "ipc_call:src/main/updates.ts#broadcast.SEND%20channel",
+        "kind": "ipc_call",
+        "level": 4,
+        "name": "SEND channel",
+        "qualified_name": "broadcast.SEND channel",
+        "span": {
+          "end_column": 68,
+          "end_line": 5,
+          "start_column": 29,
+          "start_line": 5
+        },
+        "type": "node"
+      },
+      {
+        "attributes": {
+          "command": "updates:nobody",
+          "conditional": false,
+          "direction": "to_window",
+          "form": "wrapper",
+          "framework": "electron",
+          "method": "send",
+          "status": "unmatched",
+          "transport": "electron_ipc",
+          "wrapper_identity": "function:src/main/updates.ts#broadcast"
+        },
+        "content_hash": "sha256:f5210c79c5f2966bd6463b810c51a38683809c048929bf0d8a747d88bd270eb1",
+        "file": "src/main/updates.ts",
+        "identity": "ipc_call:src/main/updates.ts#pushUpdates.SEND%20updates%3Anobody",
+        "kind": "ipc_call",
+        "level": 4,
+        "name": "SEND updates:nobody",
+        "qualified_name": "pushUpdates.SEND updates:nobody",
+        "span": {
+          "end_column": 42,
+          "end_line": 12,
+          "start_column": 4,
+          "start_line": 12
+        },
+        "type": "node"
+      },
+      {
+        "attributes": {
+          "assumes": [
+            "electron_window"
+          ],
+          "assumption_texts": [
+            "The link assumes that the message goes to a window that runs src/preload/index.ts, the only file that listens to \"updates:progress\"."
+          ],
+          "command": "updates:progress",
+          "conditional": false,
+          "direction": "to_window",
+          "form": "wrapper",
+          "framework": "electron",
+          "method": "send",
+          "status": "linked",
+          "transport": "electron_ipc",
+          "wrapper_identity": "function:src/main/updates.ts#broadcast"
+        },
+        "content_hash": "sha256:acdab41ac71183b6259976b2960bdca26106a63a800cb87f322c57cc9fd13f05",
+        "file": "src/main/updates.ts",
+        "identity": "ipc_call:src/main/updates.ts#pushUpdates.SEND%20updates%3Aprogress",
+        "kind": "ipc_call",
+        "level": 4,
+        "name": "SEND updates:progress",
+        "qualified_name": "pushUpdates.SEND updates:progress",
+        "span": {
+          "end_column": 45,
+          "end_line": 11,
+          "start_column": 4,
+          "start_line": 11
+        },
+        "type": "node"
+      },
+      {
+        "attributes": {
+          "assumes": [
+            "electron_window"
+          ],
+          "assumption_texts": [
+            "The link assumes that the message goes to a window that runs src/preload/index.ts, the only file that listens to \"updates:ready\"."
+          ],
+          "command": "updates:ready",
+          "conditional": false,
+          "direction": "to_window",
+          "form": "direct",
+          "framework": "electron",
+          "method": "send",
+          "status": "linked",
+          "transport": "electron_ipc"
+        },
+        "content_hash": "sha256:7e35a84adb21453c95a3cd6c6da4d57a76a65c416d09044fdc11c5909491766b",
+        "file": "src/main/updates.ts",
+        "identity": "ipc_call:src/main/updates.ts#pushUpdates.SEND%20updates%3Aready",
+        "kind": "ipc_call",
+        "level": 4,
+        "name": "SEND updates:ready",
+        "qualified_name": "pushUpdates.SEND updates:ready",
+        "span": {
+          "end_column": 53,
+          "end_line": 10,
+          "start_column": 4,
+          "start_line": 10
+        },
+        "type": "node"
+      },
+      {
+        "attributes": {
+          "assumes": [
+            "electron_preload"
+          ],
+          "assumption_texts": [
+            "The link assumes that the page loads the preload script src/preload/index.ts, the only one that sets window.desktop."
+          ],
+          "bridge": "window.desktop.invoke",
+          "command": "window:maximize",
+          "conditional": false,
+          "direction": "to_main",
+          "form": "bridge",
+          "framework": "electron",
+          "method": "invoke",
+          "preload": "src/preload/index.ts",
+          "status": "linked",
+          "transport": "electron_ipc"
+        },
+        "content_hash": "sha256:e1f3aef9d1b9724c3febfa923f3a1b536ca28002ebdb05dbd52281cfa3d77ec2",
+        "file": "src/page/app.ts",
+        "identity": "ipc_call:src/page/app.ts#callAnyChannel.INVOKE%20window%3Amaximize",
+        "kind": "ipc_call",
+        "level": 4,
+        "name": "INVOKE window:maximize",
+        "qualified_name": "callAnyChannel.INVOKE window:maximize",
+        "span": {
+          "end_column": 76,
+          "end_line": 13,
+          "start_column": 36,
+          "start_line": 13
+        },
+        "type": "node"
+      },
+      {
+        "attributes": {
+          "bridge": "window.desktop.both",
+          "channels": [
+            "clipboard:copy",
+            "clipboard:paste"
+          ],
+          "command": null,
+          "conditional": false,
+          "direction": "to_main",
+          "form": "bridge",
+          "framework": "electron",
+          "method": "send",
+          "preload": "src/preload/index.ts",
+          "status": "several_channels",
+          "transport": "electron_ipc"
+        },
+        "content_hash": "sha256:5a47a05b70830a99bb7cb7d249b16839fd5ea2563a992e612aec289ef1369e5a",
+        "file": "src/page/app.ts",
+        "identity": "ipc_call:src/page/app.ts#callBoth.SEND%20window.desktop.both",
+        "kind": "ipc_call",
+        "level": 4,
+        "name": "SEND window.desktop.both",
+        "qualified_name": "callBoth.SEND window.desktop.both",
+        "span": {
+          "end_column": 51,
+          "end_line": 17,
+          "start_column": 30,
+          "start_line": 17
+        },
+        "type": "node"
+      },
+      {
+        "attributes": {
+          "assumes": [
+            "electron_preload"
+          ],
+          "assumption_texts": [
+            "The link assumes that the page loads the preload script src/preload/index.ts, the only one that sets window.desktop."
+          ],
+          "bridge": "window.desktop.close",
+          "command": "notes:closed",
+          "conditional": false,
+          "direction": "to_main",
+          "form": "bridge",
+          "framework": "electron",
+          "method": "send",
+          "preload": "src/preload/index.ts",
+          "status": "linked",
+          "transport": "electron_ipc",
+          "wrapper_identity": "method:src/preload/index.ts#desktop.close"
+        },
+        "content_hash": "sha256:7000a0b4cbaaac94ee91118c01f4a624601c50a1d48467f862aebc2c0d1ad66d",
+        "file": "src/page/app.ts",
+        "identity": "ipc_call:src/page/app.ts#callClose.SEND%20notes%3Aclosed",
+        "kind": "ipc_call",
+        "level": 4,
+        "name": "SEND notes:closed",
+        "qualified_name": "callClose.SEND notes:closed",
+        "span": {
+          "end_column": 48,
+          "end_line": 8,
+          "start_column": 31,
+          "start_line": 8
+        },
+        "type": "node"
+      },
+      {
+        "attributes": {
+          "assumes": [
+            "electron_preload"
+          ],
+          "assumption_texts": [
+            "The link assumes that the page loads the preload script src/preload/index.ts, the only one that sets window.desktop."
+          ],
+          "bridge": "window.desktop.closeFile",
+          "command": "files:close",
+          "conditional": false,
+          "direction": "to_main",
+          "form": "bridge",
+          "framework": "electron",
+          "method": "invoke",
+          "preload": "src/preload/index.ts",
+          "status": "linked",
+          "transport": "electron_ipc"
+        },
+        "content_hash": "sha256:a2c784a166f23f8ffd896a7389d956d643d6aee05630fe3d1c999f479b35f3f9",
+        "file": "src/page/app.ts",
+        "identity": "ipc_call:src/page/app.ts#callCloseFile.INVOKE%20files%3Aclose",
+        "kind": "ipc_call",
+        "level": 4,
+        "name": "INVOKE files:close",
+        "qualified_name": "callCloseFile.INVOKE files:close",
+        "span": {
+          "end_column": 61,
+          "end_line": 12,
+          "start_column": 35,
+          "start_line": 12
+        },
+        "type": "node"
+      },
+      {
+        "attributes": {
+          "bridge": "window.desktop.later",
+          "command": null,
+          "conditional": false,
+          "direction": "to_main",
+          "form": "bridge",
+          "framework": "electron",
+          "preload": "src/preload/index.ts",
+          "status": "bridge_unread",
+          "transport": "electron_ipc"
+        },
+        "content_hash": "sha256:f8c1f5867a6c7aa79c160a3d38050621f9481c2e7ceb168113a86d9f8e3875b1",
+        "file": "src/page/app.ts",
+        "identity": "ipc_call:src/page/app.ts#callLater.CALL%20window.desktop.later",
+        "kind": "ipc_call",
+        "level": 4,
+        "name": "CALL window.desktop.later",
+        "qualified_name": "callLater.CALL window.desktop.later",
+        "span": {
+          "end_column": 53,
+          "end_line": 18,
+          "start_column": 31,
+          "start_line": 18
+        },
+        "type": "node"
+      },
+      {
+        "attributes": {
+          "assumes": [
+            "electron_preload"
+          ],
+          "assumption_texts": [
+            "The link assumes that the page loads the preload script src/preload/index.ts, the only one that sets window.desktop."
+          ],
+          "bridge": "window.desktop.load",
+          "command": "notes:load",
+          "conditional": false,
+          "direction": "to_main",
+          "form": "bridge",
+          "framework": "electron",
+          "method": "invoke",
+          "preload": "src/preload/index.ts",
+          "status": "linked",
+          "transport": "electron_ipc"
+        },
+        "content_hash": "sha256:9534ee29ff4e94b0358adbf6425f19ac8d305aab25d87d0a4ddbdd6454576d19",
+        "file": "src/page/app.ts",
+        "identity": "ipc_call:src/page/app.ts#callLoad.INVOKE%20notes%3Aload",
+        "kind": "ipc_call",
+        "level": 4,
+        "name": "INVOKE notes:load",
+        "qualified_name": "callLoad.INVOKE notes:load",
+        "span": {
+          "end_column": 54,
+          "end_line": 3,
+          "start_column": 30,
+          "start_line": 3
+        },
+        "type": "node"
+      },
+      {
+        "attributes": {
+          "assumes": [
+            "electron_preload"
+          ],
+          "assumption_texts": [
+            "The link assumes that the page loads the preload script src/preload/index.ts, the only one that sets window.desktop."
+          ],
+          "bridge": "window.desktop.open",
+          "command": "files:open",
+          "conditional": false,
+          "direction": "to_main",
+          "form": "bridge",
+          "framework": "electron",
+          "method": "invoke",
+          "preload": "src/preload/index.ts",
+          "status": "linked",
+          "transport": "electron_ipc"
+        },
+        "content_hash": "sha256:2edd4d41980027ff5ae39c3e9f70fed3b2a3db8e3fe51e3bfb1b0f938af6d5e1",
+        "file": "src/page/app.ts",
+        "identity": "ipc_call:src/page/app.ts#callOpen.INVOKE%20files%3Aopen",
+        "kind": "ipc_call",
+        "level": 4,
+        "name": "INVOKE files:open",
+        "qualified_name": "callOpen.INVOKE files:open",
+        "span": {
+          "end_column": 51,
+          "end_line": 11,
+          "start_column": 30,
+          "start_line": 11
+        },
+        "type": "node"
+      },
+      {
+        "attributes": {
+          "assumes": [
+            "electron_preload"
+          ],
+          "assumption_texts": [
+            "The link assumes that the page loads the preload script src/preload/index.ts, the only one that sets window.desktop."
+          ],
+          "bridge": "window.desktop.save",
+          "command": "notes:save",
+          "conditional": false,
+          "direction": "to_main",
+          "form": "bridge",
+          "framework": "electron",
+          "method": "invoke",
+          "preload": "src/preload/index.ts",
+          "status": "linked",
+          "transport": "electron_ipc"
+        },
+        "content_hash": "sha256:b3d00980869980ebdb71ac0c93f985e6afbea490d6bcc2df528bf0632194c5f6",
+        "file": "src/page/app.ts",
+        "identity": "ipc_call:src/page/app.ts#callSave.INVOKE%20notes%3Asave",
+        "kind": "ipc_call",
+        "level": 4,
+        "name": "INVOKE notes:save",
+        "qualified_name": "callSave.INVOKE notes:save",
+        "span": {
+          "end_column": 21,
+          "end_line": 6,
+          "start_column": 9,
+          "start_line": 6
+        },
+        "type": "node"
+      },
+      {
+        "attributes": {
+          "assumes": [
+            "electron_preload"
+          ],
+          "assumption_texts": [
+            "The link assumes that the page loads the preload script src/preload/index.ts, the only one that sets window.desktop."
+          ],
+          "bridge": "window.desktop.table.write",
+          "command": "table:write",
+          "conditional": false,
+          "direction": "to_main",
+          "form": "bridge",
+          "framework": "electron",
+          "method": "invoke",
+          "preload": "src/preload/index.ts",
+          "status": "linked",
+          "transport": "electron_ipc"
+        },
+        "content_hash": "sha256:8b71f581d14e4e3df7c0317bf32a68f721ebbcd73d98e537bdd9bd07c55b461a",
+        "file": "src/page/app.ts",
+        "identity": "ipc_call:src/page/app.ts#callTable.INVOKE%20table%3Awrite",
+        "kind": "ipc_call",
+        "level": 4,
+        "name": "INVOKE table:write",
+        "qualified_name": "callTable.INVOKE table:write",
+        "span": {
+          "end_column": 59,
+          "end_line": 14,
+          "start_column": 31,
+          "start_line": 14
+        },
+        "type": "node"
+      },
+      {
+        "attributes": {
+          "assumes": [
+            "electron_preload"
+          ],
+          "assumption_texts": [
+            "The link assumes that the page loads the preload script src/preload/index.ts, the only one that sets window.desktop."
+          ],
+          "bridge": "window.desktop.theme",
+          "command": "app:theme",
+          "conditional": false,
+          "direction": "to_main",
+          "form": "bridge",
+          "framework": "electron",
+          "method": "invoke",
+          "preload": "src/preload/index.ts",
+          "status": "linked",
+          "transport": "electron_ipc"
+        },
+        "content_hash": "sha256:63e85cbb3876ad0fe2524ea86b043894e73cf79ce5c1bafa9241faba3e09eacf",
+        "file": "src/page/app.ts",
+        "identity": "ipc_call:src/page/app.ts#callTheme.INVOKE%20app%3Atheme",
+        "kind": "ipc_call",
+        "level": 4,
+        "name": "INVOKE app:theme",
+        "qualified_name": "callTheme.INVOKE app:theme",
+        "span": {
+          "end_column": 62,
+          "end_line": 10,
+          "start_column": 31,
+          "start_line": 10
+        },
+        "type": "node"
+      },
+      {
+        "attributes": {
+          "assumes": [
+            "electron_preload"
+          ],
+          "assumption_texts": [
+            "The link assumes that the page loads the preload script src/preload/index.ts, the only one that sets window.electron."
+          ],
+          "bridge": "window.electron.ipcRenderer.invoke",
+          "command": "table:read",
+          "conditional": false,
+          "direction": "to_main",
+          "form": "bridge",
+          "framework": "electron",
+          "method": "invoke",
+          "preload": "src/preload/index.ts",
+          "status": "linked",
+          "transport": "electron_ipc"
+        },
+        "content_hash": "sha256:4edc67826cfa1706490d3a3423c2ded5bd9b126ece91170e7c9ca10f9641229c",
+        "file": "src/page/app.ts",
+        "identity": "ipc_call:src/page/app.ts#callToolkit.INVOKE%20table%3Aread",
+        "kind": "ipc_call",
+        "level": 4,
+        "name": "INVOKE table:read",
+        "qualified_name": "callToolkit.INVOKE table:read",
+        "span": {
+          "end_column": 90,
+          "end_line": 15,
+          "start_column": 33,
+          "start_line": 15
+        },
+        "type": "node"
+      },
+      {
+        "attributes": {
+          "assumes": [
+            "electron_preload"
+          ],
+          "assumption_texts": [
+            "The link assumes that the page loads the preload script src/preload/index.ts, the only one that sets window.desktop."
+          ],
+          "bridge": "window.desktop.version",
+          "command": "app:version",
+          "conditional": false,
+          "direction": "to_main",
+          "form": "bridge",
+          "framework": "electron",
+          "method": "sendSync",
+          "preload": "src/preload/index.ts",
+          "status": "linked",
+          "transport": "electron_ipc"
+        },
+        "content_hash": "sha256:2a88beda488d31c70f5e82753207394969d63a873a65cf1b49edd7a484695e4f",
+        "file": "src/page/app.ts",
+        "identity": "ipc_call:src/page/app.ts#callVersion.SEND%20app%3Aversion",
+        "kind": "ipc_call",
+        "level": 4,
+        "name": "SEND app:version",
+        "qualified_name": "callVersion.SEND app:version",
+        "span": {
+          "end_column": 58,
+          "end_line": 9,
+          "start_column": 33,
+          "start_line": 9
+        },
+        "type": "node"
+      },
+      {
+        "attributes": {
+          "assumes": [
+            "electron_preload"
+          ],
+          "assumption_texts": [
+            "The link assumes that the page loads the preload script src/preload/index.ts, the only one that sets window.desktop."
+          ],
+          "bridge": "window.desktop.load",
+          "command": "notes:load",
+          "conditional": false,
+          "direction": "to_main",
+          "form": "bridge",
+          "framework": "electron",
+          "method": "invoke",
+          "preload": "src/preload/index.ts",
+          "status": "linked",
+          "transport": "electron_ipc"
+        },
+        "content_hash": "sha256:4753723cbf4d673be82e2ac47c4aac7c80ff61c28476e1b6f57252bd4906df82",
+        "file": "src/page/panel.vue",
+        "identity": "ipc_call:src/page/panel.vue#INVOKE%20notes%3Aload",
+        "kind": "ipc_call",
+        "level": 4,
+        "name": "INVOKE notes:load",
+        "qualified_name": "INVOKE notes:load",
+        "span": {
+          "end_column": 43,
+          "end_line": 2,
+          "start_column": 19,
+          "start_line": 2
+        },
+        "type": "node"
+      },
+      {
+        "attributes": {
+          "command": "app:theme",
+          "conditional": false,
+          "direction": "to_main",
+          "form": "direct",
+          "framework": "electron",
+          "method": "invoke",
+          "status": "linked",
+          "transport": "electron_ipc"
+        },
+        "content_hash": "sha256:4b51844ce04b1a8aedd0fe15d40ba2d570d9ab4181541930f3c1b3cfa262f06e",
+        "file": "src/preload/index.ts",
+        "identity": "ipc_call:src/preload/index.ts#INVOKE%20app%3Atheme",
+        "kind": "ipc_call",
+        "level": 4,
+        "name": "INVOKE app:theme",
+        "qualified_name": "INVOKE app:theme",
+        "span": {
+          "end_column": 48,
+          "end_line": 18,
+          "start_column": 15,
+          "start_line": 18
+        },
+        "type": "node"
+      },
+      {
+        "attributes": {
+          "command": null,
+          "conditional": false,
+          "direction": "to_main",
+          "form": "direct",
+          "framework": "electron",
+          "method": "invoke",
+          "status": "wrapper",
+          "transport": "electron_ipc",
+          "wrapper": true
+        },
+        "content_hash": "sha256:8ca39e70e5106ed9947c19a8cfa2fdbd5673d76d0bd00cd9f6c77f0d71392a36",
+        "file": "src/preload/index.ts",
+        "identity": "ipc_call:src/preload/index.ts#INVOKE%20channel",
+        "kind": "ipc_call",
+        "level": 4,
+        "name": "INVOKE channel",
+        "qualified_name": "INVOKE channel",
+        "span": {
+          "end_column": 87,
+          "end_line": 22,
+          "start_column": 51,
+          "start_line": 22
+        },
+        "type": "node"
+      },
+      {
+        "attributes": {
+          "command": "files:close",
+          "conditional": false,
+          "direction": "to_main",
+          "form": "direct",
+          "framework": "electron",
+          "method": "invoke",
+          "status": "linked",
+          "transport": "electron_ipc"
+        },
+        "content_hash": "sha256:c97b02d688d86d1c7ef916109fe3873f4929d2428d08b063df6e9692143c1689",
+        "file": "src/preload/index.ts",
+        "identity": "ipc_call:src/preload/index.ts#INVOKE%20files%3Aclose",
+        "kind": "ipc_call",
+        "level": 4,
+        "name": "INVOKE files:close",
+        "qualified_name": "INVOKE files:close",
+        "span": {
+          "end_column": 49,
+          "end_line": 20,
+          "start_column": 19,
+          "start_line": 20
+        },
+        "type": "node"
+      },
+      {
+        "attributes": {
+          "command": "files:open",
+          "conditional": false,
+          "direction": "to_main",
+          "form": "direct",
+          "framework": "electron",
+          "method": "invoke",
+          "status": "linked",
+          "transport": "electron_ipc"
+        },
+        "content_hash": "sha256:e1ee789f995aca4b60c216791ff42c8f154264194284581fad9179762a3b2ea1",
+        "file": "src/preload/index.ts",
+        "identity": "ipc_call:src/preload/index.ts#INVOKE%20files%3Aopen",
+        "kind": "ipc_call",
+        "level": 4,
+        "name": "INVOKE files:open",
+        "qualified_name": "INVOKE files:open",
+        "span": {
+          "end_column": 76,
+          "end_line": 19,
+          "start_column": 47,
+          "start_line": 19
+        },
+        "type": "node"
+      },
+      {
+        "attributes": {
+          "command": "notes:load",
+          "conditional": false,
+          "direction": "to_main",
+          "form": "direct",
+          "framework": "electron",
+          "method": "invoke",
+          "status": "linked",
+          "transport": "electron_ipc"
+        },
+        "content_hash": "sha256:ad414c41944836632d4f968e68784d08c6b575f095b886f23a8261a8d5ef5e4f",
+        "file": "src/preload/index.ts",
+        "identity": "ipc_call:src/preload/index.ts#INVOKE%20notes%3Aload",
+        "kind": "ipc_call",
+        "level": 4,
+        "name": "INVOKE notes:load",
+        "qualified_name": "INVOKE notes:load",
+        "span": {
+          "end_column": 61,
+          "end_line": 9,
+          "start_column": 24,
+          "start_line": 9
+        },
+        "type": "node"
+      },
+      {
+        "attributes": {
+          "command": "notes:save",
+          "conditional": false,
+          "direction": "to_main",
+          "form": "direct",
+          "framework": "electron",
+          "method": "invoke",
+          "status": "linked",
+          "transport": "electron_ipc"
+        },
+        "content_hash": "sha256:48340a13659328b33ec6120e343cb07a10261acef9aef8c30669156710dd6df8",
+        "file": "src/preload/index.ts",
+        "identity": "ipc_call:src/preload/index.ts#INVOKE%20notes%3Asave",
+        "kind": "ipc_call",
+        "level": 4,
+        "name": "INVOKE notes:save",
+        "qualified_name": "INVOKE notes:save",
+        "span": {
+          "end_column": 62,
+          "end_line": 11,
+          "start_column": 23,
+          "start_line": 11
+        },
+        "type": "node"
+      },
+      {
+        "attributes": {
+          "command": "app:ready",
+          "conditional": false,
+          "direction": "to_main",
+          "form": "direct",
+          "framework": "electron",
+          "method": "send",
+          "status": "linked",
+          "transport": "electron_ipc"
+        },
+        "content_hash": "sha256:ba7ef06fc8bf339f7f7d3d8fc45c9e224dee7eb02b3ddb0f001f6032d830ac3e",
+        "file": "src/preload/index.ts",
+        "identity": "ipc_call:src/preload/index.ts#SEND%20app%3Aready",
+        "kind": "ipc_call",
+        "level": 4,
+        "name": "SEND app:ready",
+        "qualified_name": "SEND app:ready",
+        "span": {
+          "end_column": 50,
+          "end_line": 30,
+          "start_column": 21,
+          "start_line": 30
+        },
+        "type": "node"
+      },
+      {
+        "attributes": {
+          "command": "app:version",
+          "conditional": false,
+          "direction": "to_main",
+          "form": "direct",
+          "framework": "electron",
+          "method": "sendSync",
+          "status": "linked",
+          "transport": "electron_ipc"
+        },
+        "content_hash": "sha256:ce6cf5156e33c6f279acd29159f55d2a37e262d026a2961edfa366cd8ae0f26a",
+        "file": "src/preload/index.ts",
+        "identity": "ipc_call:src/preload/index.ts#SEND%20app%3Aversion",
+        "kind": "ipc_call",
+        "level": 4,
+        "name": "SEND app:version",
+        "qualified_name": "SEND app:version",
+        "span": {
+          "end_column": 52,
+          "end_line": 17,
+          "start_column": 17,
+          "start_line": 17
+        },
+        "type": "node"
+      },
+      {
+        "attributes": {
+          "command": "clipboard:copy",
+          "conditional": false,
+          "direction": "to_main",
+          "form": "direct",
+          "framework": "electron",
+          "method": "send",
+          "status": "linked",
+          "transport": "electron_ipc"
+        },
+        "content_hash": "sha256:7cb6ff07019e54b84026a81b5b97882528722d42d834d527417987f2526e169c",
+        "file": "src/preload/index.ts",
+        "identity": "ipc_call:src/preload/index.ts#SEND%20clipboard%3Acopy",
+        "kind": "ipc_call",
+        "level": 4,
+        "name": "SEND clipboard:copy",
+        "qualified_name": "SEND clipboard:copy",
+        "span": {
+          "end_column": 38,
+          "end_line": 25,
+          "start_column": 4,
+          "start_line": 25
+        },
+        "type": "node"
+      },
+      {
+        "attributes": {
+          "command": "clipboard:paste",
+          "conditional": false,
+          "direction": "to_main",
+          "form": "direct",
+          "framework": "electron",
+          "method": "send",
+          "status": "linked",
+          "transport": "electron_ipc"
+        },
+        "content_hash": "sha256:9c706f33b1d235e1b0aea5b565d1e5a3a859a78d9e01bc1612e8ad5d4c774a79",
+        "file": "src/preload/index.ts",
+        "identity": "ipc_call:src/preload/index.ts#SEND%20clipboard%3Apaste",
+        "kind": "ipc_call",
+        "level": 4,
+        "name": "SEND clipboard:paste",
+        "qualified_name": "SEND clipboard:paste",
+        "span": {
+          "end_column": 39,
+          "end_line": 26,
+          "start_column": 4,
+          "start_line": 26
+        },
+        "type": "node"
+      },
+      {
+        "attributes": {
+          "command": "updates:ask",
+          "conditional": false,
+          "direction": "to_main",
+          "form": "direct",
+          "framework": "electron",
+          "method": "send",
+          "status": "linked",
+          "transport": "electron_ipc"
+        },
+        "content_hash": "sha256:73ec8874fe70de580eb8ebb928c2307ce1a309a8b1fc33a1a9ce508b26a56cc5",
+        "file": "src/preload/index.ts",
+        "identity": "ipc_call:src/preload/index.ts#callAsk.SEND%20updates%3Aask",
+        "kind": "ipc_call",
+        "level": 4,
+        "name": "SEND updates:ask",
+        "qualified_name": "callAsk.SEND updates:ask",
+        "span": {
+          "end_column": 60,
+          "end_line": 66,
+          "start_column": 29,
+          "start_line": 66
+        },
+        "type": "node"
+      },
+      {
+        "attributes": {
+          "command": "clipboard:copy",
+          "conditional": false,
+          "direction": "to_main",
+          "form": "direct",
+          "framework": "electron",
+          "method": "send",
+          "status": "linked",
+          "transport": "electron_ipc"
+        },
+        "content_hash": "sha256:7cb6ff07019e54b84026a81b5b97882528722d42d834d527417987f2526e169c",
+        "file": "src/preload/index.ts",
+        "identity": "ipc_call:src/preload/index.ts#callCopy.SEND%20clipboard%3Acopy",
+        "kind": "ipc_call",
+        "level": 4,
+        "name": "SEND clipboard:copy",
+        "qualified_name": "callCopy.SEND clipboard:copy",
+        "span": {
+          "end_column": 64,
+          "end_line": 67,
+          "start_column": 30,
+          "start_line": 67
+        },
+        "type": "node"
+      },
+      {
+        "attributes": {
+          "alternatives": [
+            {
+              "command": "files:list",
+              "conditional": true,
+              "status": "linked",
+              "target": "ipc_command:src/main/files.ts#registerFiles.HANDLE%20files%3Alist"
+            },
+            {
+              "command": "files:nothing",
+              "conditional": true,
+              "status": "handler_unread"
+            }
+          ],
+          "command": null,
+          "conditional": true,
+          "direction": "to_main",
+          "form": "direct",
+          "framework": "electron",
+          "method": "invoke",
+          "status": "handler_unread",
+          "transport": "electron_ipc",
+          "unread_at": "src/main/window.ts:10"
+        },
+        "content_hash": "sha256:71c22ee569d851a0dfab7e56f831e46eabc48fbe0b299ee52338b8ae7f3746de",
+        "file": "src/preload/index.ts",
+        "identity": "ipc_call:src/preload/index.ts#callEither.INVOKE%20copy%3F%22files%3Alist%22%3A%22files%3Anothing%22",
+        "kind": "ipc_call",
+        "level": 4,
+        "name": "INVOKE copy?\"files:list\":\"files:nothing\"",
+        "qualified_name": "callEither.INVOKE copy?\"files:list\":\"files:nothing\"",
+        "span": {
+          "end_column": 102,
+          "end_line": 69,
+          "start_column": 45,
+          "start_line": 69
+        },
+        "type": "node"
+      },
+      {
+        "attributes": {
+          "command": "files:list",
+          "conditional": false,
+          "direction": "to_main",
+          "form": "direct",
+          "framework": "electron",
+          "method": "invoke",
+          "status": "linked",
+          "transport": "electron_ipc"
+        },
+        "content_hash": "sha256:0c6968e424c339d7e308bb28420d6861a2ea9c2b1f6a28b7e4721241c285dcf9",
+        "file": "src/preload/index.ts",
+        "identity": "ipc_call:src/preload/index.ts#callFilesList.INVOKE%20files%3Alist",
+        "kind": "ipc_call",
+        "level": 4,
+        "name": "INVOKE files:list",
+        "qualified_name": "callFilesList.INVOKE files:list",
+        "span": {
+          "end_column": 67,
+          "end_line": 60,
+          "start_column": 35,
+          "start_line": 60
+        },
+        "type": "node"
+      },
+      {
+        "attributes": {
+          "command": "files:stat",
+          "conditional": false,
+          "direction": "to_main",
+          "form": "direct",
+          "framework": "electron",
+          "method": "invoke",
+          "status": "linked",
+          "transport": "electron_ipc"
+        },
+        "content_hash": "sha256:8617e8eb4ae5d4353bb4a8ab47c4cd93d5ad760d178be8eefc60850bf4df142b",
+        "file": "src/preload/index.ts",
+        "identity": "ipc_call:src/preload/index.ts#callFilesStat.INVOKE%20files%3Astat",
+        "kind": "ipc_call",
+        "level": 4,
+        "name": "INVOKE files:stat",
+        "qualified_name": "callFilesStat.INVOKE files:stat",
+        "span": {
+          "end_column": 67,
+          "end_line": 61,
+          "start_column": 35,
+          "start_line": 61
+        },
+        "type": "node"
+      },
+      {
+        "attributes": {
+          "command": "app:first-run",
+          "conditional": false,
+          "direction": "to_main",
+          "form": "direct",
+          "framework": "electron",
+          "method": "invoke",
+          "status": "linked",
+          "transport": "electron_ipc"
+        },
+        "content_hash": "sha256:241b99a36e8dc2b0fbb115ce02ee92cf5eecd62d2d6b72658799fe891913c6cf",
+        "file": "src/preload/index.ts",
+        "identity": "ipc_call:src/preload/index.ts#callFirstRun.INVOKE%20app%3Afirst-run",
+        "kind": "ipc_call",
+        "level": 4,
+        "name": "INVOKE app:first-run",
+        "qualified_name": "callFirstRun.INVOKE app:first-run",
+        "span": {
+          "end_column": 69,
+          "end_line": 55,
+          "start_column": 34,
+          "start_line": 55
+        },
+        "type": "node"
+      },
+      {
+        "attributes": {
+          "command": "app:missing",
+          "conditional": false,
+          "direction": "to_main",
+          "form": "direct",
+          "framework": "electron",
+          "method": "invoke",
+          "status": "handler_unread",
+          "transport": "electron_ipc",
+          "unread_at": "src/main/window.ts:10"
+        },
+        "content_hash": "sha256:1db572baf92f712538726d1362ab81b8d5aecb18b78034ab1e4f2613254ef6c7",
+        "file": "src/preload/index.ts",
+        "identity": "ipc_call:src/preload/index.ts#callMissing.INVOKE%20app%3Amissing",
+        "kind": "ipc_call",
+        "level": 4,
+        "name": "INVOKE app:missing",
+        "qualified_name": "callMissing.INVOKE app:missing",
+        "span": {
+          "end_column": 66,
+          "end_line": 59,
+          "start_column": 33,
+          "start_line": 59
+        },
+        "type": "node"
+      },
+      {
+        "attributes": {
+          "command": "app:one-way",
+          "conditional": false,
+          "direction": "to_main",
+          "form": "direct",
+          "framework": "electron",
+          "method": "send",
+          "status": "linked",
+          "transport": "electron_ipc"
+        },
+        "content_hash": "sha256:3cca87e5c8fcfd7817ee9e487ef1cfd24a1bc2d66cf284f228fe3d7314d782ac",
+        "file": "src/preload/index.ts",
+        "identity": "ipc_call:src/preload/index.ts#callOneWay.SEND%20app%3Aone-way",
+        "kind": "ipc_call",
+        "level": 4,
+        "name": "SEND app:one-way",
+        "qualified_name": "callOneWay.SEND app:one-way",
+        "span": {
+          "end_column": 63,
+          "end_line": 57,
+          "start_column": 32,
+          "start_line": 57
+        },
+        "type": "node"
+      },
+      {
+        "attributes": {
+          "command": "trusted:ping",
+          "conditional": false,
+          "direction": "to_main",
+          "form": "direct",
+          "framework": "electron",
+          "method": "postMessage",
+          "status": "linked",
+          "transport": "electron_ipc"
+        },
+        "content_hash": "sha256:392d1aa1a01a8937387a639137125383d8619cb7ff187f41a93f14a8432082cc",
+        "file": "src/preload/index.ts",
+        "identity": "ipc_call:src/preload/index.ts#callPing.SEND%20trusted%3Aping",
+        "kind": "ipc_call",
+        "level": 4,
+        "name": "SEND trusted:ping",
+        "qualified_name": "callPing.SEND trusted:ping",
+        "span": {
+          "end_column": 75,
+          "end_line": 65,
+          "start_column": 30,
+          "start_line": 65
+        },
+        "type": "node"
+      },
+      {
+        "attributes": {
+          "command": "app:ready",
+          "conditional": false,
+          "direction": "to_main",
+          "form": "direct",
+          "framework": "electron",
+          "method": "send",
+          "status": "linked",
+          "transport": "electron_ipc"
+        },
+        "content_hash": "sha256:ba7ef06fc8bf339f7f7d3d8fc45c9e224dee7eb02b3ddb0f001f6032d830ac3e",
+        "file": "src/preload/index.ts",
+        "identity": "ipc_call:src/preload/index.ts#callReady.SEND%20app%3Aready",
+        "kind": "ipc_call",
+        "level": 4,
+        "name": "SEND app:ready",
+        "qualified_name": "callReady.SEND app:ready",
+        "span": {
+          "end_column": 60,
+          "end_line": 54,
+          "start_column": 31,
+          "start_line": 54
+        },
+        "type": "node"
+      },
+      {
+        "attributes": {
+          "command": "window:restore",
+          "conditional": false,
+          "direction": "to_main",
+          "form": "direct",
+          "framework": "electron",
+          "method": "invoke",
+          "status": "linked",
+          "transport": "electron_ipc"
+        },
+        "content_hash": "sha256:ada59b03b4664fb3921f15d9ad41218fcfefd3f8aedb66f9192be1809b88abc5",
+        "file": "src/preload/index.ts",
+        "identity": "ipc_call:src/preload/index.ts#callRestore.INVOKE%20window%3Arestore",
+        "kind": "ipc_call",
+        "level": 4,
+        "name": "INVOKE window:restore",
+        "qualified_name": "callRestore.INVOKE window:restore",
+        "span": {
+          "end_column": 69,
+          "end_line": 68,
+          "start_column": 33,
+          "start_line": 68
+        },
+        "type": "node"
+      },
+      {
+        "attributes": {
+          "candidates": [
+            "ipc_command:src/main/index.ts#HANDLE%20app%3Ashell",
+            "ipc_command:src/main/index.ts#HANDLE%20app%3Ashell%402"
+          ],
+          "command": "app:shell",
+          "conditional": false,
+          "direction": "to_main",
+          "form": "direct",
+          "framework": "electron",
+          "method": "invoke",
+          "status": "ambiguous",
+          "transport": "electron_ipc"
+        },
+        "content_hash": "sha256:14eccc72496f5c7e680bf7e079fe3c28324ab3aace39e19a78db23352909ad23",
+        "file": "src/preload/index.ts",
+        "identity": "ipc_call:src/preload/index.ts#callShell.INVOKE%20app%3Ashell",
+        "kind": "ipc_call",
+        "level": 4,
+        "name": "INVOKE app:shell",
+        "qualified_name": "callShell.INVOKE app:shell",
+        "span": {
+          "end_column": 62,
+          "end_line": 56,
+          "start_column": 31,
+          "start_line": 56
+        },
+        "type": "node"
+      },
+      {
+        "attributes": {
+          "candidates": [
+            "ipc_command:src/main/index.test.ts#HANDLE%20test%3Aonly"
+          ],
+          "command": "test:only",
+          "conditional": false,
+          "direction": "to_main",
+          "form": "direct",
+          "framework": "electron",
+          "method": "invoke",
+          "status": "test_only",
+          "transport": "electron_ipc"
+        },
+        "content_hash": "sha256:b9133b38ec4b4ac9dc8dcba5dbb281cc708cf953bd84355307524c0d7a0e67f4",
+        "file": "src/preload/index.ts",
+        "identity": "ipc_call:src/preload/index.ts#callTestOnly.INVOKE%20test%3Aonly",
+        "kind": "ipc_call",
+        "level": 4,
+        "name": "INVOKE test:only",
+        "qualified_name": "callTestOnly.INVOKE test:only",
+        "span": {
+          "end_column": 65,
+          "end_line": 70,
+          "start_column": 34,
+          "start_line": 70
+        },
+        "type": "node"
+      },
+      {
+        "attributes": {
+          "command": "window:title",
+          "conditional": false,
+          "direction": "to_main",
+          "form": "direct",
+          "framework": "electron",
+          "method": "invoke",
+          "status": "linked",
+          "transport": "electron_ipc"
+        },
+        "content_hash": "sha256:6e83b46d314cffa988ffc18019ac7d4af7c361259a0dca81fdb6735c3e9a0117",
+        "file": "src/preload/index.ts",
+        "identity": "ipc_call:src/preload/index.ts#callTitle.INVOKE%20window%3Atitle",
+        "kind": "ipc_call",
+        "level": 4,
+        "name": "INVOKE window:title",
+        "qualified_name": "callTitle.INVOKE window:title",
+        "span": {
+          "end_column": 65,
+          "end_line": 63,
+          "start_column": 31,
+          "start_line": 63
+        },
+        "type": "node"
+      },
+      {
+        "attributes": {
+          "command": "tray:show",
+          "conditional": false,
+          "direction": "to_main",
+          "form": "direct",
+          "framework": "electron",
+          "method": "invoke",
+          "status": "linked",
+          "transport": "electron_ipc"
+        },
+        "content_hash": "sha256:de78c06d02082f593d9236c60a4c0528a9dde1d0b31c5868f9cbfcd469292b39",
+        "file": "src/preload/index.ts",
+        "identity": "ipc_call:src/preload/index.ts#callTray.INVOKE%20tray%3Ashow",
+        "kind": "ipc_call",
+        "level": 4,
+        "name": "INVOKE tray:show",
+        "qualified_name": "callTray.INVOKE tray:show",
+        "span": {
+          "end_column": 61,
+          "end_line": 62,
+          "start_column": 30,
+          "start_line": 62
+        },
+        "type": "node"
+      },
+      {
+        "attributes": {
+          "command": "trusted:read",
+          "conditional": false,
+          "direction": "to_main",
+          "form": "direct",
+          "framework": "electron",
+          "method": "invoke",
+          "status": "linked",
+          "transport": "electron_ipc"
+        },
+        "content_hash": "sha256:1d2b6225772201237bebd00dc657ae204dfd6c746719eac122e4c4359b079299",
+        "file": "src/preload/index.ts",
+        "identity": "ipc_call:src/preload/index.ts#callTrusted.INVOKE%20trusted%3Aread",
+        "kind": "ipc_call",
+        "level": 4,
+        "name": "INVOKE trusted:read",
+        "qualified_name": "callTrusted.INVOKE trusted:read",
+        "span": {
+          "end_column": 72,
+          "end_line": 64,
+          "start_column": 33,
+          "start_line": 64
+        },
+        "type": "node"
+      },
+      {
+        "attributes": {
+          "command": "app:one-way",
+          "conditional": false,
+          "direction": "to_main",
+          "form": "direct",
+          "framework": "electron",
+          "method": "invoke",
+          "status": "handler_unread",
+          "transport": "electron_ipc",
+          "unread_at": "src/main/window.ts:10"
+        },
+        "content_hash": "sha256:f26b1bb3acbc5bed016f6653fa942bccfe75efc5cf9e75096526d9c6ddee382c",
+        "file": "src/preload/index.ts",
+        "identity": "ipc_call:src/preload/index.ts#callWrongWay.INVOKE%20app%3Aone-way",
+        "kind": "ipc_call",
+        "level": 4,
+        "name": "INVOKE app:one-way",
+        "qualified_name": "callWrongWay.INVOKE app:one-way",
+        "span": {
+          "end_column": 67,
+          "end_line": 58,
+          "start_column": 34,
+          "start_line": 58
+        },
+        "type": "node"
+      },
+      {
+        "attributes": {
+          "command": "notes:closed",
+          "conditional": false,
+          "direction": "to_main",
+          "form": "wrapper",
+          "framework": "electron",
+          "method": "send",
+          "status": "linked",
+          "transport": "electron_ipc",
+          "wrapper_identity": "function:src/preload/index.ts#send"
+        },
+        "content_hash": "sha256:274cdc43661e59f883d86259c55415617f49f743f5a225a09c31438d8dd68aaf",
+        "file": "src/preload/index.ts",
+        "identity": "ipc_call:src/preload/index.ts#desktop.close.SEND%20notes%3Aclosed",
+        "kind": "ipc_call",
+        "level": 4,
+        "name": "SEND notes:closed",
+        "qualified_name": "desktop.close.SEND notes:closed",
+        "span": {
+          "end_column": 24,
+          "end_line": 15,
+          "start_column": 4,
+          "start_line": 15
+        },
+        "type": "node"
+      },
+      {
+        "attributes": {
+          "command": null,
+          "conditional": false,
+          "direction": "to_main",
+          "form": "direct",
+          "framework": "electron",
+          "method": "send",
+          "status": "wrapper",
+          "transport": "electron_ipc",
+          "wrapper": true
+        },
+        "content_hash": "sha256:ded08752b146d9c41d9c3fb0d4397e8e64d55a6dd12cfa1aeaadd027392e7f59",
+        "file": "src/preload/index.ts",
+        "identity": "ipc_call:src/preload/index.ts#send.SEND%20channel",
+        "kind": "ipc_call",
+        "level": 4,
+        "name": "SEND channel",
+        "qualified_name": "send.SEND channel",
+        "span": {
+          "end_column": 88,
+          "end_line": 6,
+          "start_column": 54,
+          "start_line": 6
+        },
+        "type": "node"
+      },
+      {
+        "attributes": {
+          "command": "table:read",
+          "conditional": false,
+          "direction": "to_main",
+          "form": "direct",
+          "framework": "electron",
+          "method": "invoke",
+          "status": "linked",
+          "transport": "electron_ipc"
+        },
+        "content_hash": "sha256:21549edffa7e9d7cfc2cf44496dd2c76627f7a41da3f01eae4c3d06d2dbccdfb",
+        "file": "src/preload/table.ts",
+        "identity": "ipc_call:src/preload/table.ts#tableApi.INVOKE%20table%3Aread",
+        "kind": "ipc_call",
+        "level": 4,
+        "name": "INVOKE table:read",
+        "qualified_name": "tableApi.INVOKE table:read",
+        "span": {
+          "end_column": 46,
+          "end_line": 4,
+          "start_column": 14,
+          "start_line": 4
+        },
+        "type": "node"
+      },
+      {
+        "attributes": {
+          "command": "table:write",
+          "conditional": false,
+          "direction": "to_main",
+          "form": "direct",
+          "framework": "electron",
+          "method": "invoke",
+          "status": "linked",
+          "transport": "electron_ipc"
+        },
+        "content_hash": "sha256:6a9c0428730850f12a259ab4052a1bd952fa263b80b4afd85d285b6292ce0516",
+        "file": "src/preload/table.ts",
+        "identity": "ipc_call:src/preload/table.ts#tableApi.INVOKE%20table%3Awrite",
+        "kind": "ipc_call",
+        "level": 4,
+        "name": "INVOKE table:write",
+        "qualified_name": "tableApi.INVOKE table:write",
+        "span": {
+          "end_column": 48,
+          "end_line": 5,
+          "start_column": 15,
+          "start_line": 5
+        },
+        "type": "node"
+      },
+      {
+        "attributes": {
+          "command": "files:list",
+          "direction": "to_main",
+          "framework": "electron",
+          "handler": null,
+          "handler_inline": true,
+          "method": "handle",
+          "transport": "electron_ipc"
+        },
+        "content_hash": "sha256:dfdfa959d9e142caf3d2c061f17644610f34e7a640e7262906db8207195023e7",
+        "file": "src/main/files.ts",
+        "identity": "ipc_command:src/main/files.ts#registerFiles.HANDLE%20files%3Alist",
+        "kind": "ipc_command",
+        "level": 4,
+        "name": "HANDLE files:list",
+        "qualified_name": "registerFiles.HANDLE files:list",
+        "span": {
+          "end_column": 44,
+          "end_line": 5,
+          "start_column": 2,
+          "start_line": 5
+        },
+        "type": "node"
+      },
+      {
+        "attributes": {
+          "command": "files:stat",
+          "direction": "to_main",
+          "framework": "electron",
+          "handler": null,
+          "handler_inline": true,
+          "method": "handle",
+          "transport": "electron_ipc"
+        },
+        "content_hash": "sha256:90e19800f35f3fb5b42784f63ce2fb5abe721e2c72aaf776b873697b0271d98c",
+        "file": "src/main/files.ts",
+        "identity": "ipc_command:src/main/files.ts#registerFiles.HANDLE%20files%3Astat",
+        "kind": "ipc_command",
+        "level": 4,
+        "name": "HANDLE files:stat",
+        "qualified_name": "registerFiles.HANDLE files:stat",
+        "span": {
+          "end_column": 31,
+          "end_line": 7,
+          "start_column": 2,
+          "start_line": 7
+        },
+        "type": "node"
+      },
+      {
+        "attributes": {
+          "command": "test:only",
+          "direction": "to_main",
+          "framework": "electron",
+          "handler": null,
+          "handler_inline": true,
+          "method": "handle",
+          "scope": "test",
+          "transport": "electron_ipc"
+        },
+        "content_hash": "sha256:28e0dee19cd10148eb86a3bd427c7c0bc93bc5a11ce61aec57e400d32a9a1feb",
+        "file": "src/main/index.test.ts",
+        "identity": "ipc_command:src/main/index.test.ts#HANDLE%20test%3Aonly",
+        "kind": "ipc_command",
+        "level": 4,
+        "name": "HANDLE test:only",
+        "qualified_name": "HANDLE test:only",
+        "span": {
+          "end_column": 36,
+          "end_line": 3,
+          "start_column": 0,
+          "start_line": 3
+        },
+        "type": "node"
+      },
+      {
+        "attributes": {
+          "command": "app:first-run",
+          "direction": "to_main",
+          "framework": "electron",
+          "handler": null,
+          "handler_inline": true,
+          "method": "handleOnce",
+          "transport": "electron_ipc"
+        },
+        "content_hash": "sha256:c58c7a183c7ffe78959027b05b8f445dbe4db780e1401bcc8215a0907320c838",
+        "file": "src/main/index.ts",
+        "identity": "ipc_command:src/main/index.ts#HANDLE%20app%3Afirst-run",
+        "kind": "ipc_command",
+        "level": 4,
+        "name": "HANDLE app:first-run",
+        "qualified_name": "HANDLE app:first-run",
+        "span": {
+          "end_column": 47,
+          "end_line": 19,
+          "start_column": 0,
+          "start_line": 19
+        },
+        "type": "node"
+      },
+      {
+        "attributes": {
+          "command": "app:shell",
+          "direction": "to_main",
+          "framework": "electron",
+          "handler": null,
+          "handler_inline": true,
+          "method": "handle",
+          "transport": "electron_ipc"
+        },
+        "content_hash": "sha256:b32c93d55d4a7b4dbd2664fabb7c4cffd29e15cb0ae4db7c7417bd6f89698744",
+        "file": "src/main/index.ts",
+        "identity": "ipc_command:src/main/index.ts#HANDLE%20app%3Ashell",
+        "kind": "ipc_command",
+        "level": 4,
+        "name": "HANDLE app:shell",
+        "qualified_name": "HANDLE app:shell",
+        "span": {
+          "end_column": 42,
+          "end_line": 36,
+          "start_column": 2,
+          "start_line": 36
+        },
+        "type": "node"
+      },
+      {
+        "attributes": {
+          "command": "app:shell",
+          "direction": "to_main",
+          "framework": "electron",
+          "handler": null,
+          "handler_inline": true,
+          "method": "handle",
+          "transport": "electron_ipc"
+        },
+        "content_hash": "sha256:2779f0bb311fb069a41eebea3abf9e76c7ec113ff903b9a73bf869d509bd5e66",
+        "file": "src/main/index.ts",
+        "identity": "ipc_command:src/main/index.ts#HANDLE%20app%3Ashell%402",
+        "kind": "ipc_command",
+        "level": 4,
+        "name": "HANDLE app:shell",
+        "qualified_name": "HANDLE app:shell@2",
+        "span": {
+          "end_column": 41,
+          "end_line": 38,
+          "start_column": 2,
+          "start_line": 38
+        },
+        "type": "node"
+      },
+      {
+        "attributes": {
+          "command": "app:theme",
+          "direction": "to_main",
+          "framework": "electron",
+          "handler": null,
+          "handler_inline": true,
+          "method": "handle",
+          "transport": "electron_ipc"
+        },
+        "content_hash": "sha256:753cf974b02c75a2c1ff0060d835720c8a6b72c21e7ada3bfa45a24af76ca552",
+        "file": "src/main/index.ts",
+        "identity": "ipc_command:src/main/index.ts#HANDLE%20app%3Atheme",
+        "kind": "ipc_command",
+        "level": 4,
+        "name": "HANDLE app:theme",
+        "qualified_name": "HANDLE app:theme",
+        "span": {
+          "end_column": 43,
+          "end_line": 30,
+          "start_column": 0,
+          "start_line": 30
+        },
+        "type": "node"
+      },
+      {
+        "attributes": {
+          "command": "files:close",
+          "direction": "to_main",
+          "framework": "electron",
+          "handler": null,
+          "handler_inline": true,
+          "method": "handle",
+          "transport": "electron_ipc"
+        },
+        "content_hash": "sha256:07fcaccd5253ea900cc0416fccb46d4452d2bbcf28c5986e15cba9c1f339a5e0",
+        "file": "src/main/index.ts",
+        "identity": "ipc_command:src/main/index.ts#HANDLE%20files%3Aclose",
+        "kind": "ipc_command",
+        "level": 4,
+        "name": "HANDLE files:close",
+        "qualified_name": "HANDLE files:close",
+        "span": {
+          "end_column": 47,
+          "end_line": 32,
+          "start_column": 0,
+          "start_line": 32
+        },
+        "type": "node"
+      },
+      {
+        "attributes": {
+          "command": "files:open",
+          "direction": "to_main",
+          "framework": "electron",
+          "handler": null,
+          "handler_inline": true,
+          "method": "handle",
+          "transport": "electron_ipc"
+        },
+        "content_hash": "sha256:b527d2f53dceb55666aa677129f01fa15b77f87a32994d85640de22cd65938b6",
+        "file": "src/main/index.ts",
+        "identity": "ipc_command:src/main/index.ts#HANDLE%20files%3Aopen",
+        "kind": "ipc_command",
+        "level": 4,
+        "name": "HANDLE files:open",
+        "qualified_name": "HANDLE files:open",
+        "span": {
+          "end_column": 45,
+          "end_line": 31,
+          "start_column": 0,
+          "start_line": 31
+        },
+        "type": "node"
+      },
+      {
+        "attributes": {
+          "command": "notes:load",
+          "direction": "to_main",
+          "framework": "electron",
+          "handler": "function:src/main/notes.ts#loadNote",
+          "method": "handle",
+          "transport": "electron_ipc"
+        },
+        "content_hash": "sha256:36df3536638bf0411a70d1bdc55a600f2b4a1428110759490007d1c3c8da3e36",
+        "file": "src/main/index.ts",
+        "identity": "ipc_command:src/main/index.ts#HANDLE%20notes%3Aload",
+        "kind": "ipc_command",
+        "level": 4,
+        "name": "HANDLE notes:load",
+        "qualified_name": "HANDLE notes:load",
+        "span": {
+          "end_column": 39,
+          "end_line": 14,
+          "start_column": 0,
+          "start_line": 14
+        },
+        "type": "node"
+      },
+      {
+        "attributes": {
+          "command": "notes:save",
+          "direction": "to_main",
+          "framework": "electron",
+          "handler": null,
+          "handler_inline": true,
+          "method": "handle",
+          "transport": "electron_ipc"
+        },
+        "content_hash": "sha256:c5c305f944514f4cd95e5f9de0a420d9d305fd135b020bef570f81bdf1a8618f",
+        "file": "src/main/index.ts",
+        "identity": "ipc_command:src/main/index.ts#HANDLE%20notes%3Asave",
+        "kind": "ipc_command",
+        "level": 4,
+        "name": "HANDLE notes:save",
+        "qualified_name": "HANDLE notes:save",
+        "span": {
+          "end_column": 2,
+          "end_line": 17,
+          "start_column": 0,
+          "start_line": 15
+        },
+        "type": "node"
+      },
+      {
+        "attributes": {
+          "command": "trusted:read",
+          "direction": "to_main",
+          "framework": "electron",
+          "handler": null,
+          "handler_inline": true,
+          "method": "handle",
+          "transport": "electron_ipc"
+        },
+        "content_hash": "sha256:6333cdc6086dacf4b7e7eaf337f11723872b0f235ad945e7e090089c81463dbe",
+        "file": "src/main/index.ts",
+        "identity": "ipc_command:src/main/index.ts#HANDLE%20trusted%3Aread",
+        "kind": "ipc_command",
+        "level": 4,
+        "name": "HANDLE trusted:read",
+        "qualified_name": "HANDLE trusted:read",
+        "span": {
+          "end_column": 71,
+          "end_line": 53,
+          "start_column": 0,
+          "start_line": 53
+        },
+        "type": "node"
+      },
+      {
+        "attributes": {
+          "command": "app:one-way",
+          "direction": "to_main",
+          "framework": "electron",
+          "handler": null,
+          "handler_inline": true,
+          "method": "on",
+          "transport": "electron_ipc"
+        },
+        "content_hash": "sha256:29f3e96f97f0f8dffa813a7df2416d0505add51bc4801cc53b6a49bd38d59818",
+        "file": "src/main/index.ts",
+        "identity": "ipc_command:src/main/index.ts#ON%20app%3Aone-way",
+        "kind": "ipc_command",
+        "level": 4,
+        "name": "ON app:one-way",
+        "qualified_name": "ON app:one-way",
+        "span": {
+          "end_column": 48,
+          "end_line": 42,
+          "start_column": 0,
+          "start_line": 42
+        },
+        "type": "node"
+      },
+      {
+        "attributes": {
+          "command": "app:ready",
+          "direction": "to_main",
+          "framework": "electron",
+          "handler": null,
+          "handler_inline": true,
+          "method": "on",
+          "transport": "electron_ipc"
+        },
+        "content_hash": "sha256:05c4ec479d410b89a170767ee6e33ad14839c3d0bb24d840eba45aa4c2a69f07",
+        "file": "src/main/index.ts",
+        "identity": "ipc_command:src/main/index.ts#ON%20app%3Aready",
+        "kind": "ipc_command",
+        "level": 4,
+        "name": "ON app:ready",
+        "qualified_name": "ON app:ready",
+        "span": {
+          "end_column": 48,
+          "end_line": 22,
+          "start_column": 0,
+          "start_line": 22
+        },
+        "type": "node"
+      },
+      {
+        "attributes": {
+          "command": "app:ready",
+          "direction": "to_main",
+          "framework": "electron",
+          "handler": null,
+          "handler_inline": true,
+          "method": "once",
+          "transport": "electron_ipc"
+        },
+        "content_hash": "sha256:67f0c8a5d355ecf4b20d165a166da461e7ecf7692138c3439bb341f4a5613e19",
+        "file": "src/main/index.ts",
+        "identity": "ipc_command:src/main/index.ts#ON%20app%3Aready%402",
+        "kind": "ipc_command",
+        "level": 4,
+        "name": "ON app:ready",
+        "qualified_name": "ON app:ready@2",
+        "span": {
+          "end_column": 50,
+          "end_line": 23,
+          "start_column": 0,
+          "start_line": 23
+        },
+        "type": "node"
+      },
+      {
+        "attributes": {
+          "command": "app:reload",
+          "direction": "to_main",
+          "framework": "electron",
+          "handler": null,
+          "handler_inline": true,
+          "method": "on",
+          "transport": "electron_ipc"
+        },
+        "content_hash": "sha256:b7f68e4394ca2f01bd9394fb0c2f5a0d2ec02c9b566ae3b13d18e207541d61ff",
+        "file": "src/main/index.ts",
+        "identity": "ipc_command:src/main/index.ts#ON%20app%3Areload",
+        "kind": "ipc_command",
+        "level": 4,
+        "name": "ON app:reload",
+        "qualified_name": "ON app:reload",
+        "span": {
+          "end_column": 46,
+          "end_line": 45,
+          "start_column": 0,
+          "start_line": 45
+        },
+        "type": "node"
+      },
+      {
+        "attributes": {
+          "command": "app:version",
+          "direction": "to_main",
+          "framework": "electron",
+          "handler": null,
+          "handler_inline": true,
+          "method": "on",
+          "transport": "electron_ipc"
+        },
+        "content_hash": "sha256:17117275fa8c96c7db48858887900ede63afdfc41275dcf0ecc284ae30bbb493",
+        "file": "src/main/index.ts",
+        "identity": "ipc_command:src/main/index.ts#ON%20app%3Aversion",
+        "kind": "ipc_command",
+        "level": 4,
+        "name": "ON app:version",
+        "qualified_name": "ON app:version",
+        "span": {
+          "end_column": 2,
+          "end_line": 28,
+          "start_column": 0,
+          "start_line": 26
+        },
+        "type": "node"
+      },
+      {
+        "attributes": {
+          "command": "notes:closed",
+          "direction": "to_main",
+          "framework": "electron",
+          "handler": null,
+          "handler_inline": true,
+          "method": "on",
+          "transport": "electron_ipc"
+        },
+        "content_hash": "sha256:0510f7ec59fa2c53f79fa02a5fe0a7032d974abf877384b7531b35f2d29ea53a",
+        "file": "src/main/index.ts",
+        "identity": "ipc_command:src/main/index.ts#ON%20notes%3Aclosed",
+        "kind": "ipc_command",
+        "level": 4,
+        "name": "ON notes:closed",
+        "qualified_name": "ON notes:closed",
+        "span": {
+          "end_column": 58,
+          "end_line": 18,
+          "start_column": 0,
+          "start_line": 18
+        },
+        "type": "node"
+      },
+      {
+        "attributes": {
+          "command": "trusted:ping",
+          "direction": "to_main",
+          "framework": "electron",
+          "handler": "function:src/main/index.ts#ping",
+          "method": "on",
+          "transport": "electron_ipc"
+        },
+        "content_hash": "sha256:666f80d964ae278e11286ac5f7e92801e6726fab1efde8a031cee46d3ef5f2b4",
+        "file": "src/main/index.ts",
+        "identity": "ipc_command:src/main/index.ts#ON%20trusted%3Aping",
+        "kind": "ipc_command",
+        "level": 4,
+        "name": "ON trusted:ping",
+        "qualified_name": "ON trusted:ping",
+        "span": {
+          "end_column": 31,
+          "end_line": 54,
+          "start_column": 0,
+          "start_line": 54
+        },
+        "type": "node"
+      },
+      {
+        "attributes": {
+          "command": "table:read",
+          "direction": "to_main",
+          "framework": "electron",
+          "handler": null,
+          "handler_inline": true,
+          "method": "handle",
+          "transport": "electron_ipc"
+        },
+        "content_hash": "sha256:60ed209abb97d10e324a4bebdd109fa684d8e6bb1e23e2b7bd33636ff5897cc5",
+        "file": "src/main/register.ts",
+        "identity": "ipc_command:src/main/register.ts#HANDLE%20table%3Aread",
+        "kind": "ipc_command",
+        "level": 4,
+        "name": "HANDLE table:read",
+        "qualified_name": "HANDLE table:read",
+        "span": {
+          "end_column": 34,
+          "end_line": 5,
+          "start_column": 2,
+          "start_line": 5
+        },
+        "type": "node"
+      },
+      {
+        "attributes": {
+          "command": "table:write",
+          "direction": "to_main",
+          "framework": "electron",
+          "handler": "function:src/main/register.ts#writeTable",
+          "method": "handle",
+          "transport": "electron_ipc"
+        },
+        "content_hash": "sha256:5a04cff0623e92ed7796ac8657f3ab761aa5a845029d92e199f309c74504a231",
+        "file": "src/main/register.ts",
+        "identity": "ipc_command:src/main/register.ts#HANDLE%20table%3Awrite",
+        "kind": "ipc_command",
+        "level": 4,
+        "name": "HANDLE table:write",
+        "qualified_name": "HANDLE table:write",
+        "span": {
+          "end_column": 27,
+          "end_line": 6,
+          "start_column": 2,
+          "start_line": 6
+        },
+        "type": "node"
+      },
+      {
+        "attributes": {
+          "command": "window:maximize",
+          "direction": "to_main",
+          "framework": "electron",
+          "handler": null,
+          "handler_inline": true,
+          "method": "handle",
+          "transport": "electron_ipc"
+        },
+        "content_hash": "sha256:25febf3ca9a1e9b34df8f07398a6a13d8d8cb795f2168de35816219058da4bca",
+        "file": "src/main/register.ts",
+        "identity": "ipc_command:src/main/register.ts#registerAll.HANDLE%20window%3Amaximize",
+        "kind": "ipc_command",
+        "level": 4,
+        "name": "HANDLE window:maximize",
+        "qualified_name": "registerAll.HANDLE window:maximize",
+        "span": {
+          "end_column": 55,
+          "end_line": 16,
+          "start_column": 4,
+          "start_line": 16
+        },
+        "type": "node"
+      },
+      {
+        "attributes": {
+          "command": "window:minimize",
+          "direction": "to_main",
+          "framework": "electron",
+          "handler": null,
+          "handler_inline": true,
+          "method": "handle",
+          "transport": "electron_ipc"
+        },
+        "content_hash": "sha256:25febf3ca9a1e9b34df8f07398a6a13d8d8cb795f2168de35816219058da4bca",
+        "file": "src/main/register.ts",
+        "identity": "ipc_command:src/main/register.ts#registerAll.HANDLE%20window%3Aminimize",
+        "kind": "ipc_command",
+        "level": 4,
+        "name": "HANDLE window:minimize",
+        "qualified_name": "registerAll.HANDLE window:minimize",
+        "span": {
+          "end_column": 55,
+          "end_line": 16,
+          "start_column": 4,
+          "start_line": 16
+        },
+        "type": "node"
+      },
+      {
+        "attributes": {
+          "command": "window:restore",
+          "direction": "to_main",
+          "framework": "electron",
+          "handler": null,
+          "handler_inline": true,
+          "method": "handle",
+          "transport": "electron_ipc"
+        },
+        "content_hash": "sha256:25febf3ca9a1e9b34df8f07398a6a13d8d8cb795f2168de35816219058da4bca",
+        "file": "src/main/register.ts",
+        "identity": "ipc_command:src/main/register.ts#registerAll.HANDLE%20window%3Arestore",
+        "kind": "ipc_command",
+        "level": 4,
+        "name": "HANDLE window:restore",
+        "qualified_name": "registerAll.HANDLE window:restore",
+        "span": {
+          "end_column": 55,
+          "end_line": 16,
+          "start_column": 4,
+          "start_line": 16
+        },
+        "type": "node"
+      },
+      {
+        "attributes": {
+          "command": "clipboard:copy",
+          "direction": "to_main",
+          "framework": "electron",
+          "handler": null,
+          "handler_inline": true,
+          "method": "on",
+          "transport": "electron_ipc"
+        },
+        "content_hash": "sha256:450aa8c3cbe7676929e68981eeef5aba356fa8f93887a5b090346df307a9b8dc",
+        "file": "src/main/register.ts",
+        "identity": "ipc_command:src/main/register.ts#registerAll.ON%20clipboard%3Acopy",
+        "kind": "ipc_command",
+        "level": 4,
+        "name": "ON clipboard:copy",
+        "qualified_name": "registerAll.ON clipboard:copy",
+        "span": {
+          "end_column": 56,
+          "end_line": 24,
+          "start_column": 4,
+          "start_line": 24
+        },
+        "type": "node"
+      },
+      {
+        "attributes": {
+          "command": "clipboard:paste",
+          "direction": "to_main",
+          "framework": "electron",
+          "handler": null,
+          "handler_inline": true,
+          "method": "on",
+          "transport": "electron_ipc"
+        },
+        "content_hash": "sha256:450aa8c3cbe7676929e68981eeef5aba356fa8f93887a5b090346df307a9b8dc",
+        "file": "src/main/register.ts",
+        "identity": "ipc_command:src/main/register.ts#registerAll.ON%20clipboard%3Apaste",
+        "kind": "ipc_command",
+        "level": 4,
+        "name": "ON clipboard:paste",
+        "qualified_name": "registerAll.ON clipboard:paste",
+        "span": {
+          "end_column": 56,
+          "end_line": 24,
+          "start_column": 4,
+          "start_line": 24
+        },
+        "type": "node"
+      },
+      {
+        "attributes": {
+          "command": "tray:show",
+          "direction": "to_main",
+          "framework": "electron",
+          "handler": null,
+          "handler_inline": true,
+          "method": "handle",
+          "transport": "electron_ipc"
+        },
+        "content_hash": "sha256:354b820f8d7c1ddba588ccd7b0c0db19814c4e2e10b123519210a070e40e528e",
+        "file": "src/main/tray.ts",
+        "identity": "ipc_command:src/main/tray.ts#Tray.register.HANDLE%20tray%3Ashow",
+        "kind": "ipc_command",
+        "level": 4,
+        "name": "HANDLE tray:show",
+        "qualified_name": "Tray.register.HANDLE tray:show",
+        "span": {
+          "end_column": 51,
+          "end_line": 7,
+          "start_column": 4,
+          "start_line": 7
+        },
+        "type": "node"
+      },
+      {
+        "attributes": {
+          "command": "updates:ask",
+          "direction": "to_main",
+          "framework": "electron",
+          "handler": null,
+          "handler_inline": true,
+          "method": "on",
+          "transport": "electron_ipc"
+        },
+        "content_hash": "sha256:c9ecd5740edf8eb0cbda117491ea4cfd9f3bee7664072307d8d5b67459463912",
+        "file": "src/main/updates.ts",
+        "identity": "ipc_command:src/main/updates.ts#ON%20updates%3Aask",
+        "kind": "ipc_command",
+        "level": 4,
+        "name": "ON updates:ask",
+        "qualified_name": "ON updates:ask",
+        "span": {
+          "end_column": 2,
+          "end_line": 18,
+          "start_column": 0,
+          "start_line": 16
+        },
+        "type": "node"
+      },
+      {
+        "attributes": {
+          "command": "window:title",
+          "direction": "to_main",
+          "framework": "electron",
+          "handler": null,
+          "handler_inline": true,
+          "method": "handle",
+          "transport": "electron_ipc"
+        },
+        "content_hash": "sha256:2df071a59cfdeba16442c96276ff500939900ad02e48774796361df65219d075",
+        "file": "src/main/window.ts",
+        "identity": "ipc_command:src/main/window.ts#registerWindow.HANDLE%20window%3Atitle",
+        "kind": "ipc_command",
+        "level": 4,
+        "name": "HANDLE window:title",
+        "qualified_name": "registerWindow.HANDLE window:title",
+        "span": {
+          "end_column": 43,
+          "end_line": 5,
+          "start_column": 2,
+          "start_line": 5
+        },
+        "type": "node"
+      },
+      {
+        "attributes": {
+          "command": "updates:answer",
+          "direction": "to_window",
+          "framework": "electron",
+          "handler": null,
+          "handler_inline": true,
+          "method": "once",
+          "transport": "electron_ipc"
+        },
+        "content_hash": "sha256:4b9e89a43e0631c35f208bd32a0c7d8a4c5795fbe25f734236906abf5945a87c",
+        "file": "src/preload/index.ts",
+        "identity": "ipc_command:src/preload/index.ts#LISTEN%20updates%3Aanswer",
+        "kind": "ipc_command",
+        "level": 4,
+        "name": "LISTEN updates:answer",
+        "qualified_name": "LISTEN updates:answer",
+        "span": {
+          "end_column": 44,
+          "end_line": 42,
+          "start_column": 0,
+          "start_line": 42
+        },
+        "type": "node"
+      },
+      {
+        "attributes": {
+          "command": "updates:progress",
+          "direction": "to_window",
+          "framework": "electron",
+          "handler": "function:src/preload/index.ts#showProgress",
+          "method": "on",
+          "transport": "electron_ipc"
+        },
+        "content_hash": "sha256:bc8c97e82eb2c3dc5ddfcfe92852ece0a9b8f4dd176d6deebfc7abe608d79915",
+        "file": "src/preload/index.ts",
+        "identity": "ipc_command:src/preload/index.ts#LISTEN%20updates%3Aprogress",
+        "kind": "ipc_command",
+        "level": 4,
+        "name": "LISTEN updates:progress",
+        "qualified_name": "LISTEN updates:progress",
+        "span": {
+          "end_column": 48,
+          "end_line": 41,
+          "start_column": 0,
+          "start_line": 41
+        },
+        "type": "node"
+      },
+      {
+        "attributes": {
+          "command": "updates:ready",
+          "direction": "to_window",
+          "framework": "electron",
+          "handler": "function:src/preload/index.ts#desktop.listener",
+          "method": "on",
+          "transport": "electron_ipc"
+        },
+        "content_hash": "sha256:982ae8a8636abb3138c68b03748c07d9f39eb2a24f8bf8b468440ab7eeaa7102",
+        "file": "src/preload/index.ts",
+        "identity": "ipc_command:src/preload/index.ts#LISTEN%20updates%3Aready",
+        "kind": "ipc_command",
+        "level": 4,
+        "name": "LISTEN updates:ready",
+        "qualified_name": "LISTEN updates:ready",
+        "span": {
+          "end_column": 45,
+          "end_line": 34,
+          "start_column": 4,
+          "start_line": 34
+        },
+        "type": "node"
+      }
+    ],
+    "NotRead": []
+  },
+  "unread": {
+    "Diagnostics": [
+      {
+        "code": "electron_channel_unread",
+        "file": "src/main.ts",
+        "message": "src/main.ts:11: the channel of this on call is built when the code runs.",
+        "severity": "info",
+        "type": "diagnostic"
+      },
+      {
+        "code": "electron_bridge_unread",
+        "file": "src/preload.ts",
+        "message": "src/preload.ts:3: No page call of window.api was read.",
+        "severity": "info",
+        "type": "diagnostic"
+      }
+    ],
+    "Edges": [
+      {
+        "confidence": 1,
+        "evidence": [
+          {
+            "file": "src/main.ts",
+            "span": {
+              "end_column": 55,
+              "end_line": 19,
+              "start_column": 2,
+              "start_line": 19
+            }
+          }
+        ],
+        "kind": "contains",
+        "provenance": "fact",
+        "source": "file:src/main.ts#src%2Fmain.ts",
+        "target": "ipc_call:src/main.ts#SEND%20process.env.CHANNEL%3F%3F%22%22",
+        "type": "edge"
+      },
+      {
+        "confidence": 1,
+        "evidence": [
+          {
+            "file": "src/main.ts",
+            "span": {
+              "end_column": 60,
+              "end_line": 16,
+              "start_column": 2,
+              "start_line": 16
+            }
+          }
+        ],
+        "kind": "contains",
+        "provenance": "fact",
+        "source": "file:src/main.ts#src%2Fmain.ts",
+        "target": "ipc_command:src/main.ts#HANDLE%20page%3Atitle",
+        "type": "edge"
+      },
+      {
+        "confidence": 1,
+        "evidence": [
+          {
+            "file": "src/main.ts",
+            "span": {
+              "end_column": 46,
+              "end_line": 11,
+              "start_column": 0,
+              "start_line": 11
+            }
+          }
+        ],
+        "kind": "contains",
+        "provenance": "fact",
+        "source": "file:src/main.ts#src%2Fmain.ts",
+        "target": "ipc_command:src/main.ts#ON%20%60session%3A%24%7Bprocess.pid%7D%60",
+        "type": "edge"
+      },
+      {
+        "confidence": 1,
+        "evidence": [
+          {
+            "file": "src/preload.ts",
+            "span": {
+              "end_column": 120,
+              "end_line": 13,
+              "start_column": 88,
+              "start_line": 13
+            }
+          }
+        ],
+        "kind": "contains",
+        "provenance": "fact",
+        "source": "file:src/preload.ts#src%2Fpreload.ts",
+        "target": "ipc_call:src/preload.ts#INVOKE%20String%28name%29",
+        "type": "edge"
+      },
+      {
+        "confidence": 1,
+        "evidence": [
+          {
+            "file": "src/preload.ts",
+            "span": {
+              "end_column": 48,
+              "end_line": 7,
+              "start_column": 15,
+              "start_line": 7
+            }
+          }
+        ],
+        "kind": "contains",
+        "provenance": "fact",
+        "source": "file:src/preload.ts#src%2Fpreload.ts",
+        "target": "ipc_call:src/preload.ts#INVOKE%20files%3Aother",
+        "type": "edge"
+      },
+      {
+        "confidence": 1,
+        "evidence": [
+          {
+            "file": "src/preload.ts",
+            "span": {
+              "end_column": 46,
+              "end_line": 4,
+              "start_column": 14,
+              "start_line": 4
+            }
+          }
+        ],
+        "kind": "contains",
+        "provenance": "fact",
+        "source": "file:src/preload.ts#src%2Fpreload.ts",
+        "target": "ipc_call:src/preload.ts#INVOKE%20files%3Apick",
+        "type": "edge"
+      },
+      {
+        "confidence": 1,
+        "evidence": [
+          {
+            "file": "src/preload.ts",
+            "span": {
+              "end_column": 47,
+              "end_line": 6,
+              "start_column": 15,
+              "start_line": 6
+            }
+          }
+        ],
+        "kind": "contains",
+        "provenance": "fact",
+        "source": "file:src/preload.ts#src%2Fpreload.ts",
+        "target": "ipc_call:src/preload.ts#INVOKE%20page%3Atitle",
+        "type": "edge"
+      },
+      {
+        "confidence": 1,
+        "evidence": [
+          {
+            "file": "src/preload.ts",
+            "span": {
+              "end_column": 48,
+              "end_line": 5,
+              "start_column": 14,
+              "start_line": 5
+            }
+          }
+        ],
+        "kind": "contains",
+        "provenance": "fact",
+        "source": "file:src/preload.ts#src%2Fpreload.ts",
+        "target": "ipc_call:src/preload.ts#INVOKE%20view%3Azoom",
+        "type": "edge"
+      },
+      {
+        "confidence": 1,
+        "evidence": [
+          {
+            "file": "src/preload.ts",
+            "span": {
+              "end_column": 60,
+              "end_line": 8,
+              "start_column": 27,
+              "start_line": 8
+            }
+          }
+        ],
+        "kind": "contains",
+        "provenance": "fact",
+        "source": "file:src/preload.ts#src%2Fpreload.ts",
+        "target": "ipc_call:src/preload.ts#SEND%20%60session%3A%24%7Bid%7D%60",
+        "type": "edge"
+      },
+      {
+        "confidence": 1,
+        "evidence": [
+          {
+            "file": "src/preload.ts",
+            "span": {
+              "end_column": 50,
+              "end_line": 9,
+              "start_column": 16,
+              "start_line": 9
+            }
+          }
+        ],
+        "kind": "contains",
+        "provenance": "fact",
+        "source": "file:src/preload.ts#src%2Fpreload.ts",
+        "target": "ipc_call:src/preload.ts#SEND%20session%3Aclosed",
+        "type": "edge"
+      },
+      {
+        "confidence": 1,
+        "evidence": [
+          {
+            "file": "src/methods.ts",
+            "span": {
+              "end_column": 1,
+              "end_line": 6,
+              "start_column": 28,
+              "start_line": 3
+            }
+          }
+        ],
+        "kind": "contains",
+        "provenance": "fact",
+        "source": "variable:src/methods.ts#pick",
+        "target": "ipc_command:src/methods.ts#pick.HANDLE%20files%3Apick",
+        "type": "edge"
+      },
+      {
+        "confidence": 1,
+        "evidence": [
+          {
+            "file": "src/methods.ts",
+            "span": {
+              "end_column": 70,
+              "end_line": 9,
+              "start_column": 31,
+              "start_line": 9
+            }
+          }
+        ],
+        "kind": "contains",
+        "provenance": "fact",
+        "source": "variable:src/methods.ts#setZoom",
+        "target": "ipc_command:src/methods.ts#setZoom.HANDLE%20view%3Azoom",
+        "type": "edge"
+      },
+      {
+        "confidence": 1,
+        "evidence": [
+          {
+            "file": "src/methods.ts",
+            "span": {
+              "end_column": 70,
+              "end_line": 9,
+              "start_column": 31,
+              "start_line": 9
+            }
+          }
+        ],
+        "kind": "exposes_command",
+        "provenance": "fact",
+        "source": "function:src/methods.ts#zoom",
+        "target": "ipc_command:src/methods.ts#setZoom.HANDLE%20view%3Azoom",
+        "type": "edge"
+      },
+      {
+        "confidence": 0.3,
+        "evidence": [
+          {
+            "file": "src/preload.ts",
+            "span": {
+              "end_column": 46,
+              "end_line": 4,
+              "start_column": 14,
+              "start_line": 4
+            }
+          }
+        ],
+        "kind": "invokes_command",
+        "provenance": "inferred",
+        "source": "ipc_call:src/preload.ts#INVOKE%20files%3Apick",
+        "target": "ipc_command:src/methods.ts#pick.HANDLE%20files%3Apick",
+        "type": "edge"
+      },
+      {
+        "confidence": 0.3,
+        "evidence": [
+          {
+            "file": "src/preload.ts",
+            "span": {
+              "end_column": 48,
+              "end_line": 5,
+              "start_column": 14,
+              "start_line": 5
+            }
+          }
+        ],
+        "kind": "invokes_command",
+        "provenance": "inferred",
+        "source": "ipc_call:src/preload.ts#INVOKE%20view%3Azoom",
+        "target": "ipc_command:src/methods.ts#setZoom.HANDLE%20view%3Azoom",
+        "type": "edge"
+      }
+    ],
+    "Nodes": [
+      {
+        "attributes": {
+          "command": null,
+          "conditional": false,
+          "direction": "to_window",
+          "form": "direct",
+          "framework": "electron",
+          "method": "send",
+          "status": "dynamic",
+          "transport": "electron_ipc"
+        },
+        "content_hash": "sha256:65309d04932ccdc75b00df7d87bb1b80fb827d3bb145c708c6d6695436dac22e",
+        "file": "src/main.ts",
+        "identity": "ipc_call:src/main.ts#SEND%20process.env.CHANNEL%3F%3F%22%22",
+        "kind": "ipc_call",
+        "level": 4,
+        "name": "SEND process.env.CHANNEL??\"\"",
+        "qualified_name": "SEND process.env.CHANNEL??\"\"",
+        "span": {
+          "end_column": 55,
+          "end_line": 19,
+          "start_column": 2,
+          "start_line": 19
+        },
+        "type": "node"
+      },
+      {
+        "attributes": {
+          "command": null,
+          "conditional": false,
+          "direction": "to_main",
+          "form": "direct",
+          "framework": "electron",
+          "method": "invoke",
+          "status": "dynamic",
+          "transport": "electron_ipc"
+        },
+        "content_hash": "sha256:e67bd455fb9fd9a0d302bc15a63836e3933f346164c22b36db76acc40326f441",
+        "file": "src/preload.ts",
+        "identity": "ipc_call:src/preload.ts#INVOKE%20String%28name%29",
+        "kind": "ipc_call",
+        "level": 4,
+        "name": "INVOKE String(name)",
+        "qualified_name": "INVOKE String(name)",
+        "span": {
+          "end_column": 120,
+          "end_line": 13,
+          "start_column": 88,
+          "start_line": 13
+        },
+        "type": "node"
+      },
+      {
+        "attributes": {
+          "command": "files:other",
+          "conditional": false,
+          "direction": "to_main",
+          "form": "direct",
+          "framework": "electron",
+          "method": "invoke",
+          "status": "handler_unread",
+          "transport": "electron_ipc",
+          "unread_at": "src/service.ts:14"
+        },
+        "content_hash": "sha256:18c27430244910a4f97daa12b9a4f2c9777dd9e5ec387a8c39275af2f93eb490",
+        "file": "src/preload.ts",
+        "identity": "ipc_call:src/preload.ts#INVOKE%20files%3Aother",
+        "kind": "ipc_call",
+        "level": 4,
+        "name": "INVOKE files:other",
+        "qualified_name": "INVOKE files:other",
+        "span": {
+          "end_column": 48,
+          "end_line": 7,
+          "start_column": 15,
+          "start_line": 7
+        },
+        "type": "node"
+      },
+      {
+        "attributes": {
+          "assumes": [
+            "electron_descriptor"
+          ],
+          "assumption_texts": [
+            "The link assumes that the ipcMain call at src/service.ts:16 registers the handler written at src/methods.ts:3."
+          ],
+          "command": "files:pick",
+          "conditional": false,
+          "direction": "to_main",
+          "form": "direct",
+          "framework": "electron",
+          "method": "invoke",
+          "status": "linked",
+          "transport": "electron_ipc"
+        },
+        "content_hash": "sha256:1ee3410d4be30a9af321003d2567cfb7df019638713bdfecc38028ab7db84b86",
+        "file": "src/preload.ts",
+        "identity": "ipc_call:src/preload.ts#INVOKE%20files%3Apick",
+        "kind": "ipc_call",
+        "level": 4,
+        "name": "INVOKE files:pick",
+        "qualified_name": "INVOKE files:pick",
+        "span": {
+          "end_column": 46,
+          "end_line": 4,
+          "start_column": 14,
+          "start_line": 4
+        },
+        "type": "node"
+      },
+      {
+        "attributes": {
+          "candidates": [
+            "ipc_command:src/main.ts#HANDLE%20page%3Atitle"
+          ],
+          "command": "page:title",
+          "conditional": false,
+          "direction": "to_main",
+          "form": "direct",
+          "framework": "electron",
+          "method": "invoke",
+          "status": "page_handler",
+          "transport": "electron_ipc"
+        },
+        "content_hash": "sha256:8b166c3d8f758718d1c2c2aca1f564e2e53d4fcba19a11b7bfcca40d6efe719c",
+        "file": "src/preload.ts",
+        "identity": "ipc_call:src/preload.ts#INVOKE%20page%3Atitle",
+        "kind": "ipc_call",
+        "level": 4,
+        "name": "INVOKE page:title",
+        "qualified_name": "INVOKE page:title",
+        "span": {
+          "end_column": 47,
+          "end_line": 6,
+          "start_column": 15,
+          "start_line": 6
+        },
+        "type": "node"
+      },
+      {
+        "attributes": {
+          "assumes": [
+            "electron_descriptor"
+          ],
+          "assumption_texts": [
+            "The link assumes that the ipcMain call at src/service.ts:16 registers the handler written at src/methods.ts:9."
+          ],
+          "command": "view:zoom",
+          "conditional": false,
+          "direction": "to_main",
+          "form": "direct",
+          "framework": "electron",
+          "method": "invoke",
+          "status": "linked",
+          "transport": "electron_ipc"
+        },
+        "content_hash": "sha256:68cd435e5cdb82fe91c80000666429ec15a2fff1f675e52987990dc1c031de0e",
+        "file": "src/preload.ts",
+        "identity": "ipc_call:src/preload.ts#INVOKE%20view%3Azoom",
+        "kind": "ipc_call",
+        "level": 4,
+        "name": "INVOKE view:zoom",
+        "qualified_name": "INVOKE view:zoom",
+        "span": {
+          "end_column": 48,
+          "end_line": 5,
+          "start_column": 14,
+          "start_line": 5
+        },
+        "type": "node"
+      },
+      {
+        "attributes": {
+          "command": null,
+          "conditional": false,
+          "direction": "to_main",
+          "form": "direct",
+          "framework": "electron",
+          "method": "send",
+          "status": "wrapper",
+          "transport": "electron_ipc",
+          "wrapper": true
+        },
+        "content_hash": "sha256:3dff5d01f58d50842013ed098262df29c2d966df4f4ca72b15b966de7993a0d2",
+        "file": "src/preload.ts",
+        "identity": "ipc_call:src/preload.ts#SEND%20%60session%3A%24%7Bid%7D%60",
+        "kind": "ipc_call",
+        "level": 4,
+        "name": "SEND `session:${id}`",
+        "qualified_name": "SEND `session:${id}`",
+        "span": {
+          "end_column": 60,
+          "end_line": 8,
+          "start_column": 27,
+          "start_line": 8
+        },
+        "type": "node"
+      },
+      {
+        "attributes": {
+          "command": "session:closed",
+          "conditional": false,
+          "direction": "to_main",
+          "form": "direct",
+          "framework": "electron",
+          "method": "send",
+          "status": "handler_unread",
+          "transport": "electron_ipc",
+          "unread_at": "src/main.ts:11"
+        },
+        "content_hash": "sha256:3c7c489ff4ed19123ca5679e4cfbef88c1d0e0b56ff58c46074195cadf0bd562",
+        "file": "src/preload.ts",
+        "identity": "ipc_call:src/preload.ts#SEND%20session%3Aclosed",
+        "kind": "ipc_call",
+        "level": 4,
+        "name": "SEND session:closed",
+        "qualified_name": "SEND session:closed",
+        "span": {
+          "end_column": 50,
+          "end_line": 9,
+          "start_column": 16,
+          "start_line": 9
+        },
+        "type": "node"
+      },
+      {
+        "attributes": {
+          "command": "page:title",
+          "direction": "to_main",
+          "framework": "electron",
+          "handler": null,
+          "handler_inline": true,
+          "method": "handle",
+          "one_page": true,
+          "transport": "electron_ipc"
+        },
+        "content_hash": "sha256:5b50e2bbdfed3966dbb0f67e7b7ef12a723f9be714c7a77442ed0d07f943b78d",
+        "file": "src/main.ts",
+        "identity": "ipc_command:src/main.ts#HANDLE%20page%3Atitle",
+        "kind": "ipc_command",
+        "level": 4,
+        "name": "HANDLE page:title",
+        "qualified_name": "HANDLE page:title",
+        "span": {
+          "end_column": 60,
+          "end_line": 16,
+          "start_column": 2,
+          "start_line": 16
+        },
+        "type": "node"
+      },
+      {
+        "attributes": {
+          "command": null,
+          "direction": "to_main",
+          "framework": "electron",
+          "handler": null,
+          "handler_inline": true,
+          "method": "on",
+          "transport": "electron_ipc"
+        },
+        "content_hash": "sha256:f30a748c7873a93fa7d09b1a407de1e2df8ce5c3a831a0b80e7d47346b0dc904",
+        "file": "src/main.ts",
+        "identity": "ipc_command:src/main.ts#ON%20%60session%3A%24%7Bprocess.pid%7D%60",
+        "kind": "ipc_command",
+        "level": 4,
+        "name": "ON `session:${process.pid}`",
+        "qualified_name": "ON `session:${process.pid}`",
+        "span": {
+          "end_column": 46,
+          "end_line": 11,
+          "start_column": 0,
+          "start_line": 11
+        },
+        "type": "node"
+      },
+      {
+        "attributes": {
+          "assumes": [
+            "electron_descriptor"
+          ],
+          "assumption_texts": [
+            "The link assumes that the ipcMain call at src/service.ts:16 registers the handler written at src/methods.ts:3."
+          ],
+          "command": "files:pick",
+          "direction": "to_main",
+          "framework": "electron",
+          "handler": null,
+          "handler_inline": true,
+          "method": "handle",
+          "transport": "electron_ipc"
+        },
+        "content_hash": "sha256:84561cf4eace8321cd0b902b48719a9db429d58fe29b5a5101baf764bfef1cee",
+        "file": "src/methods.ts",
+        "identity": "ipc_command:src/methods.ts#pick.HANDLE%20files%3Apick",
+        "kind": "ipc_command",
+        "level": 4,
+        "name": "HANDLE files:pick",
+        "qualified_name": "pick.HANDLE files:pick",
+        "span": {
+          "end_column": 1,
+          "end_line": 6,
+          "start_column": 28,
+          "start_line": 3
+        },
+        "type": "node"
+      },
+      {
+        "attributes": {
+          "assumes": [
+            "electron_descriptor"
+          ],
+          "assumption_texts": [
+            "The link assumes that the ipcMain call at src/service.ts:16 registers the handler written at src/methods.ts:9."
+          ],
+          "command": "view:zoom",
+          "direction": "to_main",
+          "framework": "electron",
+          "handler": "function:src/methods.ts#zoom",
+          "method": "handle",
+          "transport": "electron_ipc"
+        },
+        "content_hash": "sha256:7e0252cf91010c063b68b91b46ac5ae1107f15be5434d8df704dd90da6f30666",
+        "file": "src/methods.ts",
+        "identity": "ipc_command:src/methods.ts#setZoom.HANDLE%20view%3Azoom",
+        "kind": "ipc_command",
+        "level": 4,
+        "name": "HANDLE view:zoom",
+        "qualified_name": "setZoom.HANDLE view:zoom",
+        "span": {
+          "end_column": 70,
+          "end_line": 9,
+          "start_column": 31,
+          "start_line": 9
+        },
+        "type": "node"
+      }
+    ],
+    "NotRead": [
+      "src/main.ts",
+      "src/preload.ts",
+      "src/service.ts"
+    ]
+  },
+  "workspace": {
+    "Diagnostics": [
+      {
+        "code": "electron_bridge_unread",
+        "file": "apps/notes/src/preload.js",
+        "message": "apps/notes/src/preload.js:3: No page call of window.notes was read.",
+        "severity": "info",
+        "type": "diagnostic"
+      }
+    ],
+    "Edges": [
+      {
+        "confidence": 1,
+        "evidence": [
+          {
+            "file": "apps/notes/src/main.js",
+            "span": {
+              "end_column": 41,
+              "end_line": 3,
+              "start_column": 0,
+              "start_line": 3
+            }
+          }
+        ],
+        "kind": "contains",
+        "provenance": "fact",
+        "source": "file:apps/notes/src/main.js#apps%2Fnotes%2Fsrc%2Fmain.js",
+        "target": "ipc_command:apps/notes/src/main.js#HANDLE%20app%3Aname",
+        "type": "edge"
+      },
+      {
+        "confidence": 1,
+        "evidence": [
+          {
+            "file": "apps/notes/src/preload.js",
+            "span": {
+              "end_column": 44,
+              "end_line": 4,
+              "start_column": 14,
+              "start_line": 4
+            }
+          }
+        ],
+        "kind": "contains",
+        "provenance": "fact",
+        "source": "file:apps/notes/src/preload.js#apps%2Fnotes%2Fsrc%2Fpreload.js",
+        "target": "ipc_call:apps/notes/src/preload.js#INVOKE%20app%3Aname",
+        "type": "edge"
+      },
+      {
+        "confidence": 1,
+        "evidence": [
+          {
+            "file": "apps/notes/src/preload.js",
+            "span": {
+              "end_column": 47,
+              "end_line": 6,
+              "start_column": 14,
+              "start_line": 6
+            }
+          }
+        ],
+        "kind": "contains",
+        "provenance": "fact",
+        "source": "file:apps/notes/src/preload.js#apps%2Fnotes%2Fsrc%2Fpreload.js",
+        "target": "ipc_call:apps/notes/src/preload.js#INVOKE%20player%3Aplay",
+        "type": "edge"
+      },
+      {
+        "confidence": 1,
+        "evidence": [
+          {
+            "file": "apps/player/src/main.js",
+            "span": {
+              "end_column": 42,
+              "end_line": 3,
+              "start_column": 0,
+              "start_line": 3
+            }
+          }
+        ],
+        "kind": "contains",
+        "provenance": "fact",
+        "source": "file:apps/player/src/main.js#apps%2Fplayer%2Fsrc%2Fmain.js",
+        "target": "ipc_command:apps/player/src/main.js#HANDLE%20app%3Aname",
+        "type": "edge"
+      },
+      {
+        "confidence": 1,
+        "evidence": [
+          {
+            "file": "apps/player/src/main.js",
+            "span": {
+              "end_column": 35,
+              "end_line": 4,
+              "start_column": 0,
+              "start_line": 4
+            }
+          }
+        ],
+        "kind": "contains",
+        "provenance": "fact",
+        "source": "file:apps/player/src/main.js#apps%2Fplayer%2Fsrc%2Fmain.js",
+        "target": "ipc_command:apps/player/src/main.js#HANDLE%20player%3Aplay",
+        "type": "edge"
+      },
+      {
+        "confidence": 1,
+        "evidence": [
+          {
+            "file": "apps/player/src/preload.js",
+            "span": {
+              "end_column": 53,
+              "end_line": 4,
+              "start_column": 14,
+              "start_line": 4
+            }
+          }
+        ],
+        "kind": "contains",
+        "provenance": "fact",
+        "source": "file:apps/player/src/preload.js#apps%2Fplayer%2Fsrc%2Fpreload.js",
+        "target": "ipc_call:apps/player/src/preload.js#INVOKE%20app%3Aname",
+        "type": "edge"
+      },
+      {
+        "confidence": 1,
+        "evidence": [
+          {
+            "file": "apps/player/src/preload.js",
+            "span": {
+              "end_column": 56,
+              "end_line": 5,
+              "start_column": 14,
+              "start_line": 5
+            }
+          }
+        ],
+        "kind": "contains",
+        "provenance": "fact",
+        "source": "file:apps/player/src/preload.js#apps%2Fplayer%2Fsrc%2Fpreload.js",
+        "target": "ipc_call:apps/player/src/preload.js#INVOKE%20player%3Aplay",
+        "type": "edge"
+      },
+      {
+        "confidence": 1,
+        "evidence": [
+          {
+            "file": "packages/kit/src/index.js",
+            "span": {
+              "end_column": 51,
+              "end_line": 4,
+              "start_column": 21,
+              "start_line": 4
+            }
+          }
+        ],
+        "kind": "contains",
+        "provenance": "fact",
+        "source": "file:packages/kit/src/index.js#packages%2Fkit%2Fsrc%2Findex.js",
+        "target": "ipc_call:packages/kit/src/index.js#INVOKE%20app%3Aname",
+        "type": "edge"
+      },
+      {
+        "confidence": 1,
+        "evidence": [
+          {
+            "file": "packages/kit/src/index.js",
+            "span": {
+              "end_column": 41,
+              "end_line": 6,
+              "start_column": 21,
+              "start_line": 6
+            }
+          }
+        ],
+        "kind": "contains",
+        "provenance": "fact",
+        "source": "file:packages/kit/src/index.js#packages%2Fkit%2Fsrc%2Findex.js",
+        "target": "ipc_call:packages/kit/src/index.js#INVOKE%20player%3Aplay",
+        "type": "edge"
+      },
+      {
+        "confidence": 1,
+        "evidence": [
+          {
+            "file": "apps/player/src/main.js",
+            "span": {
+              "end_column": 35,
+              "end_line": 4,
+              "start_column": 0,
+              "start_line": 4
+            }
+          }
+        ],
+        "kind": "exposes_command",
+        "provenance": "fact",
+        "source": "function:apps/player/src/main.js#play",
+        "target": "ipc_command:apps/player/src/main.js#HANDLE%20player%3Aplay",
+        "type": "edge"
+      },
+      {
+        "confidence": 1,
+        "evidence": [
+          {
+            "file": "apps/notes/src/preload.js",
+            "span": {
+              "end_column": 44,
+              "end_line": 4,
+              "start_column": 14,
+              "start_line": 4
+            }
+          }
+        ],
+        "kind": "invokes_command",
+        "provenance": "fact",
+        "source": "ipc_call:apps/notes/src/preload.js#INVOKE%20app%3Aname",
+        "target": "ipc_command:apps/notes/src/main.js#HANDLE%20app%3Aname",
+        "type": "edge"
+      },
+      {
+        "confidence": 1,
+        "evidence": [
+          {
+            "file": "apps/player/src/preload.js",
+            "span": {
+              "end_column": 53,
+              "end_line": 4,
+              "start_column": 14,
+              "start_line": 4
+            }
+          }
+        ],
+        "kind": "invokes_command",
+        "provenance": "fact",
+        "source": "ipc_call:apps/player/src/preload.js#INVOKE%20app%3Aname",
+        "target": "ipc_command:apps/player/src/main.js#HANDLE%20app%3Aname",
+        "type": "edge"
+      },
+      {
+        "confidence": 1,
+        "evidence": [
+          {
+            "file": "apps/player/src/preload.js",
+            "span": {
+              "end_column": 56,
+              "end_line": 5,
+              "start_column": 14,
+              "start_line": 5
+            }
+          }
+        ],
+        "kind": "invokes_command",
+        "provenance": "fact",
+        "source": "ipc_call:apps/player/src/preload.js#INVOKE%20player%3Aplay",
+        "target": "ipc_command:apps/player/src/main.js#HANDLE%20player%3Aplay",
+        "type": "edge"
+      },
+      {
+        "confidence": 0.6,
+        "evidence": [
+          {
+            "file": "packages/kit/src/index.js",
+            "span": {
+              "end_column": 41,
+              "end_line": 6,
+              "start_column": 21,
+              "start_line": 6
+            }
+          }
+        ],
+        "kind": "invokes_command",
+        "provenance": "inferred",
+        "source": "ipc_call:packages/kit/src/index.js#INVOKE%20player%3Aplay",
+        "target": "ipc_command:apps/player/src/main.js#HANDLE%20player%3Aplay",
+        "type": "edge"
+      }
+    ],
+    "Nodes": [
+      {
+        "attributes": {
+          "app": "apps/notes",
+          "command": "app:name",
+          "conditional": false,
+          "direction": "to_main",
+          "form": "direct",
+          "framework": "electron",
+          "method": "invoke",
+          "status": "linked",
+          "transport": "electron_ipc"
+        },
+        "content_hash": "sha256:073cff6c94b28f91740b48c2ef56bc0347aa4738e7a7114b43a64ae711d65157",
+        "file": "apps/notes/src/preload.js",
+        "identity": "ipc_call:apps/notes/src/preload.js#INVOKE%20app%3Aname",
+        "kind": "ipc_call",
+        "level": 4,
+        "name": "INVOKE app:name",
+        "qualified_name": "INVOKE app:name",
+        "span": {
+          "end_column": 44,
+          "end_line": 4,
+          "start_column": 14,
+          "start_line": 4
+        },
+        "type": "node"
+      },
+      {
+        "attributes": {
+          "app": "apps/notes",
+          "command": "player:play",
+          "conditional": false,
+          "direction": "to_main",
+          "form": "direct",
+          "framework": "electron",
+          "method": "invoke",
+          "status": "unmatched",
+          "transport": "electron_ipc"
+        },
+        "content_hash": "sha256:f1d686bddb85a67a93524f3b75a1367c73d743e1443f3d12d41690cf78533584",
+        "file": "apps/notes/src/preload.js",
+        "identity": "ipc_call:apps/notes/src/preload.js#INVOKE%20player%3Aplay",
+        "kind": "ipc_call",
+        "level": 4,
+        "name": "INVOKE player:play",
+        "qualified_name": "INVOKE player:play",
+        "span": {
+          "end_column": 47,
+          "end_line": 6,
+          "start_column": 14,
+          "start_line": 6
+        },
+        "type": "node"
+      },
+      {
+        "attributes": {
+          "app": "apps/player",
+          "command": "app:name",
+          "conditional": false,
+          "direction": "to_main",
+          "form": "direct",
+          "framework": "electron",
+          "method": "invoke",
+          "status": "linked",
+          "transport": "electron_ipc"
+        },
+        "content_hash": "sha256:414bd560b92804a07c565057124afe26cc280065e23296e585a735ceaefa6ca7",
+        "file": "apps/player/src/preload.js",
+        "identity": "ipc_call:apps/player/src/preload.js#INVOKE%20app%3Aname",
+        "kind": "ipc_call",
+        "level": 4,
+        "name": "INVOKE app:name",
+        "qualified_name": "INVOKE app:name",
+        "span": {
+          "end_column": 53,
+          "end_line": 4,
+          "start_column": 14,
+          "start_line": 4
+        },
+        "type": "node"
+      },
+      {
+        "attributes": {
+          "app": "apps/player",
+          "command": "player:play",
+          "conditional": false,
+          "direction": "to_main",
+          "form": "direct",
+          "framework": "electron",
+          "method": "invoke",
+          "status": "linked",
+          "transport": "electron_ipc"
+        },
+        "content_hash": "sha256:a31762ace5aa56fa78a76c0dd8efd100c231548f40e88b7124285fc97149fff1",
+        "file": "apps/player/src/preload.js",
+        "identity": "ipc_call:apps/player/src/preload.js#INVOKE%20player%3Aplay",
+        "kind": "ipc_call",
+        "level": 4,
+        "name": "INVOKE player:play",
+        "qualified_name": "INVOKE player:play",
+        "span": {
+          "end_column": 56,
+          "end_line": 5,
+          "start_column": 14,
+          "start_line": 5
+        },
+        "type": "node"
+      },
+      {
+        "attributes": {
+          "command": "app:name",
+          "conditional": false,
+          "direction": "to_main",
+          "form": "direct",
+          "framework": "electron",
+          "method": "invoke",
+          "status": "app_unknown",
+          "transport": "electron_ipc"
+        },
+        "content_hash": "sha256:073cff6c94b28f91740b48c2ef56bc0347aa4738e7a7114b43a64ae711d65157",
+        "file": "packages/kit/src/index.js",
+        "identity": "ipc_call:packages/kit/src/index.js#INVOKE%20app%3Aname",
+        "kind": "ipc_call",
+        "level": 4,
+        "name": "INVOKE app:name",
+        "qualified_name": "INVOKE app:name",
+        "span": {
+          "end_column": 51,
+          "end_line": 4,
+          "start_column": 21,
+          "start_line": 4
+        },
+        "type": "node"
+      },
+      {
+        "attributes": {
+          "app": "apps/player",
+          "assumes": [
+            "electron_preload"
+          ],
+          "assumption_texts": [
+            "The link assumes that the page loads the preload script apps/player/src/preload.js, the only one that sets window.player."
+          ],
+          "bridge": "window.player.play",
+          "command": "player:play",
+          "conditional": false,
+          "direction": "to_main",
+          "form": "bridge",
+          "framework": "electron",
+          "method": "invoke",
+          "preload": "apps/player/src/preload.js",
+          "status": "linked",
+          "transport": "electron_ipc"
+        },
+        "content_hash": "sha256:e07a6eb75d9b7853a3b0d0fa21828a0826a64d14ad8cbe7f93f1f6107bf02d82",
+        "file": "packages/kit/src/index.js",
+        "identity": "ipc_call:packages/kit/src/index.js#INVOKE%20player%3Aplay",
+        "kind": "ipc_call",
+        "level": 4,
+        "name": "INVOKE player:play",
+        "qualified_name": "INVOKE player:play",
+        "span": {
+          "end_column": 41,
+          "end_line": 6,
+          "start_column": 21,
+          "start_line": 6
+        },
+        "type": "node"
+      },
+      {
+        "attributes": {
+          "app": "apps/notes",
+          "command": "app:name",
+          "direction": "to_main",
+          "framework": "electron",
+          "handler": null,
+          "handler_inline": true,
+          "method": "handle",
+          "transport": "electron_ipc"
+        },
+        "content_hash": "sha256:128c0dace53e5e33cb444c26940c86766ff1199e465f206c90c097bf2d406fb3",
+        "file": "apps/notes/src/main.js",
+        "identity": "ipc_command:apps/notes/src/main.js#HANDLE%20app%3Aname",
+        "kind": "ipc_command",
+        "level": 4,
+        "name": "HANDLE app:name",
+        "qualified_name": "HANDLE app:name",
+        "span": {
+          "end_column": 41,
+          "end_line": 3,
+          "start_column": 0,
+          "start_line": 3
+        },
+        "type": "node"
+      },
+      {
+        "attributes": {
+          "app": "apps/player",
+          "command": "app:name",
+          "direction": "to_main",
+          "framework": "electron",
+          "handler": null,
+          "handler_inline": true,
+          "method": "handle",
+          "transport": "electron_ipc"
+        },
+        "content_hash": "sha256:9172ac1e01a4803f811d66822c92295a43e91b82dda8be894a9d97d666186408",
+        "file": "apps/player/src/main.js",
+        "identity": "ipc_command:apps/player/src/main.js#HANDLE%20app%3Aname",
+        "kind": "ipc_command",
+        "level": 4,
+        "name": "HANDLE app:name",
+        "qualified_name": "HANDLE app:name",
+        "span": {
+          "end_column": 42,
+          "end_line": 3,
+          "start_column": 0,
+          "start_line": 3
+        },
+        "type": "node"
+      },
+      {
+        "attributes": {
+          "app": "apps/player",
+          "command": "player:play",
+          "direction": "to_main",
+          "framework": "electron",
+          "handler": "function:apps/player/src/main.js#play",
+          "method": "handle",
+          "transport": "electron_ipc"
+        },
+        "content_hash": "sha256:9642ee07362df1d9460305653677ca57817d76248dd097e8dc29b88f645a2f95",
+        "file": "apps/player/src/main.js",
+        "identity": "ipc_command:apps/player/src/main.js#HANDLE%20player%3Aplay",
+        "kind": "ipc_command",
+        "level": 4,
+        "name": "HANDLE player:play",
+        "qualified_name": "HANDLE player:play",
+        "span": {
+          "end_column": 35,
+          "end_line": 4,
+          "start_column": 0,
+          "start_line": 4
+        },
+        "type": "node"
+      }
+    ],
+    "NotRead": []
+  }
+}

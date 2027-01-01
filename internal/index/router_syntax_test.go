@@ -39,7 +39,7 @@ func TestAngularRouterSyntax(t *testing.T) {
 				t.Fatal(err)
 			}
 			var payload typescript.CachedFacts
-			if err := json.Unmarshal(data, &payload); err != nil || !payload.Router.Valid() {
+			if err := json.Unmarshal(unmarked(data), &payload); err != nil || !payload.Router.Valid() {
 				t.Fatal(f.Path, err, string(data))
 			}
 			out[f.Path] = *payload.Router

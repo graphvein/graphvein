@@ -66,6 +66,12 @@ func questionsTool(ctx context.Context, s *Server, in questionArgs, e *Envelope)
 		entries = []any{}
 	}
 	e.Results = page(e, entries, offset, n)
+	if in.Kind == "" {
+		// MC-48: what no answer can bring in, because nothing reads it.
+		if err := s.notReadNote(ctx, e, q, "production", "", nil); err != nil {
+			return err
+		}
+	}
 	e.unknown("MC-45", "answers_in_the_ui", "a question is answered in the couldn't-read page of graphvein serve (preview, then confirm); this server never writes a declaration", nil)
 	return nil
 }

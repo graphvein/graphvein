@@ -41,8 +41,12 @@ var tableListTexts = map[string]string{
 	"model_counts_unknown":     "How many definitions of a file were not read is not known.",
 	"model_not_claimed":        "Some definitions could not be read as tables. They may still be tables.",
 	"python_unread":            "Some Python files were not read. They may define tables.",
-	"python_scan_gap":          "A folder, link or file was not read. Python files there may define tables.",
+	"python_scan_gap":          "Some paths were not read. Files there may define tables.",
 }
+
+// modelFiles names the files a tool's models are written in, as the Schema page
+// does (web/src/sections/schema/tools.ts).
+var modelFiles = map[string]string{"sqlmodel": "Python", "sqlalchemy": "Python", "django": "Python", "drizzle": "TypeScript", "typeorm": "TypeScript", "sequelize": "TypeScript or JavaScript", "supabase_types": "TypeScript", "prisma": "Prisma", "gorm": "Go", "diesel": "Rust"}
 
 const tableListOther = "The list of tables may not be complete."
 
@@ -259,6 +263,9 @@ func (b *bookBuilder) tables() error {
 		}
 		for _, r := range set.TableListReasons {
 			text := tableListTexts[r]
+			if kind := modelFiles[derefString(set.Tool)]; r == reasonPythonScanGap && kind != "" {
+				text = "Some paths were not read. " + kind + " files there may define tables."
+			}
 			if text == "" {
 				text = tableListOther
 			}

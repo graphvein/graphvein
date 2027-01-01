@@ -1,0 +1,10 @@
+A listener for every message of a page, under a computed event name.
+-- main.js --
+const { app } = require("electron");
+const event = ["ipc", "message"].join("-");
+app.on("browser-window-created", (_event, window) => {
+  window.webContents.on(event, () => {});
+});
+-- preload.js --
+const { ipcRenderer } = require("electron");
+exports.call1 = () => ipcRenderer.send("escape");

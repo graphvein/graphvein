@@ -26,7 +26,7 @@ import {
   type RefObject,
 } from "react";
 
-import { CATEGORY_LABEL, CATEGORY_TONE, TRANSPORT_LABEL, linkedCount, linkedPercent } from "@/api/categories";
+import { CATEGORY_LABEL, CATEGORY_TONE, linkedCount, linkedPercent, transportLabel } from "@/api/categories";
 import type { RootCounts, TransportSummary } from "@/api/endpoints";
 import { cn } from "@/lib/utils";
 import {
@@ -40,6 +40,7 @@ import {
   type FoldResult,
 } from "@/sections/api/coverage";
 import { BAR_CLASS } from "@/sections/api/parts";
+import { formatCount } from "@/lib/count";
 
 /** RootChip is one root of the compact strip's Roots row: the name button
  * (filters by the root, like the Source root select), the call count and
@@ -69,7 +70,7 @@ export function RootChip({ t, r, actions, measure = false }: { t: TransportSumma
         {rootLabel(r.root)}
       </button>
       <span className="tabular-nums text-muted-foreground">
-        {r.total} · <b className="font-semibold text-foreground">{pct === null ? "-" : `${String(pct)}%`}</b>
+        {formatCount(r.total)} · <b className="font-semibold text-foreground">{pct === null ? "-" : `${String(pct)}%`}</b>
       </span>
       {rootCategoryCounts(t.transport, r)
         .filter((c) => c.category !== "linked")
@@ -85,7 +86,7 @@ export function RootChip({ t, r, actions, measure = false }: { t: TransportSumma
             }}
           >
             <i aria-hidden="true" className={cn("size-[7px] rounded-[2px]", BAR_CLASS[CATEGORY_TONE[c.category]])} />
-            <b className="font-semibold tabular-nums">{c.count}</b>
+            <b className="font-semibold tabular-nums">{formatCount(c.count)}</b>
             <span className="sr-only">{CATEGORY_LABEL[c.category]}</span>
           </button>
         ))}
@@ -307,8 +308,8 @@ export function useRootsFold(t: TransportSummary, actions: CoverageActions): Roo
 
 /** groupLabel is the accessible name of a roots list. */
 export function groupLabel(t: TransportSummary, view: RootsView): string {
-  const base = `Source roots, ${TRANSPORT_LABEL[t.transport]}`;
-  return view.kind === "folded" ? `${base}, ${String(view.shown.length)} of ${String(t.roots.length)} shown` : base;
+  const base = `Source roots, ${transportLabel(t.transport, t.frameworks)}`;
+  return view.kind === "folded" ? `${base}, ${formatCount(view.shown.length)} of ${formatCount(t.roots.length)} shown` : base;
 }
 
 /** RootsToggle is "+N more roots" (folded) or "Show fewer" (unfolded): one

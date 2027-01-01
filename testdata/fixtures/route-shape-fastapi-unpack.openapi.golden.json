@@ -74,7 +74,7 @@
           ],
           "resolution": "literal",
           "route": "route:app/routers/plain.py#GET%20%2Fplain%2F%7Bitem_id%7D",
-          "rule": "FastAPI routes (ADR 0015, ADR 0019)",
+          "rule": "FastAPI routes",
           "shape": {
             "depth_cap": [],
             "depth_limit": 6,
@@ -359,7 +359,7 @@
           ],
           "resolution": "literal",
           "route": "route:app/main.py#GET%20%2Froot",
-          "rule": "FastAPI routes (ADR 0015, ADR 0019)",
+          "rule": "FastAPI routes",
           "shape": {
             "depth_cap": [],
             "depth_limit": 6,
@@ -490,7 +490,7 @@
           ],
           "resolution": "literal",
           "route": "route:app/routers/plain.py#GET%20%2Fshared",
-          "rule": "FastAPI routes (ADR 0015, ADR 0019)",
+          "rule": "FastAPI routes",
           "shape": {
             "depth_cap": [],
             "depth_limit": 6,
@@ -621,7 +621,7 @@
           ],
           "resolution": "literal",
           "route": "route:app/routers/plain.py#GET%20%2Fpage",
-          "rule": "FastAPI routes (ADR 0015, ADR 0019)",
+          "rule": "FastAPI routes",
           "shape": {
             "depth_cap": [],
             "depth_limit": 6,
@@ -776,7 +776,7 @@
           ],
           "resolution": "literal",
           "route": "route:app/sub.py#GET%20%2Fitem%2F%7Bitem_id%7D",
-          "rule": "FastAPI routes (ADR 0015, ADR 0019)",
+          "rule": "FastAPI routes",
           "shape": {
             "depth_cap": [],
             "depth_limit": 6,
@@ -1048,7 +1048,7 @@
           ],
           "resolution": "literal",
           "route": "route:app/routers/plain.py#GET%20%2Fshared",
-          "rule": "FastAPI routes (ADR 0015, ADR 0019)",
+          "rule": "FastAPI routes",
           "shape": {
             "depth_cap": [],
             "depth_limit": 6,

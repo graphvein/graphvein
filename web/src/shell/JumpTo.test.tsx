@@ -53,6 +53,8 @@ describe("JumpToDialog", () => {
       const chosen = (n: number) => screen.queryAllByTestId("jump-row")[n]?.getAttribute("aria-selected");
       await waitFor(() => {
         expect(chosen(0)).toBe("true");
+        // The scroll follows the selection in an effect of its own.
+        expect(scroll).toHaveBeenCalled();
       });
       scroll.mockClear();
       fireEvent.mouseMove(screen.getAllByTestId("jump-row")[2] as HTMLElement);

@@ -6,7 +6,7 @@
 // are fully read. Absent means nothing was compared: the UI then shows
 // nothing, never "no differences".
 
-import { ApiFormatError, array, bool, object, parseShapeLinks, str, type IdeLink, type JSONObject } from "@/api/endpoints";
+import { ApiFormatError, array, bool, object, parseShapeLinks, str, type IdeLink, type IdeStatus, type JSONObject, type PresentedNode } from "@/api/endpoints";
 
 /** One side of a difference: where it is known and how. */
 export interface DifferenceSide {
@@ -94,5 +94,10 @@ export interface LinkedCallDifferences {
   name: string;
   file: string;
   line: number | null;
+  /** The stored call, and the member it is of when that is another one, with
+   * the state of that member's editor links. */
+  node?: PresentedNode;
+  repository?: string;
+  status?: IdeStatus | undefined;
   diffs: ShapeDifferences;
 }

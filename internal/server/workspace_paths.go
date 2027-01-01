@@ -159,6 +159,8 @@ func (s *workspaceServer) post(w http.ResponseWriter, r *http.Request) {
 			err = s.check(w, r, body)
 		case workspaceAddPath:
 			err = s.add(w, r, body)
+		case workspaceReindexPath:
+			err = s.reindexOutdated(w, r, body)
 		case storeCheckPath:
 			err = s.storeCheck(w, r, body)
 		case storeMovePath:
@@ -710,7 +712,7 @@ func (s *workspaceServer) add(w http.ResponseWriter, r *http.Request, body []byt
 		// the add's own error.
 		oi, err := s.acquire(ctx, e.ID, true, true)
 		if err == nil {
-			err = oi.handler.runs.begin(ctx, false)
+			err = oi.handler.runs.begin(ctx, RunRequest{})
 			if err == nil {
 				out.Job = oi.handler.runs.latestJob()
 				status = http.StatusAccepted

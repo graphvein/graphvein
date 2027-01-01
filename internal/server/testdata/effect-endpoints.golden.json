@@ -5,7 +5,7 @@
     "finished_at": "2026-11-03T14:32:05.123Z",
     "indexer": {
       "name": "graphvein",
-      "version": "extractors-72"
+      "version": "extractors-73"
     }
   },
   "login_checks": {
@@ -34,13 +34,13 @@
       },
       "calls": {
         "by_status": {
-          "linked": 28,
+          "linked": 30,
           "server_unproven": 1,
           "unmatched": 1
         },
         "edges_from_unlinked": 0,
         "linked_without_edge": 0,
-        "total": 30,
+        "total": 32,
         "unknown_scope": 0
       },
       "calls_modelled": true,
@@ -185,7 +185,7 @@
           "status": "unrooted"
         },
         {
-          "caller_count": 5,
+          "caller_count": 6,
           "file": "src/rpcs.ts",
           "flags": [],
           "framework": "effect-rpc",
@@ -511,7 +511,7 @@
           "status": "rooted"
         },
         {
-          "caller_count": 5,
+          "caller_count": 6,
           "file": "src/rpcs.ts",
           "flags": [],
           "framework": "effect-rpc",
@@ -814,13 +814,13 @@
       "roots": [
         {
           "by_status": {
-            "linked": 28,
+            "linked": 30,
             "server_unproven": 1,
             "unmatched": 1
           },
           "manifest": "package.json",
           "root": ".",
-          "total": 30
+          "total": 32
         }
       ],
       "transport": "rpc"

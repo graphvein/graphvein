@@ -108,7 +108,7 @@ func TestLinkPrecisionRules(t *testing.T) {
 		// Unchanged: a literal origin still links a route with a literal
 		// segment at 0.7; a call without an origin still links a catch-all.
 		"calls.ts:10": {row: "LF-U", status: "linked", target: items, confidence: 0.7},
-		"calls.ts:11": {row: "LF-U", status: "linked", target: catchAll, confidence: 0.9},
+		"calls.ts:11": {row: "LF-U", status: "linked", target: catchAll, confidence: 0.3},
 		// LF-2: a call parameter covers literal segments of other routes,
 		// so the catch-all is one candidate among them.
 		"calls.ts:14": {row: "LF-2", status: "ambiguous", candidates: 3},
@@ -117,7 +117,15 @@ func TestLinkPrecisionRules(t *testing.T) {
 		// literal sibling (not a catch-all), a catch-all nothing overlaps.
 		"calls.ts:16": {row: "LF-U", status: "linked", target: genre, confidence: 0.9},
 		"calls.ts:17": {row: "LF-U", status: "linked", target: items, confidence: 0.9},
-		"calls.ts:18": {row: "LF-U", status: "linked", target: catchAll, confidence: 0.9},
+		"calls.ts:18": {row: "LF-U", status: "linked", target: catchAll, confidence: 0.3},
+		// LF-5: a version is no name: another host's /v7/... is not taken by a
+		// catch-all below /v7. Without a host the call stays linked.
+		"calls.ts:21": {row: "LF-5", status: "unmatched"},
+		"calls.ts:22": {row: "LF-U", status: "linked", target: "route:fallback.ts#GET%20%2Fv7%2F%2Arest", confidence: 0.9},
+		// LF-6: an unknown first segment names no resource; the same call with
+		// the resource written links.
+		"calls.ts:25": {row: "LF-6", status: "unmatched"},
+		"calls.ts:26": {row: "LF-U", status: "linked", target: "route:backend.ts#GET%20%2Ft034-members%2F%3Aid%2Ft034-edit", confidence: 0.6},
 		// Unchanged: the wrapper and its invocation where it is visible.
 		"shadow.tsx:4":   {row: "LF-U", status: "wrapper"},
 		"shadow.tsx:6":   {row: "LF-U", status: "linked", target: "route:backend.ts#DELETE%20%2Ft034-items%2F%3Aid", confidence: 0.9},
@@ -262,8 +270,8 @@ func TestLinkPrecisionRules(t *testing.T) {
 	// Every row's branch runs on the fixture (the tags, not the
 	// expectations above, show it).
 	for _, row := range clients.LinkPrecisionRows {
-		if row == "LF-4" {
-			// Needs several programs: TestLinkPrecisionPrograms.
+		if row == "LF-7" || row == "LF-8" {
+			// Need servers of their own: TestLinkPrecisionServers.
 			continue
 		}
 		if tags[row] == 0 {
